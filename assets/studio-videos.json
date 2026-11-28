@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-28T17:48:35.481098+00:00",
+  "updated": "2026-11-28T18:29:10.292035+00:00",
   "channels": {
     "disney": [
       {
@@ -101,6 +101,14 @@
     ],
     "warner": [
       {
+        "youtubeId": "XMBvFWv6tEY",
+        "title": "Face to face. Get tickets now for Dune: Part Three only in theaters and IMAX December 18. #DuneMovie",
+        "source": "Warner Bros.",
+        "published": "2026-11-28T18:00:03Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=XMBvFWv6tEY"
+      },
+      {
         "youtubeId": "CZNYo-Itvf8",
         "title": "Real friends talk about Dune with you.",
         "source": "Warner Bros.",
@@ -187,14 +195,6 @@
         "published": "2026-11-19T17:30:22Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=wz1mkkDn95U"
-      },
-      {
-        "youtubeId": "zQu3_wkIKC4",
-        "title": "Robert Pattinson is Scytale in Dune: Part Three, only in theaters and IMAX December 18. #DuneMovie",
-        "source": "Warner Bros.",
-        "published": "2026-11-18T18:00:18Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=zQu3_wkIKC4"
       }
     ]
   }
