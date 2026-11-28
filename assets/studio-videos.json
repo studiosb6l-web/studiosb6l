@@ -1,7 +1,15 @@
 {
-  "updated": "2026-11-28T18:29:10.292035+00:00",
+  "updated": "2026-11-28T19:30:14.374476+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "sBCiUJhEJtE",
+        "title": "The Magic of the holidays with Disney 🎁☃️✨",
+        "source": "Disney",
+        "published": "2026-11-28T19:00:08Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=sBCiUJhEJtE"
+      },
       {
         "youtubeId": "u5xwg6WW7i8",
         "title": "Nick & Judy Sneak into the Zootennial Gala 🐰🦊",
@@ -89,14 +97,6 @@
         "published": "2026-11-20T22:30:10Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=akF2ADZDSO0"
-      },
-      {
-        "youtubeId": "dYrsjt5Tr3Q",
-        "title": "The Untold Stories Behind the Making of Beauty and the Beast | Disney+ Documentary",
-        "source": "Disney",
-        "published": "2026-11-20T21:30:29Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=dYrsjt5Tr3Q"
       }
     ],
     "warner": [
