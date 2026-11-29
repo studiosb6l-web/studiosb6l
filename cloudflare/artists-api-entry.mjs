@@ -1,7 +1,7 @@
 import {buildMarketingDashboard} from '../config/marketing-dashboard.mjs';
-import marketingMarkets from '../config/marketing-markets.json';
-import marketingCampaigns from '../config/marketing-campaigns.json';
-import marketingCopy from '../config/marketing-launch-copy.json';
+import marketingMarkets from '../config/marketing-markets.json' with { type: 'json' };
+import marketingCampaigns from '../config/marketing-campaigns.json' with { type: 'json' };
+import marketingCopy from '../config/marketing-launch-copy.json' with { type: 'json' };
 import {readVerifiedFinanceLedger,readFinanceHistory} from './finance-ledger-read.mjs';
 import {financeOwnerPanel} from './finance-owner-panel.mjs';
 import {privateFinanceSnapshot} from './hive-finance-dashboard.mjs';
