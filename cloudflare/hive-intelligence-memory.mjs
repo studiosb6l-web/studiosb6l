@@ -1,0 +1,22 @@
+import {AGENTS} from './b6l-intelligence-core.mjs';
+const DAY=86400000;
+function ready(env,permit,now){
+ return env?.DB && env.STOP_SERVICE==='false' && env.PREVIEW_ISOLATED!=='true' && env.INTELLIGENCE_MEMORY_ENABLED==='true' && permit?.verified===true && permit?.reserved===true && permit?.service==='intelligence-d1' && Number.isSafeInteger(now) && now>=0 && Number.isSafeInteger(permit.expiresAt) && permit.expiresAt>now;
+}
+// Internal only. Caller must reserve actual D1 quota before each operation.
+// Never accept permit or evidence directly from a browser.
+export async function recordOutcome(env,permit,e,now){
+ if(!ready(env,permit,now)||!e||e.verified!==true||e.aggregateUseAllowed!==true||!AGENTS.includes(e.agent)||typeof e.id!=='string'||!/^[a-f0-9]{64}$/.test(e.id)||typeof e.success!=='boolean'||!Number.isSafeInteger(e.observedAt)||e.observedAt<0||e.observedAt>now||now-e.observedAt>30*DAY)return false;
+ try{
+ const r=await env.DB.prepare('INSERT INTO hive_intelligence_outcomes(id,agent,observed_at,success) VALUES(?,?,?,?) ON CONFLICT(id) DO NOTHING').bind(e.id,e.agent,e.observedAt,Number(e.success)).run();
+ return r?.success===true&&r?.meta?.changes===1;
+ }catch{return false;}
+}
+export async function readOutcomes(env,permit,now){
+ if(!ready(env,permit,now))return null;
+ try{
+ const r=await env.DB.prepare('SELECT id,agent,observed_at,success FROM hive_intelligence_outcomes WHERE observed_at BETWEEN ? AND ? ORDER BY observed_at DESC,id LIMIT 1000').bind(Math.max(0,now-30*DAY),now).all();
+ if(r?.success!==true||!Array.isArray(r.results))return null;
+ return r.results.map(e=>({id:e.id,agent:e.agent,observedAt:e.observed_at,success:e.success===1,verified:true,aggregateUseAllowed:true}));
+ }catch{return null;}
+}
