@@ -1,3 +1,7 @@
+import {buildMarketingDashboard} from '../config/marketing-dashboard.mjs';
+import marketingMarkets from '../config/marketing-markets.json';
+import marketingCampaigns from '../config/marketing-campaigns.json';
+import marketingCopy from '../config/marketing-launch-copy.json';
 import {readVerifiedFinanceLedger,readFinanceHistory} from './finance-ledger-read.mjs';
 import {financeOwnerPanel} from './finance-owner-panel.mjs';
 import {privateFinanceSnapshot} from './hive-finance-dashboard.mjs';
@@ -66,6 +70,14 @@ async function dispatch(request,env={},ctx){
     const history=await readFinanceHistory(env.DB,now);
     const snapshot={...privateFinanceSnapshot(session,{now,ledger}),admission,quotaWindows,history,stopService:env.STOP_SERVICE==='true'};
     return path==='/administracao/financas/'?financeOwnerPanel(snapshot):reply(200,snapshot);
+  }
+  if(path==='/api/admin/marketing'){
+    if(request.method!=='GET')return reply(405,{error:'Method not allowed'});
+    const origin=request.headers.get('Origin');
+    if(origin&&!trustedAuthOrigin(origin))return reply(403,{error:'Forbidden'});
+    const session=await resolveSession(request,env);
+    if(!authorize(session,'admin:read'))return reply(403,{error:'Forbidden'});
+    return new Response(JSON.stringify(buildMarketingDashboard(marketingMarkets,marketingCampaigns,marketingCopy)),{headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
   }
   if(path.startsWith('/api/admin/'))return ownerAuth(request,env,ctx);
   if(['/ajuda','/ajuda/'].includes(path)&&request.method==='GET')return supportPortal();
