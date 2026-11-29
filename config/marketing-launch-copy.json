@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "status": "draft",
+  "requiresOwnerApproval": true,
+  "website": "https://www.studiosb6l.com",
+  "copy": {
+    "en": "Your talent. Your future. No borders. Discover STUDIOSB6L, an international platform for music, dance, cinema and education.",
+    "pt": "O teu talento. O teu futuro. Sem fronteiras. Descobre a STUDIOSB6L, plataforma internacional de música, dança, cinema e educação.",
+    "es": "Tu talento. Tu futuro. Sin fronteras. Descubre STUDIOSB6L, plataforma internacional de música, danza, cine y educación.",
+    "fr": "Votre talent. Votre avenir. Sans frontières. Découvrez STUDIOSB6L, plateforme internationale de musique, danse, cinéma et éducation.",
+    "de": "Dein Talent. Deine Zukunft. Ohne Grenzen. Entdecke STUDIOSB6L, die internationale Plattform für Musik, Tanz, Film und Bildung.",
+    "zh-CN": "你的才华，你的未来，不受国界限制。探索 STUDIOSB6L，一个面向音乐、舞蹈、电影和教育的国际平台。",
+    "ja": "才能を、未来へ。国境を越えて。音楽、ダンス、映画、教育の国際プラットフォーム STUDIOSB6L。",
+    "ar": "موهبتك، مستقبلك، بلا حدود. اكتشف STUDIOSB6L، منصة دولية للموسيقى والرقص والسينما والتعليم."
+  }
+}
