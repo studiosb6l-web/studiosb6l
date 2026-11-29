@@ -71,13 +71,19 @@ async function dispatch(request,env={},ctx){
     const snapshot={...privateFinanceSnapshot(session,{now,ledger}),admission,quotaWindows,history,stopService:env.STOP_SERVICE==='true'};
     return path==='/administracao/financas/'?financeOwnerPanel(snapshot):reply(200,snapshot);
   }
-  if(path==='/api/admin/marketing'){
+  if(['/api/admin/marketing','/administracao/marketing/'].includes(path)){
     if(request.method!=='GET')return reply(405,{error:'Method not allowed'});
     const origin=request.headers.get('Origin');
     if(origin&&!trustedAuthOrigin(origin))return reply(403,{error:'Forbidden'});
     const session=await resolveSession(request,env);
     if(!authorize(session,'admin:read'))return reply(403,{error:'Forbidden'});
-    return new Response(JSON.stringify(buildMarketingDashboard(marketingMarkets,marketingCampaigns,marketingCopy)),{headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+    const dashboard=buildMarketingDashboard(marketingMarkets,marketingCampaigns,marketingCopy);
+    if(path==='/administracao/marketing/'){
+      const escape=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const rows=dashboard.countries.map(c=>'<tr><td>'+escape(c.country)+'</td><td>'+escape(c.plannedDrafts)+'</td><td>Por validar</td></tr>').join('');
+      return new Response('<!doctype html><html lang="pt"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Marketing | STUDIOSB6L</title><style>body{background:#101827;color:#eee;font:16px system-ui;margin:24px}main{max-width:900px;margin:auto}h1,a{color:#e1bf78}table{width:100%;border-collapse:collapse}td,th{padding:12px;border-bottom:1px solid #75623b;text-align:left}</style><main><a href="/administracao/">Administração</a><h1>Marketing internacional</h1><p>Modo planeamento · Publicação e despesas desativadas</p><h2>'+escape(dashboard.plannedDrafts)+' propostas de campanhas</h2><table><thead><tr><th>País</th><th>Propostas</th><th>Estado</th></tr></thead><tbody>'+rows+'</tbody></table><p>Visitas, registos, subscrições e receitas: dados ainda indisponíveis.</p></main></html>',{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"}});
+    }
+    return new Response(JSON.stringify(dashboard),{headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
   }
   if(path.startsWith('/api/admin/'))return ownerAuth(request,env,ctx);
   if(['/ajuda','/ajuda/'].includes(path)&&request.method==='GET')return supportPortal();
