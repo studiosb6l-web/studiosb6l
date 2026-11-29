@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-29T16:58:52.582769+00:00",
+  "updated": "2026-11-29T17:45:21.910595+00:00",
   "channels": {
     "disney": [
       {
@@ -101,6 +101,14 @@
     ],
     "warner": [
       {
+        "youtubeId": "g-lVAmxWEv0",
+        "title": "The final chapter arrives December 18.",
+        "source": "Warner Bros.",
+        "published": "2026-11-29T17:00:02Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=g-lVAmxWEv0"
+      },
+      {
         "youtubeId": "XMBvFWv6tEY",
         "title": "Face to face. Get tickets now for Dune: Part Three only in theaters and IMAX December 18. #DuneMovie",
         "source": "Warner Bros.",
@@ -187,14 +195,6 @@
         "published": "2026-11-20T18:00:21Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=fLrQ63zPKdE"
-      },
-      {
-        "youtubeId": "wz1mkkDn95U",
-        "title": "Let the energy in. Have you seen the trailer for #RemainMovie yet? Only in theaters February 5.",
-        "source": "Warner Bros.",
-        "published": "2026-11-19T17:30:22Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=wz1mkkDn95U"
       }
     ]
   }
