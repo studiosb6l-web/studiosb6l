@@ -37,3 +37,13 @@ export async function readOutcomes(env,permit,now){
   const permit=await reserveMemory(env,now);
   return permit?readOutcomes(env,permit,now):null;
  }
+
+ // Advisory snapshot backed by reserved persistent memory; never trust supplied outcomes.
+ export async function reviewReservedIntelligence(env,input,now=Date.now()){
+  const {intelligenceCore}=await import('./b6l-intelligence-core.mjs');
+  const preliminary=intelligenceCore({...input,now,outcomes:[]});
+  if(preliminary.status!=='advisory')return preliminary;
+  const outcomes=await readReservedOutcomes(env,now);
+  if(outcomes===null)return {status:'review_required',agents:[],executionAuthorized:false};
+  return intelligenceCore({...input,now,outcomes});
+ }
