@@ -56,6 +56,14 @@ export function validateProfile(input){
   const value=clean(input[key],max);if(value===null)return null;data[key]=value;
  }
  if(input.travelAvailable!==undefined){if(typeof input.travelAvailable!=='boolean')return null;data.travelAvailable=input.travelAvailable;}
+ // Optional public professional credentials; never collect private membership numbers here.
+ for(const [key,limit,max] of [['professionalAssociations',15,120],['certifications',15,150],['professionalCredits',20,150]]){
+  if(input[key]===undefined)continue;
+  if(!Array.isArray(input[key])||input[key].length>limit)return null;
+  const values=input[key].map(v=>clean(v,max));
+  if(values.some(v=>v===null))return null;
+  data[key]=[...new Set(values.filter(Boolean))];
+ }
  data.details={};
  for(const field of sector.fields){
   let value=input.details?.[field.id]??(field.type==='list'?[]:'');
