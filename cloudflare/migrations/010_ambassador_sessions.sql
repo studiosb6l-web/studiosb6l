@@ -9,7 +9,8 @@ CREATE TABLE IF NOT EXISTS ambassador_invites (
 CREATE TABLE IF NOT EXISTS ambassador_grants (
  account_id TEXT PRIMARY KEY REFERENCES accounts(id),
  invite_id TEXT NOT NULL UNIQUE REFERENCES ambassador_invites(id),
- granted_at INTEGER NOT NULL, revoked_at INTEGER
+ granted_at INTEGER NOT NULL, revoked_at INTEGER,
+ activated_by_invite INTEGER NOT NULL DEFAULT 0 CHECK(activated_by_invite IN (0,1))
 );
 CREATE TABLE IF NOT EXISTS ambassador_referrals (
  code TEXT PRIMARY KEY, ambassador_id TEXT NOT NULL REFERENCES accounts(id),

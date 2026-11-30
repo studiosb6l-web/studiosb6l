@@ -18,7 +18,9 @@ export async function revokeAmbassador(env,session,accountId){
  const result=await env.DB.batch([
  env.DB.prepare(`INSERT INTO ambassador_audit(id,actor_id,event_type,target_id,created_at)
  SELECT ?,?,'grant_revoked',account_id,? FROM ambassador_grants WHERE account_id=? AND revoked_at IS NULL`).bind(audit,session.accountId,now,accountId),
- env.DB.prepare(`UPDATE ambassador_grants SET revoked_at=? WHERE account_id=? AND EXISTS(SELECT 1 FROM ambassador_audit WHERE id=?)`).bind(now,accountId,audit)
+ env.DB.prepare(`UPDATE ambassador_grants SET revoked_at=? WHERE account_id=? AND EXISTS(SELECT 1 FROM ambassador_audit WHERE id=?)`).bind(now,accountId,audit),
+ env.DB.prepare(`UPDATE accounts SET verified=0 WHERE id=? AND EXISTS(SELECT 1 FROM ambassador_grants g JOIN account_onboarding o ON o.account_id=g.account_id WHERE g.account_id=accounts.id AND g.revoked_at IS NOT NULL AND g.activated_by_invite=1 AND o.paid_at IS NULL) AND EXISTS(SELECT 1 FROM ambassador_audit WHERE id=?)`).bind(accountId,audit),
+ env.DB.prepare(`UPDATE sessions SET disabled=1 WHERE user_id=? AND EXISTS(SELECT 1 FROM accounts a WHERE a.id=sessions.user_id AND a.verified=0) AND EXISTS(SELECT 1 FROM ambassador_audit WHERE id=?)`).bind(accountId,audit)
  ]);
  return result[0]?.meta?.changes===1;
 }

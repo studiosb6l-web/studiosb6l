@@ -116,3 +116,18 @@ test('admin entry, private generator page, scripts and invitation fragment handl
   if(!admin)assert.ok(script.includes('history.replaceState'));
  }
 });
+
+import {redeemAmbassadorInvite} from '../cloudflare/ambassador-redemption.mjs';
+test('revocation preserves pre-existing accounts and closes only unpaid invitation-created access',async()=>{
+ for(const mode of ['existing','invited','paid-after-invite']){
+  const {env,sql}=setup(),invite=await issue(env),token=tokenOf(invite);
+  if(mode!=='existing')sql.prepare("UPDATE accounts SET verified=0 WHERE id='user'").run();
+  assert.equal(await redeemAmbassadorInvite(env,'user',token),true);
+  assert.equal(sql.prepare("SELECT activated_by_invite FROM ambassador_grants WHERE account_id='user'").get().activated_by_invite,mode==='existing'?0:1);
+  if(mode==='paid-after-invite')sql.prepare("UPDATE account_onboarding SET paid_at=? WHERE account_id='user'").run(Date.now());
+  const r=await worker.fetch(req('/api/ambassador/admin/revoke',{id:invite.id}),env);assert.equal(r.status,200);
+  assert.equal(sql.prepare("SELECT verified FROM accounts WHERE id='user'").get().verified,mode==='invited'?0:1);
+  assert.equal(sql.prepare("SELECT disabled FROM sessions WHERE user_id='user'").get().disabled,mode==='invited'?1:0);
+  assert.equal(await activeAmbassador(env,'user'),null);
+ }
+});
