@@ -71,3 +71,20 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 
 (function(){if(document.querySelector('script[src="/assets/music-news-widget.js"]'))return;const t=document.createElement('script');t.src='/assets/music-news-widget.js';t.defer=true;document.head.append(t);})();
+
+/* Internal account discovery on editorial artist and band profiles. */
+(function(){
+ function init(){
+  if(!/^\/concertos\/artistas\/[^/]+\/(?:index\.html)?$/.test(location.pathname))return;
+  const main=document.querySelector('main');
+  if(!main||document.getElementById('b6l-profile-account'))return;
+  const section=document.createElement('section');section.id='b6l-profile-account';
+  const heading=document.createElement('h2'),copy=document.createElement('p'),link=document.createElement('a');
+  link.href='/conta/';link.style.cssText='display:inline-block;padding:12px 18px;border:1px solid #ad925e;border-radius:8px;color:#e8c98b;text-decoration:none';
+  const labels={en:['Join the music community','Explore account options for your own professional profile.','Explore account options'],pt:['Junta-te à comunidade musical','Descobre as opções de conta para o teu próprio perfil profissional.','Explorar opções de conta'],es:['Únete a la comunidad musical','Descubre las opciones de cuenta para tu propio perfil profesional.','Explorar opciones de cuenta'],fr:['Rejoignez la communauté musicale','Découvrez les options de compte pour votre propre profil professionnel.','Découvrir les options de compte'],de:['Werde Teil der Musikgemeinschaft','Entdecke Kontooptionen für dein eigenes berufliches Profil.','Kontooptionen entdecken']};
+  function render(){const t=labels[document.documentElement.lang]||labels.en;heading.textContent=t[0];copy.textContent=t[1];link.textContent=t[2];}
+  section.append(heading,copy,link);main.append(section);render();
+  new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
