@@ -39,3 +39,13 @@ test('registration preserves invitation during same-tab verification and clears 
  assert.ok(html.includes("sessionStorage.removeItem('b6lInvite')"));
  assert.ok(html.includes("history.replaceState(null,'',location.pathname+location.search)"));
 });
+
+test('ambassador invitation form never offers paid checkout',async()=>{
+ const html=await accountPortal(ready).text();
+ assert.match(html,/inscrição e a subscrição AMBASSADOR são gratuitas/);
+ assert.match(html,/sem cartão bancário/);
+ assert.match(html,/Conta ativada gratuitamente/);
+ assert.match(html,/Não efetues qualquer pagamento/);
+ const script=html.match(/<script nonce="[a-f0-9]+">([\s\S]*?)<\/script>/)[1];
+ assert.doesNotMatch(script,/checkoutUrl|payhip\.com|Continuar para pagamento/);
+});
