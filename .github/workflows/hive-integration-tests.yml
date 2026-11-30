@@ -14,5 +14,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - name: Run hive and finance unit and integration tests
         run: node --test tests/hive-*.test.mjs tests/finance-policy.test.mjs
