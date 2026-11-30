@@ -48,3 +48,20 @@ test('gateway reserves fresh quota for every operation and fails closed',async()
  assert.equal(await readReservedOutcomes({...env,STOP_SERVICE:'true'},now),null);
  assert.equal(reservations,4);
 });
+
+test('reserved intelligence uses database evidence rather than caller outcomes',async()=>{
+ const {reviewReservedIntelligence}=await import('../cloudflare/hive-intelligence-memory.mjs');
+ let allowed=true,calls=0;
+ const env={STOP_SERVICE:'false',INTELLIGENCE_MEMORY_ENABLED:'true',INTELLIGENCE_QUOTA_WINDOW:'test',DB:{prepare(sql){calls++;return {bind(){return {async run(){return {meta:{changes:allowed?1:0}}},async all(){return {success:true,results:[{id:e.id,agent:e.agent,observed_at:now,success:1}]}}}}}}}};
+ const input={verified:true,stopped:false,health:{verified:true,checks:[{id:'api',kind:'security',status:'healthy'}]},assessment:{ledger:{verified:true,stopped:false,netRevenueCents:0,freeCashCents:0,committedCents:0,spentCents:0},quota:{verified:true,stopped:false,used:0,limit:100}},outcomes:[{...e,agent:'finance'}]};
+ const result=await reviewReservedIntelligence(env,input,now);
+ assert.equal(result.status,'advisory');
+ assert.equal(result.executionAuthorized,false);
+ assert.equal(result.agents.find(a=>a.agent==='artists').samples,1);
+ assert.equal(result.agents.find(a=>a.agent==='finance').samples,0);
+ allowed=false;
+ assert.equal((await reviewReservedIntelligence(env,input,now)).status,'review_required');
+ const before=calls;
+ assert.equal((await reviewReservedIntelligence(env,{...input,verified:false},now)).status,'blocked');
+ assert.equal(calls,before);
+});
