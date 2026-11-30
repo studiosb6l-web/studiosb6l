@@ -6,3 +6,6 @@ CREATE TABLE IF NOT EXISTS hive_intelligence_outcomes (
  success INTEGER NOT NULL CHECK(success IN (0,1))
 );
 CREATE INDEX IF NOT EXISTS hive_intelligence_outcomes_time ON hive_intelligence_outcomes(observed_at);
+
+-- Match range and ordering so LIMIT also bounds scanning for equal timestamps.
+CREATE INDEX IF NOT EXISTS hive_intelligence_outcomes_recent ON hive_intelligence_outcomes(observed_at DESC,id);

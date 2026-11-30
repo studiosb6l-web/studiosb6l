@@ -15,26 +15,29 @@ export async function recordOutcome(env,permit,e,now){
 export async function readOutcomes(env,permit,now){
  if(!ready(env,permit,now))return null;
  try{
- const r=await env.DB.prepare('SELECT id,agent,observed_at,success FROM hive_intelligence_outcomes WHERE observed_at BETWEEN ? AND ? ORDER BY observed_at DESC,id LIMIT 1000').bind(Math.max(0,now-30*DAY),now).all();
+ const r=await env.DB.prepare('SELECT id,agent,observed_at,success FROM hive_intelligence_outcomes INDEXED BY hive_intelligence_outcomes_recent WHERE observed_at BETWEEN ? AND ? ORDER BY observed_at DESC,id LIMIT 1000').bind(Math.max(0,now-30*DAY),now).all();
  if(r?.success!==true||!Array.isArray(r.results))return null;
  return r.results.map(e=>({id:e.id,agent:e.agent,observedAt:e.observed_at,success:e.success===1,verified:true,aggregateUseAllowed:true}));
  }catch{return null;}
 }
 
- // Server-side gateway: reserve a fresh quota unit for each memory operation.
+ // Conservative work units cover index/table reads and writes, not merely requests.
+ // Provision each unit against remaining headroom in BOTH D1 quota dimensions.
+ // The local window never replaces fresh account-wide provider measurements.
+ const MEMORY_WRITE_UNITS=16, MEMORY_READ_UNITS=2048;
  // Window identifier comes only from deployment configuration.
- async function reserveMemory(env,now){
+ async function reserveMemory(env,now,units){
   if(!env?.DB||env.STOP_SERVICE!=='false'||env.PREVIEW_ISOLATED==='true'||env.INTELLIGENCE_MEMORY_ENABLED!=='true'||!Number.isSafeInteger(now)||now<0||now>=Number.MAX_SAFE_INTEGER)return null;
   const {reserveHiveQuota}=await import('./hive-quota-reservation.mjs');
-  if(!await reserveHiveQuota(env.DB,{service:'intelligence-d1',windowId:env.INTELLIGENCE_QUOTA_WINDOW,units:1,now}))return null;
+  if(!await reserveHiveQuota(env.DB,{service:'intelligence-d1',windowId:env.INTELLIGENCE_QUOTA_WINDOW,units,now}))return null;
   return {verified:true,reserved:true,service:'intelligence-d1',expiresAt:now+1};
  }
  export async function recordReservedOutcome(env,e,now=Date.now()){
-  const permit=await reserveMemory(env,now);
+  const permit=await reserveMemory(env,now,MEMORY_WRITE_UNITS);
   return permit?recordOutcome(env,permit,e,now):false;
  }
  export async function readReservedOutcomes(env,now=Date.now()){
-  const permit=await reserveMemory(env,now);
+  const permit=await reserveMemory(env,now,MEMORY_READ_UNITS);
   return permit?readOutcomes(env,permit,now):null;
  }
 
