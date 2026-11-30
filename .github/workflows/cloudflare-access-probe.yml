@@ -39,7 +39,7 @@ jobs:
           const settings=await api('/accounts/'+account+'/workers/scripts/studiosb6l-artists-api/settings');
           const bindings=settings.result?.bindings||[];
           report.present=Object.fromEntries(['DB','AUTH_RATE_LIMIT','BREVO_API_KEY','REGISTRATION_FROM_EMAIL','EMAIL_SERVICE','PAYHIP_WEBHOOK_API_KEY','ADMISSION_REFERENCE_SECRET','PAYHIP_ADMISSION_PRODUCT_KEY','PAYHIP_ADMISSION_CHECKOUT_URL'].map(n=>[n,bindings.some(b=>b.name===n)]));
-          report.enabled=Object.fromEntries(['LOGIN_ENABLED','REGISTRATION_ENABLED','PAYHIP_ACTIVATION_VERIFIED','BREVO_SENDER_VERIFIED','EMAIL_BUDGET_VERIFIED','STOP_SERVICE'].map(n=>[n,bindings.some(b=>b.name===n&&b.type==='plain_text'&&b.text==='true')]));
+          report.enabled=Object.fromEntries(['LOGIN_ENABLED','REGISTRATION_ENABLED','PAYHIP_ACTIVATION_VERIFIED','BREVO_SENDER_VERIFIED','EMAIL_BUDGET_VERIFIED','STOP_SERVICE','AMBASSADOR_ENABLED','INTELLIGENCE_MEMORY_ENABLED','HIVE_PRIVATE_OPPORTUNITIES','PROFESSIONAL_PROFILES_ENABLED','TRANSMISSIONS_ENABLED'].map(n=>[n,bindings.some(b=>b.name===n&&b.type==='plain_text'&&b.text==='true')]));
           report.quotas={};
           for(const [name,query,variables] of [
            ['workers','query Usage($accountTag: string, $start: string, $end: string) { viewer { accounts(filter: {accountTag: $accountTag}) { workersInvocationsAdaptive(limit: 1, filter: {datetime_geq: $start, datetime_leq: $end}) { sum { requests } } } } }',{accountTag:account,start,end:now.toISOString()}],
@@ -61,16 +61,26 @@ jobs:
           fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,'## Current API publication readiness\n\n'+JSON.stringify(report,null,2)+'\n\nNo migrations, credential changes, emails, payments or deployments executed.\n');
           console.log(JSON.stringify(report));
           JS
-      - name: Inspect anonymous registration state metadata for affected provider
+      - name: Inspect only schema prerequisites within verified free quota headroom
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           node --input-type=module - <<'JS'
-          const sql="SELECT a.verified,a.disabled,a.role,CASE WHEN o.account_id IS NULL THEN 0 ELSE 1 END AS onboarding_present,CASE WHEN o.email_verified_at IS NULL THEN 0 ELSE 1 END AS email_confirmed,CASE WHEN o.paid_at IS NULL THEN 0 ELSE 1 END AS paid,CASE WHEN o.revoked_at IS NULL THEN 0 ELSE 1 END AS revoked,(SELECT COUNT(*) FROM account_email_verifications v WHERE v.account_id=a.id) AS verification_tokens,(SELECT COUNT(*) FROM account_email_verifications v WHERE v.account_id=a.id AND v.consumed_at IS NULL AND v.expires_at>?) AS valid_tokens,COALESCE((SELECT available_after FROM account_email_send_locks l WHERE l.account_id=a.id),0)>? AS resend_throttled FROM accounts a LEFT JOIN account_onboarding o ON o.account_id=a.id WHERE a.email LIKE '%@yahoo.com' LIMIT 2";
-          const r=await fetch('https://api.cloudflare.com/client/v4/accounts/8ada1c4a636906c35b369d4d682f6d4e/d1/database/f53175d9-50a7-4b6a-a868-1b10c997efc8/query',{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN,'Content-Type':'application/json'},body:JSON.stringify({sql,params:[Date.now(),Date.now()]}),signal:AbortSignal.timeout(15000)});
-          const d=await r.json();if(!r.ok||d.success!==true)throw Error('Read-only registration state audit unavailable');
-          const rows=d.result[0].results;
-          console.log(JSON.stringify({matchingDomainRows:rows.length,unambiguous:rows.length===1,registrationState:rows.length===1?rows[0]:null,personalAddressesRead:false,passwordsRead:false,changesExecuted:false}));
+          import fs from 'node:fs';
+          const file='.wrangler/access-check/publication-readiness.json';
+          const report=JSON.parse(fs.readFileSync(file,'utf8'));
+          const w=report.quotas.workers,d=report.quotas.d1;
+          const headroom=w.available===true&&d.available===true&&w.requests+1000<=70000&&d.rowsRead+1000<=3500000&&d.rowsWritten+1000<=70000;
+          report.freeQuotaHeadroomVerified=headroom;
+          if(headroom){
+           const sql="SELECT name FROM sqlite_master WHERE type='table' AND name IN ('ambassador_invites','ambassador_grants','ambassador_audit','ambassador_write_budget','hive_intelligence_outcomes','hive_quota_windows','hive_operational_control','hive_notification_preferences','hive_verified_opportunities') ORDER BY name";
+           const r=await fetch('https://api.cloudflare.com/client/v4/accounts/8ada1c4a636906c35b369d4d682f6d4e/d1/database/f53175d9-50a7-4b6a-a868-1b10c997efc8/query',{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN,'Content-Type':'application/json'},body:JSON.stringify({sql,params:[]}),signal:AbortSignal.timeout(15000)});
+           const data=await r.json();if(!r.ok||data.success!==true)throw Error('Read-only schema prerequisites unavailable');
+           report.presentTables=data.result[0].results.map(row=>row.name);
+          }else report.schemaInspection='skipped: verified free-quota headroom unavailable';
+          fs.writeFileSync(file,JSON.stringify(report,null,2));
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,'\n## Ambassador and HIVE readiness\n\n'+JSON.stringify(report,null,2)+'\n\nSchema names only. No accounts, emails, tokens, passwords or personal records read. No migrations, configuration changes or deployments executed.\n');
+          console.log(JSON.stringify(report));
           JS
       - name: Preserve non-secret publication prerequisites
         uses: actions/upload-artifact@v4
