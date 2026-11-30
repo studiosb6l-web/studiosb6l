@@ -18,16 +18,19 @@ export async function reserveEmail(env,id,now){
  // after an uncertain network response, which could otherwise allow overspend.
  return {allowed:results.every(r=>Number(r?.meta?.changes)===1),until};
 }
-export async function sendVerificationEmail(env,{to,verificationUrl},transport=fetch){
+export async function sendVerificationEmail(env,{to,verificationUrl},transport=(...args)=>globalThis.fetch(...args)){
  if(!emailConfigured(env))return false;
  const url=new URL(verificationUrl);
- if(url.origin!=='https://www.studiosb6l.com'||url.pathname!=='/conta/'||!/^#verify=[A-Za-z0-9_-]{43}$/.test(url.hash))return false;
+ const ordinary=url.origin==='https://www.studiosb6l.com'&&/^#verify=[A-Za-z0-9_-]{43}$/.test(url.hash);
+ const invited=env.AMBASSADOR_ENABLED==='true'&&url.origin==='https://studiosb6l-artists-api.studiosb6l.workers.dev'&&/^#verify=[A-Za-z0-9_-]{43}&invite=[a-f0-9]{64}$/.test(url.hash);
+ if(url.pathname!=='/conta/'||url.username||url.password||(!ordinary&&!invited))return false;
  if(typeof env.EMAIL_SERVICE?.fetch==='function'){
   const r=await env.EMAIL_SERVICE.fetch(new Request('https://email.internal/verification',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to,verificationUrl:url.href,expiresInMinutes:30})}));return r.ok;
  }
  const text='Confirma o teu email STUDIOSB6L:\n'+url.href+'\n\nEsta ligação expira em 30 minutos. A confirmação não efetua pagamentos nem inicia subscrições. Se não pediste esta conta, ignora esta mensagem.';
  // The URL and text contain only fixed content and a validated URL-safe token.
- const r=await transport('https://api.brevo.com/v3/smtp/email',{method:'POST',redirect:'error',signal:AbortSignal.timeout(10000),headers:{'api-key':env.BREVO_API_KEY,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({sender:{email:env.REGISTRATION_FROM_EMAIL,name:'STUDIOSB6L'},to:[{email:to}],subject:'Confirma o teu email · STUDIOSB6L',textContent:text,htmlContent:'<p>Confirma o teu email STUDIOSB6L.</p><p><a href="'+url.href+'">Confirmar email</a></p><p>Ligação válida durante 30 minutos. Não efetua pagamentos nem inicia subscrições.</p>'})});
+ let r;
+ try{r=await transport('https://api.brevo.com/v3/smtp/email',{method:'POST',redirect:'manual',signal:AbortSignal.timeout(10000),headers:{'api-key':env.BREVO_API_KEY.trim(),'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({sender:{email:env.REGISTRATION_FROM_EMAIL,name:'STUDIOSB6L'},to:[{email:to}],subject:'Confirma o teu email · STUDIOSB6L',textContent:text,htmlContent:'<p>Confirma o teu email STUDIOSB6L.</p><p><a href="'+url.href+'">Confirmar email</a></p><p>Ligação válida durante 30 minutos. Não efetua pagamentos nem inicia subscrições.</p>'})});}catch(error){const message=String(error?.message||'');const reason=/header/i.test(message)?'invalid-header':/timeout|abort/i.test(message)?'timeout':'transport';throw new Error('Email provider '+reason);}
  if(r.status!==201)return false;
  const data=await r.json().catch(()=>null);return typeof data?.messageId==='string'&&!!data.messageId;
 }

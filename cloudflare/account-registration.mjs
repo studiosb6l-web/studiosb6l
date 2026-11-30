@@ -1,3 +1,6 @@
+import {digestInvite} from './ambassador-invite-crypto.mjs';
+import {redeemAmbassadorInvite} from './ambassador-redemption.mjs';
+import {SECTORS} from './professional-profile-schema.mjs';
 import {payhipConfigured,payhipCheckout} from './payhip-admission.mjs';
 import {emailConfigured,reserveEmail,sendVerificationEmail} from './registration-email.mjs';
 import {trustedAuthOrigin,authResponseOrigin} from './auth-origins.mjs';
@@ -42,6 +45,12 @@ export async function accountRegistration(request,env={}){
     env.DB.prepare('UPDATE account_onboarding SET email_verified_at=COALESCE(email_verified_at,?) WHERE account_id=? AND EXISTS(SELECT 1 FROM account_email_verifications WHERE token_hash=? AND consumed_at=?)').bind(now,token.account_id,hash,now)
    ]);
    if(Number(results[0]?.meta?.changes)!==1)return reply(400,{success:false,error:'Invalid or expired verification'});
+   if(env.AMBASSADOR_ENABLED==='true'&&typeof data.inviteToken==='string'&&/^[a-f0-9]{64}$/.test(data.inviteToken)){
+    const redeemed=await redeemAmbassadorInvite(env,token.account_id,data.inviteToken);
+    if(redeemed)return reply(200,{success:true,emailVerified:true,ambassadorActive:true,amount:0});
+   }
+   // Invitation onboarding must never fall through to paid admission.
+   if(data.inviteToken!==undefined)return reply(200,{success:true,emailVerified:true,ambassadorActive:false,invitationAccepted:false,message:'Invitation could not be accepted. Contact STUDIOSB6L support; do not pay to accept an invitation.'});
    const url=payhipCheckout(env);
    return reply(200,{success:true,emailVerified:true,checkoutUrl:url.href,amount:299,currency:'eur',paymentProvider:'payhip',sameEmailRequired:true});
   }catch{return reply(503,{success:false,error:'Verification unavailable'});}
@@ -50,6 +59,16 @@ export async function accountRegistration(request,env={}){
  const email=typeof data.email==='string'?data.email.trim().toLowerCase():'';
  if(!/^[^\s@]{1,100}@[^\s@]{1,100}\.[^\s@]{2,50}$/.test(email)||email.length>254||!roles.has(data.role)||typeof data.password!=='string'||data.password.length<12||data.password.length>128||new TextEncoder().encode(data.password).length>512||data.acceptTerms!==true)return reply(400,{success:false,error:'Invalid registration'});
  try{
+  // Carry invitation intent across devices only after checking its email binding.
+  // Invalid or revoked invites must never produce a paid-admission email.
+  let invitation=false;
+  if(data.inviteToken!==undefined){
+   if(env.AMBASSADOR_ENABLED!=='true'||typeof data.inviteToken!=='string'||!/^[a-f0-9]{64}$/.test(data.inviteToken))return reply(202,accepted);
+   const inviteHash=await digestInvite(data.inviteToken);
+   const invite=await env.DB.prepare('SELECT id FROM ambassador_invites WHERE token_hash=? AND email=? AND redeemed_at IS NULL AND revoked_at IS NULL AND expires_at>?').bind(inviteHash,email,Date.now()).first();
+   if(!invite)return reply(202,accepted);
+   invitation=true;
+  }
   // Generic responses prevent disclosing which email addresses have accounts.
   const existing=await env.DB.prepare('SELECT a.id,a.password_hash,a.verified,a.disabled,o.email_verified_at,o.paid_at FROM accounts a LEFT JOIN account_onboarding o ON o.account_id=a.id WHERE a.email=? LIMIT 1').bind(email).first();
   if(existing&&(existing.verified!==0||existing.disabled!==0||existing.paid_at!==null||!await verifyPassword(data.password,existing.password_hash)))return reply(202,accepted);
@@ -76,11 +95,11 @@ export async function accountRegistration(request,env={}){
   }
   reservation=reservation||await reserveEmail(env,id,now);
   if(!reservation.allowed)return reply(503,{success:false,error:'Email temporarily unavailable'});
-  const delivered=await sendVerificationEmail(env,{to:email,verificationUrl:'https://www.studiosb6l.com/conta/#verify='+token});
+  const delivered=await sendVerificationEmail(env,{to:email,verificationUrl:(invitation?'https://studiosb6l-artists-api.studiosb6l.workers.dev/conta/':'https://www.studiosb6l.com/conta/')+(Object.hasOwn(SECTORS,data.area)?'?area='+encodeURIComponent(data.area):'')+'#verify='+token+(invitation?'&invite='+data.inviteToken:'')});
   if(!delivered){
    await env.DB.prepare('DELETE FROM account_email_send_locks WHERE account_id=? AND available_after=?').bind(id,reservation.until).run();
    return reply(503,{success:false,error:'Email delivery unavailable'});
   }
   return reply(202,accepted);
- }catch(error){if(/UNIQUE constraint failed/i.test(String(error)))return reply(202,accepted);return reply(503,{success:false,error:'Registration unavailable'});}
+ }catch(error){const emailFailure=/^Email provider (invalid-header|timeout|transport)$/.exec(error?.message||'');if(emailFailure)return reply(503,{success:false,error:'Email delivery unavailable',code:emailFailure[1]});if(/UNIQUE constraint failed/i.test(String(error)))return reply(202,accepted);return reply(503,{success:false,error:'Registration unavailable'});}
 }
