@@ -18,3 +18,18 @@ test('verified outcome is stored once and read as aggregate evidence',async()=>{
  assert.equal(await recordOutcome(env,{...permit,expiresAt:now},e,now),false);
  assert.equal(await recordOutcome(env,permit,{...e,verified:false},now),false);
 });
+
+
+test('memory refuses preview, unreserved quota, invalid IDs and stale evidence',async()=>{
+ let calls=0;
+ const env={STOP_SERVICE:'false',INTELLIGENCE_MEMORY_ENABLED:'true',DB:{prepare(){calls++;throw Error('unexpected database access')}}};
+ for(const [settings,permission,evidence] of [
+  [{PREVIEW_ISOLATED:'true'},permit,e],
+  [{},{...permit,reserved:false},e],
+  [{},{...permit,service:'other'},e],
+  [{},permit,{...e,id:'invalid'}],
+  [{},permit,{...e,observedAt:now+1}],
+  [{},permit,{...e,aggregateUseAllowed:false}]
+ ]) assert.equal(await recordOutcome({...env,...settings},permission,evidence,now),false);
+ assert.equal(calls,0);
+});
