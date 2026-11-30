@@ -20,3 +20,20 @@ export async function readOutcomes(env,permit,now){
  return r.results.map(e=>({id:e.id,agent:e.agent,observedAt:e.observed_at,success:e.success===1,verified:true,aggregateUseAllowed:true}));
  }catch{return null;}
 }
+
+ // Server-side gateway: reserve a fresh quota unit for each memory operation.
+ // Window identifier comes only from deployment configuration.
+ async function reserveMemory(env,now){
+  if(!env?.DB||env.STOP_SERVICE!=='false'||env.PREVIEW_ISOLATED==='true'||env.INTELLIGENCE_MEMORY_ENABLED!=='true'||!Number.isSafeInteger(now)||now<0||now>=Number.MAX_SAFE_INTEGER)return null;
+  const {reserveHiveQuota}=await import('./hive-quota-reservation.mjs');
+  if(!await reserveHiveQuota(env.DB,{service:'intelligence-d1',windowId:env.INTELLIGENCE_QUOTA_WINDOW,units:1,now}))return null;
+  return {verified:true,reserved:true,service:'intelligence-d1',expiresAt:now+1};
+ }
+ export async function recordReservedOutcome(env,e,now=Date.now()){
+  const permit=await reserveMemory(env,now);
+  return permit?recordOutcome(env,permit,e,now):false;
+ }
+ export async function readReservedOutcomes(env,now=Date.now()){
+  const permit=await reserveMemory(env,now);
+  return permit?readOutcomes(env,permit,now):null;
+ }
