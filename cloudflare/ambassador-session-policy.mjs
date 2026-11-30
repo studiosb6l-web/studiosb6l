@@ -1,6 +1,6 @@
 // Server-only policy foundation for issue #64. Not wired to production.
 import {authorize} from './authorization-policy.mjs';
-export const LIMITS=Object.freeze({participants:20,durationMs:45*60000,warningMs:35*60000,monthlyLessons:4,weeklyLessons:1,cooldownMs:20*3600000,videos:3,quotaFraction:0.7});
+export const LIMITS=Object.freeze({participants:20,durationMs:70*60000,warningMs:60*60000,monthlyLessons:4,weeklyLessons:1,cooldownMs:20*3600000,videos:3,quotaFraction:0.7});
 export function canIssueAmbassadorInvite(session){return session?.role==='owner'&&authorize(session,'admin:read');}
 // membership must be loaded from trusted persistence, never request JSON.
 export function effectivePlan(membership,now=Date.now()){

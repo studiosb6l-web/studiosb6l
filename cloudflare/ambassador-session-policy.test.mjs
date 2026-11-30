@@ -37,8 +37,8 @@ test('admission rejects unauthorized and over-capacity participants',()=>{
 });
 
 test('universal sector access and revised limits',()=>{
- assert.equal(LIMITS.durationMs,45*60000);
- assert.equal(LIMITS.warningMs,35*60000);
+ assert.equal(LIMITS.durationMs,70*60000);
+ assert.equal(LIMITS.warningMs,60*60000);
  assert.equal(LIMITS.monthlyLessons,4);
  assert.equal(LIMITS.weeklyLessons,1);
  for(const sector of ['teacher','musician','singer','composer','producer','audio_engineer','mastering','school','conservatory','promoter','venue','company','future_sector']){
