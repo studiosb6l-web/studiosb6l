@@ -33,3 +33,18 @@ test('memory refuses preview, unreserved quota, invalid IDs and stale evidence',
  ]) assert.equal(await recordOutcome({...env,...settings},permission,evidence,now),false);
  assert.equal(calls,0);
 });
+
+test('gateway reserves fresh quota for every operation and fails closed',async()=>{
+ const {recordReservedOutcome,readReservedOutcomes}=await import('../cloudflare/hive-intelligence-memory.mjs');
+ let reservations=0,accesses=0,allowed=true;
+ const env={STOP_SERVICE:'false',INTELLIGENCE_MEMORY_ENABLED:'true',INTELLIGENCE_QUOTA_WINDOW:'test',DB:{prepare(sql){return {bind(...args){return {async run(){if(sql.startsWith('UPDATE hive_quota_windows')){reservations++;assert.equal(args[1],'intelligence-d1');assert.equal(args[2],'test');return {meta:{changes:allowed?1:0}};} accesses++;return {success:true,meta:{changes:1}};},async all(){accesses++;return {success:true,results:[]};}};}};}}};
+ assert.equal(await recordReservedOutcome(env,e,now),true);
+ assert.deepEqual(await readReservedOutcomes(env,now),[]);
+ allowed=false;
+ assert.equal(await recordReservedOutcome(env,e,now),false);
+ assert.equal(await readReservedOutcomes(env,now),null);
+ assert.equal(reservations,4);
+ assert.equal(accesses,2);
+ assert.equal(await readReservedOutcomes({...env,STOP_SERVICE:'true'},now),null);
+ assert.equal(reservations,4);
+});
