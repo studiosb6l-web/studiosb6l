@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-29T20:27:26.678490+00:00",
+  "updated": "2026-11-30T17:29:54.031922+00:00",
   "channels": {
     "disney": [
       {
@@ -101,6 +101,14 @@
     ],
     "warner": [
       {
+        "youtubeId": "UDjbYHmHhvk",
+        "title": "Welcome to The Hunt - Sam!",
+        "source": "Warner Bros.",
+        "published": "2026-11-30T05:00:01Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=UDjbYHmHhvk"
+      },
+      {
         "youtubeId": "g-lVAmxWEv0",
         "title": "The final chapter arrives December 18.",
         "source": "Warner Bros.",
@@ -187,14 +195,6 @@
         "published": "2026-11-22T17:01:15Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=KFqe2evmkz8"
-      },
-      {
-        "youtubeId": "fLrQ63zPKdE",
-        "title": "Ninety seconds on the hourglass. #DuneMovie",
-        "source": "Warner Bros.",
-        "published": "2026-11-20T18:00:21Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=fLrQ63zPKdE"
       }
     ]
   }
