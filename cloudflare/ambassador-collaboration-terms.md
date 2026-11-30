@@ -14,3 +14,18 @@ Estas contribuições têm caráter voluntário e colaborativo, sem objetivos co
 
 ## Integration requirements
 Referral metrics are informational only. Never connect referral counts or promotional inactivity to entitlement revocation. Preserve general security and conduct rules. Present reviewed, versioned terms before acceptance and record consent server-side. Translate into supported locales. No payment or card required for invited ambassadors. Refs #64 and #65.
+
+## Español
+El programa AMBASSADOR STUDIOSB6L se basa en la confianza, la colaboración y el beneficio mutuo. A cambio de las ventajas gratuitas, invitamos a cada embajador a contribuir según sus posibilidades: difundir la plataforma en sus redes sociales y profesionales, recomendarla a nuevos usuarios, promover oportunidades e iniciativas culturales, conectar a artistas, profesionales, empresas e instituciones, compartir ideas y sugerencias y desarrollar una comunidad artística internacional.
+
+Estas contribuciones son voluntarias, sin objetivos comerciales obligatorios, cuotas mínimas ni penalizaciones por falta de resultados. La ausencia de recomendaciones o actividad promocional no constituye por sí sola motivo para perder la condición de embajador ni sus ventajas. Nuestro propósito es crecer juntos y crear oportunidades y valor para toda la comunidad STUDIOSB6L.
+
+## Français
+Le programme AMBASSADOR STUDIOSB6L repose sur la confiance, la collaboration et le bénéfice mutuel. En contrepartie des avantages gratuits, nous invitons chaque ambassadeur à contribuer selon ses possibilités : faire connaître la plateforme dans ses réseaux sociaux et professionnels, la recommander à de nouveaux utilisateurs, promouvoir les opportunités et initiatives culturelles, rapprocher artistes, professionnels, entreprises et institutions, partager des idées et suggestions et développer une communauté artistique internationale.
+
+Ces contributions sont volontaires, sans objectifs commerciaux obligatoires, quotas minimaux ni pénalités en cas d’absence de résultats. L’absence de recommandations ou d’activité promotionnelle ne constitue pas, à elle seule, un motif de perte du statut d’ambassadeur ou de ses avantages. Notre objectif est de grandir ensemble et de créer des opportunités et de la valeur pour toute la communauté STUDIOSB6L.
+
+## Deutsch
+Das AMBASSADOR-Programm von STUDIOSB6L beruht auf Vertrauen, Zusammenarbeit und gegenseitigem Nutzen. Als Gegenleistung für die kostenlosen Vorteile laden wir alle Botschafter ein, nach ihren Möglichkeiten beizutragen: die Plattform in sozialen und beruflichen Netzwerken bekannt zu machen, sie neuen Nutzern zu empfehlen, kulturelle Chancen und Initiativen zu fördern, Künstler, Fachleute, Unternehmen und Institutionen zu vernetzen, Ideen und Vorschläge zu teilen und eine internationale Künstlergemeinschaft aufzubauen.
+
+Diese Beiträge sind freiwillig, ohne verpflichtende Geschäftsziele, Mindestquoten oder Sanktionen bei ausbleibenden Ergebnissen. Fehlende Empfehlungen oder Werbeaktivitäten sind für sich genommen kein Grund für den Verlust des Botschafterstatus oder seiner Vorteile. Unser Ziel ist es, gemeinsam zu wachsen und Chancen sowie Mehrwert für die gesamte STUDIOSB6L-Gemeinschaft zu schaffen.
