@@ -21,7 +21,9 @@ export async function reserveEmail(env,id,now){
 export async function sendVerificationEmail(env,{to,verificationUrl},transport=(...args)=>globalThis.fetch(...args)){
  if(!emailConfigured(env))return false;
  const url=new URL(verificationUrl);
- if(url.origin!=='https://www.studiosb6l.com'||url.pathname!=='/conta/'||!/^#verify=[A-Za-z0-9_-]{43}$/.test(url.hash))return false;
+ const ordinary=url.origin==='https://www.studiosb6l.com'&&/^#verify=[A-Za-z0-9_-]{43}$/.test(url.hash);
+ const invited=env.AMBASSADOR_ENABLED==='true'&&url.origin==='https://studiosb6l-artists-api.studiosb6l.workers.dev'&&/^#verify=[A-Za-z0-9_-]{43}&invite=[a-f0-9]{64}$/.test(url.hash);
+ if(url.pathname!=='/conta/'||url.username||url.password||(!ordinary&&!invited))return false;
  if(typeof env.EMAIL_SERVICE?.fetch==='function'){
   const r=await env.EMAIL_SERVICE.fetch(new Request('https://email.internal/verification',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to,verificationUrl:url.href,expiresInMinutes:30})}));return r.ok;
  }
