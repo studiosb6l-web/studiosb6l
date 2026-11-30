@@ -36,6 +36,19 @@ export function validateProfile(input){
  for(const key of ['available','publishConsent','matchingConsent','showcaseConsent','photoRights']){if(typeof input[key]!=='boolean')return null;data[key]=input[key];}
  if(data.photoUrl&&!data.photoRights)return null;
  if(data.showcaseConsent&&(!sector.person||!data.photoUrl||!data.photoRights||!data.publishConsent))return null;
+ // Optional universal matching fields preserve compatibility with existing profiles.
+ for(const [key,limit,max] of [['keywords',30,80],['specialties',20,100],['languages',15,60],['preferredCountries',30,100],['opportunityTypes',20,100]]){
+  if(input[key]===undefined)continue;
+  if(!Array.isArray(input[key])||input[key].length>limit)return null;
+  const values=input[key].map(v=>clean(v,max));
+  if(values.some(v=>v===null))return null;
+  data[key]=[...new Set(values.filter(Boolean))];
+ }
+ for(const [key,max] of [['projects',1500],['nationality',100],['qualifications',500]]){
+  if(input[key]===undefined)continue;
+  const value=clean(input[key],max);if(value===null)return null;data[key]=value;
+ }
+ if(input.travelAvailable!==undefined){if(typeof input.travelAvailable!=='boolean')return null;data.travelAvailable=input.travelAvailable;}
  data.details={};
  for(const field of sector.fields){
   let value=input.details?.[field.id]??(field.type==='list'?[]:'');
