@@ -23,10 +23,12 @@ Status: NOT READY for a new review. No Google approval or advertising revenue cl
 ## Outstanding acceptance and external dependencies
 
 1. Write and review substantive original material using verified sources and rights, across the requested disciplines. An automated rewrite or word-count target is not acceptance. Review public navigation and unfinished landing pages individually.
-2. Test VISITOR registration, email verification, login, reset and profile publishing end to end against the real service. Offline passing tests do not establish production readiness. Physical Android/iOS/PWA acceptance remains unperformed.
+2. VISITOR is an implementation gap: account and session migrations 001/002 and account-registration.mjs exclude the visitor role, and registration currently depends on paid admission. The homepage now discloses that VISITOR registration is in preparation and does not direct its free-registration call to paid onboarding. Implement and migrate the free journey before claiming it is operational. Test VISITOR registration, email verification, login, reset and profile publishing end to end against the real service. Offline passing tests do not establish production readiness. Physical Android/iOS/PWA acceptance remains unperformed.
 3. Inspect the authenticated AdSense and Search Console dashboards. Account rejection is supplied by the founder; current dashboard state has not been independently accessed here. Only Google can approve the site and confirm reporting/payment state.
 4. Configure and verify a Google-certified CMP for the applicable jurisdictions. A TCF listener alone is not a CMP, certification or a legal compliance assessment. Review privacy, cookies, terms, moderation and copyright handling against actual processing.
 5. Connect official AdSense reporting with authorized read-only OAuth access before adding real advertising metrics to the private founder panel. No credentials, account IDs for reporting, valid-click feed, payment data or revenue were fabricated. No advertising reporting integration is completed by this change.
 6. Validate performance, accessibility, canonical/hreflang and all public application workflows in production; assess remaining generic and incomplete pages beyond the template safeguard.
 
 Do not submit a new review or enable advertising based solely on these technical safeguards. Keep all advertising flags false until the independent requirements are verified. No paid services, extra spending, simulated revenues or artificial traffic have been enabled.
+
+Connected-source check: the available Windsor connection exposes Google Ads only; no Search Console property is connected through that integration. Google Ads account access is not AdSense reporting access.
