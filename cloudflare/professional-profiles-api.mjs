@@ -5,9 +5,11 @@ import {trustedAuthOrigin,authResponseOrigin} from './auth-origins.mjs';
 import {validateProfile,publicProfile,SECTORS} from './professional-profile-schema.mjs';
 import {loadProfessionalMembership} from './professional-membership.mjs';
 import {effectivePlan} from './ambassador-session-policy.mjs';
-import {rankProfessionalProfiles,countryKey} from './professional-profile-matching.mjs';
+import {effectiveProfilePlan,rankProfessionalProfiles,countryKey} from './professional-profile-matching.mjs';
 // Preserve the existing matching API's free/pro contract for every sector.
 async function matchingPlan(accountId,env){
+ const existing=await env.DB.prepare('SELECT plan,provider_reference,verified_at,expires_at,revoked_at FROM professional_entitlements WHERE account_id=?').bind(accountId).first();
+ if(effectiveProfilePlan(existing)==='pro')return 'pro';
  const plan=effectivePlan(await loadProfessionalMembership(accountId,env));
  return plan==='PRO'||plan==='PRO_BUSINESS'?'pro':'free';
 }
