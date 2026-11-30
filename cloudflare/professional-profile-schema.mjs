@@ -1,8 +1,15 @@
 // Public professional fields only. Account email, credentials and billing are never profile fields.
 const field=(id,label,type='text',required=false)=>({id,label,type,required});
 export const SECTORS=Object.freeze({
+ conductor:{label:'Maestro / Diretor musical',person:true,fields:[field('conducting','Direção coral, sinfónica e operática','list',true),field('repertoire','Repertório'),field('ensembles','Orquestras e coros','list')]},
+ dancer:{label:'Bailarino / Bailarina',person:true,fields:[field('styles','Ballet, dança contemporânea e outros estilos','list',true),field('training','Formação'),field('experience','Espetáculos e experiência')]},
+ choreographer:{label:'Coreógrafo',person:true,fields:[field('styles','Estilos de dança','list',true),field('productions','Produções e coreografias')]},
+ director:{label:'Realizador',person:true,fields:[field('formats','Cinema, televisão, documentário e publicidade','list',true),field('genres','Géneros cinematográficos','list'),field('credits','Filmografia e créditos')]},
+ actor:{label:'Ator / Atriz',person:true,fields:[field('mediums','Cinema, televisão e teatro','list',true),field('languages','Idiomas de interpretação','list'),field('experience','Experiência e créditos')]},
+ orchestra:{label:'Orquestra / Coro',person:false,fields:[field('formation','Formação e instrumentos','list',true),field('repertoire','Repertório'),field('vacancies','Vagas e audições')]},
+ dance_school:{label:'Escola / Conservatório de dança',person:false,fields:[field('styles','Estilos e disciplinas','list',true),field('courses','Cursos e níveis'),field('admissions','Admissões e audições')]},
  musician:{label:'Músico / Instrumentista',person:true,fields:[field('instruments','Instrumentos','list',true),field('genres','Géneros musicais','list'),field('experience','Experiência e atuações')]},
- singer:{label:'Cantor / Cantora',person:true,fields:[field('voice','Voz e repertório','text',true),field('genres','Estilos e géneros','list'),field('languages','Idiomas de interpretação','list')]},
+ singer:{label:'Cantor / Cantora',person:true,fields:[field('voice','Voz e repertório','text',true),field('voiceTypes','Soprano, mezzo-soprano, contralto, contratenor, tenor, barítono, baixo','list'),field('genres','Estilos e géneros','list'),field('languages','Idiomas de interpretação','list')]},
  band:{label:'Banda / Grupo musical',person:true,fields:[field('instruments','Formação e instrumentos','list',true),field('genres','Géneros musicais','list',true),field('repertoire','Repertório e espetáculos')]},
  composer:{label:'Compositor',person:true,fields:[field('specialties','Áreas de composição','list',true),field('genres','Géneros e repertório','list'),field('formats','Formatos de entrega','list')]},
  producer:{label:'Produtor musical',person:true,fields:[field('specialties','Especialidades de produção','list',true),field('genres','Géneros musicais','list'),field('daws','Sistemas de produção / DAW','list')]},
@@ -36,6 +43,27 @@ export function validateProfile(input){
  for(const key of ['available','publishConsent','matchingConsent','showcaseConsent','photoRights']){if(typeof input[key]!=='boolean')return null;data[key]=input[key];}
  if(data.photoUrl&&!data.photoRights)return null;
  if(data.showcaseConsent&&(!sector.person||!data.photoUrl||!data.photoRights||!data.publishConsent))return null;
+ // Optional universal matching fields preserve compatibility with existing profiles.
+ for(const [key,limit,max] of [['keywords',30,80],['specialties',20,100],['languages',15,60],['preferredCountries',30,100],['opportunityTypes',20,100]]){
+  if(input[key]===undefined)continue;
+  if(!Array.isArray(input[key])||input[key].length>limit)return null;
+  const values=input[key].map(v=>clean(v,max));
+  if(values.some(v=>v===null))return null;
+  data[key]=[...new Set(values.filter(Boolean))];
+ }
+ for(const [key,max] of [['projects',1500],['nationality',100],['qualifications',500]]){
+  if(input[key]===undefined)continue;
+  const value=clean(input[key],max);if(value===null)return null;data[key]=value;
+ }
+ if(input.travelAvailable!==undefined){if(typeof input.travelAvailable!=='boolean')return null;data.travelAvailable=input.travelAvailable;}
+ // Optional public professional credentials; never collect private membership numbers here.
+ for(const [key,limit,max] of [['professionalAssociations',15,120],['certifications',15,150],['professionalCredits',20,150]]){
+  if(input[key]===undefined)continue;
+  if(!Array.isArray(input[key])||input[key].length>limit)return null;
+  const values=input[key].map(v=>clean(v,max));
+  if(values.some(v=>v===null))return null;
+  data[key]=[...new Set(values.filter(Boolean))];
+ }
  data.details={};
  for(const field of sector.fields){
   let value=input.details?.[field.id]??(field.type==='list'?[]:'');

@@ -1,9 +1,16 @@
 import {readRecordedSettlements} from './finance-reconciliation.mjs';
+import {buildMarketingDashboard} from '../config/marketing-dashboard.mjs';
+import marketingMarkets from '../config/marketing-markets.json' with { type: 'json' };
+import marketingCampaigns from '../config/marketing-campaigns.json' with { type: 'json' };
+import marketingCopy from '../config/marketing-launch-copy.json' with { type: 'json' };
 import {readVerifiedFinanceLedger,readFinanceHistory} from './finance-ledger-read.mjs';
 import {financeOwnerPanel} from './finance-owner-panel.mjs';
 import {privateFinanceSnapshot} from './hive-finance-dashboard.mjs';
 import {privateOpportunityApi} from './hive-private-opportunities.mjs';
 import {professionalProfilesApi} from './professional-profiles-api.mjs';
+import {transmissionStatusApi} from './transmission-status-api.mjs';
+import {ambassadorApi} from './ambassador-api.mjs';
+import {ambassadorPortal} from './ambassador-portal.mjs';
 import {professionalProfilePortal} from './professional-profile-portal.mjs';
 import {SECTORS} from './professional-profile-schema.mjs';
 import {authorize} from './authorization-policy.mjs';
@@ -69,6 +76,20 @@ async function dispatch(request,env={},ctx){
     const snapshot={...privateFinanceSnapshot(session,{now,ledger}),admission,quotaWindows,history,settlements,stopService:env.STOP_SERVICE==='true'};
     return path==='/administracao/financas/'?financeOwnerPanel(snapshot):reply(200,snapshot);
   }
+  if(['/api/admin/marketing','/administracao/marketing/'].includes(path)){
+    if(request.method!=='GET')return reply(405,{error:'Method not allowed'});
+    const origin=request.headers.get('Origin');
+    if(origin&&!trustedAuthOrigin(origin))return reply(403,{error:'Forbidden'});
+    const session=await resolveSession(request,env);
+    if(!authorize(session,'admin:read'))return reply(403,{error:'Forbidden'});
+    const dashboard=buildMarketingDashboard(marketingMarkets,marketingCampaigns,marketingCopy);
+    if(path==='/administracao/marketing/'){
+      const escape=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const rows=dashboard.countries.map(c=>'<tr><td>'+escape(c.country)+'</td><td>'+escape(c.plannedDrafts)+'</td><td>Por validar</td></tr>').join('');
+      return new Response('<!doctype html><html lang="pt"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Marketing | STUDIOSB6L</title><style>body{background:#101827;color:#eee;font:16px system-ui;margin:24px}main{max-width:900px;margin:auto}h1,a{color:#e1bf78}table{width:100%;border-collapse:collapse}td,th{padding:12px;border-bottom:1px solid #75623b;text-align:left}</style><main><a href="/administracao/">Administração</a><h1>Marketing internacional</h1><p>Modo planeamento · Publicação e despesas desativadas</p><h2>'+escape(dashboard.plannedDrafts)+' propostas de campanhas</h2><table><thead><tr><th>País</th><th>Propostas</th><th>Estado</th></tr></thead><tbody>'+rows+'</tbody></table><p>Visitas, registos, subscrições e receitas: dados ainda indisponíveis.</p></main></html>',{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"}});
+    }
+    return new Response(JSON.stringify(dashboard),{headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+  }
   if(path.startsWith('/api/admin/'))return ownerAuth(request,env,ctx);
   if(['/ajuda','/ajuda/'].includes(path)&&request.method==='GET')return supportPortal();
   if(path.startsWith('/api/support/'))return supportApi(request,env,ctx);
@@ -77,6 +98,19 @@ async function dispatch(request,env={},ctx){
   const origin=request.headers.get('Origin');
   if(origin&&!trustedAuthOrigin(origin))return reply(403,{error:'Forbidden'});
   if(env.STOP_SERVICE==='true')return reply(503,{error:'Serviço suspenso'});
+  // Fail closed until trusted paid membership and provider availability adapters are wired.
+  if(path==='/api/transmissions/status')return transmissionStatusApi(request,env);
+  if(path.startsWith('/api/ambassador/'))return ambassadorApi(request,env);
+  if(['/administracao/convites/','/ambassador/'].includes(path)&&request.method==='GET'){
+    if(env.AMBASSADOR_ENABLED!=='true')return reply(503,{error:'Convites em preparação.'});
+    const admin=path==='/administracao/convites/';
+    if(admin){
+      const session=await resolveSession(request,env);
+      if(!session)return Response.redirect(new URL('/administracao/',request.url).href,302);
+      if(!authorize(session,'admin:read'))return reply(403,{error:'Forbidden'});
+    }
+    return ambassadorPortal({admin});
+  }
   if(path==='/api/hive/opportunities')return privateOpportunityApi(request,env);
   if(path.startsWith('/api/profiles/'))return professionalProfilesApi(request,env,ctx);
   if(['/perfis/editar/','/perfis/revisao/'].includes(path)&&request.method==='GET'){

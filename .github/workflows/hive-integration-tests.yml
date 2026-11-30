@@ -4,6 +4,7 @@ on:
     paths:
       - 'cloudflare/**'
       - 'tests/**'
+      - 'professional-contracts/**'
       - '.github/workflows/hive-integration-tests.yml'
   workflow_dispatch:
 permissions:
@@ -14,5 +15,10 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - name: Run hive and finance unit and integration tests
         run: node --test tests/hive-*.test.mjs tests/finance-policy.test.mjs
+      - name: Run marketplace and HIVE Shield tests
+        run: node --test professional-contracts/*.test.mjs

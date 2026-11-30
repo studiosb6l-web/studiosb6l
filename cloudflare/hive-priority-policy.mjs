@@ -1,5 +1,5 @@
 // Pure admission policy. Caller must atomically reserve quota before execution.
-const priorities = Object.freeze({FINANCE:0,SECURITY:0,GLOBAL_SEARCH:1,SMART_MATCH:1,BUSINESS:1,TALENT:1,GROWTH:2,RETENTION:2,MARKET:2});
+const priorities = Object.freeze({FINANCE:0,SECURITY:0,GLOBAL_SEARCH:1,SMART_MATCH:1,BUSINESS:1,TALENT:1,GROWTH:2,RETENTION:2,MARKET:2,OPPORTUNITIES:1,ARTISTS:2,EDUCATION:1,DANCE:1,FILM_TV:1,NEWS:2,TRANSLATION:1,DELIVERY:1,ACQUISITION:2,EVENTS:1,SEO:2,PERFORMANCE:2});
 export function planHiveJobs({jobs,used,limit,stopped,verified} = {}) {
  if(stopped!==false || verified!==true || !Number.isSafeInteger(used) || used<0 || !Number.isSafeInteger(limit) || limit<=0 || !Array.isArray(jobs)) return [];
  const ceiling=Math.floor(limit*0.7);

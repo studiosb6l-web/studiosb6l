@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "mode": "planning",
+  "paidSpendAllowed": false,
+  "automaticPublishing": false,
+  "markets": [
+    {
+      "country": "CN",
+      "locales": [
+        "zh-CN"
+      ],
+      "candidateChannels": [
+        "Baidu",
+        "WeChat",
+        "Weibo"
+      ],
+      "status": "pending_validation"
+    },
+    {
+      "country": "JP",
+      "locales": [
+        "ja"
+      ],
+      "candidateChannels": [
+        "LINE",
+        "X",
+        "YouTube"
+      ],
+      "status": "pending_validation"
+    },
+    {
+      "country": "SA",
+      "locales": [
+        "ar"
+      ],
+      "candidateChannels": [
+        "Instagram",
+        "Snapchat",
+        "LinkedIn"
+      ],
+      "status": "pending_validation"
+    },
+    {
+      "country": "US",
+      "locales": [
+        "en-US"
+      ],
+      "candidateChannels": [
+        "Google",
+        "LinkedIn",
+        "YouTube",
+        "Instagram"
+      ],
+      "status": "pending_validation"
+    },
+    {
+      "country": "CA",
+      "locales": [
+        "en-CA",
+        "fr-CA"
+      ],
+      "candidateChannels": [
+        "Google",
+        "LinkedIn",
+        "Facebook"
+      ],
+      "status": "pending_validation"
+    },
+    {
+      "country": "BR",
+      "locales": [
+        "pt-BR"
+      ],
+      "candidateChannels": [
+        "Instagram",
+        "TikTok",
+        "YouTube"
+      ],
+      "status": "pending_validation"
+    },
+    {
+      "country": "PT",
+      "locales": [
+        "pt-PT"
+      ],
+      "candidateChannels": [
+        "Google",
+        "Facebook",
+        "Instagram"
+      ],
+      "status": "pending_validation"
+    },
+    {
+      "country": "ES",
+      "locales": [
+        "es"
+      ],
+      "candidateChannels": [
+        "Google",
+        "Instagram",
+        "LinkedIn"
+      ],
+      "status": "pending_validation"
+    },
+    {
+      "country": "FR",
+      "locales": [
+        "fr"
+      ],
+      "candidateChannels": [
+        "Google",
+        "LinkedIn",
+        "Instagram"
+      ],
+      "status": "pending_validation"
+    },
+    {
+      "country": "DE",
+      "locales": [
+        "de"
+      ],
+      "candidateChannels": [
+        "Google",
+        "LinkedIn",
+        "YouTube"
+      ],
+      "status": "pending_validation"
+    },
+    {
+      "country": "GB",
+      "locales": [
+        "en-GB"
+      ],
+      "candidateChannels": [
+        "Google",
+        "LinkedIn",
+        "Instagram"
+      ],
+      "status": "pending_validation"
+    }
+  ]
+}
