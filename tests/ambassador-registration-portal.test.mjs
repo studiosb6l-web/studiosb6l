@@ -49,3 +49,9 @@ test('ambassador invitation form never offers paid checkout',async()=>{
  const script=html.match(/<script nonce="[a-f0-9]+">([\s\S]*?)<\/script>/)[1];
  assert.doesNotMatch(script,/checkoutUrl|payhip\.com|Continuar para pagamento/);
 });
+test('invitation registration carries the token and remains hidden without a private invitation',async()=>{
+ const html=await accountPortal(ready).text();
+ assert.ok(html.includes('id="registration-panel" hidden'));
+ assert.ok(html.includes('data.inviteToken=verify.elements.inviteToken.value'));
+ assert.ok(html.includes("document.getElementById('registration-panel').hidden=false"));
+});
