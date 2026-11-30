@@ -48,8 +48,10 @@ export async function accountRegistration(request,env={}){
     const redeemed=await redeemAmbassadorInvite(env,token.account_id,data.inviteToken);
     if(redeemed)return reply(200,{success:true,emailVerified:true,ambassadorActive:true,amount:0});
    }
+   // Invitation onboarding must never fall through to paid admission.
+   if(data.inviteToken!==undefined)return reply(200,{success:true,emailVerified:true,ambassadorActive:false,invitationAccepted:false,message:'Invitation could not be accepted. Contact STUDIOSB6L support; do not pay to accept an invitation.'});
    const url=payhipCheckout(env);
-   return reply(200,{success:true,emailVerified:true,checkoutUrl:url.href,amount:299,currency:'eur',paymentProvider:'payhip',sameEmailRequired:true,...(data.inviteToken!==undefined?{invitationAccepted:false}:{})});
+   return reply(200,{success:true,emailVerified:true,checkoutUrl:url.href,amount:299,currency:'eur',paymentProvider:'payhip',sameEmailRequired:true});
   }catch{return reply(503,{success:false,error:'Verification unavailable'});}
  }
  if(path!=='/api/auth/register')return reply(404,{success:false,error:'Not found'});
