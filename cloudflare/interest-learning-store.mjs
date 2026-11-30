@@ -14,3 +14,14 @@ export async function clearInterestLearning(db,accountId){
  if(typeof accountId!=='string'||!accountId)throw new TypeError('Authenticated account required');
  await db.prepare('DELETE FROM account_interest_learning WHERE account_id=?').bind(accountId).run();
 }
+
+export async function readInterestLearning(db,accountId){
+ if(typeof accountId!=='string'||!accountId)throw new TypeError('Authenticated account required');
+ const row=await db.prepare('SELECT preferences_json FROM account_interest_preferences WHERE account_id=?').bind(accountId).first();
+ if(!row)return [];
+ const preferences=validateInterestPreferences(JSON.parse(row.preferences_json));
+ if(!preferences?.researchConsent)return [];
+ const allowed=new Set(preferences.topics.map(t=>t.toLowerCase()));
+ const rows=await db.prepare('SELECT topic,weight FROM account_interest_learning WHERE account_id=? AND EXISTS(SELECT 1 FROM account_interest_preferences WHERE account_id=? AND preferences_json=?)').bind(accountId,accountId,row.preferences_json).all();
+ return (rows.results??[]).filter(r=>allowed.has(r.topic)&&Number.isFinite(r.weight)&&Math.abs(r.weight)<=1);
+}
