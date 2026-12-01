@@ -1,44 +1,105 @@
-name: Inspect current platform launch readiness
+name: Publish verified free VISITOR registration
 on:
   push:
     branches: [ops/cloudflare-api-deploy-20261124]
     paths: [.github/workflows/cloudflare-api-deploy.yml]
 permissions:
   contents: read
+  actions: read
+  checks: read
+  pull-requests: read
 concurrency:
   group: studiosb6l-cloudflare-production
   cancel-in-progress: false
 jobs:
-  inspect:
+  publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+      CLOUDFLARE_ACCOUNT_ID: '8ada1c4a636906c35b369d4d682f6d4e'
     steps:
-      - name: Read current configuration and schema without changing production
+      - name: Require exact reviewed source to be merged with successful security checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node --input-type=module - <<'JS'
+          const sha='2e9c73ca7d1e3d17e762e7e172c28436e42b3a58';
+          async function get(path){const r=await fetch('https://api.github.com/repos/studiosb6l-web/studiosb6l'+path,{headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github+json'},redirect:'error',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Source verification failed');return r.json();}
+          const pr=await get('/pulls/103');if(!pr.merged||pr.head.sha!==sha)throw Error('Exact reviewed source is not merged');
+          const checks=(await get('/commits/'+sha+'/check-runs?per_page=100')).check_runs;
+          for(const name of ['CodeQL','analyze (javascript-typescript)','analyze (python)','analyze (actions)','review','security-tests','hive-tests','finance-tests'])if(!checks.some(c=>c.name===name&&c.status==='completed'&&c.conclusion==='success'))throw Error('Required check has not passed: '+name);
+          JS
+      - uses: actions/checkout@v4
+        with:
+          ref: 2e9c73ca7d1e3d17e762e7e172c28436e42b3a58
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test and compile exact release source
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test
+          npm run check:worker
+      - name: Verify unchanged schemas, deployment recovery and current quota headroom
+        id: preflight
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node scripts/visitor-rollout-preflight.mjs
+      - name: Preserve database recovery bookmark
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx --no-install wrangler d1 time-travel info DB --json > .wrangler/visitor-rollout/database-recovery.json
+      - name: Store recovery evidence before changes
+        uses: actions/upload-artifact@v4
+        with:
+          name: visitor-recovery-${{ github.run_id }}
+          path: .wrangler/visitor-rollout/*.json
+          include-hidden-files: true
+          retention-days: 30
+          if-no-files-found: error
+      - name: Extend account/session roles in the existing database
+        if: steps.preflight.outputs.migration_needed == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx --no-install wrangler d1 execute DB --remote --file cloudflare/migrations/013_visitor_accounts.sql
+      - name: Verify migrated referential integrity without exposing account data
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           node --input-type=module - <<'JS'
-          const account='8ada1c4a636906c35b369d4d682f6d4e',worker='studiosb6l-artists-api',db='f53175d9-50a7-4b6a-a868-1b10c997efc8';
-          const token=process.env.CLOUDFLARE_API_TOKEN;if(!token)throw Error('Missing configured token');
-          async function api(path,sql){const r=await fetch('https://api.cloudflare.com/client/v4'+path,{method:sql?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:sql?JSON.stringify({sql}):undefined,redirect:'error',signal:AbortSignal.timeout(20000)});const d=await r.json();if(!r.ok||d.success!==true)throw Error('Read failed HTTP '+r.status);return d.result;}
-          const settings=await api('/accounts/'+account+'/workers/scripts/'+worker+'/settings');
-          if(!settings.bindings.some(b=>b.name==='DB'&&b.type==='d1'&&b.id===db))throw Error('Wrong database binding');
-          const whitelist=['LOGIN_ENABLED','REGISTRATION_ENABLED','PAYHIP_ACTIVATION_VERIFIED','PROFESSIONAL_PROFILES_ENABLED','AMBASSADOR_ENABLED','INTERESTS_ENABLED','PAID_SUBSCRIPTIONS_VERIFIED','REGISTRATION_EMAIL_PROVIDER','EMAIL_BUDGET_VERIFIED','BREVO_SENDER_VERIFIED','EMAIL_FREE_DAILY_QUOTA','EMAIL_DAILY_BUDGET','STOP_SERVICE'];
-          const flags=Object.fromEntries(whitelist.map(name=>{const b=settings.bindings.find(b=>b.name===name);return [name,b?.type==='plain_text'?b.text:null];}));
-          const presence=Object.fromEntries(['PAYHIP_WEBHOOK_API_KEY','ADMISSION_REFERENCE_SECRET','BREVO_API_KEY','PAYHIP_ADMISSION_PRODUCT_KEY','PAYHIP_ADMISSION_CHECKOUT_URL'].map(n=>[n,settings.bindings.some(b=>b.name===n)]));
-          console.log(JSON.stringify({flags,requiredBindingsPresent:presence},null,2));
-          const admission=settings.bindings.find(b=>b.name==='PAYHIP_ADMISSION_CHECKOUT_URL'&&b.type==='plain_text')?.text;
-          if(admission){const u=new URL(admission);if(u.origin==='https://payhip.com'&&/^\/b\/[A-Za-z0-9]+$/.test(u.pathname)&&!u.search&&!u.hash){const response=await fetch(u.href,{redirect:'manual',signal:AbortSignal.timeout(20000)});const page=await response.text();console.log(JSON.stringify({admissionCheckout:u.href,status:response.status,title:page.match(/<title>(.*?)<\/title>/)?.[1],containsAdmissionLabel:/admission|admissão|entrada|platform|plataforma/i.test(page)}));}}
-          const schema=await api('/accounts/'+account+'/d1/database/'+db+'/query',"SELECT name,sql FROM sqlite_master WHERE type='table' AND name IN ('accounts','sessions','account_onboarding','interest_preferences','professional_profiles','account_email_verifications') ORDER BY name");
-          console.log(JSON.stringify({schema:schema.map(x=>x.results)},null,2));
-          const deployments=await api('/accounts/'+account+'/workers/scripts/'+worker+'/deployments');console.log(JSON.stringify({activeVersions:deployments.deployments?.[0]?.versions}));
-          const base='https://'+worker+'.studiosb6l.workers.dev';
-          for(const path of ['/health','/api/auth/status','/api/profiles/public?showcase=1','/conta/','/ajuda/','/interests/']){
-           const r=await fetch(base+path,{redirect:'manual',signal:AbortSignal.timeout(15000)});const s=await r.text();let details={};
-           if(path==='/api/auth/status'||path==='/health'){try{details=JSON.parse(s);}catch{}}
-           else if(path.startsWith('/api/profiles/public')){try{const d=JSON.parse(s);details={success:d.success,profileCount:Array.isArray(d.artists)?d.artists.length:null};}catch{}}
-           else details={title:s.match(/<title>(.*?)<\/title>/)?.[1],paidAdmissionCopy:s.includes('2,99'),profileEditLink:s.includes('/perfis/editar/')};
-           console.log(JSON.stringify({path,status:r.status,details}));
-          }
+          const endpoint='https://api.cloudflare.com/client/v4/accounts/8ada1c4a636906c35b369d4d682f6d4e/d1/database/f53175d9-50a7-4b6a-a868-1b10c997efc8/query';
+          async function query(sql){const r=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN,'Content-Type':'application/json'},body:JSON.stringify({sql}),redirect:'error',signal:AbortSignal.timeout(20000)});const d=await r.json();if(!r.ok||!d.success)throw Error('Schema verification failed');return d.result.flatMap(r=>r.results||[]);}
+          if((await query('PRAGMA foreign_key_check')).length)throw Error('Foreign key integrity failed');
+          const rows=await query("SELECT name,sql FROM sqlite_master WHERE type='table' AND name IN ('accounts','sessions')");if(rows.length!==2||rows.some(r=>!r.sql.includes("'visitor'")))throw Error('Visitor role constraint not published');
+          console.log('Both trusted role constraints and foreign key integrity verified.');
           JS
-
+      - name: Publish free registration preserving paid registration and other configuration
+        id: publish
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx --no-install wrangler deploy --var VISITOR_ENABLED:true
+      - name: Verify real routes without creating accounts, emails or charges
+        run: |
+          node --input-type=module - <<'JS'
+          const base='https://studiosb6l-artists-api.studiosb6l.workers.dev';
+          const get=path=>fetch(base+path,{redirect:'manual',signal:AbortSignal.timeout(15000)});
+          const h=await get('/health');if(!h.ok||(await h.json()).ok!==true)throw Error('Health check failed');
+          const s=await get('/api/auth/status'),status=await s.json();if(!s.ok||status.visitorRegistrationEnabled!==true||status.registrationEnabled!==true||status.profilesEnabled!==true)throw Error('Registration or profile readiness regressed');
+          const portal=await get('/conta/');if(!portal.ok||!(await portal.text()).includes('Criar conta VISITOR'))throw Error('Free registration link missing');
+          if((await get('/api/auth/session')).status!==401)throw Error('Anonymous sessions must remain blocked');
+          const invalid=await fetch(base+'/api/auth/register',{method:'POST',headers:{Origin:base,'Content-Type':'application/json'},body:JSON.stringify({role:'owner'}),redirect:'error',signal:AbortSignal.timeout(15000)});if(invalid.status!==400)throw Error('Invalid registration not rejected');
+          console.log(JSON.stringify({productionVerified:true,visitorRegistrationEnabled:status.visitorRegistrationEnabled,paidRegistrationPreserved:status.registrationEnabled,profilesPreserved:status.profilesEnabled,realEmailReceiptNotTested:true,realPaymentNotExecuted:true}));
+          JS
+      - name: Restore prior Worker traffic if release verification fails
+        if: failure() && (steps.publish.outcome == 'success' || steps.publish.outcome == 'failure')
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';import {execFileSync} from 'node:child_process';
+          const {previous}=JSON.parse(fs.readFileSync('.wrangler/visitor-rollout/recovery.json','utf8'));
+          const versions=previous.previousVersions;if(!versions.length||versions.some(v=>typeof v.id!=='string'||!Number.isFinite(v.percentage))||versions.reduce((n,v)=>n+v.percentage,0)!==100)throw Error('Invalid saved recovery traffic');
+          execFileSync('npx',['--no-install','wrangler','versions','deploy',...versions.map(v=>v.id+'@'+v.percentage),'--yes'],{stdio:'inherit',env:process.env});
+          JS
