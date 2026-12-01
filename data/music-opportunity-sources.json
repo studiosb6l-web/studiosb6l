@@ -4,15 +4,14 @@
     "country": "SE",
     "origin": "https://arbetsformedlingen.se",
     "apiOrigin": "https://jobsearch.api.jobtechdev.se",
-    "documentation": "https://data.arbetsformedlingen.se/dataservice/jobsearch/",
-    "authorized": false,
+    "documentation": "https://data.jobtechdev.se/dataservice/jobsearch/",
+    "authorized": true,
     "enabled": false,
     "license": "CC0",
     "activationRequirements": [
-      "Verify canonical announcement origin",
-      "Confirm request budget",
-      "Integrate atomic quota reservation",
-      "Validate feed normalization and expiry"
-    ]
+      "Confirm periodic request budget",
+      "Integrate atomic quota reservation before periodic collection"
+    ],
+    "authorizationBasis": "Official public API; CC0 metadata reuse; founder-authorized collection of professional opportunities"
   }
 ]
