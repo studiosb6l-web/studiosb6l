@@ -1,3 +1,5 @@
+import {validateProfileVideos} from './profile-youtube-policy.mjs';
+export const DANCE_VIDEO_KINDS=Object.freeze(['dancer','choreographer','dance_school']);
 // Public professional fields only. Account email, credentials and billing are never profile fields.
 const field=(id,label,type='text',required=false)=>({id,label,type,required});
 export const SECTORS=Object.freeze({
@@ -63,6 +65,13 @@ export function validateProfile(input){
   const values=input[key].map(v=>clean(v,max));
   if(values.some(v=>v===null))return null;
   data[key]=[...new Set(values.filter(Boolean))];
+ }
+ // Optional dance portfolio. Store canonical IDs in the existing profile snapshot.
+ if(input.videos!==undefined){
+  let videos;try{videos=validateProfileVideos(input.videos);}catch{return null;}
+  if(videos.length&&(!DANCE_VIDEO_KINDS.includes(input.kind)||input.videoRights!==true))return null;
+  if(input.videoRights!==undefined&&typeof input.videoRights!=='boolean')return null;
+  data.videos=videos;data.videoRights=input.videoRights===true;
  }
  data.details={};
  for(const field of sector.fields){

@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const api='https://studiosb6l-artists-api.studiosb6l.workers.dev';
 const byId=id=>document.getElementById(id);
-const areaRoles={musician:'artist',singer:'artist',band:'artist',composer:'artist',producer:'producer',audio_engineer:'producer',mastering:'producer',teacher:'artist',school:'company',conservatory:'company',student:'student',promoter:'promoter',venue:'venue',company:'company'};
+const areaRoles={conductor:'artist',dancer:'artist',choreographer:'artist',dance_school:'company',director:'producer',actor:'artist',orchestra:'artist',musician:'artist',singer:'artist',band:'artist',composer:'artist',producer:'producer',audio_engineer:'producer',mastering:'producer',teacher:'artist',school:'company',conservatory:'company',student:'student',promoter:'promoter',venue:'venue',company:'company'};
 const requestedVisitor=new URLSearchParams(location.search).get('tipo')==='visitor';
 if(requestedVisitor)byId('register-role').value='visitor';
 const requestedArea=new URLSearchParams(location.search).get('area');
