@@ -1,6 +1,19 @@
 import {privateInboxApi} from './private-inbox-api.mjs';
 import {privateInboxPortal} from './private-inbox-portal.mjs';
+import {readRecordedSettlements} from './finance-reconciliation.mjs';
+import {interestsApi} from './interests-api.mjs';
+import {buildMarketingDashboard} from '../config/marketing-dashboard.mjs';
+import marketingMarkets from '../config/marketing-markets.json' with { type: 'json' };
+import marketingCampaigns from '../config/marketing-campaigns.json' with { type: 'json' };
+import marketingCopy from '../config/marketing-launch-copy.json' with { type: 'json' };
+import {readVerifiedFinanceLedger,readFinanceHistory} from './finance-ledger-read.mjs';
+import {financeOwnerPanel} from './finance-owner-panel.mjs';
+import {privateFinanceSnapshot} from './hive-finance-dashboard.mjs';
+import {privateOpportunityApi} from './hive-private-opportunities.mjs';
 import {professionalProfilesApi} from './professional-profiles-api.mjs';
+import {transmissionStatusApi} from './transmission-status-api.mjs';
+import {ambassadorApi} from './ambassador-api.mjs';
+import {ambassadorPortal} from './ambassador-portal.mjs';
 import {professionalProfilePortal} from './professional-profile-portal.mjs';
 import {SECTORS} from './professional-profile-schema.mjs';
 import {authorize} from './authorization-policy.mjs';
@@ -9,7 +22,7 @@ import {ownerPortal} from './owner-portal.mjs';
 import {supportApi} from './support-api.mjs';
 import {supportPortal} from './support-portal.mjs';
 import {queueIncident} from './incident-alerts.mjs';
-import {accountRegistration,registrationConfigured} from './account-registration.mjs';
+import {accountRegistration,registrationConfigured,visitorRegistrationConfigured} from './account-registration.mjs';
 import {payhipWebhook} from './payhip-admission.mjs';
 import {authReadiness,checkAuthRate} from './auth-readiness.mjs';
 // Unified entry point for studiosb6l-artists-api. Deployment configuration and
@@ -32,6 +45,54 @@ async function dispatch(request,env={},ctx){
     return reply(503,{success:false,error:'Preview operations are disabled'});
   }
   if(['/administracao','/administracao/'].includes(path)&&request.method==='GET')return ownerPortal();
+  if(['/api/admin/finance','/administracao/financas/'].includes(path)){
+    if(request.method!=='GET')return reply(405,{error:'Method not allowed'});
+    const origin=request.headers.get('Origin');
+    if(origin&&!trustedAuthOrigin(origin))return reply(403,{error:'Forbidden'});
+    const session=await resolveSession(request,env);
+    if(!authorize(session,'admin:read'))return reply(403,{error:'Forbidden'});
+    // No trusted live ledger adapter yet: never fabricate financial figures.
+    const now=Date.now();
+    const monthStart=Date.UTC(new Date(now).getUTCFullYear(),new Date(now).getUTCMonth(),1);
+    let admission={status:'unavailable'};
+    if(env.DB&&env.PAYHIP_ACTIVATION_VERIFIED==='true'){
+      try{
+        const row=await env.DB.prepare('SELECT COUNT(*) AS total_count, COUNT(CASE WHEN revoked_at IS NULL THEN 1 END) AS paid_count, COUNT(CASE WHEN revoked_at IS NOT NULL THEN 1 END) AS revoked_count FROM payhip_admission_payments WHERE paid_at>=? AND paid_at<=?').bind(monthStart,now).first();
+        const count=row?.paid_count;
+        if([count,row?.total_count,row?.revoked_count].every(v=>Number.isSafeInteger(v)&&v>=0&&Number.isSafeInteger(v*299))&&count+row.revoked_count===row.total_count)
+          admission={status:'recorded',currency:'EUR',periodStart:monthStart,observedAt:now,activeAdmissionCount:count,recordedAdmissionCount:row.total_count,revokedAdmissionCount:row.revoked_count,revokedAdmissionCents:row.revoked_count*299,grossAdmissionCents:count*299,scope:'recorded admission cohort by payment month; revocations may occur later; excludes fees, other sales and settlement'};
+      }catch{/* Missing database or schema must not be reported as zero. */}
+    }
+    // Read existing verified quota windows; ceiling is a policy cap, not the provider limit.
+    let quotaWindows=[];
+    try{
+      const result=await env.DB.prepare('SELECT service, window_id, used, reserved, ceiling, observed_at, expires_at, verified, stopped FROM hive_quota_windows WHERE expires_at>? ORDER BY service, window_id LIMIT 100').bind(now).all();
+      quotaWindows=(result.results||[]).map(q=>{
+        const valid=q.verified===1&&Number.isSafeInteger(q.observed_at)&&q.observed_at<=now&&now-q.observed_at<=300000&&[q.used,q.reserved,q.ceiling].every(v=>Number.isSafeInteger(v)&&v>=0)&&q.ceiling>0&&Number.isSafeInteger(q.used+q.reserved);
+        return {service:q.service,windowId:q.window_id,status:valid?'verified':'unavailable',...(valid?{used:q.used,reserved:q.reserved,ceiling:q.ceiling,observedAt:q.observed_at,stopped:q.stopped!==0}:{})};
+      });
+    }catch{/* No verified quota windows available. */}
+    const ledger=await readVerifiedFinanceLedger(env.DB,now);
+    if(ledger&&env.STOP_SERVICE==='true')ledger.stopped=true;
+    const history=await readFinanceHistory(env.DB,now);
+    const settlements=await readRecordedSettlements(env.DB,monthStart);
+    const snapshot={...privateFinanceSnapshot(session,{now,ledger}),admission,quotaWindows,history,settlements,stopService:env.STOP_SERVICE==='true'};
+    return path==='/administracao/financas/'?financeOwnerPanel(snapshot):reply(200,snapshot);
+  }
+  if(['/api/admin/marketing','/administracao/marketing/'].includes(path)){
+    if(request.method!=='GET')return reply(405,{error:'Method not allowed'});
+    const origin=request.headers.get('Origin');
+    if(origin&&!trustedAuthOrigin(origin))return reply(403,{error:'Forbidden'});
+    const session=await resolveSession(request,env);
+    if(!authorize(session,'admin:read'))return reply(403,{error:'Forbidden'});
+    const dashboard=buildMarketingDashboard(marketingMarkets,marketingCampaigns,marketingCopy);
+    if(path==='/administracao/marketing/'){
+      const escape=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const rows=dashboard.countries.map(c=>'<tr><td>'+escape(c.country)+'</td><td>'+escape(c.plannedDrafts)+'</td><td>Por validar</td></tr>').join('');
+      return new Response('<!doctype html><html lang="pt"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Marketing | STUDIOSB6L</title><style>body{background:#101827;color:#eee;font:16px system-ui;margin:24px}main{max-width:900px;margin:auto}h1,a{color:#e1bf78}table{width:100%;border-collapse:collapse}td,th{padding:12px;border-bottom:1px solid #75623b;text-align:left}</style><main><a href="/administracao/">Administração</a><h1>Marketing internacional</h1><p>Modo planeamento · Publicação e despesas desativadas</p><h2>'+escape(dashboard.plannedDrafts)+' propostas de campanhas</h2><table><thead><tr><th>País</th><th>Propostas</th><th>Estado</th></tr></thead><tbody>'+rows+'</tbody></table><p>Visitas, registos, subscrições e receitas: dados ainda indisponíveis.</p></main></html>',{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"}});
+    }
+    return new Response(JSON.stringify(dashboard),{headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+  }
   if(path.startsWith('/api/admin/'))return ownerAuth(request,env,ctx);
   if(['/ajuda','/ajuda/'].includes(path)&&request.method==='GET')return supportPortal();
   if(path.startsWith('/api/support/'))return supportApi(request,env,ctx);
@@ -40,6 +101,21 @@ async function dispatch(request,env={},ctx){
   const origin=request.headers.get('Origin');
   if(origin&&!trustedAuthOrigin(origin))return reply(403,{error:'Forbidden'});
   if(env.STOP_SERVICE==='true')return reply(503,{error:'Serviço suspenso'});
+  // Fail closed until trusted paid membership and provider availability adapters are wired.
+  if(path==='/api/transmissions/status')return transmissionStatusApi(request,env);
+  if(path.startsWith('/api/ambassador/'))return ambassadorApi(request,env);
+  if(['/administracao/convites/','/ambassador/'].includes(path)&&request.method==='GET'){
+    if(env.AMBASSADOR_ENABLED!=='true')return reply(503,{error:'Convites em preparação.'});
+    const admin=path==='/administracao/convites/';
+    if(admin){
+      const session=await resolveSession(request,env);
+      if(!session)return Response.redirect(new URL('/administracao/',request.url).href,302);
+      if(!authorize(session,'admin:read'))return reply(403,{error:'Forbidden'});
+    }
+    return ambassadorPortal({admin});
+  }
+  if(path==='/api/hive/opportunities')return privateOpportunityApi(request,env);
+  if(path.startsWith('/api/interests/')||path==='/interests/')return interestsApi(request,env);
   if(path.startsWith('/api/inbox/'))return privateInboxApi(request,env);
   if(path==='/mensagens/'&&request.method==='GET'){
     if(env.PRIVATE_INBOX_ENABLED!=='true')return reply(503,{error:'Mensagens em preparação.'});
@@ -57,13 +133,13 @@ async function dispatch(request,env={},ctx){
   }
   if(['/conta','/conta/'].includes(path)&&request.method==='GET'){
     const readiness=await authReadiness(env);
-    return accountPortal({...env,RUNTIME_READY:readiness.enabled,REGISTRATION_READY:readiness.enabled&&registrationConfigured(env),PROFILE_AREA:Object.hasOwn(SECTORS,new URL(request.url).searchParams.get('area'))?new URL(request.url).searchParams.get('area'):''});
+    return accountPortal({...env,RUNTIME_READY:readiness.enabled,REGISTRATION_READY:readiness.enabled&&registrationConfigured(env),VISITOR_READY:readiness.enabled&&visitorRegistrationConfigured(env),PROFILE_AREA:Object.hasOwn(SECTORS,new URL(request.url).searchParams.get('area'))?new URL(request.url).searchParams.get('area'):''});
   }
   if(path==='/api/auth/status'&&request.method==='GET'){
     const limited=await checkAuthRate(request,env);
     if(limited)return reply(limited,{success:false,error:'Service unavailable'});
     const readiness=await authReadiness(env);
-    return reply(200,{success:true,...readiness,registrationEnabled:readiness.enabled&&registrationConfigured(env),profilesEnabled:env.PROFESSIONAL_PROFILES_ENABLED==='true'});
+    return reply(200,{success:true,...readiness,registrationEnabled:readiness.enabled&&registrationConfigured(env),visitorRegistrationEnabled:readiness.enabled&&visitorRegistrationConfigured(env),profilesEnabled:env.PROFESSIONAL_PROFILES_ENABLED==='true'});
   }
   if(path==='/api/auth/session'&&request.method==='GET'){
     const session=await resolveSession(request,env);
