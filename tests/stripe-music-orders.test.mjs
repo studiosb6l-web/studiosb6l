@@ -18,7 +18,7 @@ function setup(){
  return {sql,DB};
 }
 const cart={trackIds:ids,coupon:'B6L11'};
-const session=o=>({id:'cs_test_music',object:'checkout.session',livemode:false,mode:'payment',currency:'eur',amount_total:o.amount,client_reference_id:o.id,metadata:{b6l_order:o.id,b6l_cart:o.fingerprint},status:'open',payment_status:'unpaid',url:'https://checkout.stripe.com/c/pay/cs_test_music'});
+const session=o=>({id:'cs_test_music',object:'checkout.session',managed_payments:{enabled:true},livemode:false,mode:'payment',currency:'eur',amount_total:o.amount,client_reference_id:o.id,metadata:{b6l_order:o.id,b6l_cart:o.fingerprint},status:'open',payment_status:'unpaid',url:'https://checkout.stripe.com/c/pay/cs_test_music'});
 const paid=(o,id='evt_paid')=>({id,livemode:false,type:'checkout.session.completed',data:{object:{...session(o),status:'complete',payment_status:'paid',payment_intent:'pi_music'}}});
 test('real SQL freezes amounts, retries and account ownership without duplicate orders',async()=>{
  const {sql,DB}=setup();
@@ -69,7 +69,7 @@ test('test gateway rejects live keys, absent isolation review and STOP before ex
  for(const env of [{},{STRIPE_MUSIC_TEST_ENABLED:'true'},{STRIPE_MUSIC_TEST_ENABLED:'true',STRIPE_MUSIC_TEST_DB_VERIFIED:'true',STRIPE_MUSIC_TEST_KEY:'rk_live_fixture'},{STRIPE_MUSIC_TEST_ENABLED:'true',STRIPE_MUSIC_TEST_DB_VERIFIED:'true',STRIPE_MUSIC_TEST_KEY:'rk_test_fixture',STOP_SERVICE:'true'}])assert.throws(()=>musicStripeGateway(env));
 });
 test('Stripe signatures are verified against the raw body and timestamp',async()=>{
- const secret='whsec_offline_fixture',env={STRIPE_MUSIC_TEST_ENABLED:'true',STRIPE_MUSIC_TEST_DB_VERIFIED:'true',STRIPE_MUSIC_TEST_KEY:'rk_test_offline_fixture',STRIPE_MUSIC_TEST_CATALOG:'{}',STRIPE_MUSIC_TEST_WEBHOOK_SECRET:secret};
+ const secret='whsec_offline_fixture',env={STRIPE_MUSIC_TEST_ENABLED:'true',STRIPE_MUSIC_TEST_DB_VERIFIED:'true',STRIPE_MUSIC_TEST_KEY:'rk_test_offline_fixture',STRIPE_MANAGED_PAYMENTS_VERIFIED:'true',STRIPE_MUSIC_TEST_CATALOG:'{}',STRIPE_MUSIC_TEST_WEBHOOK_SECRET:secret};
  const stripe=new Stripe('rk_test_offline_fixture'),gateway=musicStripeGateway(env);
  const payload=JSON.stringify({id:'evt_offline',livemode:false,type:'unhandled',data:{object:{}}});
  const signature=stripe.webhooks.generateTestHeaderString({payload,secret});
@@ -99,8 +99,8 @@ test('HTTP checkout requires a current account, origin, limiter and server-owned
 });
 test('gateway reuses approved prices, validates Stripe drift and never trusts coupon metadata',async()=>{
  const {sql,DB}=setup(),order=await reserveMusicOrder(DB,'a',cart,attempt,false);
- const env={STRIPE_MUSIC_TEST_ENABLED:'true',STRIPE_MUSIC_TEST_DB_VERIFIED:'true',STRIPE_MUSIC_TEST_KEY:'rk_test_fixture',STRIPE_MUSIC_TEST_CATALOG:JSON.stringify({track:{price:'price_track',product:'prod_track'},coupon:'B6L11'})};
- const price={object:'price',active:true,livemode:false,currency:'eur',unit_amount:299,type:'one_time',recurring:null,transform_quantity:null,billing_scheme:'per_unit',product:{id:'prod_track',active:true}};
+ const env={STRIPE_MUSIC_TEST_ENABLED:'true',STRIPE_MUSIC_TEST_DB_VERIFIED:'true',STRIPE_MUSIC_TEST_KEY:'rk_test_fixture',STRIPE_MANAGED_PAYMENTS_VERIFIED:'true',STRIPE_MUSIC_TEST_CATALOG:JSON.stringify({track:{price:'price_track',product:'prod_track',taxCode:'txcd_10401100'},coupon:'B6L11'})};
+ const price={object:'price',active:true,livemode:false,currency:'eur',unit_amount:299,tax_behavior:'inclusive',type:'one_time',recurring:null,transform_quantity:null,billing_scheme:'per_unit',product:{id:'prod_track',active:true,tax_code:'txcd_10401100'}};
  const coupon={id:'B6L11',livemode:false,valid:true,percent_off:10,amount_off:null,duration:'once'};
  let created=0,parameters,requestOptions;
  const client={prices:{retrieve:async()=>price},coupons:{retrieve:async()=>coupon},checkout:{sessions:{create:async(p,o)=>{created++;parameters=p;requestOptions=o;return session(order);},retrieve:async()=>({...session(order),status:'expired',url:null})}}};
@@ -108,10 +108,16 @@ test('gateway reuses approved prices, validates Stripe drift and never trusts co
  await gateway.checkout(order);
  assert.deepEqual(parameters.line_items,[{price:'price_track',quantity:11}]);
  assert.deepEqual(parameters.discounts,[{coupon:'B6L11'}]);
+ assert.deepEqual(parameters.managed_payments,{enabled:true});
+ assert.equal(parameters.automatic_tax,undefined);
+ assert.equal(parameters.adaptive_pricing,undefined);
+ assert.equal(parameters.invoice_creation,undefined);
  assert.equal(parameters.payment_method_types,undefined);
  assert.equal(parameters.allow_promotion_codes,undefined);
  assert.equal(requestOptions.idempotencyKey,'b6l-music-test-'+order.id);
  assert.equal(parameters.client_reference_id,order.id);
+ price.tax_behavior='exclusive';await assert.rejects(gateway.checkout(order),/price drift/);price.tax_behavior='inclusive';
+ price.product.tax_code='txcd_00000000';await assert.rejects(gateway.checkout(order),/price drift/);price.product.tax_code='txcd_10401100';
  price.unit_amount=1;await assert.rejects(gateway.checkout(order),/price drift/);price.unit_amount=299;
  price.livemode=true;await assert.rejects(gateway.checkout(order),/price drift/);price.livemode=false;
  coupon.percent_off=99;await assert.rejects(gateway.checkout(order),/coupon drift/);coupon.percent_off=10;
@@ -129,4 +135,16 @@ test('webhook HTTP rejects unsigned and live events and body size is bounded',as
  assert.equal((await stripeMusicApi(request('x'.repeat(65537)),env,{gatewayFactory:()=>({verify:async()=>{verified=true;}})})).status,400);
  assert.equal(verified,false);
  assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM stripe_music_events').get().n,0);sql.close();
+});
+
+test('Managed Payments must be confirmed on the bound and paid Sessions',async()=>{
+ const {sql,DB}=setup(),order=await reserveMusicOrder(DB,'a',cart,attempt,false);
+ for(const managed of [undefined,null,{enabled:false}])await assert.rejects(bindMusicSession(DB,order,{...session(order),managed_payments:managed}));
+ await bindMusicSession(DB,order,session(order));
+ const event=paid(order);event.data.object.managed_payments={enabled:false};
+ await assert.rejects(reconcileMusicEvent(DB,event,false),/mismatch/);
+ assert.equal((await musicOrderHistory(DB,'a',false))[0].status,'pending');
+ const converted=paid(order);converted.data.object.presentment_details={presentment_currency:'usd',presentment_amount:3200};
+ await reconcileMusicEvent(DB,converted,false);
+ assert.equal((await musicOrderHistory(DB,'a',false))[0].amount,2960);sql.close();
 });

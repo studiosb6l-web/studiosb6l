@@ -13,7 +13,7 @@ export async function reserveMusicOrder(db,accountId,input,attempt,livemode,now=
  return order;
 }
 export async function bindMusicSession(db,order,session){
- if(!/^cs_/.test(session?.id||'')||session.livemode!==Boolean(order.livemode)||session.mode!=='payment'||session.currency!=='eur'||session.amount_total!==order.amount||session.client_reference_id!==order.id||session.metadata?.b6l_order!==order.id||session.metadata?.b6l_cart!==order.fingerprint)throw Error('Session does not match order');
+ if(!/^cs_/.test(session?.id||'')||session.managed_payments?.enabled!==true||session.livemode!==Boolean(order.livemode)||session.mode!=='payment'||session.currency!=='eur'||session.amount_total!==order.amount||session.client_reference_id!==order.id||session.metadata?.b6l_order!==order.id||session.metadata?.b6l_cart!==order.fingerprint)throw Error('Session does not match order');
  await db.prepare('UPDATE stripe_music_orders SET session_id=? WHERE id=? AND (session_id IS NULL OR session_id=?)').bind(session.id,order.id,session.id).run();
  const row=await db.prepare('SELECT session_id FROM stripe_music_orders WHERE id=?').bind(order.id).first();
  if(row?.session_id!==session.id)throw Error('Session binding conflict');
@@ -40,7 +40,7 @@ export async function reconcileMusicEvent(db,event,livemode,now=Date.now()){
  if(typeof id!=='string')return {received:true};
  const order=await db.prepare('SELECT * FROM stripe_music_orders WHERE id=? AND livemode=?').bind(id,Number(livemode)).first();
  if(!order||order.session_id!==object.id)throw Error('Order session not yet bound');
- if(object.currency!==order.currency||object.amount_total!==order.amount||object.client_reference_id!==order.id||object.metadata.b6l_cart!==order.fingerprint)throw Error('Paid session mismatch');
+ if(object.managed_payments?.enabled!==true||object.currency!==order.currency||object.amount_total!==order.amount||object.client_reference_id!==order.id||object.metadata.b6l_cart!==order.fingerprint)throw Error('Paid session mismatch');
  if(order.payment_intent_id&&order.payment_intent_id!==object.payment_intent)throw Error('Payment binding conflict');
  await db.batch([
   db.prepare('INSERT OR IGNORE INTO stripe_music_events VALUES(?,?,?)').bind(event.id,order.id,now),

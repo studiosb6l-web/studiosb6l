@@ -1,7 +1,9 @@
-# Stripe music Checkout and order reconciliation
+# Managed Payments music Checkout and order reconciliation
 
-This adds a test-only Checkout backend; it does not switch the storefront away
-from Payhip/PayPal, activate subscriptions, enable file delivery or collect tax.
+This adds a test-only Managed Payments Checkout backend. It does not switch the
+storefront away from Payhip/PayPal, activate subscriptions or enable file delivery.
+Fiscal invoices and indirect tax handling belong to Managed Payments for eligible
+sales; a local test does not establish that the account or products are eligible.
 
 ## Implemented
 
@@ -14,9 +16,18 @@ from Payhip/PayPal, activate subscriptions, enable file delivery or collect tax.
 - Existing approved test Price/Product IDs and optional coupon are supplied by
   server configuration. Current provider prices and coupons are checked before
   creation; no new Stripe product, price or coupon is created by the backend.
+  Prices must explicitly include tax, preserving the approved EUR totals, and
+  each product must match its operator-approved tax code in the server catalog.
 - Checkout uses a stable order-specific idempotency key, fixed return URLs,
   a server-owned reference and cart fingerprint. The Session must be bound to
   the order before settlement. An expired session requires a fresh attempt.
+  Creation explicitly requests `managed_payments.enabled=true`; creation, reuse,
+  binding and settlement reject Sessions without provider confirmation. There
+  is no automatic fallback to ordinary Stripe Payments.
+- Incompatible `automatic_tax`, `adaptive_pricing`, `invoice_creation` and manual
+  payment-method parameters are omitted. Managed Payments owns those choices.
+  Adaptive Pricing may present a local currency to the customer; reconciliation
+  uses the original integration EUR amount/currency, not `presentment_details`.
 - `POST /api/billing/stripe/music/webhook`: raw-body Stripe signature checking,
   timestamp tolerance, test-mode isolation, bounded bodies and transactional D1
   reconciliation. Both completed and asynchronous success events require a
@@ -45,18 +56,26 @@ new Cloudflare resource or secret provisioning is included in this commit.
 Required reviewed configuration:
 
 - `STRIPE_MUSIC_TEST_ENABLED=true` and `STRIPE_MUSIC_TEST_DB_VERIFIED=true`.
+- `STRIPE_MANAGED_PAYMENTS_VERIFIED=true` only after account activation and
+  product eligibility have been verified for this environment. This attestation
+  alone is insufficient: each returned Session must confirm Managed Payments.
 - `STRIPE_MUSIC_TEST_KEY`: restricted test key in the provider secret store.
 - `STRIPE_MUSIC_TEST_WEBHOOK_SECRET`: endpoint signing secret in that store.
 - `STRIPE_MUSIC_TEST_CATALOG`: JSON with `track` and `six` objects containing
-  existing test `price` and `product` IDs, plus `coupon` for B6L11.
+  existing test `price`, `product` and approved `taxCode` IDs, plus `coupon` for B6L11.
 
 Normal isolated previews remain stopped by the existing entry-point guard.
 Use a separately verified test deployment rather than disabling that guard.
 
 ## Remaining acceptance
 
-Confirm the founder's VAT/tax status before creating provider Checkout Sessions
-or products. Do not equate Stripe account readiness with fiscal registration.
+The founder confirmed charging VAT on 1 December 2026 and reaffirmed the prior
+Managed Payments choice. Do not infer direct-seller Stripe Tax registrations from
+that answer or add registrations automatically. Read-only inspection found Tax
+Settings active in live/test mode and no direct Tax registrations in either; this
+does not determine Managed Payments activation or the founder's fiscal status.
+The account API does not expose a Managed Payments readiness field. Verify the
+Managed Payments Dashboard and supported product tax codes before rollout.
 Run actual hosted Checkout payment, delayed settlement, refund and webhook
 delivery against the isolated HTTP deployment. The local tests cover SQLite
 transactions, signatures, replay/order handling and gateway request validation;
@@ -65,3 +84,16 @@ they do not establish provider-to-Worker acceptance.
 Private audio mapping, licensed file availability, authorized downloads, fiscal
 invoices, subscription lifecycle and production activation remain outstanding.
 The order ledger does not grant PRO or alter VISITOR or admission accounts.
+
+## Primary integration references
+
+- https://docs.stripe.com/payments/managed-payments/update-checkout
+- https://docs.stripe.com/payments/managed-payments/eligibility
+- https://docs.stripe.com/payments/currencies/localize-prices/adaptive-pricing?payment-ui=stripe-hosted
+
+Cloudflare metadata inspection (run 46710207599) found the existing
+`studiosb6l-artists-preview-db`; no separate test Worker was listed. R2 inventory
+still returned HTTP 403. No restricted Stripe test key or music webhook signing
+secret was present on the inspected production Worker. Reuse verified isolated
+resources; do not attach test checkout to production D1. No configuration was
+changed by that metadata inspection.
