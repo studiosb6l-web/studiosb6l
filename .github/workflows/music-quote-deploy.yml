@@ -1,9 +1,13 @@
-name: Publish validated music cart quotation
+name: Publish validated API updates
 on:
   push:
     branches: [main]
     paths:
       - '.github/workflows/music-quote-deploy.yml'
+      - 'cloudflare/opportunity-preference-filter.mjs'
+      - 'cloudflare/professional-opportunity-delivery.mjs'
+      - 'cloudflare/professional-opportunity-ingestion.mjs'
+      - 'cloudflare/interest-recommendation-service.mjs'
   workflow_dispatch:
 permissions:
   contents: read
@@ -61,7 +65,7 @@ jobs:
           const usage={checkedAt:now.toISOString(),requests:sum(accounts[0].workersInvocationsAdaptive,'requests'),rowsRead:sum(accounts[0].d1AnalyticsAdaptiveGroups,'rowsRead'),rowsWritten:sum(accounts[0].d1AnalyticsAdaptiveGroups,'rowsWritten')};
           if(usage.requests+1000>70000||usage.rowsRead+1000>3500000||usage.rowsWritten+1000>70000)throw Error('Insufficient seventy-percent quota margin; nothing published');
           fs.mkdirSync('.wrangler/music-quote',{recursive:true});
-          fs.writeFileSync('.wrangler/music-quote/rollback.json',JSON.stringify({sourceCommit:process.env.GITHUB_SHA,previous,usage,baseline,scope:'Music quotation only; preserve settings; no schema, payments, email, R2 writes or new resources'},null,2));
+          fs.writeFileSync('.wrangler/music-quote/rollback.json',JSON.stringify({sourceCommit:process.env.GITHUB_SHA,previous,usage,baseline,scope:'Code-only API update including opportunity preference filters; preserve settings; no schema, payments, email, R2 writes or new resources'},null,2));
           console.log(JSON.stringify({quotaCheckPassed:true,usage,rollbackVersions:previous.previousVersions.length}));
           JS
       - name: Preserve rollback evidence before deployment
@@ -114,6 +118,6 @@ jobs:
           import fs from 'node:fs';import {spawnSync} from 'node:child_process';
           const id=JSON.parse(fs.readFileSync('.wrangler/music-quote/rollback.json','utf8')).previous.previousVersions[0]?.id;
           if(!/^[a-f0-9-]{36}$/.test(id))throw Error('Rollback version missing');
-          const result=spawnSync('npx',['--no-install','wrangler','rollback',id,'--yes','--message','Music quotation verification failed'],{stdio:'inherit'});
+          const result=spawnSync('npx',['--no-install','wrangler','rollback',id,'--yes','--message','API update verification failed'],{stdio:'inherit'});
           if(result.status!==0)throw Error('Rollback failed');
           JS

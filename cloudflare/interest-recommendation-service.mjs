@@ -1,3 +1,4 @@
+import {matchesOpportunityPreferences} from './opportunity-preference-filter.mjs';
 import {readInterestPreferences} from './interest-preferences-store.mjs';
 import {readInterestLearning} from './interest-learning-store.mjs';
 import {editorialRelevance} from './interest-learning.mjs';
@@ -11,8 +12,9 @@ export async function rankInterestCandidates(db,accountId,candidates){
  const weights=new Map((preferences.learningConsent?await readInterestLearning(db,accountId):[]).map(r=>[r.topic,r.weight]));
  const ranked=[];
  const seen=new Set();
- for(const item of candidates){
+ for(const item of candidates.slice(0,500)){
   if(!item||item.kind!=='editorial'||item.verified!==true||typeof item.id!=='string'||!item.id||seen.has(item.id)||!Array.isArray(item.topics))continue;
+  if(!matchesOpportunityPreferences(item,preferences))continue;
   if(item.expiresAt!=null&&(!Number.isFinite(item.expiresAt)||item.expiresAt<=Date.now()))continue;
   const matches=[...new Set(item.topics.map(normalize).filter(t=>allowed.has(t)))];
   if(!matches.length)continue;
