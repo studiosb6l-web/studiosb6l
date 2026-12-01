@@ -1,7 +1,7 @@
 // Read-only live metadata inspection. No object reads, secrets output, migrations or configuration writes.
 import fs from 'node:fs';
 const account='8ada1c4a636906c35b369d4d682f6d4e',worker='studiosb6l-artists-api',database='f53175d9-50a7-4b6a-a868-1b10c997efc8';
-const tables=['accounts','sessions','professional_profiles','private_inbox_messages','artist_track_reservations'];
+const tables=['accounts','sessions','professional_profiles','inbox_preferences','inbox_messages','ambassador_invites','ambassador_grants','ambassador_referrals','private_transmissions','paid_subscription_entitlements','paid_subscription_revocations','payhip_admission_payments','account_email_verifications','artist_track_reservations','artist_track_operation_budget'];
 export async function inspectArtistStorage(env=process.env,transport=fetch){
  const token=env.CLOUDFLARE_API_TOKEN;
  if(typeof token!=='string'||token.length<20)throw Error('Stored Cloudflare credential unavailable');
@@ -16,7 +16,7 @@ export async function inspectArtistStorage(env=process.env,transport=fetch){
  const db=bindings.find(b=>b.name==='DB'&&b.type==='d1');
  if(db?.id!==database)return {scope:'read-only metadata',databaseBindingMatches:false,ready:false};
  const trackBinding=bindings.find(b=>b.name==='TRACKS'&&b.type==='r2_bucket');
- const flags=Object.fromEntries(['VISITOR_ENABLED','PRIVATE_INBOX_ENABLED','PROFESSIONAL_OPPORTUNITIES_ENABLED','ARTIST_UPLOADS_ENABLED','ARTIST_AUTHENTICATED_UPLOADS_READY'].map(name=>[name,bindings.some(b=>b.name===name&&b.type==='plain_text'&&b.text==='true')]));
+ const flags=Object.fromEntries(['VISITOR_ENABLED','PRIVATE_INBOX_ENABLED','PROFESSIONAL_OPPORTUNITIES_ENABLED','ARTIST_UPLOADS_ENABLED','ARTIST_AUTHENTICATED_UPLOADS_READY','REGISTRATION_ENABLED','PAYHIP_ACTIVATION_VERIFIED','PAID_SUBSCRIPTIONS_VERIFIED','AMBASSADOR_ENABLED','TRANSMISSIONS_ENABLED','BREVO_SENDER_VERIFIED','EMAIL_BUDGET_VERIFIED','STOP_SERVICE'].map(name=>[name,bindings.some(b=>b.name===name&&b.type==='plain_text'&&b.text==='true')]));
  const schema=await request('/d1/database/'+database+'/query',"SELECT name,sql FROM sqlite_master WHERE type='table' AND name IN ('"+tables.join("','")+"') ORDER BY name");
  const schemaRows=schema.ok?schema.result.flatMap(r=>r.results||[]):[];
  // Never request account rows, stored objects, environment values or raw provider errors.
