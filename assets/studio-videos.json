@@ -1,7 +1,23 @@
 {
-  "updated": "2026-11-30T18:30:58.226221+00:00",
+  "updated": "2026-12-01T00:40:46.868995+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "7Kpcg-bfr64",
+        "title": "Sometimes we all feel a little like Eeyore..",
+        "source": "Disney",
+        "published": "2026-11-30T23:00:32Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=7Kpcg-bfr64"
+      },
+      {
+        "youtubeId": "ILrVy5fvzYw",
+        "title": "Rescuing Eeyore | Christopher Robin | Official Clip",
+        "source": "Disney",
+        "published": "2026-11-30T20:00:36Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=ILrVy5fvzYw"
+      },
       {
         "youtubeId": "sBCiUJhEJtE",
         "title": "The Magic of the holidays with Disney 🎁☃️✨",
@@ -81,25 +97,17 @@
         "published": "2026-11-22T17:00:12Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=wVYJrROpDgE"
-      },
-      {
-        "youtubeId": "rL2iaxNfuKs",
-        "title": "Chris Sanders and Maia Kealoha on Lilo & Scratch",
-        "source": "Disney",
-        "published": "2026-11-21T16:00:17Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=rL2iaxNfuKs"
-      },
-      {
-        "youtubeId": "akF2ADZDSO0",
-        "title": "The Untold Stories of Beauty and the Beast 🥀",
-        "source": "Disney",
-        "published": "2026-11-20T22:30:10Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=akF2ADZDSO0"
       }
     ],
     "warner": [
+      {
+        "youtubeId": "Y9ivQxg2Ihg",
+        "title": "This is your invite. Tune in to the Los Angeles Premiere of Dune: Part Three December 1 at 6 PM PT.",
+        "source": "Warner Bros.",
+        "published": "2026-11-30T23:22:59Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=Y9ivQxg2Ihg"
+      },
       {
         "youtubeId": "UDjbYHmHhvk",
         "title": "Welcome to The Hunt - Sam!",
@@ -187,14 +195,6 @@
         "published": "2026-11-23T22:29:27Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=tTw-wx34b6Q"
-      },
-      {
-        "youtubeId": "KFqe2evmkz8",
-        "title": "Witness the epic conclusion.",
-        "source": "Warner Bros.",
-        "published": "2026-11-22T17:01:15Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=KFqe2evmkz8"
       }
     ]
   }

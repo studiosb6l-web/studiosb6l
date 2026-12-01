@@ -8,7 +8,7 @@ export async function rankInterestCandidates(db,accountId,candidates){
  if(!preferences?.researchConsent||!Array.isArray(candidates))return [];
  const normalize=t=>typeof t==='string'?t.normalize('NFKC').trim().toLowerCase():'';
  const allowed=new Set(preferences.topics.map(normalize));
- const weights=new Map((await readInterestLearning(db,accountId)).map(r=>[r.topic,r.weight]));
+ const weights=new Map((preferences.learningConsent?await readInterestLearning(db,accountId):[]).map(r=>[r.topic,r.weight]));
  const ranked=[];
  const seen=new Set();
  for(const item of candidates){
@@ -16,7 +16,7 @@ export async function rankInterestCandidates(db,accountId,candidates){
   if(item.expiresAt!=null&&(!Number.isFinite(item.expiresAt)||item.expiresAt<=Date.now()))continue;
   const matches=[...new Set(item.topics.map(normalize).filter(t=>allowed.has(t)))];
   if(!matches.length)continue;
-  const score=editorialRelevance(item.relevance,matches.map(t=>weights.get(t)??0),true);
+  const score=editorialRelevance(item.relevance,matches.map(t=>weights.get(t)??0),preferences.learningConsent);
   if(score===null)continue;
   seen.add(item.id);
   ranked.push({id:item.id,score,matchedTopics:matches});

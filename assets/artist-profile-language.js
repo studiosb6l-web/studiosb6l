@@ -59,16 +59,35 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',improve);else improve();
 })();
 
-/* Shared AdSense loader for artist and band profiles. Google controls ad serving. */
+/* Advertising remains off until the reviewed configuration and Google CMP agree.
+   Analytics consent and interest/recommendation preferences never authorize ads. */
 (function(){
- const publisher='ca-pub-2903725969225481';
  function init(){
-  if(document.querySelector('script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]'))return;
-  const meta=document.createElement('meta');meta.name='google-adsense-account';meta.content=publisher;document.head.append(meta);
-  const script=document.createElement('script');script.async=true;script.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+publisher;script.crossOrigin='anonymous';document.head.append(script);
+  if(!/^\/concertos\/artistas\/[^/]+\/(?:index\.html)?$/.test(location.pathname))return;
+  // Only an individually reviewed page can become advertising inventory.
+  const review=document.querySelector('meta[name="b6l-editorial-review"]');
+  const robots=document.querySelector('meta[name="robots"]');
+  if(review?.content!=='approved'||/noindex/i.test(robots?.content||''))return;
+  if(navigator.webdriver===true||/bot|crawler|spider|headless/i.test(navigator.userAgent))return;
+  fetch('/assets/profile-advertising.json',{cache:'no-store',credentials:'omit'})
+   .then(r=>r.ok?r.json():null).then(config=>{
+    if(config?.enabled!==true||config.googleApprovalVerified!==true||config.certifiedCmpVerified!==true)return;
+    if(!/^ca-pub-[0-9]{16}$/.test(config.publisherId)||typeof window.__tcfapi!=='function')return;
+    let loaded=false;
+    window.__tcfapi('addEventListener',2,(tc,success)=>{
+     // Unknown jurisdiction or missing consent fails closed. No interest data is sent.
+     if(!success||tc?.cmpStatus!=='loaded'||!['tcloaded','useractioncomplete'].includes(tc.eventStatus))return;
+     const consent=tc.gdprApplies===false||(tc.gdprApplies===true&&typeof tc.tcString==='string'&&tc.tcString.length>0&&[1,3,4].every(id=>tc.purpose?.consents?.[id]===true)&&tc.vendor?.consents?.[755]===true);
+     if(!consent){if(loaded)location.reload();return;}
+     if(loaded||document.querySelector('script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]'))return;
+     loaded=true;
+     const script=document.createElement('script');script.async=true;script.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+config.publisherId;script.crossOrigin='anonymous';document.head.append(script);
+    });
+   }).catch(()=>{});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+
 
 (function(){if(document.querySelector('script[src="/assets/music-news-widget.js"]'))return;const t=document.createElement('script');t.src='/assets/music-news-widget.js';t.defer=true;document.head.append(t);})();
 

@@ -2,7 +2,7 @@
 import {effectivePlan, attendanceLimits, LIMITS} from './ambassador-session-policy.mjs';
 export function transmissionBudget(membership, now=Date.now()) {
  const limits=attendanceLimits(membership,now);
- return Object.freeze({...limits,minutes:limits.monthly*45});
+ return Object.freeze({...limits,minutes:limits.monthly*(LIMITS.durationMs/60000)});
 }
 export function canReserveTransmission({membership,role,minutes,usedMinutes,reservedMinutes,monthlySessions,weeklySessions},now=Date.now()) {
  const plan=effectivePlan(membership,now),budget=transmissionBudget(membership,now);

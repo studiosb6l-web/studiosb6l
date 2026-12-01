@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
@@ -16,4 +17,17 @@ test('host time is counted once and attendance is bounded by expiry and period',
  sqlite.exec("UPDATE transmission_rooms SET closed_at=1200000");
  assert.equal((await transmissionUsage(db,'student',0,3600000,180)).usedMinutes,10);
  }finally{sqlite.close();}
+});
+
+test('staged room schema accepts 70 minutes and rejects longer sessions',()=>{
+ const sql=new DatabaseSync(':memory:');
+ try{
+ sql.exec('CREATE TABLE accounts(id TEXT PRIMARY KEY)');
+ sql.exec(readFileSync(new URL('../cloudflare/transmission-schema.sql',import.meta.url),'utf8'));
+ sql.exec("INSERT INTO accounts VALUES('host')");
+ const insert=sql.prepare('INSERT INTO transmission_rooms VALUES(?,?,?,?,?,NULL)');
+ insert.run('room','provider-room','host',1000,4201000);
+ sql.prepare('UPDATE transmission_rooms SET closed_at=expires_at').run();
+ assert.throws(()=>insert.run('too-long','provider-too-long','host',1000,4201001));
+ }finally{sql.close();}
 });
