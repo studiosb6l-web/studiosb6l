@@ -14,19 +14,19 @@ Validação: 415 testes aprovados, zero falhas. Inclui SQL executado numa base S
 
 | Área | Comprovado nesta execução | Falta para aceitação |
 | --- | --- | --- |
-| PR #62 | Integração no main confirmada pela API GitHub. Execução 45721926127: publicação anterior com sucesso, migrações e verificações sem login aprovadas. | Estado atual dos flags/esquema e testes com contas reais, conversa, consentimento e MASTER. |
+| PR #62 | Integração no main confirmada. Execução anterior 45721926127 com sucesso. Navegador em produção: /mensagens/ redireciona visitantes para /conta/. | Inspeção atual do esquema e testes com contas reais, conversa, consentimento e MASTER. |
 | MP3, PR #55 | Código reconciliado e biblioteca privada implementada e testada localmente. | R2 privado real e binding TRACKS, orçamento e métricas atuais da conta, revisão/aplicação da migração 015, testes R2 autenticados e publicação. |
-| VISITOR | Código e migração 013 presentes no main; testes offline aprovados. | Migração efetivamente aplicada, flags, email Brevo recebido, login e confirmação reais. Não há rota de recuperação de palavra-passe no router atual. |
+| VISITOR | /api/auth/status em produção indica enabled, registrationEnabled, visitorRegistrationEnabled e profilesEnabled = true. Formulário público abre com VISITOR gratuito selecionado, todas as categorias e botão de confirmação disponíveis. | Email Brevo recebido, login e confirmação reais; inspeção direta do esquema 013. Não há rota de recuperação de palavra-passe no router atual. |
 | Pagamentos | Conta Stripe STUDIOSB6L encontrada. Consultas exclusivamente em modo de teste: GetPrices e GetWebhookEndpoints devolveram listas vazias. | Configuração sandbox existente não permite testar Checkout → webhook → subscrição. Payhip/PayPal reais e reconciliação não foram validados nesta sessão. Não criar preços sem reconciliar os produtos existentes nos fornecedores. |
 | AdSense | ads.txt em produção devolveu HTTP 200: pub-2903725969225481. Navegador abriu a página pública AdSense sem sessão autenticada. | Painel autenticado, diagnóstico atual da Google, conteúdo original revisto, CMP certificado, revisão e aprovação. Nenhum anúncio ativado. |
 | HIVE | Suites offline incluídas nos 415 testes. Código de fontes, quotas e memória existente preservado. | Não há prova nesta sessão de 16 agentes a operar em produção, cron autorizado ou entrega automática real. Não confundir testes locais com robôs ativos. |
 | Embaixadores | Código e testes existentes preservados. transmissionStatusApi exige loadAvailability; o router não fornece esse adaptador. | Convite e referência reais, associação de aluno, adaptador de disponibilidade e fornecedor de vídeo. Não declarar transmissões operacionais. |
-| Afiliações | Nenhuma candidatura foi apresentada como aprovada. | Painéis AWIN/parceiros autenticados e aprovação verificável. |
+| Afiliações | Email AWIN de 17/11 confirma aprovação da conta STUDIOSB6L. Resposta SeatGeek de 18/11 encaminha candidatura para Impact, sem aprovar a parceria. | Painéis AWIN/Impact autenticados, estado de cada anunciante, links oficiais e comissões verificáveis. A aprovação da rede não aprova automaticamente os anunciantes. |
 | Publicação | Nenhuma nova migração ou publicação Worker executada nesta sessão. | Acesso operacional Cloudflare e aceitação autenticada. |
 
 Execução anterior #62: https://github.com/studiosb6l-web/studiosb6l/actions/runs/45721926127
 
-O acesso HTTP do executor a /health e /api/auth/status do Worker devolveu 403; a causa não foi determinada. O executor não dispõe de CLOUDFLARE_API_TOKEN nem BREVO_API_KEY. O CLI gh não está autenticado. O envio Git por HTTPS falhou por falta de credencial; o conector GitHub é utilizado para preservar o trabalho no mesmo ramo. Não foram lidos valores de segredos, cobrados pagamentos, contratados serviços nem alterados preços.
+O acesso HTTP do executor a /health e /api/auth/status do Worker devolveu 403; a causa não foi determinada. O navegador conseguiu depois consultar /api/auth/status e as páginas de conta: o 403 do executor não prova indisponibilidade do serviço. Formulário verificado: https://www.studiosb6l.com/conta/?tipo=visitor#registration-panel . Nenhum registo, aceitação de termos, envio de email ou login real foi submetido. O executor não dispõe de CLOUDFLARE_API_TOKEN nem BREVO_API_KEY. O CLI gh não está autenticado. O envio Git por HTTPS falhou por falta de credencial; o conector GitHub é utilizado para preservar o trabalho no mesmo ramo. Não foram lidos valores de segredos, cobrados pagamentos, contratados serviços nem alterados preços.
 
 ## Condições de publicação MP3
 
@@ -38,3 +38,7 @@ O acesso HTTP do executor a /health e /api/auth/status do Worker devolveu 403; a
 6. Testar FREE 5/6, PRO 49/50, downgrade, upload simultâneo, direitos não confirmados, ficheiro inválido, reprodução, acesso de outra conta e eliminação. Manter a PR em rascunho enquanto faltar aceitação real.
 
 A plataforma ainda não está comprovadamente pronta para faturar. O código entregue reduz pendências técnicas; os bloqueios de produção e fornecedores acima permanecem reais.
+
+## Verificações GitHub do código entregue
+
+Commit 13f809ab1f6886fdb936a38e270926ede01891e6. API/security (46579692117), HIVE (46579692152), dependências (46579692101) e painel financeiro (46579692196) concluíram com sucesso. CodeQL (46579692143) continuava em execução no momento deste registo; não foi declarado aprovado. Os resultados podem ser consultados nos Actions da PR #55. Nenhum destes jobs publica o serviço de MP3 em produção.
