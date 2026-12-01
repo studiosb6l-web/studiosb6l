@@ -1,7 +1,15 @@
 {
-  "updated": "2026-12-01T00:40:46.868995+00:00",
+  "updated": "2026-12-01T02:53:39.677711+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "buiES9KDuyw",
+        "title": "Signed and delivered with Disney Parks holiday magic ✍️🎄✨",
+        "source": "Disney",
+        "published": "2026-12-01T01:14:50Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=buiES9KDuyw"
+      },
       {
         "youtubeId": "7Kpcg-bfr64",
         "title": "Sometimes we all feel a little like Eeyore..",
@@ -89,14 +97,6 @@
         "published": "2026-11-22T18:00:39Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=zM4ubThhrnM"
-      },
-      {
-        "youtubeId": "wVYJrROpDgE",
-        "title": "Belle's Sacrifice | Beauty and the Beast (1991) | Official Clip",
-        "source": "Disney",
-        "published": "2026-11-22T17:00:12Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=wVYJrROpDgE"
       }
     ],
     "warner": [
