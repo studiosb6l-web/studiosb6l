@@ -1,4 +1,4 @@
-name: Publish consented dance portfolios
+name: Publish consented professional portfolios
 on:
   push:
     branches: [main]
@@ -7,6 +7,7 @@ on:
       - 'cloudflare/professional-profile-schema.mjs'
       - 'cloudflare/professional-profile-portal.mjs'
       - 'cloudflare/profile-youtube-policy.mjs'
+      - 'cloudflare/professional-profile-matching.mjs'
   workflow_dispatch:
 
 permissions:
@@ -55,7 +56,7 @@ jobs:
           const usage={databaseBytes:metadata.result.file_size,checkedAt:now.toISOString(),requests:sum(accounts[0].workersInvocationsAdaptive,'requests'),rowsRead:sum(accounts[0].d1AnalyticsAdaptiveGroups,'rowsRead'),rowsWritten:sum(accounts[0].d1AnalyticsAdaptiveGroups,'rowsWritten')};
           if(usage.requests+1000>70000||usage.rowsRead+100000>3500000||usage.rowsWritten+50000>70000)throw Error('Insufficient seventy-percent quota margin; nothing published');
           fs.mkdirSync('.wrangler/professional-profiles',{recursive:true});
-          fs.writeFileSync('.wrangler/professional-profiles/rollback.json',JSON.stringify({sourceCommit:process.env.GITHUB_SHA,previous,usage,scope:'Dance profile video IDs and consent UI only; preserve runtime settings; no billing, email, migration, storage or scheduler'},null,2));
+          fs.writeFileSync('.wrangler/professional-profiles/rollback.json',JSON.stringify({sourceCommit:process.env.GITHUB_SHA,previous,usage,scope:'Professional profile video IDs, sector services and consent UI; preserve runtime settings; no billing, email, migration, storage or scheduler'},null,2));
           console.log(JSON.stringify({quotaCheckPassed:true,usage,rollbackVersions:previous.previousVersions.length}));
           JS
       - name: Preserve rollback evidence before deployment
@@ -113,5 +114,5 @@ jobs:
           import fs from 'node:fs';import {spawnSync} from 'node:child_process';
           const evidence=JSON.parse(fs.readFileSync('.wrangler/professional-profiles/rollback.json','utf8'));
           const id=evidence.previous.previousVersions[0]?.id;if(!/^[a-f0-9-]{36}$/.test(id))throw Error('Rollback version missing');
-          const r=spawnSync('npx',['--no-install','wrangler','rollback',id,'--yes','--message','Dance portfolio production smoke check failed'],{stdio:'inherit'});if(r.status!==0)throw Error('Rollback failed');
+          const r=spawnSync('npx',['--no-install','wrangler','rollback',id,'--yes','--message','Professional portfolio production smoke check failed'],{stdio:'inherit'});if(r.status!==0)throw Error('Rollback failed');
           JS

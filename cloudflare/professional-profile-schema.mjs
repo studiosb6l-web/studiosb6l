@@ -1,5 +1,4 @@
 import {validateProfileVideos} from './profile-youtube-policy.mjs';
-export const DANCE_VIDEO_KINDS=Object.freeze(['dancer','choreographer','dance_school']);
 // Public professional fields only. Account email, credentials and billing are never profile fields.
 const field=(id,label,type='text',required=false)=>({id,label,type,required});
 export const SECTORS=Object.freeze({
@@ -25,7 +24,7 @@ export const SECTORS=Object.freeze({
  venue:{label:'Sala / Teatro / Auditório',person:false,fields:[field('venueType','Tipo de espaço','text',true),field('capacity','Lotação e configuração'),field('equipment','Palco, som e equipamento técnico','text',true),field('events','Tipos de programação','list')]},
  company:{label:'Empresa / Organização',person:false,fields:[field('business','Setor e atividade profissional','text',true),field('specialties','Serviços e especialidades','list',true),field('collaborations','Parcerias e necessidades')]}
 });
-export const SERVICES=Object.freeze({performance:'Atuação musical',singing:'Canto',composition:'Composição',production:'Produção musical',recording:'Gravação',mixing:'Mistura / Mixagem',mastering:'Masterização',live_sound:'Som ao vivo',postproduction:'Pós-produção',teaching:'Ensino / Formação',promotion:'Promoção de eventos',venue:'Espaços e salas',distribution:'Distribuição'});
+export const SERVICES=Object.freeze({performance:'Atuação artística / musical',acting:'Interpretação / Representação',directing:'Realização / Direção de cena',dance:'Dança',choreography:'Coreografia',singing:'Canto',composition:'Composição',production:'Produção musical',recording:'Gravação',mixing:'Mistura / Mixagem',mastering:'Masterização',live_sound:'Som ao vivo',postproduction:'Pós-produção',teaching:'Ensino / Formação',promotion:'Promoção de eventos',venue:'Espaços e salas',distribution:'Distribuição'});
 const clean=(v,max)=>typeof v==='string'&&v.trim().length<=max&&!/[<>\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(v)?v.trim():null;
 export function publicUrl(value){
  if(value==='')return '';
@@ -39,7 +38,7 @@ export function validateProfile(input){
  for(const [key,max] of [['name',120],['country',100],['city',100],['bio',1000]]){data[key]=clean(input[key],max);if(!data[key]||data[key].length<(key==='bio'?20:2))return null;}
  for(const key of ['photoUrl','website']){data[key]=publicUrl(input[key]||'');if(data[key]===null)return null;}
  if(!sector.person&&!data.website)return null;
- for(const key of ['services','seeking']){if(!Array.isArray(input[key])||input[key].length>13||input[key].some(v=>!Object.hasOwn(SERVICES,v)))return null;data[key]=[...new Set(input[key])];}
+ for(const key of ['services','seeking']){if(!Array.isArray(input[key])||input[key].length>Object.keys(SERVICES).length||input[key].some(v=>!Object.hasOwn(SERVICES,v)))return null;data[key]=[...new Set(input[key])];}
  if(!data.services.length&&!data.seeking.length)return null;
  if(!['onsite','remote','both'].includes(input.workMode))return null;data.workMode=input.workMode;
  for(const key of ['available','publishConsent','matchingConsent','showcaseConsent','photoRights']){if(typeof input[key]!=='boolean')return null;data[key]=input[key];}
@@ -66,10 +65,10 @@ export function validateProfile(input){
   if(values.some(v=>v===null))return null;
   data[key]=[...new Set(values.filter(Boolean))];
  }
- // Optional dance portfolio. Store canonical IDs in the existing profile snapshot.
+ // Optional professional video portfolio. Store canonical IDs in the existing profile snapshot.
  if(input.videos!==undefined){
   let videos;try{videos=validateProfileVideos(input.videos);}catch{return null;}
-  if(videos.length&&(!DANCE_VIDEO_KINDS.includes(input.kind)||input.videoRights!==true))return null;
+  if(videos.length&&input.videoRights!==true)return null;
   if(input.videoRights!==undefined&&typeof input.videoRights!=='boolean')return null;
   data.videos=videos;data.videoRights=input.videoRights===true;
  }
