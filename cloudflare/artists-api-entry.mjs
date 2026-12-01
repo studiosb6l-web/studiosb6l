@@ -1,4 +1,5 @@
 import {privateInboxApi} from './private-inbox-api.mjs';
+import {musicStoreQuoteApi} from './music-store-quote.mjs';
 import {privateInboxPortal} from './private-inbox-portal.mjs';
 import {readRecordedSettlements} from './finance-reconciliation.mjs';
 import {interestsApi} from './interests-api.mjs';
@@ -101,6 +102,13 @@ async function dispatch(request,env={},ctx){
   const origin=request.headers.get('Origin');
   if(origin&&!trustedAuthOrigin(origin))return reply(403,{error:'Forbidden'});
   if(env.STOP_SERVICE==='true')return reply(503,{error:'Serviço suspenso'});
+  if(path==='/api/shop/quote'){
+    if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{...headers,'Access-Control-Allow-Origin':authResponseOrigin(request),'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type'}});
+    const response=await musicStoreQuoteApi(request);
+    response.headers.set('Access-Control-Allow-Origin',authResponseOrigin(request));
+    response.headers.set('Vary','Origin');
+    return response;
+  }
   // Fail closed until trusted paid membership and provider availability adapters are wired.
   if(path==='/api/transmissions/status')return transmissionStatusApi(request,env);
   if(path.startsWith('/api/ambassador/'))return ambassadorApi(request,env);
