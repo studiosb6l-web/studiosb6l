@@ -18,7 +18,7 @@ import {ownerPortal} from './owner-portal.mjs';
 import {supportApi} from './support-api.mjs';
 import {supportPortal} from './support-portal.mjs';
 import {queueIncident} from './incident-alerts.mjs';
-import {accountRegistration,registrationConfigured} from './account-registration.mjs';
+import {accountRegistration,registrationConfigured,visitorRegistrationConfigured} from './account-registration.mjs';
 import {payhipWebhook} from './payhip-admission.mjs';
 import {authReadiness,checkAuthRate} from './auth-readiness.mjs';
 // Unified entry point for studiosb6l-artists-api. Deployment configuration and
@@ -120,13 +120,13 @@ async function dispatch(request,env={},ctx){
   }
   if(['/conta','/conta/'].includes(path)&&request.method==='GET'){
     const readiness=await authReadiness(env);
-    return accountPortal({...env,RUNTIME_READY:readiness.enabled,REGISTRATION_READY:readiness.enabled&&registrationConfigured(env),PROFILE_AREA:Object.hasOwn(SECTORS,new URL(request.url).searchParams.get('area'))?new URL(request.url).searchParams.get('area'):''});
+    return accountPortal({...env,RUNTIME_READY:readiness.enabled,REGISTRATION_READY:readiness.enabled&&registrationConfigured(env),VISITOR_READY:readiness.enabled&&visitorRegistrationConfigured(env),PROFILE_AREA:Object.hasOwn(SECTORS,new URL(request.url).searchParams.get('area'))?new URL(request.url).searchParams.get('area'):''});
   }
   if(path==='/api/auth/status'&&request.method==='GET'){
     const limited=await checkAuthRate(request,env);
     if(limited)return reply(limited,{success:false,error:'Service unavailable'});
     const readiness=await authReadiness(env);
-    return reply(200,{success:true,...readiness,registrationEnabled:readiness.enabled&&registrationConfigured(env),profilesEnabled:env.PROFESSIONAL_PROFILES_ENABLED==='true'});
+    return reply(200,{success:true,...readiness,registrationEnabled:readiness.enabled&&registrationConfigured(env),visitorRegistrationEnabled:readiness.enabled&&visitorRegistrationConfigured(env),profilesEnabled:env.PROFESSIONAL_PROFILES_ENABLED==='true'});
   }
   if(path==='/api/auth/session'&&request.method==='GET'){
     const session=await resolveSession(request,env);
