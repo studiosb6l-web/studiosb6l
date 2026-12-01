@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import {normalizeJobtech} from '../scripts/normalize-jobtech-opportunities.mjs';
+import {validateFeed} from '../scripts/validate-music-opportunities.mjs';
+const now=Date.parse('2026-12-01T20:00:00Z');
+const row={id:'123',removed:false,occupation:{label:'Musiker'},headline:'Musician vacancy',webpage_url:'https://arbetsformedlingen.se/platsbanken/annonser/123',application_deadline:'2026-12-20T23:59:59',workplace_address:{country:'Sverige',municipality:'Stockholm'},employer:{name:'Official employer',email:'private@example.org'}};
+test('official CC0 metadata retains provenance and an internal detail link without contact data',()=>{
+ const feed=normalizeJobtech({hits:[row,row]},now);assert.equal(feed.items.length,1);
+ const item=feed.items[0];assert.equal(item.expiresAt,'2026-12-20T00:00:00.000Z');assert.equal(item.url,'/oportunidades/ver/?id=jobtech-123');assert.equal(JSON.stringify(feed).includes('private@example.org'),false);
+ assert.equal(validateFeed(feed,[{name:item.source,authorized:true,origin:'https://arbetsformedlingen.se'}],now),true);
+});
+test('removed, expired, malformed, redirected and non-Swedish records are excluded',()=>{
+ for(const patch of [{occupation:{label:'Unrelated role'}},{removed:true},{id:'../bad'},{webpage_url:row.webpage_url+'#x'},{webpage_url:'https://evil.test/job'},{application_deadline:'invalid'},{application_deadline:'2026-01-01T00:00:00'},{workplace_address:{country:'Unknown'}},{headline:''}])assert.equal(normalizeJobtech({hits:[{...row,...patch}]},now).items.length,0);
+ assert.equal(normalizeJobtech({hits:[]},now).enabled,false);
+});
+test('detail page rejects expired announcements and revoked or credentialed source links',()=>{
+ const html=readFileSync(new URL('../oportunidades/ver/index.html',import.meta.url),'utf8');const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];new vm.Script(script);
+ const ctx=vm.createContext({URL});vm.runInContext(script.slice(0,script.indexOf('(async()=>')),ctx);
+ const item=normalizeJobtech({hits:[row]},now).items[0],sources=[{name:item.source,authorized:true,origin:'https://arbetsformedlingen.se'}];
+ assert.equal(ctx.validOpportunity(item,sources,now),true);
+ assert.equal(ctx.validOpportunity({...item,sourceUrl:'https://user:pass@arbetsformedlingen.se/x'},sources,now),false);
+ assert.equal(ctx.validOpportunity(item,[{...sources[0],authorized:false}],now),false);
+ assert.equal(ctx.validOpportunity({...item,expiresAt:new Date(now).toISOString()},sources,now),false);
+});
