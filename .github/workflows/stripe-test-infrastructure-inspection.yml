@@ -1,0 +1,51 @@
+name: Inspect existing Stripe test infrastructure metadata
+on:
+  push:
+    branches: [feat/stripe-music-orders-20261201]
+    paths: ['.github/workflows/stripe-test-infrastructure-inspection.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: studiosb6l-storage-inspection
+  cancel-in-progress: false
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Read existing resource metadata without changing configuration
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';
+          const account='8ada1c4a636906c35b369d4d682f6d4e',token=process.env.CLOUDFLARE_API_TOKEN;
+          if(!token)throw Error('Stored credential unavailable');
+          async function get(path){
+            const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+account+path,{method:'GET',headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(15000)});
+            const d=await r.json().catch(()=>null);
+            return r.ok&&d?.success===true?{ok:true,result:d.result}:{ok:false,httpStatus:r.status};
+          }
+          const workers=await get('/workers/scripts'),databases=await get('/d1/database'),r2=await get('/r2/buckets');
+          const settings=await get('/workers/scripts/studiosb6l-artists-api/settings');
+          const bindings=settings.ok?settings.result?.bindings||[]:[];
+          const evidence={checkedAt:new Date().toISOString(),scope:'Metadata only; no secrets, records, objects, writes, migration, resource creation or activation',
+            workers:workers.ok?workers.result.filter(x=>/studiosb6l|b6l/i.test(x.id||'')).map(x=>({name:x.id})):workers,
+            databases:databases.ok?databases.result.filter(x=>/studiosb6l|b6l/i.test(x.name||'')).map(x=>({name:x.name,id:x.uuid,bytes:x.file_size})):databases,
+            r2:r2.ok?{ok:true,buckets:(r2.result?.buckets||[]).filter(x=>/studiosb6l|b6l/i.test(x.name||'')).map(x=>({name:x.name}))}:r2,
+            productionBindings:settings.ok?bindings.map(x=>({name:x.name,type:x.type,...(x.type==='d1'?{id:x.id}:{}),...(x.type==='r2_bucket'?{bucket:x.bucket_name}:{})})):settings,
+            stripeTestKeyPresent:bindings.some(x=>x.type==='secret_text'&&x.name==='STRIPE_MUSIC_TEST_KEY'),
+            stripeTestWebhookPresent:bindings.some(x=>x.type==='secret_text'&&x.name==='STRIPE_MUSIC_TEST_WEBHOOK_SECRET')};
+          fs.writeFileSync('stripe-test-infrastructure.json',JSON.stringify(evidence,null,2));
+          console.log(JSON.stringify(evidence,null,2));
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stripe-test-infrastructure-${{ github.run_id }}
+          path: stripe-test-infrastructure.json
+          if-no-files-found: error
+          retention-days: 7
