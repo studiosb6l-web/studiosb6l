@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-01T18:12:12.493630+00:00",
+  "updated": "2026-12-01T20:22:01.450444+00:00",
   "channels": {
     "disney": [
       {
@@ -101,6 +101,14 @@
     ],
     "warner": [
       {
+        "youtubeId": "fSfM0OjkjRE",
+        "title": "Dune: Part Three | The end of an incredible journey.",
+        "source": "Warner Bros.",
+        "published": "2026-12-01T20:00:31Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=fSfM0OjkjRE"
+      },
+      {
         "youtubeId": "F5duXET88IQ",
         "title": "Every call is a reminder. Check out the new Desert Chant ringtone wherever you get your ringtones.",
         "source": "Warner Bros.",
@@ -187,14 +195,6 @@
         "published": "2026-11-24T20:15:23Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=7edyjGfZ6rY"
-      },
-      {
-        "youtubeId": "mFcGbHcfG3s",
-        "title": "Legends and children’s stories. Get tickets now for Dune: Part Three only in theaters December 18.",
-        "source": "Warner Bros.",
-        "published": "2026-11-24T20:00:21Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=mFcGbHcfG3s"
       }
     ]
   }
