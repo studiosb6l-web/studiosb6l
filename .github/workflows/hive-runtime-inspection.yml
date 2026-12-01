@@ -1,14 +1,20 @@
-name: Inspect live HIVE configuration without changes
+name: Make verified music opportunities available in existing private feed
 on:
   push:
     branches: [ops/hive-runtime-inspection-20261201]
-    paths: ['scripts/inspect-hive-runtime.mjs', '.github/workflows/hive-runtime-inspection.yml']
+    paths: ['scripts/inspect-hive-runtime.mjs', 'scripts/seed-verified-music-opportunities.mjs', '.github/workflows/hive-runtime-inspection.yml']
 permissions:
   contents: read
+concurrency:
+  group: studiosb6l-cloudflare-production
+  cancel-in-progress: false
 jobs:
-  inspect:
+  seed:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_ACCOUNT_ID: '8ada1c4a636906c35b369d4d682f6d4e'
+      WRANGLER_SEND_METRICS: 'false'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -16,7 +22,36 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Read configuration flags and bounded schema metadata
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Validate source, schema guards and API security
+        run: npm test
+      - name: Preserve recovery metadata before the bounded import
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: node scripts/inspect-hive-runtime.mjs
+        run: |
+          mkdir -p .wrangler/hive-import
+          npx --no-install wrangler d1 time-travel info DB --json > .wrangler/hive-import/recovery.json
+      - name: Save recovery metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-music-import-recovery-${{ github.run_id }}
+          path: .wrangler/hive-import/recovery.json
+          retention-days: 30
+          if-no-files-found: error
+      - name: Verify fresh runtime state and account-wide quota headroom
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node scripts/inspect-hive-runtime.mjs > .wrangler/hive-import/runtime.json
+      - name: Import five source-owned opportunities without changing accounts or plans
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node scripts/seed-verified-music-opportunities.mjs
+      - name: Retain quota evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-music-import-quotas-${{ github.run_id }}
+          path: .wrangler/hive-import/runtime.json
+          retention-days: 30
+          if-no-files-found: warn

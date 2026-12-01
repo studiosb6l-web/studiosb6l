@@ -1,4 +1,97 @@
 {
-  "enabled": false,
-  "items": []
+  "enabled": true,
+  "updatedAt": "2026-12-01T22:53:21.786Z",
+  "collection": "verified_snapshot",
+  "items": [
+    {
+      "id": "jobtech-31782568",
+      "title": "Kyrkomusiker i Falu Pastorat!",
+      "country": "Suécia",
+      "countryCode": "SE",
+      "languages": [
+        "sv"
+      ],
+      "category": "contratacao",
+      "source": "Arbetsförmedlingen JobSearch",
+      "sourceUrl": "https://arbetsformedlingen.se/platsbanken/annonser/31782568",
+      "url": "/oportunidades/ver/?id=jobtech-31782568",
+      "description": "Falu Pastorat · Falun · Suécia. Consulta as condições e a candidatura no anúncio oficial. Título preservado no idioma original.",
+      "expiresAt": "2026-12-31T00:00:00.000Z",
+      "deadlineDate": "2026-12-31",
+      "verified": true,
+      "verifiedAt": "2026-12-01T22:53:21.786Z"
+    },
+    {
+      "id": "jobtech-31777238",
+      "title": "Alternerande stämledare Klarinett till Norrköpings Symfoniorkester",
+      "country": "Suécia",
+      "countryCode": "SE",
+      "languages": [
+        "sv"
+      ],
+      "category": "contratacao",
+      "source": "Arbetsförmedlingen JobSearch",
+      "sourceUrl": "https://arbetsformedlingen.se/platsbanken/annonser/31777238",
+      "url": "/oportunidades/ver/?id=jobtech-31777238",
+      "description": "Scenkonst Öst AB · Norrköping · Suécia. Consulta as condições e a candidatura no anúncio oficial. Título preservado no idioma original.",
+      "expiresAt": "2027-02-19T00:00:00.000Z",
+      "deadlineDate": "2027-02-19",
+      "verified": true,
+      "verifiedAt": "2026-12-01T22:53:21.786Z"
+    },
+    {
+      "id": "jobtech-31768705",
+      "title": "Kungliga Filharmonikerna söker alternerande stämledare kontrabas.",
+      "country": "Suécia",
+      "countryCode": "SE",
+      "languages": [
+        "sv"
+      ],
+      "category": "contratacao",
+      "source": "Arbetsförmedlingen JobSearch",
+      "sourceUrl": "https://arbetsformedlingen.se/platsbanken/annonser/31768705",
+      "url": "/oportunidades/ver/?id=jobtech-31768705",
+      "description": "Stockholms Konserthusstiftelse · Stockholm · Suécia. Consulta as condições e a candidatura no anúncio oficial. Título preservado no idioma original.",
+      "expiresAt": "2027-01-24T00:00:00.000Z",
+      "deadlineDate": "2027-01-24",
+      "verified": true,
+      "verifiedAt": "2026-12-01T22:53:21.786Z"
+    },
+    {
+      "id": "jobtech-31752505",
+      "title": "Kantor/Musiker",
+      "country": "Suécia",
+      "countryCode": "SE",
+      "languages": [
+        "sv"
+      ],
+      "category": "contratacao",
+      "source": "Arbetsförmedlingen JobSearch",
+      "sourceUrl": "https://arbetsformedlingen.se/platsbanken/annonser/31752505",
+      "url": "/oportunidades/ver/?id=jobtech-31752505",
+      "description": "MEDELPADS NORRA PASTORAT · Sundsvall · Suécia. Consulta as condições e a candidatura no anúncio oficial. Título preservado no idioma original.",
+      "expiresAt": "2026-12-13T00:00:00.000Z",
+      "deadlineDate": "2026-12-13",
+      "verified": true,
+      "verifiedAt": "2026-12-01T22:53:21.786Z"
+    },
+    {
+      "id": "jobtech-31752462",
+      "title": "Kantor",
+      "country": "Suécia",
+      "countryCode": "SE",
+      "languages": [
+        "sv"
+      ],
+      "category": "contratacao",
+      "source": "Arbetsförmedlingen JobSearch",
+      "sourceUrl": "https://arbetsformedlingen.se/platsbanken/annonser/31752462",
+      "url": "/oportunidades/ver/?id=jobtech-31752462",
+      "description": "MEDELPADS NORRA PASTORAT · Timrå · Suécia. Consulta as condições e a candidatura no anúncio oficial. Título preservado no idioma original.",
+      "expiresAt": "2026-12-13T00:00:00.000Z",
+      "deadlineDate": "2026-12-13",
+      "verified": true,
+      "verifiedAt": "2026-12-01T22:53:21.786Z"
+    }
+  ]
 }
