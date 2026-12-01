@@ -11,3 +11,10 @@ test('provider errors or missing message IDs are not reported as successful deli
 test('native fetch receiver is preserved and copied credential whitespace is removed',async()=>{const saved=globalThis.fetch;try{globalThis.fetch=function(url,options){assert.equal(this,globalThis,'native Worker fetch requires its global receiver');assert.equal(options.headers['api-key'],env.BREVO_API_KEY);return Promise.resolve(new Response(JSON.stringify({messageId:'fixture'}),{status:201}));};assert.equal(await sendVerificationEmail({...env,BREVO_API_KEY:' '+env.BREVO_API_KEY+'\n'},message),true);}finally{globalThis.fetch=saved;}});
 
 test('redirect responses are rejected without following them or reporting delivery',async()=>{assert.equal(await sendVerificationEmail(env,message,async(url,options)=>{assert.equal(options.redirect,'manual');return new Response(null,{status:302,headers:{Location:'https://invalid.example'}});}),false);});
+test('invitation email permits only the enabled official Worker and exact combined fragment',async()=>{
+ const url='https://studiosb6l-artists-api.studiosb6l.workers.dev/conta/#verify='+'x'.repeat(43)+'&invite='+'d'.repeat(64);let calls=0;
+ const transport=async()=>{calls++;return new Response(JSON.stringify({messageId:'fixture'}),{status:201});};
+ assert.equal(await sendVerificationEmail({...env,AMBASSADOR_ENABLED:'true'},{...message,verificationUrl:url},transport),true);
+ for(const [settings,verificationUrl] of [[env,url],[{...env,AMBASSADOR_ENABLED:'true'},url.replace('studiosb6l-artists-api','another-worker')],[{...env,AMBASSADOR_ENABLED:'true'},url+'&extra=1'],[{...env,AMBASSADOR_ENABLED:'true'},url.replace('/conta/','/other/')]])assert.equal(await sendVerificationEmail(settings,{...message,verificationUrl},transport),false);
+ assert.equal(calls,1);
+});

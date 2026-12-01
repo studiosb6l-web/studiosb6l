@@ -26,14 +26,18 @@ jobs:
               root=ET.parse(sitemap).getroot()
               assert root.tag.endswith('urlset'), f'Invalid root: {sitemap}'
               urls=[node.text for node in root.iter() if node.tag.endswith('}loc')]
-              assert urls, f'Empty sitemap: {sitemap}'
+              assert urls or sitemap == 'sitemap-artistas.xml', f'Empty sitemap: {sitemap}'
               assert len(urls)==len(set(urls)), f'Duplicate URLs: {sitemap}'
               assert all(u and u.startswith('https://www.studiosb6l.com/') for u in urls), f'Invalid URL: {sitemap}'
               print(f'{sitemap}: {len(urls)} URLs validated')
           robots=Path('robots.txt').read_text()
-          assert 'Sitemap:' in robots, 'Missing sitemap declaration'
-          assert 'sitemap-artistas.xml' in robots, 'Artist sitemap missing from robots.txt'
+          declarations = [line.split(':', 1)[1].strip() for line in robots.splitlines() if line.strip().lower().startswith('sitemap:')]
+          assert 'https://www.studiosb6l.com/sitemap.xml' in declarations, 'Public sitemap missing from robots.txt'
+          assert 'https://www.studiosb6l.com/sitemap-artistas.xml' not in declarations, 'Artist sitemap must remain excluded pending consent and provenance verification'
+          print('Artist sitemap exclusion policy verified; artist indexing is not certified')
           PY
+      - name: Check unfinished editorial inventory remains excluded
+        run: python3 scripts/audit-editorial-readiness.py
       - name: Audit SEO sitemap quality
         run: python3 scripts/audit-seo.py
       - name: Test artist registration Worker offline

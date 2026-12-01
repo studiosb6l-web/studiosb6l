@@ -1,3 +1,8 @@
+import {artistTracksPortal} from './artist-tracks-portal.mjs';
+import {artistTracksApi} from './artist-tracks-api.mjs';
+import {artistTrackUpload} from './artist-track-upload.mjs';
+import {privateInboxApi} from './private-inbox-api.mjs';
+import {privateInboxPortal} from './private-inbox-portal.mjs';
 import {readRecordedSettlements} from './finance-reconciliation.mjs';
 import {interestsApi} from './interests-api.mjs';
 import {buildMarketingDashboard} from '../config/marketing-dashboard.mjs';
@@ -9,7 +14,6 @@ import {financeOwnerPanel} from './finance-owner-panel.mjs';
 import {privateFinanceSnapshot} from './hive-finance-dashboard.mjs';
 import {privateOpportunityApi} from './hive-private-opportunities.mjs';
 import {professionalProfilesApi} from './professional-profiles-api.mjs';
-import {artistTrackUpload} from './artist-track-upload.mjs';
 import {transmissionStatusApi} from './transmission-status-api.mjs';
 import {ambassadorApi} from './ambassador-api.mjs';
 import {ambassadorPortal} from './ambassador-portal.mjs';
@@ -115,14 +119,30 @@ async function dispatch(request,env={},ctx){
   }
   if(path==='/api/hive/opportunities')return privateOpportunityApi(request,env);
   if(path.startsWith('/api/interests/')||path==='/interests/')return interestsApi(request,env);
-  if(path==='/api/profiles/tracks/upload')return artistTrackUpload(request,env);
+  if(path.startsWith('/api/inbox/'))return privateInboxApi(request,env);
+  if(path==='/mensagens/'&&request.method==='GET'){
+    if(env.PRIVATE_INBOX_ENABLED!=='true')return reply(503,{error:'Mensagens em preparação.'});
+    const session=await resolveSession(request,env);
+    if(!authorize(session,'profile:read'))return Response.redirect(new URL('/conta/',request.url).href,302);
+    return privateInboxPortal();
+  }
+  if(path==='/musicas/'&&request.method==='GET'){
+    if(env.ARTIST_AUTHENTICATED_UPLOADS_READY!=='true'||env.ARTIST_UPLOADS_ENABLED!=='true')return reply(503,{error:'Músicas em preparação.'});
+    const session=await resolveSession(request,env);if(!session)return Response.redirect(new URL('/conta/',request.url).href,302);
+    if(session.role!=='artist'||!authorize(session,'profile:edit'))return reply(403,{error:'Forbidden'});
+    return artistTracksPortal();
+  }
+  if(path==='/api/profiles/tracks'||path.startsWith('/api/profiles/tracks/')){
+    const limited=await checkAuthRate(request,env);if(limited)return reply(limited,{error:'Music library temporarily unavailable'});
+    return path==='/api/profiles/tracks/upload'?artistTrackUpload(request,env):artistTracksApi(request,env);
+  }
   if(path.startsWith('/api/profiles/'))return professionalProfilesApi(request,env,ctx);
   if(['/perfis/editar/','/perfis/revisao/'].includes(path)&&request.method==='GET'){
     if(env.PROFESSIONAL_PROFILES_ENABLED!=='true')return reply(503,{error:'Perfis profissionais em preparação.'});
     const session=await resolveSession(request,env),admin=path==='/perfis/revisao/';
     if(!session)return Response.redirect(new URL('/conta/'+new URL(request.url).search,request.url).href,302);
     if(!authorize(session,admin?'applications:review':'profile:edit'))return reply(403,{error:'Forbidden'});
-    return professionalProfilePortal({admin});
+    return professionalProfilePortal({admin,inboxEnabled:env.PRIVATE_INBOX_ENABLED==='true'});
   }
   if(['/conta','/conta/'].includes(path)&&request.method==='GET'){
     const readiness=await authReadiness(env);

@@ -1,0 +1,40 @@
+# STUDIOSB6L — execução comercial, 1 dezembro 2026
+
+## Resultado desta execução
+
+Foi reutilizada a PR #55, sem abrir outra PR. O ramo foi reconciliado com main fc5d7d4ae7b9edf266af4860f1110dd2ed4567f3. Os conflitos em artistas/index.html e cloudflare/artists-api-entry.mjs foram resolvidos preservando as áreas profissionais atuais, VISITOR, mensagens privadas e oportunidades.
+
+A biblioteca MP3 privada dispõe agora de interface autenticada em /musicas/, listagem, reprodução e eliminação com isolamento por conta. O carregamento exige confirmação de direitos, tamanho declarado e efetivo até 20.000.000 bytes e dois frames MPEG Layer III completos e consistentes. A confirmação de direitos é uma declaração do utilizador, não uma verificação independente da titularidade.
+
+As reservas SQL aplicam 5 faixas FREE / 49 PRO, um teto global explícito de bytes e no máximo dois carregamentos pendentes em simultâneo. A reserva ocorre antes da leitura do corpo. Uma falha anterior ao armazenamento liberta a reserva; uma escrita R2 incerta mantém a reserva. A eliminação só liberta espaço na base de dados depois de R2 confirmar a eliminação; falhas podem ser repetidas. Reservas pendentes não são elimináveis pelo utilizador enquanto uma escrita possa estar em curso. O limite de pedidos reutiliza AUTH_RATE_LIMIT. O bucket não recebe URLs públicos.
+
+Validação: 415 testes aprovados, zero falhas. Inclui SQL executado numa base SQLite real com o esquema proposto: FREE/PRO, concorrência, teto global, isolamento entre contas, reprodução, eliminação, falhas R2, payloads falsos, STOP/Preview e limitação de pedidos. Compilação Wrangler dry-run aprovada: 304,44 KiB, gzip 78,54 KiB. git diff --check aprovado. Estes resultados não são testes autenticados de produção nem validação física Android/iOS/PWA.
+
+## Estado e provas
+
+| Área | Comprovado nesta execução | Falta para aceitação |
+| --- | --- | --- |
+| PR #62 | Integração no main confirmada pela API GitHub. Execução 45721926127: publicação anterior com sucesso, migrações e verificações sem login aprovadas. | Estado atual dos flags/esquema e testes com contas reais, conversa, consentimento e MASTER. |
+| MP3, PR #55 | Código reconciliado e biblioteca privada implementada e testada localmente. | R2 privado real e binding TRACKS, orçamento e métricas atuais da conta, revisão/aplicação da migração 015, testes R2 autenticados e publicação. |
+| VISITOR | Código e migração 013 presentes no main; testes offline aprovados. | Migração efetivamente aplicada, flags, email Brevo recebido, login e confirmação reais. Não há rota de recuperação de palavra-passe no router atual. |
+| Pagamentos | Conta Stripe STUDIOSB6L encontrada. Consultas exclusivamente em modo de teste: GetPrices e GetWebhookEndpoints devolveram listas vazias. | Configuração sandbox existente não permite testar Checkout → webhook → subscrição. Payhip/PayPal reais e reconciliação não foram validados nesta sessão. Não criar preços sem reconciliar os produtos existentes nos fornecedores. |
+| AdSense | ads.txt em produção devolveu HTTP 200: pub-2903725969225481. Navegador abriu a página pública AdSense sem sessão autenticada. | Painel autenticado, diagnóstico atual da Google, conteúdo original revisto, CMP certificado, revisão e aprovação. Nenhum anúncio ativado. |
+| HIVE | Suites offline incluídas nos 415 testes. Código de fontes, quotas e memória existente preservado. | Não há prova nesta sessão de 16 agentes a operar em produção, cron autorizado ou entrega automática real. Não confundir testes locais com robôs ativos. |
+| Embaixadores | Código e testes existentes preservados. transmissionStatusApi exige loadAvailability; o router não fornece esse adaptador. | Convite e referência reais, associação de aluno, adaptador de disponibilidade e fornecedor de vídeo. Não declarar transmissões operacionais. |
+| Afiliações | Nenhuma candidatura foi apresentada como aprovada. | Painéis AWIN/parceiros autenticados e aprovação verificável. |
+| Publicação | Nenhuma nova migração ou publicação Worker executada nesta sessão. | Acesso operacional Cloudflare e aceitação autenticada. |
+
+Execução anterior #62: https://github.com/studiosb6l-web/studiosb6l/actions/runs/45721926127
+
+O acesso HTTP do executor a /health e /api/auth/status do Worker devolveu 403; a causa não foi determinada. O executor não dispõe de CLOUDFLARE_API_TOKEN nem BREVO_API_KEY. O CLI gh não está autenticado. O envio Git por HTTPS falhou por falta de credencial; o conector GitHub é utilizado para preservar o trabalho no mesmo ramo. Não foram lidos valores de segredos, cobrados pagamentos, contratados serviços nem alterados preços.
+
+## Condições de publicação MP3
+
+1. Inspecionar o esquema atual e quaisquer reservas já existentes. A migração 015 cria uma tabela; CREATE TABLE IF NOT EXISTS não atualiza uma tabela anterior incompatível. Comparar colunas, estados, índices e chaves estrangeiras antes de aplicar.
+2. Guardar metadados de recuperação D1 e versão anterior Worker. Verificar quotas atuais D1, Workers e R2 de toda a conta e margem disponível. O teto local de bytes e de concorrência não certifica as quotas globais do fornecedor.
+3. Reutilizar apenas um bucket R2 privado existente e autorizado. Confirmar que não tem domínio público/r2.dev e associar TRACKS. Não criar recursos pagos automaticamente.
+4. Aplicar 015 apenas após compatibilidade e recuperação verificadas. ARTIST_TRACK_MAX_BYTES é o teto global reservado, não o limite individual de 20 MB.
+5. Publicar mantendo ARTIST_UPLOADS_ENABLED e ARTIST_AUTHENTICATED_UPLOADS_READY desativados até testar o bucket e o fluxo autenticado. Validar quota real de pedidos/operações R2 antes de os ativar.
+6. Testar FREE 5/6, PRO 49/50, downgrade, upload simultâneo, direitos não confirmados, ficheiro inválido, reprodução, acesso de outra conta e eliminação. Manter a PR em rascunho enquanto faltar aceitação real.
+
+A plataforma ainda não está comprovadamente pronta para faturar. O código entregue reduz pendências técnicas; os bloqueios de produção e fornecedores acima permanecem reais.

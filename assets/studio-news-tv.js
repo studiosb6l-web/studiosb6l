@@ -1,26 +1,16 @@
 (function(){
 'use strict';
 const root=document.getElementById('b6l-studio-news');if(!root)return;
-const storageKey='b6l-hide-studio-news';const restore=document.getElementById('b6l-tv-restore');
+const restore=document.getElementById('b6l-tv-restore');
 const categories=[{key:'disney',name:'Disney',symbol:'✦'},{key:'warner',name:'Warner Bros. Discovery',symbol:'◈'}];
 const grid=root.querySelector('.b6l-tv-grid');
-function hide(){root.hidden=true;restore.classList.add('is-visible');try{localStorage.setItem(storageKey,'1')}catch(e){}}
-function show(){root.hidden=false;restore.classList.remove('is-visible');try{localStorage.removeItem(storageKey)}catch(e){}}
-root.querySelector('[data-hide-all]').addEventListener('click',hide);restore.addEventListener('click',show);
-try{if(localStorage.getItem(storageKey)==='1')hide()}catch(e){}
+const artistWindow=document.getElementById('artist-window');
+if(artistWindow)artistWindow.after(root);
+root.hidden=false;
+root.classList.remove('b6l-tv-floating');
+root.querySelector('[data-hide-all]').hidden=true;
+if(restore){restore.hidden=true;restore.classList.remove('is-visible');}
 function node(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e}
-// Keep the two-screen TV visible as a compact, dismissible mini-player while scrolling.
-const anchorNode=document.createElement('div');anchorNode.id='b6l-tv-anchor';root.parentNode.insertBefore(anchorNode,root);
-let floating=false;
-function updateDock(){
- const shouldFloat=!root.hidden&&anchorNode.getBoundingClientRect().top < -80;
- if(shouldFloat===floating)return;
- floating=shouldFloat;root.classList.toggle('b6l-tv-floating',floating);
-}
-window.addEventListener('scroll',updateDock,{passive:true});
-window.addEventListener('resize',updateDock,{passive:true});
-root.querySelector('[data-hide-all]').addEventListener('click',()=>{floating=false;root.classList.remove('b6l-tv-floating')});
-restore.addEventListener('click',updateDock);
 const channelLabel=node('div','b6l-tv-channel-label','CANAL DE TV · STUDIOS B6L');channelLabel.setAttribute('aria-label','Canal de TV STUDIOS B6L');root.append(channelLabel);
 const translations={
 pt:['CANAL DE TV · STUDIOS B6L','Ocultar','Mostrar','Ativar som','Silenciar','Vídeos oficiais','Ocultar janelas','Mostrar notícias Disney & Warner'],
@@ -105,7 +95,7 @@ async function refresh(){
 }
 function updateLanguage(){
  const t=words();channelLabel.textContent=t[0];
- root.querySelector('[data-hide-all]').textContent=t[6];restore.textContent=t[7];
+ root.querySelector('[data-hide-all]').textContent=({pt:'Fechar',es:'Cerrar',fr:'Fermer',de:'Schließen'})[document.documentElement.lang]||'Close';if(restore)restore.textContent='TV · Radio';
  for(const c of categories){const p=panels[c.key];const top=p.card.querySelector('.b6l-tv-top button');if(top){top.textContent=t[1];top.setAttribute('aria-label',t[1]+' '+c.name)}
  const restoreButton=root.querySelector('[data-restore-'+c.key+']');if(restoreButton)restoreButton.textContent=t[2]+' '+c.name;
  p.sound.textContent=activeChannel===c.key?t[4]:t[3];
@@ -114,6 +104,5 @@ function updateLanguage(){
 }
 document.getElementById('language')?.addEventListener('change',updateLanguage);
 window.addEventListener('pageshow',updateLanguage);
-refresh();updateDock();updateLanguage();setInterval(refresh,300000);
-setInterval(()=>draw(latestItems,latestVideos),10000);
+updateLanguage();refresh();setInterval(refresh,300000);
 })();

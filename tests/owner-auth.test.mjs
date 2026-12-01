@@ -33,7 +33,10 @@ test('email ownership + password + live TOTP enrolls fixed owner; setup is one-u
  const count=emails.length;await ownerAuth(req('bootstrap/request',{}),env);assert.equal(emails.length,count);assert.equal(sql.prepare('SELECT COUNT(*) n FROM owner_mfa').get().n,1);
  const cookie=e.response.headers.get('Set-Cookie').split(';')[0];const support=await supportApi(new Request(origin+'/api/support/tickets',{headers:{Cookie:cookie,'CF-Connecting-IP':'192.0.2.1'}}),env);assert.equal((await support.json()).staff,true);
 }));
-test('owner login requires password and unused TOTP or one-use recovery code',async()=>withMail(async emails=>{
+test('owner login requires password and unused TOTP or one-use recovery code',async t=>withMail(async emails=>{
+ // Keep this multi-request scenario inside one five-minute rate-limit window.
+ // Real time can cross a bucket boundary during password hashing in CI.
+ t.mock.method(Date,'now',()=>Date.UTC(2026,10,30,12,1,0));
  const {env,sql}=await setup();const e=await enroll(env,emails),counter=Math.floor(Date.now()/30000)+1,code=await totp(e.secret,counter);
  assert.equal((await ownerAuth(req('login',{password:'wrong password fixture',code}),env)).status,401);
  const ok=await ownerAuth(req('login',{password,code}),env);assert.equal(ok.status,200);assert.equal((await ownerAuth(req('login',{password,code}),env)).status,401);
