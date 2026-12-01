@@ -4,10 +4,11 @@ import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 const source=readFileSync(new URL('../assets/account-onboarding.js',import.meta.url),'utf8');
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
-async function page({hash='',reply=()=>Response.json({success:true,registrationEnabled:true})}={}){
+async function page({hash='',search='',areas=[],reply=()=>Response.json({success:true,registrationEnabled:true})}={}){
  const nodes=new Map(),calls=[],historyCalls=[];
  function node(id){if(!nodes.has(id))nodes.set(id,{id,hidden:['registration-panel','verification-panel','verification-recovery','admission-checkout','after-checkout','retry-registration'].includes(id),disabled:false,value:'',checked:false,textContent:'',events:{},addEventListener(event,fn){this.events[event]=fn;},querySelector(){return node(id+'-button');}});return nodes.get(id);}
- const context={window:{addEventListener(){}},document:{getElementById:node},location:{hash,pathname:'/conta/',search:''},history:{replaceState(...args){historyCalls.push(args);}},URL,URLSearchParams,fetch:async(url,options)=>{calls.push({path:new URL(url).pathname,options});return reply(new URL(url).pathname,options);}};
+ const context={window:{addEventListener(){}},document:{getElementById:node},location:{hash,pathname:'/conta/',search},history:{replaceState(...args){historyCalls.push(args);}},URL,URLSearchParams,fetch:async(url,options)=>{calls.push({path:new URL(url).pathname,options});return reply(new URL(url).pathname,options);}};
+ if(areas.length){const role=node('register-role');role.options=areas.map(([area,value])=>({dataset:{area},value,selected:false}));Object.defineProperty(role,'selectedOptions',{get:()=>role.options.filter(o=>o.selected)});}
  vm.runInNewContext(source,context);await flush();
  return{node,calls,historyCalls,click:async id=>{const button=node(id);await button.events.click({target:button});await flush();}};
 }
@@ -37,4 +38,14 @@ test('registration submits consent and selected role and clears password after s
 });
 test('free VISITOR confirmation exposes login and never payment steps',async()=>{
  const p=await page({hash:'#verify='+'a'.repeat(43),reply:()=>Response.json({success:true,visitorActive:true,amount:0})});await p.click('verify-email');assert.equal(p.node('visitor-login').hidden,false);assert.equal(p.node('admission-checkout').hidden,true);assert.equal(p.node('after-checkout').hidden,true);assert.match(p.node('verification-status').textContent,/gratuita está ativa/);
+});
+
+test('changing category after entering through an actor link submits the selected professional area',async()=>{
+ let payload;
+ const p=await page({search:'?area=actor',areas:[['actor','artist'],['school','company']],reply:(path,options)=>{if(path==='/api/auth/status')return Response.json({success:true,registrationEnabled:true});payload=JSON.parse(options.body);return Response.json({success:true},{status:202});}});
+ const role=p.node('register-role');assert.equal(role.selectedOptions[0].dataset.area,'actor');
+ role.options.forEach(o=>o.selected=o.dataset.area==='school');role.value='company';
+ p.node('register-email').value='fixture@invalid.example';p.node('register-password').value='Example password for offline test';p.node('register-consent').checked=true;
+ await p.node('registration-form').events.submit({preventDefault(){},target:p.node('registration-form')});
+ assert.equal(payload.role,'company');assert.equal(payload.area,'school');
 });

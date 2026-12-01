@@ -1,7 +1,15 @@
 {
-  "updated": "2026-12-01T04:50:11.759293+00:00",
+  "updated": "2026-12-01T11:56:28.572970+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "p8r4zeCfb1Y",
+        "title": "The Wonderful World of Disney: Holiday Spectacular | 2026 FULL SPECIAL",
+        "source": "Disney",
+        "published": "2026-12-01T08:00:38Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=p8r4zeCfb1Y"
+      },
       {
         "youtubeId": "buiES9KDuyw",
         "title": "Signed and delivered with Disney Parks holiday magic ✍️🎄✨",
@@ -89,14 +97,6 @@
         "published": "2026-11-22T20:00:38Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=9aNyzylY7I0"
-      },
-      {
-        "youtubeId": "zM4ubThhrnM",
-        "title": "The TRUE Inspiration behind Belle | Beauty and the Beast | Notes on a Scene",
-        "source": "Disney",
-        "published": "2026-11-22T18:00:39Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=zM4ubThhrnM"
       }
     ],
     "warner": [

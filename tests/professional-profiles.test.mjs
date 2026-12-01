@@ -63,3 +63,40 @@ test('existing verified PRO access remains valid while revoked and expired profi
  sql.prepare('UPDATE professional_entitlements SET revoked_at=NULL,expires_at=?').run(now-1);assert.equal(await plan(),'free');
  sql.prepare('UPDATE professional_entitlements SET expires_at=?,verified_at=?').run(now+100000,now+50000);assert.equal(await plan(),'free');
 });
+
+test('professional portfolios save at most three canonical IDs and publish only with profile and rights consent',async()=>{
+ const {env,sql}=setup();
+ const profile=fixture('dancer',{videos:['https://www.youtube.com/watch?v=abcdefghijk','https://youtu.be/lmnopqrstuv','wxyz0123456'],videoRights:true});
+ const response=await worker.fetch(req('/api/profiles/me',{profile,revision:0}),env);assert.equal(response.status,200);const saved=await response.json();
+ const publicResult=await(await worker.fetch(req('/api/profiles/public?id='+saved.id,undefined,null),env)).json();assert.deepEqual(publicResult.profile.videos,['abcdefghijk','lmnopqrstuv','wxyz0123456']);
+ const edit=await(await worker.fetch(req('/api/profiles/me'),env)).json();assert.deepEqual(edit.profile.videos,publicResult.profile.videos);
+ const removed=fixture('dancer',{videos:[],videoRights:false});assert.equal((await worker.fetch(req('/api/profiles/me',{profile:removed,revision:1}),env)).status,200);
+ const updated=await(await worker.fetch(req('/api/profiles/public?id='+saved.id,undefined,null),env)).json();assert.deepEqual(updated.profile.videos,[]);
+ assert.equal(sql.prepare('SELECT COUNT(*) n FROM professional_publications').get().n,1);
+});
+test('video publication rejects fourth, duplicates, arbitrary URLs, missing rights; every professional sector can publish videos',async()=>{
+ const {env,sql}=setup();
+ for(const patch of [{videos:['abcdefghijk','lmnopqrstuv','wxyz0123456','789ABCDEFGH'],videoRights:true},{videos:['abcdefghijk','https://youtu.be/abcdefghijk'],videoRights:true},{videos:['https://evil.test/abcdefghijk'],videoRights:true},{videos:['abcdefghijk'],videoRights:false},{videos:['abcdefghijk']},{videos:['abcdefghijk'],videoRights:'true'}]){
+  assert.equal((await worker.fetch(req('/api/profiles/me',{profile:fixture('dancer',patch),revision:0}),env)).status,400);
+ }
+ for(const kind of Object.keys(SECTORS))assert.ok(validateProfile(fixture(kind,{videos:['abcdefghijk'],videoRights:true})),kind);
+ for(const kind of ['choreographer','dance_school'])assert.ok(validateProfile(fixture(kind,{videos:['abcdefghijk'],videoRights:true})));
+ assert.equal(sql.prepare('SELECT COUNT(*) n FROM professional_profiles').get().n,0);
+});
+test('dance portfolio follows privacy withdrawal and cannot be written by a VISITOR',async()=>{
+ const {env,sql}=setup();const profile=fixture('dancer',{videos:['abcdefghijk'],videoRights:true});
+ const saved=await(await worker.fetch(req('/api/profiles/me',{profile,revision:0}),env)).json();
+ assert.equal((await worker.fetch(req('/api/profiles/me',{profile:{...profile,publishConsent:false,showcaseConsent:false},revision:1}),env)).status,200);
+ assert.equal((await worker.fetch(req('/api/profiles/public?id='+saved.id,undefined,null),env)).status,404);
+ const prepare=env.DB.prepare;env.DB.prepare=q=>q.startsWith('SELECT user_id, role')?{bind(){return {first:async()=>({user_id:'visitor',role:'visitor',verified:1,mfa_verified:0,disabled:0,expires_at:Date.now()+60000})}}}:prepare(q);
+ assert.equal((await worker.fetch(req('/api/profiles/me',{profile,revision:2}),env)).status,401);
+});
+
+test('actors and choreographers use their own offered/requested services and advanced matching fields',()=>{
+ const actor={id:'a',...fixture('actor',{services:['acting'],seeking:['directing']})};
+ const director={id:'b',...fixture('director',{services:['directing'],seeking:['acting']})};
+ assert.ok(matchProfessionalProfiles(actor,director));
+ const sameMedium={id:'c',...fixture('actor',{services:['acting'],seeking:['acting'],details:{mediums:['Cinema']}})};
+ const viewer={...actor,seeking:['acting'],details:{mediums:['Cinema']}};
+ assert.ok(matchProfessionalProfiles(viewer,sameMedium,{plan:'pro'}).reasons.includes('Áreas de interpretação compatíveis'));
+});
