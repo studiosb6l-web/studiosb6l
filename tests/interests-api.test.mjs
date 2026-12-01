@@ -104,3 +104,33 @@ test('changing frequency retains authorized feedback, removing a topic purges it
  await worker.fetch(req(undefined,'POST',{...fixture(),topics:['Piano']}),env);
  assert.equal(sql.prepare('SELECT count(*) n FROM account_interest_learning').get().n,0);
 });
+test('private news delivery uses authenticated interests and never exposes another account or sends email',async()=>{
+ const {env}=setup();env.INTEREST_NEWS_ENABLED='true';const saved=await worker.fetch(req(undefined,'POST',{...fixture(),topics:['Opera'],countries:[],languages:['en'],opportunityTypes:[]}),env);assert.equal(saved.status,200);
+ const original=globalThis.fetch;let requests=0;
+ try{globalThis.fetch=async url=>{requests++;assert.equal(url,'https://www.studiosb6l.com/assets/music-news.json');return Response.json({updated:new Date().toISOString(),items:[{title:'Opera news fixture',source:'Fixture publisher',url:'https://news.google.com/rss/articles/fixture',published:new Date().toISOString(),categories:['opera']}]});};
+  const d=await(await worker.fetch(req('/api/interests/feed'),env)).json();assert.equal(d.items.length,1);assert.equal(d.delivery,'in_app_on_request');assert.equal(d.emailDelivery,false);assert.equal(d.pushDelivery,false);
+  const otherAccount=await(await worker.fetch(req('/api/interests/feed','GET',undefined,other),env)).json();assert.equal(otherAccount.items.length,0);assert.equal(requests,1);
+  assert.equal((await worker.fetch(req('/api/interests/feed','GET',undefined,null),env)).status,401);
+  assert.equal((await worker.fetch(req('/api/interests/feed'),{...env,INTEREST_NEWS_ENABLED:'false'})).status,503);
+  await worker.fetch(req(undefined,'DELETE'),env);assert.equal((await(await worker.fetch(req('/api/interests/feed'),env)).json()).items.length,0);assert.equal(requests,1);
+ }finally{globalThis.fetch=original;}
+});
+test('interests link survives professional guidance replacement and visitor role display',async()=>{
+ const env={LOGIN_ENABLED:'true',DB:{},AUTH_RATE_LIMIT:{limit:async()=>({success:true})},INTERESTS_ENABLED:'true',PROFESSIONAL_PROFILES_ENABLED:'true'};
+ const h=await(await worker.fetch(new Request(origin+'/conta/'),env)).text();assert.match(h,/href="\/interests\/"/);assert.match(h,/id="professional-steps"/);
+});
+test('news portal remains private, translated and protected by its exact script hash',async()=>{
+ const {env}=setup();env.INTEREST_NEWS_ENABLED='true';
+ for(const lang of ['en','pt','es','fr','de','ja','zh','ar','ru','uk']){
+  const response=await worker.fetch(req('/interests/?lang='+lang),env),html=await response.text();
+  assert.equal(response.status,200);assert.match(html,/id="news-items"/);assert.match(html,/noindex,nofollow/);
+  const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];assert.ok(response.headers.get('Content-Security-Policy').includes(createHash('sha256').update(script).digest('base64')));
+  const {Script}=await import('node:vm');new Script(script);
+ }
+});
+test('verified free VISITOR can save private interests without professional privileges',async()=>{
+ const {env,sql}=setup();sql.exec('BEGIN');sql.exec(readFileSync('cloudflare/migrations/013_visitor_accounts.sql','utf8'));sql.exec('COMMIT');
+ const t='d'.repeat(43);sql.prepare('INSERT INTO accounts VALUES(?,?,?,?,?,?,?)').run('free','free@invalid.example','visitor','not-a-password',1,0,Date.now());sql.prepare('INSERT INTO sessions VALUES(?,?,?,?,?,?,?)').run(createHash('sha256').update(t).digest('hex'),'free','visitor',1,0,0,Date.now()+600000);
+ assert.equal((await worker.fetch(req('/api/interests/me','POST',{...fixture(),countries:[],languages:['en'],opportunityTypes:[]},t),env)).status,200);
+ const data=await(await worker.fetch(req('/api/interests/me','GET',undefined,t),env)).json();assert.deepEqual(data.preferences.topics,['Ópera','opera']);
+});

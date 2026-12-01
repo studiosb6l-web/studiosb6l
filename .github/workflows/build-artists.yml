@@ -1,60 +1,56 @@
-name: Build 10000 artist profiles
+name: Apply artist editorial publication hold
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - 'scripts/build_artist_directory.py'
+      - 'scripts/apply-editorial-hold.py'
       - '.github/workflows/build-artists.yml'
 concurrency:
   group: studiosb6l-artist-directory-build
   cancel-in-progress: false
 permissions:
   contents: write
+  pages: write
+  id-token: write
 jobs:
-  build:
+  hold:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           persist-credentials: true
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Build verified artist directory
-        run: python scripts/build_artist_directory.py
-      - name: Commit checkpoint and generated profiles together
+      - name: Apply editorial hold without importing content
+        run: python scripts/apply-editorial-hold.py
+      - name: Verify inventory safeguards
+        run: python scripts/audit-editorial-readiness.py
+      - name: Commit profile indexing corrections
         shell: bash
         run: |
-          set -e
+          set -euo pipefail
           git config user.name "STUDIOSB6L Directory Bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- artist-import-checkpoint.json artist-import-offset.txt concertos/artistas sitemap-artistas.xml
-          if git diff --cached --quiet; then
-            python - <<'PY'
-          import json, re
-          from pathlib import Path
-          source = Path("scripts/build_artist_directory.py").read_text(encoding="utf-8")
-          target = int(re.search(r"^TARGET=(\d+)", source, re.M).group(1))
-          catalog = Path("concertos/artistas/catalogo.json")
-          count = len(json.loads(catalog.read_text(encoding="utf-8"))) if catalog.exists() else 0
-          print(f"Directory records: {count}; target: {target}")
-          if count < target:
-              raise SystemExit("Target not reached and no new records were generated")
-          print("Directory already up to date; no new commit needed")
-          PY
-            exit 0
+          git add -- concertos/artistas sitemap-artistas.xml
+          if ! git diff --cached --quiet; then
+            git commit -m "Exclude unfinished artist templates pending editorial review"
+            git pull --rebase origin main
+            git push origin HEAD:main
           fi
-          git commit -m "Save verified artist import progress and generated profiles"
-          for attempt in 1 2 3; do
-            if git push origin HEAD:main; then
-              echo "Artist directory published"
-              exit 0
-            fi
-            echo "Push conflict, fetching latest main and rebasing committed changes"
-            git fetch origin main
-            git rebase origin/main
-            sleep 2
-          done
-          echo "Unable to publish after three attempts"
-          exit 1
+      - name: Recheck the exact deployment source
+        run: python scripts/audit-editorial-readiness.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+      - name: Publish corrected static site
+        id: deployment
+        uses: actions/deploy-pages@v4

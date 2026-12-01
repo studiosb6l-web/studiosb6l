@@ -5,9 +5,9 @@ import vm from 'node:vm';
 const source=readFileSync(new URL('../assets/artist-profile-language.js',import.meta.url),'utf8');
 const loader=source.slice(source.indexOf('/* Advertising remains off'),source.indexOf("\n(function(){if(document.querySelector('script[src=\"/assets/music-news-widget.js\"]'))"));
 const approved={enabled:true,googleApprovalVerified:true,certifiedCmpVerified:true,publisherId:'ca-pub-2903725969225481'};
-async function run(config,{path='/concertos/artistas/example/',webdriver=false,ua='Mozilla/5.0',tc,cmp=true}={}){
+async function run(config,{path='/concertos/artistas/example/',webdriver=false,ua='Mozilla/5.0',tc,cmp=true,review='approved',robots='index,follow'}={}){
  const scripts=[];let requests=0,reloads=0,listener;
- const context={navigator:{webdriver,userAgent:ua},location:{pathname:path,reload(){reloads++;}},document:{readyState:'complete',querySelector(){return null;},createElement(){return {};},head:{append(s){scripts.push(s);}}},fetch:async()=>{requests++;return {ok:true,json:async()=>config};},window:cmp?{__tcfapi(_a,_v,cb){listener=cb;}}:{}};
+ const context={navigator:{webdriver,userAgent:ua},location:{pathname:path,reload(){reloads++;}},document:{readyState:'complete',querySelector(selector){if(selector==='meta[name="b6l-editorial-review"]')return review?{content:review}:null;if(selector==='meta[name="robots"]')return {content:robots};return null;},createElement(){return {};},head:{append(s){scripts.push(s);}}},fetch:async()=>{requests++;return {ok:true,json:async()=>config};},window:cmp?{__tcfapi(_a,_v,cb){listener=cb;}}:{}};
  vm.runInNewContext(loader,context);await new Promise(resolve=>setImmediate(resolve));
  if(tc)listener?.(tc,true);
  return {scripts,requests,get reloads(){return reloads;},listener};
@@ -22,3 +22,5 @@ test('approval, certified CMP, publisher and consent are all mandatory',async()=
 });
 test('bots and nonprofile pages never request advertising configuration',async()=>{for(const opts of [{webdriver:true},{ua:'Googlebot'},{path:'/conta/'},{path:'/concertos/artistas/'}])assert.equal((await run(approved,opts)).requests,0);});
 test('CMP updates load once and withdrawing consent reloads the document',async()=>{const result=await run(approved,{tc:granted});assert.equal(result.scripts.length,1);assert.match(result.scripts[0].src,/client=ca-pub-2903725969225481$/);result.listener(granted,true);assert.equal(result.scripts.length,1);result.listener({...granted,vendor:{}},true);assert.equal(result.reloads,1);});
+
+test('unreviewed or excluded profiles never request ad configuration',async()=>{for(const opts of [{review:null},{review:"pending"},{robots:"noindex,follow"}])assert.equal((await run(approved,opts)).requests,0);});

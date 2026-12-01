@@ -1,3 +1,5 @@
+import {selectInterestNews,readInterestNewsCatalog} from './interest-news-feed.mjs';
+import {readInterestLearning} from './interest-learning-store.mjs';
 import {interestsPortal} from './interests-portal.mjs';
 import {resolveSession} from './session-guard.mjs';
 import {authorize} from './authorization-policy.mjs';
@@ -18,17 +20,26 @@ async function input(request){
 export async function interestsApi(request,env={}){
  if(env.STOP_SERVICE==='true'||env.INTERESTS_ENABLED!=='true'||!env.DB)return reply(503,{error:'Interests are not available yet.'});
  const path=new URL(request.url).pathname;
- if(!['/api/interests/me','/api/interests/feedback','/interests/'].includes(path))return reply(404,{error:'Not found'});
+ if(!['/api/interests/me','/api/interests/feedback','/api/interests/feed','/interests/'].includes(path))return reply(404,{error:'Not found'});
  if(!['GET','POST','DELETE'].includes(request.method))return reply(405,{error:'Method not allowed'});
  const origin=request.headers.get('Origin');
  if((origin&&!trustedAuthOrigin(origin))||(request.method!=='GET'&&!trustedAuthOrigin(origin)))return reply(403,{error:'Forbidden'});
  const limited=await checkAuthRate(request,env);if(limited)return reply(limited,{error:'Please try later.'});
  const session=await resolveSession(request,env);
  if(!authorize(session,'profile:read')&&!authorize(session,'opportunities:read'))return reply(401,{error:'Authentication required.'});
- if(path==='/interests/')return request.method==='GET'?interestsPortal(request):reply(405,{error:'Method not allowed'});
+ if(path==='/interests/')return request.method==='GET'?interestsPortal(request,{newsEnabled:env.INTEREST_NEWS_ENABLED==='true'}):reply(405,{error:'Method not allowed'});
  const db=env.DB,id=session.userId;
  try{
-  if(path==='/api/interests/me'&&request.method==='GET')return reply(200,{success:true,preferences:await readInterestPreferences(db,id),deliveryStatus:'not_connected'});
+  if(path==='/api/interests/feed'){
+   if(request.method!=='GET')return reply(405,{error:'Method not allowed'});
+   if(env.INTEREST_NEWS_ENABLED!=='true')return reply(503,{error:'News delivery is not enabled.'});
+   const preferences=await readInterestPreferences(db,id);
+   const preliminary=selectInterestNews(preferences,null);
+   if(preliminary.status!=='source_stale_or_invalid')return reply(200,{success:true,...preliminary,delivery:'in_app_on_request',emailDelivery:false,pushDelivery:false});
+   const catalog=await readInterestNewsCatalog(),current=await readInterestPreferences(db,id),weights=current.learningConsent?await readInterestLearning(db,id):[];
+   return reply(200,{success:true,...selectInterestNews(current,catalog,{weights}),learningEnabled:current.learningConsent,delivery:'in_app_on_request',emailDelivery:false,pushDelivery:false});
+  }
+  if(path==='/api/interests/me'&&request.method==='GET')return reply(200,{success:true,preferences:await readInterestPreferences(db,id),deliveryStatus:env.INTEREST_NEWS_ENABLED==='true'?'in_app_on_request':'not_connected'});
   if(path==='/api/interests/feedback'&&request.method!=='POST')return reply(405,{error:'Method not allowed'});
   const body=request.method==='POST'?await input(request):null;
   if(request.method==='POST'&&!body)return reply(400,{error:'Invalid preferences.'});
@@ -43,6 +54,6 @@ export async function interestsApi(request,env={}){
    return reply(200,{success:true});
   }
   if(path==='/api/interests/feedback')return await recordInterestFeedback(db,id,body.topic,body.feedback)?reply(200,{success:true}):reply(409,{error:'Learning consent and an existing interest are required.'});
-  return reply(200,{success:true,preferences:await writeInterestPreferences(db,id,body),deliveryStatus:'not_connected'});
+  return reply(200,{success:true,preferences:await writeInterestPreferences(db,id,body),deliveryStatus:env.INTEREST_NEWS_ENABLED==='true'?'in_app_on_request':'not_connected'});
  }catch{return reply(503,{error:'Interests are temporarily unavailable.'});}
 }
