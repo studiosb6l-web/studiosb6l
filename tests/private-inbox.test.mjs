@@ -9,7 +9,7 @@ const origin='https://studiosb6l-artists-api.studiosb6l.workers.dev';
 const tokens={a:'a'.repeat(43),b:'b'.repeat(43),c:'c'.repeat(43)};
 function setup(){
  const sql=new DatabaseSync(':memory:');sql.exec('PRAGMA foreign_keys=ON');
- for(const name of ['001_sessions','002_accounts','009_professional_profiles','011_master_professional_entitlements','012_private_inbox'])sql.exec(readFileSync('cloudflare/migrations/'+name+'.sql','utf8'));
+ for(const name of ['001_sessions','002_accounts','009_professional_profiles','011_master_professional_entitlements','014_private_inbox'])sql.exec(readFileSync('cloudflare/migrations/'+name+'.sql','utf8'));
  const profiles={};for(const user of ['a','b','c']){
   profiles[user]=crypto.randomUUID();
   sql.prepare('INSERT INTO accounts VALUES(?,?,?,?,?,?,?)').run(user,user+'@example.test','artist','fixture',1,0,1);
