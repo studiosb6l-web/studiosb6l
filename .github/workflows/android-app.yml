@@ -5,6 +5,11 @@ on:
     paths:
       - 'android-app/**'
       - '.github/workflows/android-app.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'android-app/**'
+      - '.github/workflows/android-app.yml'
   workflow_dispatch:
 permissions:
   contents: write
@@ -21,6 +26,8 @@ jobs:
         with:
           gradle-version: '8.10.2'
       - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
       - name: Build Android APK
         working-directory: android-app
         run: gradle --no-daemon assembleDebug
@@ -31,6 +38,7 @@ jobs:
           name: STUDIOSB6L-Android
           path: STUDIOSB6L-Android.apk
       - name: Publish downloadable APK
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
