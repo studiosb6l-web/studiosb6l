@@ -18,7 +18,7 @@ export function matchProfessionalProfiles(viewer,candidate,{plan='free'}={}){
  if([...needed,...offered].includes('teaching')&&list(vi).length&&list(ci).length&&!common(vi,ci).length)return null;
  let score=50+(country?15:0)+(city?10:0);const reasons=[needed.length?'Serviço procurado disponível':'Oportunidade para o teu serviço',country?'Mesmo país':'Colaboração à distância'];
  if(['pro','master_pro'].includes(plan)){
-  for(const key of ['instruments','genres','languages','formats'])if(common(viewer.details?.[key],candidate.details?.[key]).length){score+=5;reasons.push({instruments:'Instrumentos compatíveis',genres:'Géneros compatíveis',languages:'Idiomas compatíveis',formats:'Formatos compatíveis'}[key]);}
+  for(const key of ['instruments','genres','languages','formats','styles','mediums'])if(common(viewer.details?.[key],candidate.details?.[key]).length){score+=5;reasons.push({instruments:'Instrumentos compatíveis',genres:'Géneros compatíveis',languages:'Idiomas compatíveis',formats:'Formatos compatíveis',styles:'Estilos de dança compatíveis',mediums:'Áreas de interpretação compatíveis'}[key]);}
   if(candidate.available){score+=5;reasons.push('Disponibilidade indicada');}
  }
  return{score:Math.min(100,score),needed,offered,reasons};

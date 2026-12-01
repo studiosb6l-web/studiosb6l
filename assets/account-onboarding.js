@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const api='https://studiosb6l-artists-api.studiosb6l.workers.dev';
 const byId=id=>document.getElementById(id);
-const areaRoles={musician:'artist',singer:'artist',band:'artist',composer:'artist',producer:'producer',audio_engineer:'producer',mastering:'producer',teacher:'artist',school:'company',conservatory:'company',student:'student',promoter:'promoter',venue:'venue',company:'company'};
+const areaRoles={conductor:'artist',dancer:'artist',choreographer:'artist',dance_school:'company',director:'producer',actor:'artist',orchestra:'artist',musician:'artist',singer:'artist',band:'artist',composer:'artist',producer:'producer',audio_engineer:'producer',mastering:'producer',teacher:'artist',school:'company',conservatory:'company',student:'student',promoter:'promoter',venue:'venue',company:'company'};
 const requestedVisitor=new URLSearchParams(location.search).get('tipo')==='visitor';
 if(requestedVisitor)byId('register-role').value='visitor';
 const requestedArea=new URLSearchParams(location.search).get('area');
@@ -27,7 +27,7 @@ if(!token)readiness();
 byId('retry-registration').addEventListener('click',readiness);
 byId('registration-form').addEventListener('submit',async e=>{
  e.preventDefault();const button=e.target.querySelector('button'),status=byId('registration-status');button.disabled=true;status.textContent='A enviar confirmação…';
- try{const d=await call('/api/auth/register',{email:byId('register-email').value.trim(),password:byId('register-password').value,role:byId('register-role').value,area:Object.hasOwn(areaRoles,requestedArea)?requestedArea:byId('register-role').selectedOptions?.[0]?.dataset.area,acceptTerms:byId('register-consent').checked});status.textContent=d.message||'Consulta o teu email para continuar. Verifica também a pasta de spam.';}
+ try{const d=await call('/api/auth/register',{email:byId('register-email').value.trim(),password:byId('register-password').value,role:byId('register-role').value,area:byId('register-role').selectedOptions?.[0]?.dataset.area||(Object.hasOwn(areaRoles,requestedArea)?requestedArea:undefined),acceptTerms:byId('register-consent').checked});status.textContent=d.message||'Consulta o teu email para continuar. Verifica também a pasta de spam.';}
  catch(error){status.textContent=error.message;}
  finally{byId('register-password').value='';button.disabled=false;}
 });

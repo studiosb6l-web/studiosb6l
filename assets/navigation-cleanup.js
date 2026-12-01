@@ -35,8 +35,8 @@
   const instructions=[...document.querySelectorAll('a[href="/instalar.html"][style]')].find(a=>a.style.position==='fixed');
   if(instructions){instructions.dataset.tool='18';instructions.dataset.route='/instalar.html';menu.append(instructions);}
   if(install){install.dataset.tool='18';menu.append(install);new MutationObserver(()=>{if(instructions)instructions.hidden=!install.hidden;}).observe(install,{attributes:true,attributeFilter:['hidden']});if(instructions)instructions.hidden=!install.hidden;}
-  const feedback=[...document.querySelectorAll('a[href="/beta.html"]')].find(a=>a.style.position==='fixed');
-  if(feedback){feedback.dataset.tool='20';feedback.dataset.route='/beta.html';menu.append(feedback);}
+  const feedback=[...document.querySelectorAll('a[href="/feedback/"]')].find(a=>a.style.position==='fixed');
+  if(feedback){feedback.dataset.tool='20';feedback.dataset.route='/feedback/';menu.append(feedback);}
   more.addEventListener('click',e=>{if(e.target.closest('a'))more.open=false;});
   document.addEventListener('click',e=>{if(!tools.contains(e.target))more.open=false;});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&more.open){more.open=false;more.querySelector('summary').focus();}});
