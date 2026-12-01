@@ -27,6 +27,8 @@ jobs:
           const flags=Object.fromEntries(whitelist.map(name=>{const b=settings.bindings.find(b=>b.name===name);return [name,b?.type==='plain_text'?b.text:null];}));
           const presence=Object.fromEntries(['PAYHIP_WEBHOOK_API_KEY','ADMISSION_REFERENCE_SECRET','BREVO_API_KEY','PAYHIP_ADMISSION_PRODUCT_KEY','PAYHIP_ADMISSION_CHECKOUT_URL'].map(n=>[n,settings.bindings.some(b=>b.name===n)]));
           console.log(JSON.stringify({flags,requiredBindingsPresent:presence},null,2));
+          const admission=settings.bindings.find(b=>b.name==='PAYHIP_ADMISSION_CHECKOUT_URL'&&b.type==='plain_text')?.text;
+          if(admission){const u=new URL(admission);if(u.origin==='https://payhip.com'&&/^\/b\/[A-Za-z0-9]+$/.test(u.pathname)&&!u.search&&!u.hash){const response=await fetch(u.href,{redirect:'manual',signal:AbortSignal.timeout(20000)});const page=await response.text();console.log(JSON.stringify({admissionCheckout:u.href,status:response.status,title:page.match(/<title>(.*?)<\/title>/)?.[1],containsAdmissionLabel:/admission|admissão|entrada|platform|plataforma/i.test(page)}));}}
           const schema=await api('/accounts/'+account+'/d1/database/'+db+'/query',"SELECT name,sql FROM sqlite_master WHERE type='table' AND name IN ('accounts','sessions','account_onboarding','interest_preferences','professional_profiles','account_email_verifications') ORDER BY name");
           console.log(JSON.stringify({schema:schema.map(x=>x.results)},null,2));
           const deployments=await api('/accounts/'+account+'/workers/scripts/'+worker+'/deployments');console.log(JSON.stringify({activeVersions:deployments.deployments?.[0]?.versions}));
@@ -39,3 +41,4 @@ jobs:
            console.log(JSON.stringify({path,status:r.status,details}));
           }
           JS
+
