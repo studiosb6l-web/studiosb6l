@@ -18,9 +18,12 @@ const length=Number(request.headers.get('content-length')||0);if(length>5*MAX+10
 const form=await request.formData();const artist=clean(form.get('artist'),140),email=clean(form.get('email'),160),country=clean(form.get('country'),120),name=clean(form.get('name'),120),description=clean(form.get('description'),2500),official=clean(form.get('official'),300);
 if(!artist||!name||!country||!description||!/^\S+@\S+\.\S+$/.test(email)||form.get('rights')!=='yes'||form.get('privacy')!=='yes')return respond({error:'Required details, rights and privacy consent missing'},400);
 if(official&&!/^https:\/\//i.test(official))return respond({error:'Official URL must use HTTPS'},400);
-const files=form.getAll('tracks').filter(f=>f instanceof File&&f.size>0);
+const files=form.getAll('tracks');
+if(files.some(f=>!(f instanceof File)||f.size===0))return respond({error:'Invalid or empty track'},400);
 if(files.length>5)return respond({error:'PRO subscription required for the sixth track; PRO uploads are not yet enabled'},403);if(files.length<1)return respond({error:'Select 1 to 5 MP3 files'},400);
 for(const file of files){if(file.size>MAX||!FORMATS.includes(file.type)||!/\.mp3$/i.test(file.name))return respond({error:'Only MP3 files up to 20 MB are accepted'},400)}
+// Preliminary signature screening, not a full audio decoder.
+for(const file of files){const b=new Uint8Array(await file.slice(0,10).arrayBuffer());const id3=b.length>=10&&b[0]===73&&b[1]===68&&b[2]===51&&[2,3,4].includes(b[3])&&b.slice(6,10).every(v=>v<128);const frame=b.length>=4&&b[0]===255&&(b[1]&224)===224&&(b[1]&24)!==8&&(b[1]&6)===2&&(b[2]&240)!==240&&(b[2]&240)!==0&&(b[2]&12)!==12;if(!id3&&!frame)return respond({error:'Invalid MP3 signature'},400)}
 const id=crypto.randomUUID(),tracks=[];for(let i=0;i<files.length;i++){const file=files[i],ext=file.name.split('.').pop().toLowerCase(),key='pending/'+id+'/'+(i+1)+'.'+ext;await env.TRACKS.put(key,file.stream(),{httpMetadata:{contentType:file.type},customMetadata:{application:id}});tracks.push({name:clean(file.name,180),key,size:file.size,type:file.type})}
 const item={id,status:'pending',createdAt:new Date().toISOString(),artist,name,email,country,description,official,tracks,rightsConfirmed:true,privacyConfirmed:true};await env.APPLICATIONS.put('application:'+id,JSON.stringify(item));return respond({ok:true,reference:id,message:'Application received for review; tracks are private.'},201)}
 return respond({error:'Not found'},404)}catch(e){return respond({error:'Request could not be processed'},500)}}};
