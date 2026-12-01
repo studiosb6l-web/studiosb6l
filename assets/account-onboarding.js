@@ -27,7 +27,7 @@ if(!token)readiness();
 byId('retry-registration').addEventListener('click',readiness);
 byId('registration-form').addEventListener('submit',async e=>{
  e.preventDefault();const button=e.target.querySelector('button'),status=byId('registration-status');button.disabled=true;status.textContent='A enviar confirmação…';
- try{const d=await call('/api/auth/register',{email:byId('register-email').value.trim(),password:byId('register-password').value,role:byId('register-role').value,area:Object.hasOwn(areaRoles,requestedArea)?requestedArea:byId('register-role').selectedOptions?.[0]?.dataset.area,acceptTerms:byId('register-consent').checked});status.textContent=d.message||'Consulta o teu email para continuar. Verifica também a pasta de spam.';}
+ try{const d=await call('/api/auth/register',{email:byId('register-email').value.trim(),password:byId('register-password').value,role:byId('register-role').value,area:byId('register-role').selectedOptions?.[0]?.dataset.area||(Object.hasOwn(areaRoles,requestedArea)?requestedArea:undefined),acceptTerms:byId('register-consent').checked});status.textContent=d.message||'Consulta o teu email para continuar. Verifica também a pasta de spam.';}
  catch(error){status.textContent=error.message;}
  finally{byId('register-password').value='';button.disabled=false;}
 });
