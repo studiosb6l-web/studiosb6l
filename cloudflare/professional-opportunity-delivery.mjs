@@ -1,3 +1,4 @@
+import {matchesOpportunityPreferences} from './opportunity-preference-filter.mjs';
 import {eligibleForPublicDiscovery} from './opportunity-keywords.mjs';
 import {effectiveProfilePlan,countryKey,normalize} from './professional-profile-matching.mjs';
 import {SECTORS,SERVICES} from './professional-profile-schema.mjs';
@@ -12,6 +13,7 @@ export function selectProfessionalOpportunities(profile, records, entitlement, n
  for(const item of records.slice(0,500)){
   if(!eligibleForPublicDiscovery(item)||typeof item.id!=='string'||!item.id||seen.has(item.id)||!Number.isFinite(item.expiresAt)||item.expiresAt<=now) continue;
   if(!['offer','request','news'].includes(item.type)) continue;
+  if(!matchesOpportunityPreferences(item,{countries:profile.preferredCountries,languages:profile.languages,opportunityTypes:profile.opportunityTypes}))continue;
   const sectors=Array.isArray(item.sectors)?item.sectors:[];
   const services=Array.isArray(item.services)?item.services:[];
   const direction=item.type==='offer'?profile.seeking:item.type==='request'?profile.services:[...interests];
