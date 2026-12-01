@@ -56,3 +56,11 @@ Foram também acrescentadas duas proteções MP3: mudança de função na conta 
 Validação atual: 421 testes locais aprovados, zero falhas; Wrangler dry-run 305,22 KiB / gzip 78,71 KiB; git diff --check aprovado. A versão anterior do código 18fe38dad teve as cinco verificações GitHub aprovadas, incluindo CodeQL (46580062492). Alterações posteriores têm verificações próprias; não transferir automaticamente a aprovação CodeQL para outro commit.
 
 Bloqueio seguinte: conceder à credencial existente apenas acesso de leitura dos metadados R2 na conta aprovada, ou fornecer uma sessão Cloudflare autenticada para verificar os recursos. Não enviar tokens pelo chat. Só depois de confirmar um bucket privado existente, quotas reais e recuperação se pode rever/aplicar 015 e publicar/ativar os MP3. Não criar buckets ou ativar faturação automaticamente. Os serviços VISITOR, mensagens e oportunidades existentes não foram alterados.
+
+## Indicadores comerciais publicados às 11:20 UTC
+
+Inspeção adicional: https://github.com/studiosb6l-web/studiosb6l/actions/runs/46635528705 . Confirmados por metadados reais, sem alterar dados: REGISTRATION_ENABLED, PAYHIP_ACTIVATION_VERIFIED, AMBASSADOR_ENABLED, BREVO_SENDER_VERIFIED e EMAIL_BUDGET_VERIFIED estão true. PAID_SUBSCRIPTIONS_VERIFIED e TRANSMISSIONS_ENABLED estão false; STOP_SERVICE está false.
+
+As tabelas inbox_messages e inbox_preferences existem, assim como ambassador_invites, ambassador_grants, ambassador_referrals e payhip_admission_payments. As tabelas paid_subscription_entitlements e paid_subscription_revocations não foram encontradas na consulta explícita ao esquema. A existência de tabelas e flags não comprova receção de email, pagamento, convite ou entrega autenticada. Não foi feita qualquer consulta a linhas dessas tabelas.
+
+Assim, a entrada Payhip está configurada como ativada, mas não há aceitação de subscrições recorrentes nem transmissões. O R2 mantém HTTP 403, TRACKS ausente e reservas MP3 por migrar. Para a primeira verificação basta acesso Workers R2 Storage Metadata Read na conta aprovada; não ampliar para leitura de músicas ou escrita sem necessidade.
