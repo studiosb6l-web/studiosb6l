@@ -17,3 +17,13 @@ The homepage Artists & Professionals area contains internal music, theatre/cinem
 Stale homepage VISITOR preparation notices were corrected to point to the existing free account journey. Paid checkout validation and direct-upload notices remain accurate; no commercial system is declared fully operational by changing text.
 
 Registration regression: changing professional category after entering through an actor link now submits the selected category instead of retaining the original URL category. Offline browser-script regression passed.
+
+## Published result — 1 December 2026
+
+PR #104 merged as 4083fb5757abb78d4a3b33d77576d17e7d71d936 after API, HIVE, dependency review and extended CodeQL passed for 00736908fa37c4e75dd4261f13858b001ea3e5c5. Cloudflare code-only publication 46640876792 completed successfully and production smoke checks passed; rollback was not needed. Worker version b346454f-52e0-41d0-8fc0-72a7eee5778d. Existing feature flags and settings were preserved; no migration or paid resource was created. D1 recovery and prior Worker version evidence were saved before deployment.
+
+Actual preflight at 11:54:32 UTC: database 503,808 bytes; 111 Worker requests, 3,420 D1 rows read and 152 rows written. These are point-in-time account-wide measurements, not future usage guarantees. GitHub Pages build/deployment 46640874329 also succeeded.
+
+Browser checks confirmed /theatre-cinema/ and its actor registration link, all professional categories in the public selector with Ator / Atriz selected, and the VISITOR account entry on the homepage. No production account was fabricated and authenticated portfolio creation/playback still needs a real account acceptance test.
+
+Live review showed the old artist highlight cards are hidden by the current navigation renderer. The visible homepage renderer is therefore updated too: its first tile becomes Artists & Professionals, links to the professional areas, and includes Theatre & Cinema in its service navigation and search.
