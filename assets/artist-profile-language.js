@@ -64,6 +64,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (function(){
  function init(){
   if(!/^\/concertos\/artistas\/[^/]+\/(?:index\.html)?$/.test(location.pathname))return;
+  // Only an individually reviewed page can become advertising inventory.
+  const review=document.querySelector('meta[name="b6l-editorial-review"]');
+  const robots=document.querySelector('meta[name="robots"]');
+  if(review?.content!=='approved'||/noindex/i.test(robots?.content||''))return;
   if(navigator.webdriver===true||/bot|crawler|spider|headless/i.test(navigator.userAgent))return;
   fetch('/assets/profile-advertising.json',{cache:'no-store',credentials:'omit'})
    .then(r=>r.ok?r.json():null).then(config=>{
