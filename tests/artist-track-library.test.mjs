@@ -6,15 +6,16 @@ import {validArtistMp3} from '../cloudflare/artist-mp3-validation.mjs';
 import {artistTrackUpload} from '../cloudflare/artist-track-upload.mjs';
 import {artistTracksApi} from '../cloudflare/artist-tracks-api.mjs';
 import {reserveArtistTrack} from '../cloudflare/artist-track-reservation.mjs';
+import {reserveArtistTrackOperation} from '../cloudflare/artist-track-budget.mjs';
 import worker from '../cloudflare/artists-api-entry.mjs';
 const origin='https://studiosb6l-artists-api.studiosb6l.workers.dev';
 const id='11111111-1111-4111-8111-111111111111';
 function mp3(){const d=new Uint8Array(834);for(const n of [0,417])d.set([255,251,144,0],n);return d;}
 function setup(){
  const sqlite=new DatabaseSync(':memory:');
- sqlite.exec('PRAGMA foreign_keys=ON; CREATE TABLE accounts(id TEXT PRIMARY KEY,verified INTEGER,disabled INTEGER); CREATE TABLE professional_profiles(id TEXT, account_id TEXT,blocked INTEGER);');
+ sqlite.exec('PRAGMA foreign_keys=ON; CREATE TABLE accounts(id TEXT PRIMARY KEY,role TEXT,verified INTEGER,disabled INTEGER); CREATE TABLE professional_profiles(id TEXT, account_id TEXT,blocked INTEGER);');
  sqlite.exec(fs.readFileSync(new URL('../cloudflare/migrations/015_artist_track_reservations.sql',import.meta.url),'utf8'));
- sqlite.exec("INSERT INTO accounts VALUES('alice',1,0),('bob',1,0); INSERT INTO professional_profiles VALUES('pa','alice',0),('pb','bob',0)");
+ sqlite.exec("INSERT INTO accounts VALUES('alice','artist',1,0),('bob','artist',1,0); INSERT INTO professional_profiles VALUES('pa','alice',0),('pb','bob',0)");
  const db={prepare(sql){return {bind(...args){
   const statement=sqlite.prepare(sql);
   return {first:async()=>statement.get(...args)||null,all:async()=>({results:statement.all(...args)}),run:async()=>({meta:{changes:Number(statement.run(...args).changes)}})};
@@ -72,4 +73,23 @@ test('router preserves disabled, preview, rate-limit and foreign-origin protecti
  assert.equal((await worker.fetch(request('/api/profiles/tracks'),{...env,AUTH_RATE_LIMIT:{limit:async()=>({success:false})}})).status,429);
  const r=new Request(origin+'/api/profiles/tracks/'+id,{method:'DELETE',headers:{Origin:'https://evil.test'}});assert.equal((await worker.fetch(r,env)).status,403);
  assert.equal((await worker.fetch(new Request(origin+'/api/profiles/tracks'),env)).status,503);
+});
+
+test('changing the account role revokes access even with an unexpired artist session',async()=>{
+ const {env,sqlite}=setup();sqlite.exec("UPDATE accounts SET role='visitor' WHERE id='alice'");
+ env.TRACKS.put=env.TRACKS.get=env.TRACKS.delete=async()=>assert.fail('stale artist session accessed storage');
+ assert.equal((await artistTrackUpload(request('/api/profiles/tracks/upload','POST',mp3()),env)).status,403);
+ assert.equal((await artistTracksApi(request('/api/profiles/tracks'),env)).status,403);
+});
+
+test('daily global mutation cap counts failed attempts, blocks upload and deletion, and resets only on a new UTC day',async()=>{
+ const {env,sqlite}=setup();const now=Date.now(),day=Math.floor(now/86400000);
+ for(let n=0;n<100;n++)assert.equal(await reserveArtistTrackOperation(env.DB,now),true);
+ assert.equal(await reserveArtistTrackOperation(env.DB,now),false);
+ assert.equal((await artistTrackUpload(request('/api/profiles/tracks/upload','POST',mp3()),env)).status,429);
+ sqlite.prepare("INSERT INTO artist_track_reservations VALUES(?,'alice',834,'stored',1)").run(id);
+ env.TRACKS.delete=async()=>assert.fail('budget cap must stop R2 operations');
+ assert.equal((await artistTracksApi(request('/api/profiles/tracks/'+id,'DELETE'),env)).status,429);
+ assert.equal(sqlite.prepare('SELECT attempts FROM artist_track_operation_budget WHERE day=?').get(day).attempts,100);
+ assert.equal(await reserveArtistTrackOperation(env.DB,(day+1)*86400000),true);
 });

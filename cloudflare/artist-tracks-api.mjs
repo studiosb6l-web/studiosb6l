@@ -1,3 +1,4 @@
+import {reserveArtistTrackOperation} from './artist-track-budget.mjs';
 import {resolveArtistTrackAccount} from './artist-track-account.mjs';
 import {trustedAuthOrigin} from './auth-origins.mjs';
 const headers={'Content-Type':'application/json','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
@@ -24,6 +25,7 @@ export async function artistTracksApi(request,env){
   if(request.method==='DELETE'){
    // Pending uploads may still write R2. Never release their reservation here.
    if(!['stored','deleting'].includes(row.state))return reply(409,{error:'Upload reconciliation required'});
+   if(!await reserveArtistTrackOperation(env.DB))return reply(429,{error:'Daily music operation budget reached'});
    await env.DB.prepare("UPDATE artist_track_reservations SET state='deleting' WHERE id=? AND account_id=? AND state='stored'").bind(id,account.accountId).run();
    await env.TRACKS.delete('private/tracks/'+id);
    await env.DB.prepare("DELETE FROM artist_track_reservations WHERE id=? AND account_id=? AND state='deleting'").bind(id,account.accountId).run();

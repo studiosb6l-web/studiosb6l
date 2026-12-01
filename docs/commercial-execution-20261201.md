@@ -42,3 +42,17 @@ A plataforma ainda não está comprovadamente pronta para faturar. O código ent
 ## Verificações GitHub do código entregue
 
 Commit 13f809ab1f6886fdb936a38e270926ede01891e6. API/security (46579692117), HIVE (46579692152), dependências (46579692101) e painel financeiro (46579692196) concluíram com sucesso. CodeQL (46579692143) continuava em execução no momento deste registo; não foi declarado aprovado. Os resultados podem ser consultados nos Actions da PR #55. Nenhum destes jobs publica o serviço de MP3 em produção.
+
+## Continuação — verificação real Cloudflare às 11:18 UTC
+
+Foi reutilizada a credencial já guardada nos GitHub Actions, sem expor o seu valor nem pedir outra credencial. A inspeção 46635057557 terminou com sucesso e guardou prova sanitizada: https://github.com/studiosb6l-web/studiosb6l/actions/runs/46635057557 . O sucesso refere-se à inspeção; o resultado de prontidão é false.
+
+Resultados reais: ligação D1 corresponde ao destino aprovado; consulta sqlite_master funciona; VISITOR_ENABLED, PRIVATE_INBOX_ENABLED e PROFESSIONAL_OPPORTUNITIES_ENABLED estão true; ARTIST_UPLOADS_ENABLED e ARTIST_AUTHENTICATED_UPLOADS_READY estão false. TRACKS não está associado ao Worker. A tabela artist_track_reservations não existe. A listagem R2 devolveu HTTP 403, impedindo verificar os buckets existentes e a sua privacidade. Não foi possível concluir se existe um bucket reutilizável. Não foram lidos objetos, registos pessoais ou valores de variáveis/segredos.
+
+O script de inspeção e o workflow estão na mesma PR #55. Quatro testes garantem que só é permitido consultar metadados com GET e um SELECT fixo a sqlite_master, sem alterações de configuração, dados ou recursos. Nenhuma permissão foi ampliada nesta execução.
+
+Foram também acrescentadas duas proteções MP3: mudança de função na conta revoga imediatamente o acesso às músicas, mesmo com sessão artist ainda válida; um contador SQL global limita a 100 por dia UTC as tentativas combinadas de carregamento/eliminação. Falhas e resultados incertos consomem orçamento. Este limite local não certifica o consumo de toda a conta Cloudflare.
+
+Validação atual: 421 testes locais aprovados, zero falhas; Wrangler dry-run 305,22 KiB / gzip 78,71 KiB; git diff --check aprovado. A versão anterior do código 18fe38dad teve as cinco verificações GitHub aprovadas, incluindo CodeQL (46580062492). Alterações posteriores têm verificações próprias; não transferir automaticamente a aprovação CodeQL para outro commit.
+
+Bloqueio seguinte: conceder à credencial existente apenas acesso de leitura dos metadados R2 na conta aprovada, ou fornecer uma sessão Cloudflare autenticada para verificar os recursos. Não enviar tokens pelo chat. Só depois de confirmar um bucket privado existente, quotas reais e recuperação se pode rever/aplicar 015 e publicar/ativar os MP3. Não criar buckets ou ativar faturação automaticamente. Os serviços VISITOR, mensagens e oportunidades existentes não foram alterados.

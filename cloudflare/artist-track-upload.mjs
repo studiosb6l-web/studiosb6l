@@ -1,3 +1,4 @@
+import {reserveArtistTrackOperation} from './artist-track-budget.mjs';
 import {validArtistMp3} from './artist-mp3-validation.mjs';
 import {resolveArtistTrackAccount} from './artist-track-account.mjs';
 import {reserveArtistTrack} from './artist-track-reservation.mjs';
@@ -13,6 +14,7 @@ export async function artistTrackUpload(request,env){
  const maxBytes=Number(env.ARTIST_TRACK_MAX_BYTES),bytes=Number(request.headers.get('Content-Length'));
  if(!Number.isSafeInteger(maxBytes)||maxBytes<1)return reply(503,{error:'Storage budget unavailable'});
  if(!Number.isSafeInteger(bytes)||bytes<4||bytes>20000000||request.headers.get('Content-Type')!=='audio/mpeg'||request.headers.get('X-Music-Rights')!=='confirmed')return reply(400,{error:'Invalid MP3 or missing rights confirmation'});
+ if(!await reserveArtistTrackOperation(env.DB))return reply(429,{error:'Daily music operation budget reached'});
  const id=crypto.randomUUID();
  if(!await reserveArtistTrack(env.DB,account,{id,bytes,maxBytes}))return reply(409,{error:'Track, concurrency or storage limit reached'});
  let storageStarted=false;
