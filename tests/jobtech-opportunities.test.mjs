@@ -16,7 +16,7 @@ test('removed, expired, malformed, redirected and non-Swedish records are exclud
  assert.equal(normalizeJobtech({hits:[]},now).enabled,false);
 });
 test('detail page rejects expired announcements and revoked or credentialed source links',()=>{
- const html=readFileSync(new URL('../oportunidades/ver/index.html',import.meta.url),'utf8');const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];new vm.Script(script);
+ const html=readFileSync(new URL('../oportunidades/ver/index.html',import.meta.url),'utf8');assert.ok(html.includes('/conta/?tipo=visitor#registration-panel'));const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];new vm.Script(script);
  const ctx=vm.createContext({URL});vm.runInContext(script.slice(0,script.indexOf('(async()=>')),ctx);
  const item=normalizeJobtech({hits:[row]},now).items[0],sources=[{name:item.source,authorized:true,origin:'https://arbetsformedlingen.se'}];
  assert.equal(ctx.validOpportunity(item,sources,now),true);
