@@ -1,3 +1,4 @@
+import {readRecordedSettlements} from './finance-reconciliation.mjs';
 import {interestsApi} from './interests-api.mjs';
 import {buildMarketingDashboard} from '../config/marketing-dashboard.mjs';
 import marketingMarkets from '../config/marketing-markets.json' with { type: 'json' };
@@ -72,7 +73,8 @@ async function dispatch(request,env={},ctx){
     const ledger=await readVerifiedFinanceLedger(env.DB,now);
     if(ledger&&env.STOP_SERVICE==='true')ledger.stopped=true;
     const history=await readFinanceHistory(env.DB,now);
-    const snapshot={...privateFinanceSnapshot(session,{now,ledger}),admission,quotaWindows,history,stopService:env.STOP_SERVICE==='true'};
+    const settlements=await readRecordedSettlements(env.DB,monthStart);
+    const snapshot={...privateFinanceSnapshot(session,{now,ledger}),admission,quotaWindows,history,settlements,stopService:env.STOP_SERVICE==='true'};
     return path==='/administracao/financas/'?financeOwnerPanel(snapshot):reply(200,snapshot);
   }
   if(['/api/admin/marketing','/administracao/marketing/'].includes(path)){
