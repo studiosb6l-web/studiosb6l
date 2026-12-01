@@ -26,3 +26,54 @@ test('an abandoned checkout can resume through a fresh email confirmation while 
 test('a pending account cannot receive a checkout recovery email with the wrong password',async()=>{const{env,emails}=setup();await accountRegistration(req(),env);const token=emails[0].verificationUrl.split('#verify=')[1];await accountRegistration(req({token},'/api/auth/verify-email'),env);assert.equal((await accountRegistration(req({...payload,password:'Someone elses secure password'}),env)).status,202);assert.equal(emails.length,1);});
 test('rapid resend requests do not invalidate the delivered token or send more mail',async()=>{const{env,emails}=setup();await accountRegistration(req(),env);const token=emails[0].verificationUrl.split('#verify=')[1];assert.equal((await accountRegistration(req(),env)).status,202);assert.equal(emails.length,1);assert.equal((await accountRegistration(req({token},'/api/auth/verify-email'),env)).status,200);});
 test('exhausted local email budget stops sends and does not activate accounts',async()=>{const{env,sql,emails}=setup();env.EMAIL_DAILY_BUDGET='1';await accountRegistration(req(),env);assert.equal(emails.length,1);assert.equal((await accountRegistration(req({...payload,email:'other@invalid.example'}),env)).status,503);assert.equal(emails.length,1);assert.equal(sql.prepare('SELECT SUM(verified) AS n FROM accounts').get().n,0);});
+test('automatic full journey: email, verified payment, login, sector profile and live showcase without owner approval',async()=>{
+ const{env,sql,emails}=setup();env.PROFESSIONAL_PROFILES_ENABLED='true';sql.exec(readFileSync('cloudflare/migrations/009_professional_profiles.sql','utf8'));
+ const prepare=env.DB.prepare;env.DB.prepare=q=>{const s=prepare(q);s.all=async()=>({results:sql.prepare(q).all()});const bind=s.bind;s.bind=(...args)=>{const b=bind(...args);b.all=async()=>({results:sql.prepare(q).all(...args)});return b;};return s;};
+ assert.equal((await router.fetch(req({...payload,area:'teacher'}),env)).status,202);assert.match(emails[0].verificationUrl,/\?area=teacher#verify=/);const confirmation=emails[0].verificationUrl.split('#verify=')[1];assert.equal((await router.fetch(req({token:confirmation},'/api/auth/verify-email'),env)).status,200);
+ const event={id:'automated_full_journey',type:'paid',email:payload.email,currency:'EUR',price:299,items:[{product_key:'fixture',quantity:'1'}],signature:createHash('sha256').update(env.PAYHIP_WEBHOOK_API_KEY).digest('hex')};assert.equal((await router.fetch(req(event,'/api/billing/payhip/webhook'),env)).status,200);
+ const logged=await router.fetch(req({email:payload.email,password:payload.password},'/api/auth/login'),env);assert.equal(logged.status,200);const cookie=logged.headers.get('Set-Cookie').split(';')[0];
+ const profile={kind:'teacher',name:'Professor de teste',country:'Portugal',city:'Lisboa',bio:'Ensino profissional de piano para vários níveis de formação.',website:'https://example.com/',photoUrl:'https://example.com/teacher.jpg',services:['teaching'],seeking:[],workMode:'both',available:true,publishConsent:true,matchingConsent:true,showcaseConsent:true,photoRights:true,details:{instruments:['Piano'],levels:['Iniciação'],languages:['Português'],method:'Ensino individual'}};
+ const request=new Request('https://studiosb6l-artists-api.studiosb6l.workers.dev/api/profiles/me',{method:'POST',headers:{Origin:'https://studiosb6l-artists-api.studiosb6l.workers.dev','CF-Connecting-IP':'192.0.2.1','Content-Type':'application/json',Cookie:cookie},body:JSON.stringify({profile,revision:0})});const saved=await router.fetch(request,env);assert.equal(saved.status,200);assert.equal((await saved.json()).published,true);
+ const feed=await router.fetch(new Request('https://studiosb6l-artists-api.studiosb6l.workers.dev/api/profiles/public?showcase=1',{headers:{'CF-Connecting-IP':'192.0.2.1'}}),env);assert.equal(feed.status,200);const publicData=await feed.json();assert.equal(publicData.artists.length,1);assert.equal(publicData.artists[0].name,profile.name);assert.equal(sql.prepare("SELECT reviewer_id FROM professional_review_log WHERE decision='auto-publish'").get().reviewer_id,'system');
+});
+
+function inviteFixture(){
+ const f=setup();f.env.AMBASSADOR_ENABLED='true';
+ f.sql.exec(readFileSync('cloudflare/migrations/010_ambassador_sessions.sql','utf8'));
+ const now=Date.now(),inviteToken='d'.repeat(64);
+ f.sql.prepare('INSERT INTO accounts VALUES(?,?,?,?,?,?,?)').run('founder','owner@invalid.example','owner','fixture',1,0,now);
+ f.sql.prepare('INSERT INTO ambassador_invites(id,token_hash,email,issuer_id,sectors_json,created_at,expires_at) VALUES(?,?,?,?,?,?,?)').run('invite-fixture',createHash('sha256').update(inviteToken).digest('hex'),payload.email,'founder','["teacher"]',now,now+600000);
+ return {...f,inviteToken};
+}
+test('new ambassador receives a cross-device invitation confirmation and activates without payment',async()=>{
+ const {env,sql,emails,inviteToken}=inviteFixture();
+ assert.equal((await router.fetch(req({...payload,inviteToken}),env)).status,202);
+ const url=new URL(emails[0].verificationUrl),fragment=new URLSearchParams(url.hash.slice(1));
+ assert.equal(url.origin,'https://studiosb6l-artists-api.studiosb6l.workers.dev');
+ assert.equal(url.pathname,'/conta/');assert.equal(fragment.get('invite'),inviteToken);
+ const verified=await router.fetch(req({token:fragment.get('verify'),inviteToken:fragment.get('invite')},'/api/auth/verify-email'),env);
+ const result=await verified.json();assert.equal(verified.status,200);assert.equal(result.ambassadorActive,true);assert.equal(result.amount,0);assert.equal(result.checkoutUrl,undefined);
+ const account=sql.prepare('SELECT id,verified FROM accounts WHERE email=?').get(payload.email);assert.equal(account.verified,1);
+ assert.equal(sql.prepare('SELECT paid_at FROM account_onboarding WHERE account_id=?').get(account.id).paid_at,null);
+ const logged=await router.fetch(req({email:payload.email,password:payload.password},'/api/auth/login'),env);assert.equal(logged.status,200);
+ assert.equal(sql.prepare('SELECT COUNT(*) n FROM payhip_admission_payments').get().n,0);
+});
+test('wrong-email, expired, revoked and invalid invitation requests send no email and create no account',async()=>{
+ for(const mode of ['email','expired','revoked','invalid','disabled']){
+  const {env,sql,emails,inviteToken}=inviteFixture();
+  if(mode==='email')sql.prepare('UPDATE ambassador_invites SET email=?').run('different@invalid.example');
+  if(mode==='expired')sql.prepare('UPDATE ambassador_invites SET created_at=?,expires_at=?').run(Date.now()-2000,Date.now()-1000);
+  if(mode==='revoked')sql.prepare('UPDATE ambassador_invites SET revoked_at=?').run(Date.now());
+  if(mode==='disabled')env.AMBASSADOR_ENABLED='false';
+  assert.equal((await router.fetch(req({...payload,inviteToken:mode==='invalid'?'invalid':inviteToken}),env)).status,202);
+  assert.equal(emails.length,0);assert.equal(sql.prepare('SELECT COUNT(*) n FROM accounts WHERE email=?').get(payload.email).n,0);
+ }
+});
+test('revocation after confirmation email prevents free activation and never opens paid checkout',async()=>{
+ const {env,sql,emails,inviteToken}=inviteFixture();await router.fetch(req({...payload,inviteToken}),env);
+ const token=new URLSearchParams(new URL(emails[0].verificationUrl).hash.slice(1)).get('verify');
+ sql.prepare('UPDATE ambassador_invites SET revoked_at=?').run(Date.now());
+ const result=await(await router.fetch(req({token,inviteToken},'/api/auth/verify-email'),env)).json();
+ assert.equal(result.ambassadorActive,false);assert.equal(result.checkoutUrl,undefined);
+ assert.equal(sql.prepare('SELECT verified FROM accounts WHERE email=?').get(payload.email).verified,0);
+});

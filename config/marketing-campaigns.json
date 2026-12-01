@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "mode": "draft",
+  "automaticPublishing": false,
+  "paidSpendAllowed": false,
+  "requiresOwnerApproval": true,
+  "requiresVerifiedRegistration": true,
+  "requiresVerifiedCheckoutForPaidCTA": true,
+  "campaigns": [
+    {
+      "id": "artists",
+      "audience": "Musicians and bands",
+      "objective": "verified_registration",
+      "status": "draft",
+      "destination": "pending_route_validation",
+      "attribution": {
+        "utm_source": "channel",
+        "utm_medium": "organic",
+        "utm_campaign": "artists"
+      }
+    },
+    {
+      "id": "dance",
+      "audience": "Dancers and dance schools",
+      "objective": "verified_registration",
+      "status": "draft",
+      "destination": "pending_route_validation",
+      "attribution": {
+        "utm_source": "channel",
+        "utm_medium": "organic",
+        "utm_campaign": "dance"
+      }
+    },
+    {
+      "id": "education",
+      "audience": "Teachers and conservatories",
+      "objective": "ambassador_application",
+      "status": "draft",
+      "destination": "pending_route_validation",
+      "attribution": {
+        "utm_source": "channel",
+        "utm_medium": "organic",
+        "utm_campaign": "education"
+      }
+    },
+    {
+      "id": "business",
+      "audience": "Companies and advertisers",
+      "objective": "advertising_inquiry",
+      "status": "draft",
+      "destination": "pending_route_validation",
+      "attribution": {
+        "utm_source": "channel",
+        "utm_medium": "organic",
+        "utm_campaign": "business"
+      }
+    },
+    {
+      "id": "production",
+      "audience": "Film and music producers",
+      "objective": "verified_registration",
+      "status": "draft",
+      "destination": "pending_route_validation",
+      "attribution": {
+        "utm_source": "channel",
+        "utm_medium": "organic",
+        "utm_campaign": "production"
+      }
+    }
+  ],
+  "metrics": [
+    "aggregate_visits",
+    "verified_registrations",
+    "verified_paid_conversions"
+  ],
+  "privacy": {
+    "consentRequiredWhereApplicable": true,
+    "bulkUnsolicitedMessaging": false
+  },
+  "marketRegistry": "config/marketing-markets.json"
+}

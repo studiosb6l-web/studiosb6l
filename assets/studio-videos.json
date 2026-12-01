@@ -1,7 +1,63 @@
 {
-  "updated": "2026-11-23T18:36:11.317295+00:00",
+  "updated": "2026-11-30T18:30:58.226221+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "sBCiUJhEJtE",
+        "title": "The Magic of the holidays with Disney 🎁☃️✨",
+        "source": "Disney",
+        "published": "2026-11-28T19:00:08Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=sBCiUJhEJtE"
+      },
+      {
+        "youtubeId": "u5xwg6WW7i8",
+        "title": "Nick & Judy Sneak into the Zootennial Gala 🐰🦊",
+        "source": "Disney",
+        "published": "2026-11-27T20:00:16Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=u5xwg6WW7i8"
+      },
+      {
+        "youtubeId": "3QbmlKctcJE",
+        "title": "The Magic of the Holidays With Disney | Official Compilation",
+        "source": "Disney",
+        "published": "2026-11-27T18:00:38Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=3QbmlKctcJE"
+      },
+      {
+        "youtubeId": "CCNVptfDpPo",
+        "title": "Judy Hopps & Nick Wilde | Zootopia 2 Booth to Screen",
+        "source": "Disney",
+        "published": "2026-11-25T17:30:20Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=CCNVptfDpPo"
+      },
+      {
+        "youtubeId": "PmNkepu1Nnk",
+        "title": "Disney Stars Share​ Holiday Memories | Make the Holidays Magic",
+        "source": "Disney",
+        "published": "2026-11-24T20:00:28Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=PmNkepu1Nnk"
+      },
+      {
+        "youtubeId": "cEmwsKR1Jvo",
+        "title": "It's a holly, jolly blowout for the holidays. ✨",
+        "source": "Disney",
+        "published": "2026-11-23T23:11:34Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=cEmwsKR1Jvo"
+      },
+      {
+        "youtubeId": "zGzpe3vVIGQ",
+        "title": "Celebrating 35 years of Belle 🌹✨",
+        "source": "Disney",
+        "published": "2026-11-23T20:00:31Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=zGzpe3vVIGQ"
+      },
       {
         "youtubeId": "9aNyzylY7I0",
         "title": "A Princess who drives her own destiny 🌹✨",
@@ -12,7 +68,7 @@
       },
       {
         "youtubeId": "zM4ubThhrnM",
-        "title": "Beauty and the Beast: Creating Belle | Notes on a Scene",
+        "title": "The TRUE Inspiration behind Belle | Beauty and the Beast | Notes on a Scene",
         "source": "Disney",
         "published": "2026-11-22T18:00:39Z",
         "videoVerified": true,
@@ -41,65 +97,97 @@
         "published": "2026-11-20T22:30:10Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=akF2ADZDSO0"
-      },
-      {
-        "youtubeId": "dYrsjt5Tr3Q",
-        "title": "The Untold Stories Behind the Making of Beauty and the Beast | Disney+ Documentary",
-        "source": "Disney",
-        "published": "2026-11-20T21:30:29Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=dYrsjt5Tr3Q"
-      },
-      {
-        "youtubeId": "t9B-NRvnokk",
-        "title": "Talent Announcement | The Wonderful World of Disney: Holiday Spectacular",
-        "source": "Disney",
-        "published": "2026-11-19T17:03:15Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=t9B-NRvnokk"
-      },
-      {
-        "youtubeId": "e67Qtn_3hkc",
-        "title": "Ice Age: Boiling Point | Official Trailer | In Theaters February 5, 2027",
-        "source": "Disney",
-        "published": "2026-11-19T17:00:11Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=e67Qtn_3hkc"
-      },
-      {
-        "youtubeId": "9gdKV8NAvYk",
-        "title": "Happy Birthday Mickey Mouse 🎂🎉",
-        "source": "Disney",
-        "published": "2026-11-18T22:00:23Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=9gdKV8NAvYk"
-      },
-      {
-        "youtubeId": "FSMTbuAG5dI",
-        "title": "Recreating the sounds of a Mickey Mouse Cartoon! 🚂🔊",
-        "source": "Disney",
-        "published": "2026-11-18T19:53:47Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=FSMTbuAG5dI"
-      },
-      {
-        "youtubeId": "2c0QckgIRZs",
-        "title": "Mickey Mouse Animation Evolution | Compilation",
-        "source": "Disney",
-        "published": "2026-11-18T17:14:30Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=2c0QckgIRZs"
-      },
-      {
-        "youtubeId": "lxNVzYHs1Ig",
-        "title": "Кратък празничен филм на Disney: \"Невидимото конче\"",
-        "source": "Disney",
-        "published": "2026-11-16T21:27:26Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=lxNVzYHs1Ig"
       }
     ],
     "warner": [
+      {
+        "youtubeId": "UDjbYHmHhvk",
+        "title": "Welcome to The Hunt - Sam!",
+        "source": "Warner Bros.",
+        "published": "2026-11-30T05:00:01Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=UDjbYHmHhvk"
+      },
+      {
+        "youtubeId": "g-lVAmxWEv0",
+        "title": "The final chapter arrives December 18.",
+        "source": "Warner Bros.",
+        "published": "2026-11-29T17:00:02Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=g-lVAmxWEv0"
+      },
+      {
+        "youtubeId": "XMBvFWv6tEY",
+        "title": "Face to face. Get tickets now for Dune: Part Three only in theaters and IMAX December 18. #DuneMovie",
+        "source": "Warner Bros.",
+        "published": "2026-11-28T18:00:03Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=XMBvFWv6tEY"
+      },
+      {
+        "youtubeId": "CZNYo-Itvf8",
+        "title": "Real friends talk about Dune with you.",
+        "source": "Warner Bros.",
+        "published": "2026-11-27T17:00:05Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=CZNYo-Itvf8"
+      },
+      {
+        "youtubeId": "Rs3xKiooLls",
+        "title": "The Lord of the Rings: The Hunt for Gollum | That’s a wrap! Well, almost.",
+        "source": "Warner Bros.",
+        "published": "2026-11-25T18:02:21Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=Rs3xKiooLls"
+      },
+      {
+        "youtubeId": "-LW5NZ7rrhQ",
+        "title": "Off to Arrakis. Get tickets now for Dune: Part Three only in theaters and IMAX December 18.",
+        "source": "Warner Bros.",
+        "published": "2026-11-25T17:30:12Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=-LW5NZ7rrhQ"
+      },
+      {
+        "youtubeId": "LW4spUIxgBk",
+        "title": "Dune: Part Three | \"Family\" | Get Tickets Now",
+        "source": "Warner Bros.",
+        "published": "2026-11-24T22:36:48Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=LW4spUIxgBk"
+      },
+      {
+        "youtubeId": "zxPUnKQVgdY",
+        "title": "More than just desert legend.",
+        "source": "Warner Bros.",
+        "published": "2026-11-24T22:00:02Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=zxPUnKQVgdY"
+      },
+      {
+        "youtubeId": "7edyjGfZ6rY",
+        "title": "Fight like an Atreides. Get tickets now for Dune: Part Three only in theaters and IMAX December 18.",
+        "source": "Warner Bros.",
+        "published": "2026-11-24T20:15:23Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=7edyjGfZ6rY"
+      },
+      {
+        "youtubeId": "mFcGbHcfG3s",
+        "title": "Legends and children’s stories. Get tickets now for Dune: Part Three only in theaters December 18.",
+        "source": "Warner Bros.",
+        "published": "2026-11-24T20:00:21Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=mFcGbHcfG3s"
+      },
+      {
+        "youtubeId": "tTw-wx34b6Q",
+        "title": "Collaboration On Set of Digger",
+        "source": "Warner Bros.",
+        "published": "2026-11-23T22:29:27Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=tTw-wx34b6Q"
+      },
       {
         "youtubeId": "KFqe2evmkz8",
         "title": "Witness the epic conclusion.",
@@ -107,94 +195,6 @@
         "published": "2026-11-22T17:01:15Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=KFqe2evmkz8"
-      },
-      {
-        "youtubeId": "fLrQ63zPKdE",
-        "title": "Ninety seconds on the hourglass. #DuneMovie",
-        "source": "Warner Bros.",
-        "published": "2026-11-20T18:00:21Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=fLrQ63zPKdE"
-      },
-      {
-        "youtubeId": "wz1mkkDn95U",
-        "title": "Let the energy in. Have you seen the trailer for #RemainMovie yet? Only in theaters February 5.",
-        "source": "Warner Bros.",
-        "published": "2026-11-19T17:30:22Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=wz1mkkDn95U"
-      },
-      {
-        "youtubeId": "zQu3_wkIKC4",
-        "title": "Robert Pattinson is Scytale in Dune: Part Three, only in theaters and IMAX December 18. #DuneMovie",
-        "source": "Warner Bros.",
-        "published": "2026-11-18T18:00:18Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=zQu3_wkIKC4"
-      },
-      {
-        "youtubeId": "OAUnScp6fYA",
-        "title": "ONE. MONTH. LEFT. #DuneMovie",
-        "source": "Warner Bros.",
-        "published": "2026-11-18T17:00:23Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=OAUnScp6fYA"
-      },
-      {
-        "youtubeId": "rw7sMwwnNuk",
-        "title": "Each step brings us closer to the end.",
-        "source": "Warner Bros.",
-        "published": "2026-11-17T19:00:19Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=rw7sMwwnNuk"
-      },
-      {
-        "youtubeId": "d6Yq6ZUGKWI",
-        "title": "One last time. Zendaya returns as Chani in Dune: Part Three, only in theaters and IMAX December 18",
-        "source": "Warner Bros.",
-        "published": "2026-11-17T18:00:02Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=d6Yq6ZUGKWI"
-      },
-      {
-        "youtubeId": "V7f0cMdPdCQ",
-        "title": "Close enough to touch. Watch the new trailer for #RemainMovie - only in theaters February 5.",
-        "source": "Warner Bros.",
-        "published": "2026-11-16T23:00:05Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=V7f0cMdPdCQ"
-      },
-      {
-        "youtubeId": "dhaxs70WObw",
-        "title": "Remain Movie | Love and Fear",
-        "source": "Warner Bros.",
-        "published": "2026-11-16T21:00:14Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=dhaxs70WObw"
-      },
-      {
-        "youtubeId": "Fso81Ypg9T4",
-        "title": "Remain | Official Trailer",
-        "source": "Warner Bros.",
-        "published": "2026-11-16T20:00:07Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=Fso81Ypg9T4"
-      },
-      {
-        "youtubeId": "hAsobRSRCLc",
-        "title": "It’s all led to the best day ever! 🎉#TheCatInTheHat - now playing only in theaters",
-        "source": "Warner Bros.",
-        "published": "2026-11-15T18:00:06Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=hAsobRSRCLc"
-      },
-      {
-        "youtubeId": "ySBhKFPISgw",
-        "title": "It's FINALLY time for some fun. 😌 #TheCatInTheHat - now playing only in theaters",
-        "source": "Warner Bros.",
-        "published": "2026-11-14T18:00:39Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=ySBhKFPISgw"
       }
     ]
   }
