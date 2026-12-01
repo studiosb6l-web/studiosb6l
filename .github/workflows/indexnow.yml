@@ -5,6 +5,12 @@ on:
     branches: [main]
     paths:
       - '*.html'
+      - 'oportunidades/**/*.html'
+      - 'educacao/**/*.html'
+      - 'education/**/*.html'
+      - 'sets/**/*.html'
+      - 'scripts/indexnow_submit.py'
+      - '.github/workflows/indexnow.yml'
       - 'concertos/**/*.html'
       - 'instrumentos/**/*.html'
       - 'parceiros-awin/**/*.html'
@@ -32,6 +38,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Validate notification URL policy
+        run: python -m unittest discover -s tests -p 'indexnow_submit_test.py'
       - name: Wait for GitHub Pages deployment
         run: sleep 90
       - name: Notify only changed HTML URLs
