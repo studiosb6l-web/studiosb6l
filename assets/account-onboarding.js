@@ -2,6 +2,8 @@
 const api='https://studiosb6l-artists-api.studiosb6l.workers.dev';
 const byId=id=>document.getElementById(id);
 const areaRoles={musician:'artist',singer:'artist',band:'artist',composer:'artist',producer:'producer',audio_engineer:'producer',mastering:'producer',teacher:'artist',school:'company',conservatory:'company',student:'student',promoter:'promoter',venue:'venue',company:'company'};
+const requestedVisitor=new URLSearchParams(location.search).get('tipo')==='visitor';
+if(requestedVisitor)byId('register-role').value='visitor';
 const requestedArea=new URLSearchParams(location.search).get('area');
 if(Object.hasOwn(areaRoles,requestedArea)){byId('register-role').value=areaRoles[requestedArea];for(const option of (byId('register-role').options||[]))option.selected=option.dataset.area===requestedArea;}
 // Email links also work when this account page is already open in the same tab.
@@ -16,7 +18,7 @@ async function call(path,payload){
 }
 async function readiness(){
  const retry=byId('retry-registration'),status=byId('registration-readiness');retry.disabled=true;status.textContent='A verificar a disponibilidade das inscrições…';
- try{const d=await call('/api/auth/status');const enabled=d.registrationEnabled===true;byId('registration-panel').hidden=!enabled||!!token;status.textContent=enabled?'Inscrições disponíveis. Confirma o email antes de pagar.':'Novas inscrições temporariamente indisponíveis. Se já tens conta, usa o portal de acesso acima.';retry.hidden=enabled;}
+ try{const d=await call('/api/auth/status');const visitorOption=[...(byId('register-role').options||[])].find(o=>o.value==='visitor');if(visitorOption){visitorOption.disabled=d.visitorRegistrationEnabled!==true;visitorOption.hidden=visitorOption.disabled;}if(requestedVisitor&&d.visitorRegistrationEnabled!==true)throw Error('VISITOR indisponível');const enabled=d.registrationEnabled===true||d.visitorRegistrationEnabled===true;byId('registration-panel').hidden=!enabled||!!token;status.textContent=enabled?'Inscrições disponíveis. VISITOR gratuito quando indicado; contas profissionais com entrada única de 2,99 €.':'Novas inscrições temporariamente indisponíveis. Se já tens conta, usa o portal de acesso acima.';retry.hidden=enabled;}
  catch{byId('registration-panel').hidden=true;status.textContent='Não foi possível verificar a disponibilidade. Tenta novamente ou contacta o apoio.';retry.hidden=false;}
  finally{retry.disabled=false;}
 }
@@ -34,6 +36,7 @@ byId('verify-email').addEventListener('click',async e=>{
  try{
   if(!/^[A-Za-z0-9_-]{43}$/.test(token)){const error=Error('Ligação inválida ou expirada. Pede uma nova confirmação.');error.status=400;throw error;}
   const d=await call('/api/auth/verify-email',{token});
+  if(d.visitorActive===true&&d.amount===0&&d.checkoutUrl===undefined){status.textContent='Email confirmado. A tua conta VISITOR gratuita está ativa. Podes entrar no portal de acesso.';byId('visitor-login').hidden=false;byId('admission-checkout').hidden=true;byId('after-checkout').hidden=true;token='';button.hidden=true;return;}
   const url=new URL(d.checkoutUrl);
   if(url.protocol!=='https:'||url.hostname!=='payhip.com'||!/^\/b\/[A-Za-z0-9]+$/.test(url.pathname)||url.search||url.hash||url.username||url.password||d.amount!==299||d.currency!=='eur')throw Error('Não foi possível validar a ligação de pagamento.');
   byId('admission-checkout').href=url.href;byId('admission-checkout').hidden=false;byId('after-checkout').hidden=false;const back=byId('account-return');if(back&&Object.hasOwn(areaRoles,requestedArea))back.href='https://studiosb6l-artists-api.studiosb6l.workers.dev/conta/?area='+requestedArea;
