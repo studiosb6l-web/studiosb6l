@@ -1,7 +1,15 @@
 {
-  "updated": "2026-12-01T20:22:01.450444+00:00",
+  "updated": "2026-12-01T22:11:44.802739+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "gSeoaWKgdeI",
+        "title": "Kelly Clarkson \"Underneath The Tree\" | The Wonderful World of Disney: Holiday Spectacular",
+        "source": "Disney",
+        "published": "2026-12-01T22:00:36Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=gSeoaWKgdeI"
+      },
       {
         "youtubeId": "p8r4zeCfb1Y",
         "title": "The Wonderful World of Disney: Holiday Spectacular | 2026 FULL SPECIAL",
@@ -89,17 +97,17 @@
         "published": "2026-11-23T20:00:31Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=zGzpe3vVIGQ"
-      },
-      {
-        "youtubeId": "9aNyzylY7I0",
-        "title": "A Princess who drives her own destiny 🌹✨",
-        "source": "Disney",
-        "published": "2026-11-22T20:00:38Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=9aNyzylY7I0"
       }
     ],
     "warner": [
+      {
+        "youtubeId": "hkA-8AkQHv8",
+        "title": "From dreams to consequences. Get tickets now for Dune: Part Three only in theaters December 18.",
+        "source": "Warner Bros.",
+        "published": "2026-12-01T22:00:02Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=hkA-8AkQHv8"
+      },
       {
         "youtubeId": "fSfM0OjkjRE",
         "title": "Dune: Part Three | The end of an incredible journey.",
@@ -187,14 +195,6 @@
         "published": "2026-11-24T22:00:02Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=zxPUnKQVgdY"
-      },
-      {
-        "youtubeId": "7edyjGfZ6rY",
-        "title": "Fight like an Atreides. Get tickets now for Dune: Part Three only in theaters and IMAX December 18.",
-        "source": "Warner Bros.",
-        "published": "2026-11-24T20:15:23Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=7edyjGfZ6rY"
       }
     ]
   }
