@@ -1,11 +1,6 @@
-name: Publish PRO BUSINESS display name
+name: Private inbox deployment (paused for reconciliation)
 on:
-  push:
-    branches: [release/58-60-inbox-20261125]
-    paths:
-      - '.github/workflows/professional-inbox-deploy.yml'
-      - 'cloudflare/**'
-      - 'tests/**'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -14,6 +9,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
