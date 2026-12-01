@@ -13,6 +13,6 @@ for(const table of ['accounts','sessions']){
 }
 if(new Set(schemaStates).size!==1)throw Error('Mixed schema versions require inspection');
 const migrationNeeded=schemaStates[0]==='old';
-if(schema.some(r=>r.sql&&/references\s+["`\[]?(accounts|sessions)/i.test(r.sql)&&/on\s+delete\s+(cascade|restrict|set)/i.test(r.sql)))throw Error('Parent-table deletion actions require a separately tested migration');
+if(migrationNeeded&&schema.some(r=>r.sql&&/references\s+["`\[]?(accounts|sessions)/i.test(r.sql)&&/on\s+delete\s+(cascade|restrict|set)/i.test(r.sql)))throw Error('Parent-table deletion actions require a separately tested migration');
 return migrationNeeded;
 }
