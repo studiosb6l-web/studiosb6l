@@ -1,3 +1,4 @@
+import {interestsApi} from './interests-api.mjs';
 import {buildMarketingDashboard} from '../config/marketing-dashboard.mjs';
 import marketingMarkets from '../config/marketing-markets.json' with { type: 'json' };
 import marketingCampaigns from '../config/marketing-campaigns.json' with { type: 'json' };
@@ -110,6 +111,7 @@ async function dispatch(request,env={},ctx){
     return ambassadorPortal({admin});
   }
   if(path==='/api/hive/opportunities')return privateOpportunityApi(request,env);
+  if(path.startsWith('/api/interests/')||path==='/interests/')return interestsApi(request,env);
   if(path.startsWith('/api/profiles/'))return professionalProfilesApi(request,env,ctx);
   if(['/perfis/editar/','/perfis/revisao/'].includes(path)&&request.method==='GET'){
     if(env.PROFESSIONAL_PROFILES_ENABLED!=='true')return reply(503,{error:'Perfis profissionais em preparação.'});

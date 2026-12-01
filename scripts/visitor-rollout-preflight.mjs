@@ -1,3 +1,4 @@
+import {validateVisitorSchema} from './visitor-schema-guard.mjs';
 // Read-only production checks. No credentials, account rows or email addresses are logged.
 import fs from 'node:fs';
 import {verifyCloudflareAccess} from './cloudflare-api-access.mjs';
@@ -9,20 +10,8 @@ const query=async sql=>(await api(dbPath+'/query',sql)).flatMap(r=>r.results||[]
 if(previous.productionRegistrationEnabled!==true)throw Error('Existing paid registration changed; publication stopped');
 if(!previous.previousVersions.length||previous.previousVersions.reduce((n,v)=>n+v.percentage,0)!==100)throw Error('Prior deployment traffic is not verified');
 const schema=await query("SELECT name,type,tbl_name,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%'");
-const normalize=s=>s.replace(/IF NOT EXISTS/ig,'').replace(/\s+/g,'').replace(/;$/,'').toLowerCase();
-const schemaStates=[];
-for(const [table,file] of [['accounts','002_accounts.sql'],['sessions','001_sessions.sql']]){
- const expected=fs.readFileSync('cloudflare/migrations/'+file,'utf8').match(new RegExp('CREATE TABLE IF NOT EXISTS '+table+' \\([\\s\\S]*?\\);'))?.[0];
- const actual=schema.find(r=>r.name===table&&r.type==='table')?.sql;
- if(!expected||!actual)throw Error('Account schema unavailable: '+table);
- const extended=expected.replace("'student','owner'","'student','visitor','owner'");
- if(normalize(actual)===normalize(expected))schemaStates.push('old');else if(normalize(actual)===normalize(extended))schemaStates.push('visitor');else throw Error('Account schema differs from the tested baseline: '+table);
- const allowed=table==='accounts'?['idx_accounts_role']:['idx_sessions_user_id','idx_sessions_expires_at'];
- if(schema.some(r=>r.tbl_name===table&&r.type!=='table'&&(!allowed.includes(r.name)||r.type!=='index')))throw Error('Unexpected account indexes/triggers; migration stopped');
-}
-if(new Set(schemaStates).size!==1)throw Error('Mixed schema versions require inspection');
-const migrationNeeded=schemaStates[0]==='old';
-if(schema.some(r=>r.sql&&/references\s+["`\[]?(accounts|sessions)/i.test(r.sql)&&/on\s+delete\s+(cascade|restrict|set)/i.test(r.sql)))throw Error('Parent-table deletion actions require a separately tested migration');
+const baselines=Object.fromEntries([['accounts','002_accounts.sql'],['sessions','001_sessions.sql']].map(([table,file])=>[table,fs.readFileSync('cloudflare/migrations/'+file,'utf8').match(new RegExp('CREATE TABLE IF NOT EXISTS '+table+' \\([\\s\\S]*?\\);'))?.[0]]));
+const migrationNeeded=validateVisitorSchema(schema,baselines);
 if((await query('PRAGMA foreign_key_check')).length)throw Error('Existing foreign-key violations; nothing changed');
 const counts={};for(const table of ['accounts','sessions'])counts[table]=(await query('SELECT COUNT(*) AS n FROM '+table))[0].n;
 if(Object.values(counts).some(n=>!Number.isSafeInteger(n)||n>10000))throw Error('Table size exceeds reviewed migration budget');
