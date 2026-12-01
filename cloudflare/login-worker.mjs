@@ -28,7 +28,7 @@ export async function login(request,env){
     // This endpoint never accepts a browser-supplied MFA success flag.
     if(account.role==='owner')return reply(403,{error:'Additional verification required'});
     const allowed=['artist','producer','promoter','venue','company','student'];
-    if(!allowed.includes(account.role))return reply(403,{error:'Forbidden'});
+    if(!allowed.includes(account.role)&&!(account.role==='visitor'&&env.VISITOR_ENABLED==='true'))return reply(403,{error:'Forbidden'});
     const {token,hash}=await createSessionToken();
     const expiry=Date.now()+30*60*1000;
     await env.DB.prepare('INSERT INTO sessions (token_hash,user_id,role,verified,mfa_verified,disabled,expires_at) VALUES (?,?,?,?,?,?,?)').bind(hash,account.id,account.role,1,0,0,expiry).run();
