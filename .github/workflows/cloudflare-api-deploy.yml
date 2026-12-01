@@ -1,120 +1,41 @@
-name: Publish validated AMBASSADOR invitations
+name: Inspect current platform launch readiness
 on:
   push:
     branches: [ops/cloudflare-api-deploy-20261124]
     paths: [.github/workflows/cloudflare-api-deploy.yml]
 permissions:
   contents: read
-  actions: read
-  checks: read
-  pull-requests: read
 concurrency:
   group: studiosb6l-cloudflare-production
   cancel-in-progress: false
 jobs:
-  verify-and-deploy:
+  inspect:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
-    env:
-      WRANGLER_SEND_METRICS: 'false'
-      CLOUDFLARE_ACCOUNT_ID: '8ada1c4a636906c35b369d4d682f6d4e'
+    timeout-minutes: 8
     steps:
-      - name: Require merged source and successful checks for the exact reviewed commit
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          node --input-type=module - <<'JS'
-          const sha='28c13c4ce387968080e9053b89b0bb3f04d03147';
-          const base='https://api.github.com/repos/studiosb6l-web/studiosb6l';
-          async function get(path){const r=await fetch(base+path,{headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github+json'},redirect:'error',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Source verification unavailable');return r.json();}
-          const pr=await get('/pulls/65');if(pr.merged!==true||pr.head.sha!==sha)throw Error('Reviewed source is not merged');
-          const checks=(await get('/commits/'+sha+'/check-runs?per_page=100')).check_runs;
-          for(const name of ['CodeQL','analyze (javascript-typescript)','analyze (python)','analyze (actions)','review','security-tests','hive-tests','finance-tests'])if(!checks.some(c=>c.name===name&&c.status==='completed'&&c.conclusion==='success'))throw Error('Required source check not successful: '+name);
-          console.log('Exact reviewed source is merged and all required checks passed.');
-          JS
-      - uses: actions/checkout@v4
-        with:
-          ref: 28c13c4ce387968080e9053b89b0bb3f04d03147
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Install locked dependencies and compile selected source
-        run: |
-          npm ci --ignore-scripts --no-audit --no-fund
-          npm run check:worker
-      - name: Verify production target, preserve prior versions and measure free quota headroom
+      - name: Read current configuration and schema without changing production
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           node --input-type=module - <<'JS'
-          import fs from 'node:fs';
-          import {verifyCloudflareAccess} from './scripts/cloudflare-api-access.mjs';
-          const previous=await verifyCloudflareAccess();
-          if(previous.productionRegistrationEnabled!==true)throw Error('Existing registration state unavailable; no deployment');
-          if(!previous.previousVersions.length||previous.previousVersions.some(v=>typeof v.id!=='string'||!Number.isFinite(v.percentage)||v.percentage<0)||previous.previousVersions.reduce((n,v)=>n+v.percentage,0)!==100)throw Error('Verified rollback traffic unavailable');
-          const account='8ada1c4a636906c35b369d4d682f6d4e',now=new Date(),day=now.toISOString().slice(0,10);
-          async function metrics(query,variables,dataset,fields){
-           const r=await fetch('https://api.cloudflare.com/client/v4/graphql',{method:'POST',redirect:'error',signal:AbortSignal.timeout(15000),headers:{Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN,'Content-Type':'application/json'},body:JSON.stringify({query,variables})});
-           const d=await r.json(),accounts=d.data?.viewer?.accounts;
-           if(!r.ok||d.errors?.length||!Array.isArray(accounts)||accounts.length!==1||!Array.isArray(accounts[0][dataset]))throw Error('Current account-wide quota measurements unavailable');
-           const totals=Object.fromEntries(fields.map(f=>[f,0]));
-           for(const row of accounts[0][dataset])for(const f of fields){const n=row.sum?.[f];if(!Number.isSafeInteger(n)||n<0)throw Error('Invalid quota measurement');totals[f]+=n;}
-           return totals;
+          const account='8ada1c4a636906c35b369d4d682f6d4e',worker='studiosb6l-artists-api',db='f53175d9-50a7-4b6a-a868-1b10c997efc8';
+          const token=process.env.CLOUDFLARE_API_TOKEN;if(!token)throw Error('Missing configured token');
+          async function api(path,sql){const r=await fetch('https://api.cloudflare.com/client/v4'+path,{method:sql?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:sql?JSON.stringify({sql}):undefined,redirect:'error',signal:AbortSignal.timeout(20000)});const d=await r.json();if(!r.ok||d.success!==true)throw Error('Read failed HTTP '+r.status);return d.result;}
+          const settings=await api('/accounts/'+account+'/workers/scripts/'+worker+'/settings');
+          if(!settings.bindings.some(b=>b.name==='DB'&&b.type==='d1'&&b.id===db))throw Error('Wrong database binding');
+          const whitelist=['LOGIN_ENABLED','REGISTRATION_ENABLED','PAYHIP_ACTIVATION_VERIFIED','PROFESSIONAL_PROFILES_ENABLED','AMBASSADOR_ENABLED','INTERESTS_ENABLED','PAID_SUBSCRIPTIONS_VERIFIED','REGISTRATION_EMAIL_PROVIDER','EMAIL_BUDGET_VERIFIED','BREVO_SENDER_VERIFIED','EMAIL_FREE_DAILY_QUOTA','EMAIL_DAILY_BUDGET','STOP_SERVICE'];
+          const flags=Object.fromEntries(whitelist.map(name=>{const b=settings.bindings.find(b=>b.name===name);return [name,b?.type==='plain_text'?b.text:null];}));
+          const presence=Object.fromEntries(['PAYHIP_WEBHOOK_API_KEY','ADMISSION_REFERENCE_SECRET','BREVO_API_KEY','PAYHIP_ADMISSION_PRODUCT_KEY','PAYHIP_ADMISSION_CHECKOUT_URL'].map(n=>[n,settings.bindings.some(b=>b.name===n)]));
+          console.log(JSON.stringify({flags,requiredBindingsPresent:presence},null,2));
+          const schema=await api('/accounts/'+account+'/d1/database/'+db+'/query',"SELECT name,sql FROM sqlite_master WHERE type='table' AND name IN ('accounts','sessions','account_onboarding','interest_preferences','professional_profiles','account_email_verifications') ORDER BY name");
+          console.log(JSON.stringify({schema:schema.map(x=>x.results)},null,2));
+          const deployments=await api('/accounts/'+account+'/workers/scripts/'+worker+'/deployments');console.log(JSON.stringify({activeVersions:deployments.deployments?.[0]?.versions}));
+          const base='https://'+worker+'.studiosb6l.workers.dev';
+          for(const path of ['/health','/api/auth/status','/api/profiles/public?showcase=1','/conta/','/ajuda/','/interests/']){
+           const r=await fetch(base+path,{redirect:'manual',signal:AbortSignal.timeout(15000)});const s=await r.text();let details={};
+           if(path==='/api/auth/status'||path==='/health'){try{details=JSON.parse(s);}catch{}}
+           else if(path.startsWith('/api/profiles/public')){try{const d=JSON.parse(s);details={success:d.success,profileCount:Array.isArray(d.artists)?d.artists.length:null};}catch{}}
+           else details={title:s.match(/<title>(.*?)<\/title>/)?.[1],paidAdmissionCopy:s.includes('2,99'),profileEditLink:s.includes('/perfis/editar/')};
+           console.log(JSON.stringify({path,status:r.status,details}));
           }
-          const workers=await metrics('query Usage($accountTag: string, $start: string, $end: string) { viewer { accounts(filter: {accountTag: $accountTag}) { workersInvocationsAdaptive(limit: 1, filter: {datetime_geq: $start, datetime_leq: $end}) { sum { requests } } } } }',{accountTag:account,start:day+'T00:00:00Z',end:now.toISOString()},'workersInvocationsAdaptive',['requests']);
-          const d1=await metrics('query Usage($accountTag: string!, $day: Date!) { viewer { accounts(filter: {accountTag: $accountTag}) { d1AnalyticsAdaptiveGroups(limit: 1, filter: {date_geq: $day, date_leq: $day}) { sum { rowsRead rowsWritten } } } } }',{accountTag:account,day},'d1AnalyticsAdaptiveGroups',['rowsRead','rowsWritten']);
-          if(workers.requests+1500>70000||d1.rowsRead+1500>3500000||d1.rowsWritten+1500>70000)throw Error('Required seventy-percent free quota margin unavailable');
-          fs.mkdirSync('.wrangler/access-check',{recursive:true});
-          fs.writeFileSync('.wrangler/access-check/ambassador-rollback.json',JSON.stringify({sourceCommit:'28c13c4ce387968080e9053b89b0bb3f04d03147',checkedAt:now.toISOString(),previous,workers,d1,scope:'Existing Worker and additive D1 tables only; no invitation issued, email sent, payment executed or video provider activated'},null,2));
-          console.log(JSON.stringify({targetVerified:true,freeQuotaHeadroomVerified:true,workers,d1,previousVersions:previous.previousVersions.length}));
-          JS
-      - name: Preserve D1 recovery bookmark
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: npx --no-install wrangler d1 time-travel info DB --json > .wrangler/access-check/ambassador-d1-recovery.json
-      - name: Store recovery evidence before changes
-        uses: actions/upload-artifact@v4
-        with:
-          name: ambassador-recovery-${{ github.run_id }}
-          path: .wrangler/access-check/*.json
-          include-hidden-files: true
-          retention-days: 30
-          if-no-files-found: error
-      - name: Apply additive invitation and daily-write-budget tables
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: |
-          npx --no-install wrangler d1 execute DB --remote --file cloudflare/migrations/010_ambassador_sessions.sql
-          npx --no-install wrangler d1 execute DB --remote --file cloudflare/migrations/011_ambassador_write_budget.sql
-          npx --no-install wrangler d1 execute DB --remote --command "SELECT activated_by_invite FROM ambassador_grants LIMIT 0"
-      - name: Publish invitation routes preserving existing configuration
-        id: publish
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: npx --no-install wrangler deploy --var AMBASSADOR_ENABLED:true
-      - name: Verify published routes and preserved registration without creating an invitation
-        run: |
-          node --input-type=module - <<'JS'
-          const base='https://studiosb6l-artists-api.studiosb6l.workers.dev';
-          const get=path=>fetch(base+path,{redirect:'manual',signal:AbortSignal.timeout(15000)});
-          const health=await get('/health');if(!health.ok||(await health.json()).ok!==true)throw Error('Production health verification failed');
-          const auth=await get('/api/auth/status');const status=await auth.json();if(!auth.ok||status.registrationEnabled!==true||status.profilesEnabled!==true)throw Error('Existing registration/profile readiness regressed');
-          const recipient=await get('/ambassador/');if(!recipient.ok||!(await recipient.text()).includes('Convite AMBASSADOR'))throw Error('Recipient route unavailable');
-          const admin=await get('/administracao/convites/');if(admin.status!==302)throw Error('Anonymous owner page must redirect to administration');
-          const invites=await get('/api/ambassador/admin/invites');if(invites.status!==401)throw Error('Anonymous invitation API must reject access');
-          const account=await get('/conta/');const html=await account.text();if(!account.ok||!html.includes('id="inviteRegistration"')||!html.includes('inscrição e a subscrição AMBASSADOR são gratuitas'))throw Error('Invitation registration portal unavailable');
-          console.log('Invitation pages are published; anonymous owner access rejected; existing registration and profiles preserved. No invitation, email or charge created.');
-          JS
-      - name: Restore prior Worker traffic if publication or verification fails
-        if: failure() && (steps.publish.outcome == 'success' || steps.publish.outcome == 'failure')
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: |
-          node --input-type=module - <<'JS'
-          import fs from 'node:fs';import {execFileSync} from 'node:child_process';
-          const {previous}=JSON.parse(fs.readFileSync('.wrangler/access-check/ambassador-rollback.json','utf8'));
-          const versions=previous.previousVersions;
-          if(!versions.length||versions.some(v=>typeof v.id!=='string'||!Number.isFinite(v.percentage)||v.percentage<0)||versions.reduce((n,v)=>n+v.percentage,0)!==100)throw Error('Saved rollback traffic invalid');
-          execFileSync('npx',['--no-install','wrangler','versions','deploy',...versions.map(v=>v.id+'@'+v.percentage),'--yes'],{stdio:'inherit',env:process.env});
           JS
