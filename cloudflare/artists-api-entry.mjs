@@ -1,5 +1,6 @@
 import {privateInboxApi} from './private-inbox-api.mjs';
 import {musicStoreQuoteApi} from './music-store-quote.mjs';
+import {stripeMusicApi} from './stripe-music-api.mjs';
 import {privateInboxPortal} from './private-inbox-portal.mjs';
 import {readRecordedSettlements} from './finance-reconciliation.mjs';
 import {interestsApi} from './interests-api.mjs';
@@ -98,10 +99,12 @@ async function dispatch(request,env={},ctx){
   if(['/ajuda','/ajuda/'].includes(path)&&request.method==='GET')return supportPortal();
   if(path.startsWith('/api/support/'))return supportApi(request,env,ctx);
   if(path==='/api/billing/payhip/webhook')return payhipWebhook(request,env);
+  if(path==='/api/billing/stripe/music/webhook')return stripeMusicApi(request,env);
   if(path.startsWith('/api/billing/stripe/'))return reply(404,{error:'Not found'});
   const origin=request.headers.get('Origin');
   if(origin&&!trustedAuthOrigin(origin))return reply(403,{error:'Forbidden'});
   if(env.STOP_SERVICE==='true')return reply(503,{error:'Serviço suspenso'});
+  if(['/api/shop/checkout','/api/shop/orders'].includes(path))return stripeMusicApi(request,env);
   if(path==='/api/shop/quote'){
     if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{...headers,'Access-Control-Allow-Origin':authResponseOrigin(request),'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type'}});
     const response=await musicStoreQuoteApi(request);
