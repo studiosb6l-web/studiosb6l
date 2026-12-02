@@ -3,9 +3,8 @@ main = "src/index.js"
 compatibility_date = "2026-11-01"
 workers_dev = true
 
-[[r2_buckets]]
-binding = "TRACKS"
-bucket_name = "studiosb6l-artist-tracks-private"
+# R2 suspended by founder 02/12/2026. Preserve remote data; never bind storage.
+r2_buckets = []
 
 [[kv_namespaces]]
 binding = "APPLICATIONS"
