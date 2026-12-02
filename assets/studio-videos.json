@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02T19:34:23.762898+00:00",
+  "updated": "2026-12-02T21:37:05.383686+00:00",
   "channels": {
     "disney": [
       {
@@ -101,6 +101,14 @@
     ],
     "warner": [
       {
+        "youtubeId": "izeuVtLySn8",
+        "title": "See more of Arrakis on Discord.",
+        "source": "Warner Bros.",
+        "published": "2026-12-02T20:08:47Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=izeuVtLySn8"
+      },
+      {
         "youtubeId": "1uqab_fA4to",
         "title": "All stories must end. Get tickets now for Dune: Part Three only in theaters and IMAX December 18.",
         "source": "Warner Bros.",
@@ -187,14 +195,6 @@
         "published": "2026-11-25T18:02:21Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=Rs3xKiooLls"
-      },
-      {
-        "youtubeId": "-LW5NZ7rrhQ",
-        "title": "Off to Arrakis. Get tickets now for Dune: Part Three only in theaters and IMAX December 18.",
-        "source": "Warner Bros.",
-        "published": "2026-11-25T17:30:12Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=-LW5NZ7rrhQ"
       }
     ]
   }
