@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/music-quote-deploy.yml'
+      - 'cloudflare/artists-api-entry.mjs'
       - 'cloudflare/opportunity-preference-filter.mjs'
       - 'cloudflare/professional-opportunity-delivery.mjs'
       - 'cloudflare/professional-opportunity-ingestion.mjs'
@@ -92,6 +93,13 @@ jobs:
           const base='https://studiosb6l-artists-api.studiosb6l.workers.dev';
           async function get(path){const r=await fetch(base+path,{redirect:'error',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Production check failed: '+path);return r.json();}
           const health=await get('/health');if(health.ok!==true||health.service!=='studiosb6l-artists-api')throw Error('Incorrect Worker');
+          const storage=await get('/api/storage-status');
+          if(storage.r2Enabled!==false||storage.uploadsEnabled!==false||storage.downloadsEnabled!==false)throw Error('Storage suspension not confirmed');
+          for(const path of ['/api/storage/multipart','/api/uploads/sign','/api/files/probe','/api/downloads/probe','/api/artist/apply']){
+            const r=await fetch(base+path,{method:'POST',redirect:'error',signal:AbortSignal.timeout(15000)});
+            if(r.status!==503||(await r.json()).code!=='R2_SUSPENDED')throw Error('Storage route not blocked: '+path);
+          }
+          console.log(JSON.stringify({r2RoutesSuspended:true,r2BindingsPresent:false,scope:'primary Worker only; direct bucket access and legacy deployments require separate inventory'}));
           const status=await get('/api/auth/status');
           for(const [key,value]of Object.entries(baseline)){if(typeof value==='boolean'&&status[key]!==value)throw Error('Readiness changed: '+key);}
           async function quote(input,expected,origin='https://www.studiosb6l.com'){
