@@ -100,3 +100,15 @@ test('actors and choreographers use their own offered/requested services and adv
  const viewer={...actor,seeking:['acting'],details:{mediums:['Cinema']}};
  assert.ok(matchProfessionalProfiles(viewer,sameMedium,{plan:'pro'}).reasons.includes('Áreas de interpretação compatíveis'));
 });
+
+test('approved technical and dance specialties use existing profile validation, forms and matching',async()=>{
+ const services=['ballet_accompaniment','percussion_accompaniment','arrangement','music_licensing','voiceover','audio_restoration','vocal_editing','podcast_editing','spatial_audio','surround','sound_design','foley','foh','monitors','systems_rf','acoustic_consulting','equipment_testing','software_testing'];
+ const portal=await (await professionalProfilePortal()).text();
+ for(const service of services){
+  const provider=validateProfile(fixture('audio_engineer',{services:[service],seeking:[]}));
+  const client=validateProfile(fixture('company',{services:[],seeking:[service]}));
+  assert.ok(provider,service);assert.ok(client,service);
+  assert.ok(portal.includes(service),service);
+  assert.deepEqual(matchProfessionalProfiles({...client,id:'client'},{...provider,id:'provider'}).needed,[service]);
+ }
+});

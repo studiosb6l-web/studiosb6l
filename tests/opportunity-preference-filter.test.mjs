@@ -19,7 +19,9 @@ test('professional preferences apply without bypassing consent or plan limits',(
 });
 test('trusted ingestion preserves bounded metadata and drops unsafe values',()=>{
  const source={id:'official',authorized:true,allowedOrigins:['https://example.org']};
- const [row]=normalizeAuthorizedFeed([{...item,languages:['pt','pt','<script>','x'.repeat(101)]}],source,1000);
- assert.deepEqual(row.languages,['pt']);assert.deepEqual(row.opportunityTypes,['Auditions']);
+ const [row]=normalizeAuthorizedFeed([{...item,city:' <Lisboa>\u0000 ',languages:['pt','pt','<script>','x'.repeat(101)]}],source,1000);
+ assert.equal(row.city,'Lisboa');assert.deepEqual(row.languages,['pt']);assert.deepEqual(row.opportunityTypes,['Auditions']);
  assert.deepEqual(normalizeAuthorizedFeed([item],{...source,authorized:false},1000),[]);
 });
+
+test('Swedish country names match the source country code',()=>{for(const country of ['Suécia','Sweden','Sverige','Suède','Schweden'])assert.equal(match({...item,country:'SE'},{countries:[country]}),true);});

@@ -8,7 +8,7 @@ const now=Date.parse('2026-12-01T20:00:00Z');
 const row={id:'123',removed:false,occupation:{label:'Musiker'},headline:'Musician vacancy',webpage_url:'https://arbetsformedlingen.se/platsbanken/annonser/123',application_deadline:'2026-12-20T23:59:59',workplace_address:{country:'Sverige',municipality:'Stockholm'},employer:{name:'Official employer',email:'private@example.org'}};
 test('official CC0 metadata retains provenance and an internal detail link without contact data',()=>{
  const feed=normalizeJobtech({hits:[row,row]},now);assert.equal(feed.items.length,1);
- const item=feed.items[0];assert.equal(item.expiresAt,'2026-12-20T00:00:00.000Z');assert.equal(item.url,'/oportunidades/ver/?id=jobtech-123');assert.equal(JSON.stringify(feed).includes('private@example.org'),false);
+ const item=feed.items[0];assert.equal(item.city,'Stockholm');assert.equal(item.expiresAt,'2026-12-20T00:00:00.000Z');assert.equal(item.url,'/oportunidades/ver/?id=jobtech-123');assert.equal(JSON.stringify(feed).includes('private@example.org'),false);
  assert.equal(validateFeed(feed,[{name:item.source,authorized:true,origin:'https://arbetsformedlingen.se'}],now),true);
 });
 test('removed, expired, malformed, redirected and non-Swedish records are excluded',()=>{

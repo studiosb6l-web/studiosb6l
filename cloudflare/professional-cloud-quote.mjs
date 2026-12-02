@@ -6,7 +6,7 @@ export function quoteProfessionalCloud({bytes, freeBytes=0, vatBps, technicalCos
   }
   if (bytes===0 || bytes>1e12 || freeBytes>1e8 || vatBps>10000 || feeBps>10000 || technicalCostCents>1e7 || fixedFeeCents>1e7) throw new RangeError('Outside quote limits');
   const billableBytes=Math.max(0,bytes-freeBytes);
-  if (!costsVerified) return {status:'blocked',reason:'unverified-costs'};
+  if (costsVerified!==true) return {status:'blocked',reason:'unverified-costs'};
   if (!billableBytes) return technicalCostCents===0 ? {status:'free-candidate',grossCents:0,requiresAtomicQuotaReservation:true} : {status:'blocked',reason:'free-cost'};
   const baseCents=Math.max(199,Math.ceil(billableBytes*20/1e9));
   const evaluate=gross=>{
