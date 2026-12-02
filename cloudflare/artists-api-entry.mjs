@@ -40,6 +40,11 @@ const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':
 const reply=(status,body)=>new Response(JSON.stringify(body),{status,headers});
 async function dispatch(request,env={},ctx){
   const path=new URL(request.url).pathname;
+  // Founder suspension: reject storage routes before auth, body parsing or bindings.
+  if(/^\/api\/(?:storage|uploads?|files|tracks|downloads?)(?:\/|$)/i.test(path)||/^\/api\/(?:artist|artists|profiles)\/(?:apply|uploads?|files|tracks|media)(?:\/|$)/i.test(path))
+    return reply(503,{success:false,error:'File storage is suspended',code:'R2_SUSPENDED'});
+  if(path==='/api/storage-status'&&request.method==='GET')
+    return reply(200,{r2Enabled:false,uploadsEnabled:false,downloadsEnabled:false,reason:'founder_suspension'});
   // Preview blocks all mutations, including signed webhooks, even if a base
   // configuration unexpectedly supplies production bindings or secrets.
   if(env.PREVIEW_ISOLATED==='true'){
