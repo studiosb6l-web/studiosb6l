@@ -1,7 +1,23 @@
 {
-  "updated": "2026-12-02T21:37:05.383686+00:00",
+  "updated": "2026-12-02T23:33:21.911919+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "TlVa3_2MCLU",
+        "title": "just making sure the gate exists",
+        "source": "Disney",
+        "published": "2026-12-02T22:30:37Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=TlVa3_2MCLU"
+      },
+      {
+        "youtubeId": "HiiFPKOSDtY",
+        "title": "That face when Mickey hands you the gold. 🥹🥇 #MakeTheHolidaysMagic",
+        "source": "Disney",
+        "published": "2026-12-02T22:20:51Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=HiiFPKOSDtY"
+      },
       {
         "youtubeId": "FnjDzolW4_A",
         "title": "Madison Beer \"Please Come Home for Christmas\" | The Wonderful World of Disney: Holiday Spectacular",
@@ -81,25 +97,17 @@
         "published": "2026-11-27T20:00:16Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=u5xwg6WW7i8"
-      },
-      {
-        "youtubeId": "3QbmlKctcJE",
-        "title": "The Magic of the Holidays With Disney | Official Compilation",
-        "source": "Disney",
-        "published": "2026-11-27T18:00:38Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=3QbmlKctcJE"
-      },
-      {
-        "youtubeId": "CCNVptfDpPo",
-        "title": "Judy Hopps & Nick Wilde | Zootopia 2 Booth to Screen",
-        "source": "Disney",
-        "published": "2026-11-25T17:30:20Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=CCNVptfDpPo"
       }
     ],
     "warner": [
+      {
+        "youtubeId": "_vyTjCkxC0I",
+        "title": "Directors Alejandro G. Iñárritu and Christopher Nolan discuss the unconventional nature of Digger",
+        "source": "Warner Bros.",
+        "published": "2026-12-02T21:55:29Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=_vyTjCkxC0I"
+      },
       {
         "youtubeId": "izeuVtLySn8",
         "title": "See more of Arrakis on Discord.",
@@ -107,6 +115,14 @@
         "published": "2026-12-02T20:08:47Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=izeuVtLySn8"
+      },
+      {
+        "youtubeId": "gBUeLN19hrU",
+        "title": "Dune: Part Three | World Premiere LIVE from Hollywood",
+        "source": "Warner Bros.",
+        "published": "2026-12-02T19:19:52Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=gBUeLN19hrU"
       },
       {
         "youtubeId": "1uqab_fA4to",
@@ -179,22 +195,6 @@
         "published": "2026-11-28T18:00:03Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=XMBvFWv6tEY"
-      },
-      {
-        "youtubeId": "CZNYo-Itvf8",
-        "title": "Real friends talk about Dune with you.",
-        "source": "Warner Bros.",
-        "published": "2026-11-27T17:00:05Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=CZNYo-Itvf8"
-      },
-      {
-        "youtubeId": "Rs3xKiooLls",
-        "title": "The Lord of the Rings: The Hunt for Gollum | That’s a wrap! Well, almost.",
-        "source": "Warner Bros.",
-        "published": "2026-11-25T18:02:21Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=Rs3xKiooLls"
       }
     ]
   }
