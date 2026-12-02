@@ -1,7 +1,15 @@
 {
-  "updated": "2026-12-02T17:38:41.533002+00:00",
+  "updated": "2026-12-02T19:34:23.762898+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "FnjDzolW4_A",
+        "title": "Madison Beer \"Please Come Home for Christmas\" | The Wonderful World of Disney: Holiday Spectacular",
+        "source": "Disney",
+        "published": "2026-12-02T19:00:05Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=FnjDzolW4_A"
+      },
       {
         "youtubeId": "Xu5Lwd1rufE",
         "title": "The scores are in, and Amber Glenn has the best fans in the rink. 💛⛸️ #MakeTheHolidaysMagic",
@@ -89,17 +97,17 @@
         "published": "2026-11-25T17:30:20Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=CCNVptfDpPo"
-      },
-      {
-        "youtubeId": "PmNkepu1Nnk",
-        "title": "Disney Stars Share​ Holiday Memories | Make the Holidays Magic",
-        "source": "Disney",
-        "published": "2026-11-24T20:00:28Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=PmNkepu1Nnk"
       }
     ],
     "warner": [
+      {
+        "youtubeId": "1uqab_fA4to",
+        "title": "All stories must end. Get tickets now for Dune: Part Three only in theaters and IMAX December 18.",
+        "source": "Warner Bros.",
+        "published": "2026-12-02T19:00:03Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=1uqab_fA4to"
+      },
       {
         "youtubeId": "SRT4ME_x8ac",
         "title": "Pushing the boundaries of film. #DuneMovie #FilmedForIMAX",
@@ -187,14 +195,6 @@
         "published": "2026-11-25T17:30:12Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=-LW5NZ7rrhQ"
-      },
-      {
-        "youtubeId": "LW4spUIxgBk",
-        "title": "Dune: Part Three | \"Family\" | Get Tickets Now",
-        "source": "Warner Bros.",
-        "published": "2026-11-24T22:36:48Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=LW4spUIxgBk"
       }
     ]
   }
