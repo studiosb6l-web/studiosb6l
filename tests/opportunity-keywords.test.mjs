@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict';
 import {classifyPublicOpportunity,eligibleForPublicDiscovery} from '../cloudflare/opportunity-keywords.mjs';
 const cases=[
+ ['Ballet accompanist needed','employment'],
+ ['Pianista acompañante para danza','employment'],
+ ['Pianista acompanhador de ballet','employment'],
+ ['Musique pour chorégraphie','licensing'],
+ ['Música para coreografia','licensing'],
+ ['Bolsa de dança','education'],
+ ['Beca de danza','education'],
+ ['Encomenda de arranjo','collaboration'],
+ ['Gala de dança','performance'],
+ ['Voiceover casting','employment'],
  ['Hiring musicians for a film','employment'],
  ['Procura-se músico para festival de música','employment'],
  ['Audición de violín','employment'],
