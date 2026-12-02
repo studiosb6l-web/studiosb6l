@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "updatedAt": "2026-12-01T22:53:21.786Z",
+  "updatedAt": "2026-12-02T12:41:08.935Z",
   "collection": "verified_snapshot",
   "items": [
     {
@@ -19,7 +19,9 @@
       "expiresAt": "2026-12-31T00:00:00.000Z",
       "deadlineDate": "2026-12-31",
       "verified": true,
-      "verifiedAt": "2026-12-01T22:53:21.786Z"
+      "verifiedAt": "2026-12-02T12:41:08.935Z",
+      "city": "Falun",
+      "role": "Músico de igreja"
     },
     {
       "id": "jobtech-31777238",
@@ -37,7 +39,9 @@
       "expiresAt": "2027-02-19T00:00:00.000Z",
       "deadlineDate": "2027-02-19",
       "verified": true,
-      "verifiedAt": "2026-12-01T22:53:21.786Z"
+      "verifiedAt": "2026-12-02T12:41:08.935Z",
+      "city": "Norrköping",
+      "role": "Clarinetista — orquestra sinfónica"
     },
     {
       "id": "jobtech-31768705",
@@ -55,7 +59,9 @@
       "expiresAt": "2027-01-24T00:00:00.000Z",
       "deadlineDate": "2027-01-24",
       "verified": true,
-      "verifiedAt": "2026-12-01T22:53:21.786Z"
+      "verifiedAt": "2026-12-02T12:41:08.935Z",
+      "city": "Stockholm",
+      "role": "Contrabaixista — orquestra filarmónica"
     },
     {
       "id": "jobtech-31752505",
@@ -73,7 +79,9 @@
       "expiresAt": "2026-12-13T00:00:00.000Z",
       "deadlineDate": "2026-12-13",
       "verified": true,
-      "verifiedAt": "2026-12-01T22:53:21.786Z"
+      "verifiedAt": "2026-12-02T12:41:08.935Z",
+      "city": "Sundsvall",
+      "role": "Músico de igreja"
     },
     {
       "id": "jobtech-31752462",
@@ -91,7 +99,89 @@
       "expiresAt": "2026-12-13T00:00:00.000Z",
       "deadlineDate": "2026-12-13",
       "verified": true,
-      "verifiedAt": "2026-12-01T22:53:21.786Z"
+      "verifiedAt": "2026-12-02T12:41:08.935Z",
+      "city": "Timrå",
+      "role": "Músico de igreja"
+    },
+    {
+      "id": "jobtech-31704619",
+      "title": "Stämledare Violin 2 till Norrköpings symfoniorkester",
+      "country": "Suécia",
+      "countryCode": "SE",
+      "languages": [
+        "sv"
+      ],
+      "category": "contratacao",
+      "source": "Arbetsförmedlingen JobSearch",
+      "sourceUrl": "https://arbetsformedlingen.se/platsbanken/annonser/31704619",
+      "url": "/oportunidades/ver/?id=jobtech-31704619",
+      "description": "Scenkonst Öst AB · Norrköping · Suécia. Consulta as condições e a candidatura no anúncio oficial. Título preservado no idioma original.",
+      "expiresAt": "2027-01-28T00:00:00.000Z",
+      "deadlineDate": "2027-01-28",
+      "verified": true,
+      "verifiedAt": "2026-12-02T12:41:08.935Z",
+      "city": "Norrköping",
+      "role": "Violinista — chefe de naipe de segundos violinos"
+    },
+    {
+      "id": "jobtech-31691953",
+      "title": "Malmö Symfoniorkester söker viola tutti",
+      "country": "Suécia",
+      "countryCode": "SE",
+      "languages": [
+        "sv"
+      ],
+      "category": "contratacao",
+      "source": "Arbetsförmedlingen JobSearch",
+      "sourceUrl": "https://arbetsformedlingen.se/platsbanken/annonser/31691953",
+      "url": "/oportunidades/ver/?id=jobtech-31691953",
+      "description": "Malmö Live Konserthus AB · Malmö · Suécia. Consulta as condições e a candidatura no anúncio oficial. Título preservado no idioma original.",
+      "expiresAt": "2027-01-07T00:00:00.000Z",
+      "deadlineDate": "2027-01-07",
+      "verified": true,
+      "verifiedAt": "2026-12-02T12:41:08.935Z",
+      "city": "Malmö",
+      "role": "Violetista — orquestra sinfónica"
+    },
+    {
+      "id": "jobtech-31677948",
+      "title": "Stämledare violin 2",
+      "country": "Suécia",
+      "countryCode": "SE",
+      "languages": [
+        "sv"
+      ],
+      "category": "contratacao",
+      "source": "Arbetsförmedlingen JobSearch",
+      "sourceUrl": "https://arbetsformedlingen.se/platsbanken/annonser/31677948",
+      "url": "/oportunidades/ver/?id=jobtech-31677948",
+      "description": "Stift Värmlandsoperan · Karlstad · Suécia. Consulta as condições e a candidatura no anúncio oficial. Título preservado no idioma original.",
+      "expiresAt": "2027-02-14T00:00:00.000Z",
+      "deadlineDate": "2027-02-14",
+      "verified": true,
+      "verifiedAt": "2026-12-02T12:41:08.935Z",
+      "city": "Karlstad",
+      "role": "Violinista — chefe de naipe de segundos violinos"
+    },
+    {
+      "id": "jobtech-31630562",
+      "title": "Norrköpings Symfoniorkester söker Alternerande stämledare valthorn",
+      "country": "Suécia",
+      "countryCode": "SE",
+      "languages": [
+        "sv"
+      ],
+      "category": "contratacao",
+      "source": "Arbetsförmedlingen JobSearch",
+      "sourceUrl": "https://arbetsformedlingen.se/platsbanken/annonser/31630562",
+      "url": "/oportunidades/ver/?id=jobtech-31630562",
+      "description": "Scenkonst Öst AB · Norrköping · Suécia. Consulta as condições e a candidatura no anúncio oficial. Título preservado no idioma original.",
+      "expiresAt": "2026-12-28T00:00:00.000Z",
+      "deadlineDate": "2026-12-28",
+      "verified": true,
+      "verifiedAt": "2026-12-02T12:41:08.935Z",
+      "city": "Norrköping",
+      "role": "Trompista — orquestra sinfónica"
     }
   ]
 }
