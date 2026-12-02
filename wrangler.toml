@@ -12,7 +12,13 @@ binding = "DB"
 database_name = "studiosb6l-artists-db"
 database_id = "f53175d9-50a7-4b6a-a868-1b10c997efc8"
 
+[[r2_buckets]]
+binding = "TRACKS"
+bucket_name = "studiosb6l-tracks"
+
 [vars]
+ARTIST_UPLOADS_ENABLED = "false"
+ARTIST_AUTHENTICATED_UPLOADS_READY = "false"
 LOGIN_ENABLED = "true"
 
 [[ratelimits]]
@@ -27,6 +33,7 @@ simple = { limit = 10, period = 60 }
 # Build-only Preview until an isolated test database and test secrets are verified.
 # Never copy the production DB identifier into this section.
 [previews]
+r2_buckets = []
 d1_databases = []
 services = []
 
