@@ -14,6 +14,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 58aaf62776b2dae164a2b287b02ff3de4356e5e0
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -50,9 +54,15 @@ jobs:
           fs.writeFileSync('commercial-runtime-access.json',JSON.stringify(evidence,null,2));
           console.log(JSON.stringify(evidence,null,2));
           JS
+      - name: Verify current Worker flags, D1 metadata and seventy-percent headroom
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node scripts/inspect-hive-runtime.mjs | tee current-hive-runtime.json
       - uses: actions/upload-artifact@v4
         with:
           name: commercial-runtime-access-${{ github.run_id }}
-          path: commercial-runtime-access.json
+          path: |
+            commercial-runtime-access.json
+            current-hive-runtime.json
           if-no-files-found: error
           retention-days: 7
