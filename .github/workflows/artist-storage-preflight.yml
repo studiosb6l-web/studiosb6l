@@ -1,0 +1,38 @@
+name: Artist MP3 storage read-only preflight
+on:
+  push:
+    branches: [feature/52-mp3-limits]
+    paths:
+      - '.github/workflows/artist-storage-preflight.yml'
+      - 'scripts/artist-storage-preflight.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: studiosb6l-storage-inspection
+  cancel-in-progress: false
+jobs:
+  inspect:
+    if: github.repository == 'studiosb6l-web/studiosb6l' && github.ref == 'refs/heads/feature/52-mp3-limits'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test metadata-only inspection without credentials
+        run: node --test tests/artist-storage-preflight.test.mjs
+      - name: Inspect approved Worker, table metadata and R2 privacy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node scripts/artist-storage-preflight.mjs
+      - name: Save sanitized metadata evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: artist-storage-preflight-${{ github.run_id }}
+          path: .wrangler/artist-storage-preflight/result.json
+          if-no-files-found: error
+          retention-days: 7

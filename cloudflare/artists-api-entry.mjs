@@ -1,3 +1,6 @@
+import {artistTracksPortal} from './artist-tracks-portal.mjs';
+import {artistTracksApi} from './artist-tracks-api.mjs';
+import {artistTrackUpload} from './artist-track-upload.mjs';
 import {privateInboxApi} from './private-inbox-api.mjs';
 import {musicStoreQuoteApi} from './music-store-quote.mjs';
 import {stripeMusicApi} from './stripe-music-api.mjs';
@@ -133,6 +136,16 @@ async function dispatch(request,env={},ctx){
     const session=await resolveSession(request,env);
     if(!authorize(session,'profile:read'))return Response.redirect(new URL('/conta/',request.url).href,302);
     return privateInboxPortal();
+  }
+  if(path==='/musicas/'&&request.method==='GET'){
+    if(env.ARTIST_AUTHENTICATED_UPLOADS_READY!=='true'||env.ARTIST_UPLOADS_ENABLED!=='true')return reply(503,{error:'Músicas em preparação.'});
+    const session=await resolveSession(request,env);if(!session)return Response.redirect(new URL('/conta/',request.url).href,302);
+    if(session.role!=='artist'||!authorize(session,'profile:edit'))return reply(403,{error:'Forbidden'});
+    return artistTracksPortal();
+  }
+  if(path==='/api/profiles/tracks'||path.startsWith('/api/profiles/tracks/')){
+    const limited=await checkAuthRate(request,env);if(limited)return reply(limited,{error:'Music library temporarily unavailable'});
+    return path==='/api/profiles/tracks/upload'?artistTrackUpload(request,env):artistTracksApi(request,env);
   }
   if(path.startsWith('/api/profiles/'))return professionalProfilesApi(request,env,ctx);
   if(['/perfis/editar/','/perfis/revisao/'].includes(path)&&request.method==='GET'){
