@@ -2,7 +2,8 @@
 const api='https://studiosb6l-artists-api.studiosb6l.workers.dev';
 const byId=id=>document.getElementById(id);
 const areaRoles={conductor:'artist',dancer:'artist',choreographer:'artist',dance_school:'company',director:'producer',actor:'artist',orchestra:'artist',musician:'artist',singer:'artist',band:'artist',composer:'artist',producer:'producer',audio_engineer:'producer',mastering:'producer',teacher:'artist',school:'company',conservatory:'company',student:'student',promoter:'promoter',venue:'venue',company:'company'};
-const requestedVisitor=new URLSearchParams(location.search).get('tipo')==='visitor';
+const accountQuery=new URLSearchParams(location.search);
+const requestedVisitor=accountQuery.get('tipo')==='visitor'||accountQuery.get('plan')==='visitor';
 if(requestedVisitor)byId('register-role').value='visitor';
 const requestedArea=new URLSearchParams(location.search).get('area');
 if(Object.hasOwn(areaRoles,requestedArea)){byId('register-role').value=areaRoles[requestedArea];for(const option of (byId('register-role').options||[]))option.selected=option.dataset.area===requestedArea;}
