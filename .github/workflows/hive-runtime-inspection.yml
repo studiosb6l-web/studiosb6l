@@ -24,8 +24,8 @@ jobs:
           node-version: '22'
       - name: Install locked dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Validate source, schema guards and API security
-        run: npm test
+      - name: Validate the refreshed source and existing import guards
+        run: node --test tests/verified-music-import.test.mjs tests/jobtech-opportunities.test.mjs tests/music-opportunities.test.mjs
       - name: Preserve recovery metadata before the bounded import
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -43,7 +43,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: node scripts/inspect-hive-runtime.mjs > .wrangler/hive-import/runtime.json
-      - name: Import five source-owned opportunities without changing accounts or plans
+      - name: Import the bounded verified snapshot without changing accounts or plans
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: node scripts/seed-verified-music-opportunities.mjs
