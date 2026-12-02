@@ -40,7 +40,7 @@
   let trackIndex = fromSite && Number.isInteger(saved.trackIndex) && saved.trackIndex >= 0 ? saved.trackIndex : 0;
   let position = fromSite && Number.isFinite(saved.position) && saved.position >= 0 ? saved.position : 0;
   let resume = position;
-  let shouldPlay = false;
+  let shouldPlay = !(fromSite && saved.shouldPlay === false);
   let ready = false;
   let playing = false;
   let triedGesture = false;
@@ -178,6 +178,7 @@
     volumeLabel.hidden = false;
     widget.getSounds(sounds => { count = sounds?.length || 0; });
     widget.setVolume(Number(volume.value));
+    if (shouldPlay) play();
     retryStartup();
   });
 
@@ -283,8 +284,7 @@
       return;
     }
     if (event.isTrusted && shouldPlay && !window.b6lTvAudioActive && !playing && !triedGesture) {
-      triedGesture = true;
-      if (ready) play();
+      if (ready) { triedGesture = true; play(); }
     }
   });
 
