@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02T15:43:02.400087+00:00",
+  "updated": "2026-12-02T17:38:41.533002+00:00",
   "channels": {
     "disney": [
       {
@@ -101,6 +101,14 @@
     ],
     "warner": [
       {
+        "youtubeId": "SRT4ME_x8ac",
+        "title": "Pushing the boundaries of film. #DuneMovie #FilmedForIMAX",
+        "source": "Warner Bros.",
+        "published": "2026-12-02T17:00:26Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=SRT4ME_x8ac"
+      },
+      {
         "youtubeId": "hkA-8AkQHv8",
         "title": "From dreams to consequences. Get tickets now for Dune: Part Three only in theaters December 18.",
         "source": "Warner Bros.",
@@ -187,14 +195,6 @@
         "published": "2026-11-24T22:36:48Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=LW4spUIxgBk"
-      },
-      {
-        "youtubeId": "zxPUnKQVgdY",
-        "title": "More than just desert legend.",
-        "source": "Warner Bros.",
-        "published": "2026-11-24T22:00:02Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=zxPUnKQVgdY"
       }
     ]
   }
