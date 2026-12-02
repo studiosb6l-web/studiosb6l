@@ -112,6 +112,10 @@ jobs:
           const inboxPage=await fetch(base+'/mensagens/',{redirect:'manual',signal:AbortSignal.timeout(15000)});if(inboxPage.status!==302)throw Error('Private inbox page must require login');
           if(!inboxHtml.includes('href="/interests/"'))throw Error('Private interests link missing');
           const editor=await fetch(base+'/perfis/editar/',{redirect:'manual',signal:AbortSignal.timeout(15000)});if(editor.status!==302)throw Error('Profile editor must still require login');
+          const requests=await(await get('/api/profiles/requests/public')).json();if(requests.success!==true||!Array.isArray(requests.items)||JSON.stringify(requests).includes('ownerAccountId'))throw Error('Public request feed unavailable or private metadata exposed');
+          for(const path of ['/api/profiles/requests','/api/profiles/admin/requests']){const r=await fetch(base+path,{redirect:'error',signal:AbortSignal.timeout(15000)});if(r.status!==401)throw Error('Private requests must require login');}
+          const requestsPage=await fetch(base+'/pedidos/',{redirect:'manual',signal:AbortSignal.timeout(15000)});if(requestsPage.status!==302)throw Error('Request editor must require login');
+          if(!inboxHtml.includes('href="/pedidos/"'))throw Error('Request entry link missing');
           console.log(JSON.stringify({codeOnlyDancePublication:true,authenticatedAcceptancePending:true,productionVerified:true,profilesEnabled:status.profilesEnabled,registrationEnabled:status.registrationEnabled,anonymousSessionBlocked:true}));
           JS
       - name: Roll back Worker if post-deployment verification fails
