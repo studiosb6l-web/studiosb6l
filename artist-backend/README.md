@@ -1,26 +1,19 @@
-# STUDIOSB6L — ativação de candidaturas musicais
+# STUDIOSB6L — candidaturas musicais: armazenamento suspenso
 
-## Requisitos
-Conta Cloudflare com Workers, R2 e KV disponíveis. O GitHub Pages continua a servir o website; o Worker recebe as candidaturas e o R2 guarda ficheiros **privados**.
+Decisão vinculativa do fundador, 02/12/2026 — Issue #129.
 
-## Instalação
-1. Criar o bucket R2 **studiosb6l-artist-tracks-private** (sem acesso público).
-2. Criar um namespace Workers KV para candidaturas e copiar o respetivo ID para `artist-backend/wrangler.toml`, substituindo `REPLACE_WITH_YOUR_KV_NAMESPACE_ID`.
-3. Instalar Node.js e Wrangler num computador autorizado: `npm install -g wrangler`, depois `wrangler login`.
-4. Na pasta `artist-backend`, criar segredo administrativo: `wrangler secret put ADMIN_TOKEN` (usar uma chave longa e única, nunca a publicar).
-5. Publicar: `wrangler deploy`. Copiar o endereço HTTPS `*.workers.dev` apresentado pelo Wrangler.
-6. No website, antes de `/assets/artist-track-submit.js`, definir `window.STUDIOSB6L_ARTIST_API_BASE='https://NOME-DO-WORKER.workers.dev'` e publicar a alteração **apenas após testar o serviço**.
-7. Testar com um artista de demonstração e 1–5 ficheiros, confirmar a resposta de referência, os objetos privados em R2 e o registo no KV.
-8. Consultar candidaturas com `GET /api/admin/applications`, header `Authorization: Bearer <ADMIN_TOKEN>`. Alterar o estado com `PATCH /api/admin/applications/<id>` e JSON `{"status":"approved"}` ou `{"status":"rejected"}`. **A aprovação não publica as faixas automaticamente.**
+O R2 Paid foi cancelado, com expiração em 02/01/2027. A autorização automática PayPal para Cloudflare foi cancelada. Não reativar R2, criar buckets, adicionar meios de pagamento, contratar substitutos pagos ou disponibilizar grandes ficheiros, mesmo mediante pagamento.
 
-## Antes de abrir ao público
-- Implementar anti-spam/rate limiting (Cloudflare WAF/Turnstile), quotas e alertas de custos.
-- Rever privacidade, retenção e eliminação de dados (RGPD); fornecer aviso e contactos adequados.
-- Implementar inspeção dos ficheiros, moderação, remoção e revisão de direitos.
-- Criar um painel de administração autenticado; os endpoints existentes são uma API, não um painel.
-- Testar limites do plano Workers para uploads de até 40 MB e verificar formatos MIME no navegador.
-- Configurar backups, retenção e eliminação de dados, e monitorizar custos de armazenamento.
-- Para publicar música aprovada, criar uma rota de distribuição de áudio com regras de direitos e controlo de acesso, separada do bucket privado.
+## Estado e manutenção
 
-## Estado atual
-A interface de seleção e pré-visualização funciona localmente. O botão de envio direto só é ativado quando `STUDIOSB6L_ARTIST_API_BASE` estiver configurado. **Não afirmar que o upload está operacional até realizar os testes acima.**
+Este backend é legado; não o publicar como serviço adicional. As instruções anteriores de criação de R2/KV e ativação de uploads foram retiradas. O servidor principal é `cloudflare/artists-api-entry.mjs`, configurado pelo `wrangler.toml` da raiz. A PR #134 suspende as rotas de armazenamento antes de analisar o corpo ou aceder a bindings, remove o binding R2 legado e disponibiliza `/api/storage-status`. Confirmar sempre a versão efetivamente publicada; este documento não é prova de publicação.
+
+`assets/artist-track-submit.js` oculta e desativa o botão legado e desativa a seleção de ficheiros, sem aceitar configuração de reativação. A proteção principal permanece no servidor. Não substituir o envio por email de ficheiros ou por um serviço externo sem limites comprovados.
+
+## Preservação e limites
+
+Não eliminar ficheiros, buckets ou registos sem cópia validada. Métricas que indiquem zero objetos não equivalem a inventário de objetos nem a backup validado. Qualquer inventário ou salvaguarda deve usar acesso existente e orçamento gratuito previamente comprovado; na ausência dessa prova, suspender a operação.
+
+Preservar Workers Free, D1 Free, GitHub Pages, domínio e DNS existentes. Exigir limite de 70% das quotas gratuitas e reserva de 30%; medições ausentes, expiradas ou insuficientes devem impedir operações que dependam dessas quotas. Não criar recursos nem ativar escalamento ou faturação automática.
+
+Não comercializar armazenamento, transferências ou entregas dependentes de R2. A PR #55 fica preservada como rascunho suspenso, sem autorização de integração ou implantação. Prosseguir apenas funcionalidades independentes cuja entrega esteja demonstrada.
