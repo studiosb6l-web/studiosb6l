@@ -13,13 +13,61 @@ test('classified validation rejects unverified and expired entries',()=>{
  assert.equal(context.validClassified(good),true);
  for(const patch of [{verified:false},{approved:false},{expiresAt:'invalid'},{expiresAt:'2000-01-01'},{source:''}])assert.equal(context.validClassified({...good,...patch}),false);
 });
-function harness(items,direct=[]){
+function harness(items,direct=[],now=Date.now()){
  class Node{constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.style={};this.hidden=false;this.classList={add(){}};}append(...nodes){for(const n of nodes){n.parent=this;n.isConnected=true;this.children.push(n);}}setAttribute(){}addEventListener(){}remove(){this.parent.children=this.parent.children.filter(n=>n!==this);}get firstElementChild(){return this.children[0];}replaceChildren(){this.children=[];}}
  const body=new Node('body'),head=new Node('head'),timers=[];const document={head,body,hidden:false,documentElement:{lang:'pt'},getElementById:()=>null,createElement:t=>new Node(t)};
  let serial=0;const pending=new Map();const advance=()=>{const item=pending.entries().next().value;assert.ok(item,'scheduled timeout');pending.delete(item[0]);item[1].fn();return item[1].ms;};
- const context=vm.createContext({document,AbortSignal,Date,setTimeout:(fn,ms)=>{const id=++serial;pending.set(id,{fn,ms});return id;},clearTimeout:id=>pending.delete(id),MutationObserver:class{observe(){}},setInterval:(fn,ms)=>timers.push({fn,ms}),fetch:async path=>({ok:true,json:async()=>path.startsWith('https://')?{success:true,items:direct}:{enabled:true,items,opportunities:[]}})});return {context,body,timers,advance};
+ const context=vm.createContext({document,AbortSignal,Date:class extends Date{static now(){return now;}},setTimeout:(fn,ms)=>{const id=++serial;pending.set(id,{fn,ms});return id;},clearTimeout:id=>pending.delete(id),MutationObserver:class{observe(){}},setInterval:(fn,ms)=>timers.push({fn,ms}),fetch:async path=>({ok:true,json:async()=>path.startsWith('https://')?{success:true,items:direct}:{enabled:true,items,opportunities:[]}})});return {context,body,timers,advance};
 }
 test('homepage hides invalid feed, and continues polling for future verified opportunities',async()=>{const h=harness([{...good,verified:false}]);await vm.runInContext(preview,h.context);assert.equal(h.body.children.length,0);assert.ok(h.timers.some(t=>t.ms===300000));});
-test('public alerts rotate, never exceed three cards and show real city with registration CTA',async()=>{const h=harness(Array.from({length:5},(_,i)=>({...good,id:'role-'+i,city:'Lisboa',title:'Músico '+i})));await vm.runInContext(preview,h.context);const panel=h.body.children[0],stack=panel.children[1];assert.equal(stack.children.length,0);assert.equal(h.advance(),1000);assert.equal(stack.children.length,1);assert.equal(h.advance(),3000);assert.equal(h.advance(),3000);assert.equal(stack.children.length,3);const first=stack.children[0].dataset.id;h.advance();assert.equal(h.advance(),250);assert.ok(!stack.children.some(c=>c.dataset.id===first));for(let i=0;i<12;i++){h.advance();assert.ok(stack.children.length<=3);assert.equal(new Set(stack.children.map(c=>c.dataset.id)).size,stack.children.length);}const card=stack.children[0];assert.ok(card.children.some(c=>c.textContent==='Lisboa · PT'));assert.ok(card.children.some(c=>c.tag==='a'&&/tipo=visitor/.test(c.href||'')));});
+test('public alerts rotate, never exceed three cards and show real city with registration CTA',async()=>{const h=harness(Array.from({length:5},(_,i)=>({...good,id:'role-'+i,city:'Lisboa',title:'Músico '+i})));await vm.runInContext(preview,h.context);const panel=h.body.children[0],stack=panel.children[1];assert.equal(stack.children.length,0);assert.equal(h.advance(),1000);assert.equal(stack.children.length,1);assert.equal(h.advance(),3000);assert.equal(h.advance(),3000);assert.equal(stack.children.length,3);const first=stack.children[0].dataset.id;h.advance();assert.equal(h.advance(),250);assert.ok(!stack.children.some(c=>c.dataset.id===first));for(let i=0;i<12;i++){h.advance();assert.ok(stack.children.length<=3);assert.equal(new Set(stack.children.map(c=>c.dataset.id)).size,stack.children.length);}const card=stack.children[0];assert.ok(card.children.some(c=>c.textContent==='Lisboa · 🇵🇹 PT'));assert.ok(card.children.some(c=>c.tag==='a'&&/tipo=visitor/.test(c.href||'')));});
 
-test('direct request alerts show role, actual offer, compensation and an internal detail link',async()=>{const row={...good,id:'direct:12345678-1234-4234-8234-123456789abc',role:'Tenor',title:'Procuro tenor para composição original',city:'Lisboa',paymentType:'unpaid'};const h=harness([],[row]);await vm.runInContext(preview,h.context);h.advance();const card=h.body.children[0].children[1].children[0];for(const text of ['Tenor',row.title,'Lisboa · PT','Colaboração gratuita'])assert.ok(card.children.some(c=>c.textContent===text));assert.ok(card.children.some(c=>c.tag==='a'&&c.href?.startsWith('/oportunidades/ver/?id=direct')));});
+test('direct request alerts show role, actual offer, compensation and an internal detail link',async()=>{const row={...good,id:'direct:12345678-1234-4234-8234-123456789abc',role:'Tenor',title:'Procuro tenor para composição original',city:'Lisboa',paymentType:'unpaid'};const h=harness([],[row]);await vm.runInContext(preview,h.context);h.advance();const card=h.body.children[0].children[1].children[0];for(const text of ['Tenor',row.title,'Lisboa · 🇵🇹 PT','Colaboração gratuita'])assert.ok(card.children.some(c=>c.textContent===text));assert.ok(card.children.some(c=>c.tag==='a'&&c.href?.startsWith('/oportunidades/ver/?id=direct')));});
+
+test('country rotation reaches every available country before the dominant source repeats, and exhausts offers before reuse',async()=>{
+ const rows=Array.from({length:6},(_,i)=>({...good,id:'se-'+i,country:'Suécia',countryCode:'SE'}));
+ rows.push(...['PT','FR','US'].map(country=>({...good,id:country,country,countryCode:country})));
+ const h=harness(rows);await vm.runInContext(preview,h.context);
+ const stack=h.body.children[0].children[1],observed=new Set(),history=[];
+ for(let tick=0;history.length<18&&tick<150;tick++){
+  h.advance();
+  for(const card of stack.children)if(!observed.has(card)){observed.add(card);history.push(card.dataset.id);}
+  assert.ok(stack.children.length<=3);assert.equal(new Set(stack.children.map(c=>c.dataset.id)).size,stack.children.length);
+ }
+ assert.equal(history.length,18);
+ assert.deepEqual(history.slice(0,4),['se-0','PT','FR','US']);
+ for(const cycle of [history.slice(0,9),history.slice(9,18)])assert.equal(new Set(cycle).size,9);
+});
+test('refresh preserves the unseen cycle, including when only one country has offers',async()=>{
+ const rows=Array.from({length:9},(_,i)=>({...good,id:'same-country-'+i}));
+ const h=harness(rows);await vm.runInContext(preview,h.context);
+ const stack=h.body.children[0].children[1],observed=new Set(),history=[];
+ for(let tick=0;history.length<9&&tick<100;tick++){
+  h.advance();for(const card of stack.children)if(!observed.has(card)){observed.add(card);history.push(card.dataset.id);}
+  if(history.length===4){h.timers.find(t=>t.ms===300000).fn();await new Promise(setImmediate);}
+ }
+ assert.equal(history.length,9);assert.equal(new Set(history).size,9);
+});
+
+test('country flags keep readable names and do not invent flags for invalid region codes',()=>{
+ const ctx=vm.createContext({});
+ vm.runInContext(preview.slice(preview.indexOf('const flagRegions='),preview.indexOf('const words=')),ctx);
+ assert.equal(ctx.countryLabel({country:'Brasil',countryCode:'BR'}),'🇧🇷 Brasil');
+ assert.equal(ctx.countryLabel({country:'Hong Kong',countryCode:'HK'}),'🇭🇰 Hong Kong');
+ assert.equal(ctx.countryLabel({country:'Portugal',countryCode:'pt'}),'🇵🇹 Portugal');
+ assert.equal(ctx.countryLabel({country:'Local não confirmado',countryCode:'ZZ'}),'Local não confirmado');
+ assert.equal(ctx.countryLabel({country:'Brasil',countryCode:'BR<script>'}),'Brasil');
+});
+test('verified international snapshot rotates all eight available countries and links to internal details',async()=>{
+ const feed=JSON.parse(readFileSync(new URL('../data/music-opportunities.json',import.meta.url),'utf8'));
+ const h=harness(feed.items,[],Date.parse(feed.updatedAt));await vm.runInContext(preview,h.context);
+ const stack=h.body.children[0].children[1],observed=new Set(),countries=[];
+ for(let tick=0;countries.length<8&&tick<100;tick++){
+  h.advance();for(const card of stack.children)if(!observed.has(card)){
+   observed.add(card);const row=feed.items.find(r=>r.id===card.dataset.id);countries.push(row.countryCode);
+   assert.ok(card.children.some(c=>c.textContent?.includes(row.country)));
+   if(row.id.startsWith('official-'))assert.ok(card.children.some(c=>c.tag==='a'&&c.href==='/oportunidades/ver/?id='+row.id));
+  }
+ }
+ assert.equal(new Set(countries).size,8);
+});

@@ -13,5 +13,89 @@
       "Integrate atomic quota reservation before periodic collection"
     ],
     "authorizationBasis": "Official public API; CC0 metadata reuse; founder-authorized collection of professional opportunities"
+  },
+  {
+    "name": "Opéra national de Paris",
+    "country": "FR",
+    "origin": "https://www.operadeparis.fr",
+    "authorized": true,
+    "enabled": false,
+    "license": "Public factual metadata with original editorial summary; not CC0",
+    "authorizationBasis": "Founder-authorized editorial curation of public official opportunity facts; no bulk reuse or API permission asserted",
+    "activationRequirements": [
+      "No automated collection without source policy review and a verified bounded free request budget"
+    ]
+  },
+  {
+    "name": "Netherlands Philharmonic & Netherlands Chamber Orchestra",
+    "country": "NL",
+    "origin": "https://orkest.nl",
+    "authorized": true,
+    "enabled": false,
+    "license": "Public factual metadata with original editorial summary; not CC0",
+    "authorizationBasis": "Founder-authorized editorial curation of public official opportunity facts; no bulk reuse or API permission asserted",
+    "activationRequirements": [
+      "No automated collection without source policy review and a verified bounded free request budget"
+    ]
+  },
+  {
+    "name": "Royal Liverpool Philharmonic",
+    "country": "GB",
+    "origin": "https://www.liverpoolphil.com",
+    "authorized": true,
+    "enabled": false,
+    "license": "Public factual metadata with original editorial summary; not CC0",
+    "authorizationBasis": "Founder-authorized editorial curation of public official opportunity facts; no bulk reuse or API permission asserted",
+    "activationRequirements": [
+      "No automated collection without source policy review and a verified bounded free request budget"
+    ]
+  },
+  {
+    "name": "São Paulo Companhia de Dança",
+    "country": "BR",
+    "origin": "https://spcd.com.br",
+    "authorized": true,
+    "enabled": false,
+    "license": "Public factual metadata with original editorial summary; not CC0",
+    "authorizationBasis": "Founder-authorized editorial curation of public official opportunity facts; no bulk reuse or API permission asserted",
+    "activationRequirements": [
+      "No automated collection without source policy review and a verified bounded free request budget"
+    ]
+  },
+  {
+    "name": "West Australian Symphony Orchestra",
+    "country": "AU",
+    "origin": "https://www.waso.com.au",
+    "authorized": true,
+    "enabled": false,
+    "license": "Public factual metadata with original editorial summary; not CC0",
+    "authorizationBasis": "Founder-authorized editorial curation of public official opportunity facts; no bulk reuse or API permission asserted",
+    "activationRequirements": [
+      "No automated collection without source policy review and a verified bounded free request budget"
+    ]
+  },
+  {
+    "name": "Hong Kong Philharmonic Orchestra",
+    "country": "HK",
+    "origin": "https://www.hkphil.org",
+    "authorized": true,
+    "enabled": false,
+    "license": "Public factual metadata with original editorial summary; not CC0",
+    "authorizationBasis": "Founder-authorized editorial curation of public official opportunity facts; no bulk reuse or API permission asserted",
+    "activationRequirements": [
+      "No automated collection without source policy review and a verified bounded free request budget"
+    ]
+  },
+  {
+    "name": "Chicago Symphony Orchestra Association",
+    "country": "US",
+    "origin": "https://chicagosymphony.org",
+    "authorized": true,
+    "enabled": false,
+    "license": "Public factual metadata with original editorial summary; not CC0",
+    "authorizationBasis": "Founder-authorized editorial curation of public official opportunity facts; no bulk reuse or API permission asserted",
+    "activationRequirements": [
+      "No automated collection without source policy review and a verified bounded free request budget"
+    ]
   }
 ]

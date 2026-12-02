@@ -24,3 +24,20 @@ test('detail page rejects expired announcements and revoked or credentialed sour
  assert.equal(ctx.validOpportunity(item,[{...sources[0],authorized:false}],now),false);
  assert.equal(ctx.validOpportunity({...item,expiresAt:new Date(now).toISOString()},sources,now),false);
 });
+
+test('official editorial opportunities use validated IDs and approved provenance without claiming a CC0 licence',()=>{
+ const html=readFileSync(new URL('../oportunidades/ver/index.html',import.meta.url),'utf8');
+ const script=html.match(/<script>([\s\S]*?)<\/script>/)[1],ctx=vm.createContext({URL});
+ vm.runInContext(script.slice(0,script.indexOf('(async()=>')),ctx);
+ assert.equal(ctx.validOpportunityId('official-br-spcd-dancers-2027'),true);
+ for(const id of ['../official-br','official-<script>','javascript:alert(1)','direct:bad'])assert.equal(ctx.validOpportunityId(id),false);
+ const feed=JSON.parse(readFileSync(new URL('../data/music-opportunities.json',import.meta.url),'utf8'));
+ const sources=JSON.parse(readFileSync(new URL('../data/music-opportunity-sources.json',import.meta.url),'utf8'));
+ const verifiedAt=Date.parse(feed.updatedAt);
+ assert.equal(validateFeed(feed,sources,verifiedAt),true);
+ for(const item of feed.items.filter(r=>r.id.startsWith('official-'))){
+  assert.equal(ctx.validOpportunity(item,sources,verifiedAt),true);
+  assert.equal(item.verificationMethod,'editorial_primary_source');
+  assert.notEqual(sources.find(s=>s.name===item.source).license,'CC0');
+ }
+});
