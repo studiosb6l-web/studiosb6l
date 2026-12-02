@@ -1,5 +1,11 @@
 name: STUDIOSB6L - Hive master supervisor
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/hive-supervisor.py'
+      - 'tests/hive_supervisor_test.py'
+      - '.github/workflows/hive-supervisor.yml'
   workflow_dispatch:
   schedule:
     - cron: '7 */2 * * *'
@@ -19,6 +25,8 @@ jobs:
       GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v4
+      - name: Verify execution evidence checks
+        run: python3 -m unittest discover -s tests -p 'hive_supervisor_test.py'
       - name: Check automation coverage by platform area
         run: python3 scripts/hive-supervisor.py
       - name: Archive hive report

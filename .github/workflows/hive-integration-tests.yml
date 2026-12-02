@@ -20,5 +20,7 @@ jobs:
           node-version: '22'
       - name: Run hive and finance unit and integration tests
         run: node --test tests/hive-*.test.mjs tests/finance-policy.test.mjs
+      - name: Verify supervisor execution evidence
+        run: python3 -m unittest discover -s tests -p 'hive_supervisor_test.py'
       - name: Run marketplace and HIVE Shield tests
         run: node --test professional-contracts/*.test.mjs

@@ -14,3 +14,5 @@ assert.equal(quote({...base,bytes:1e8,freeBytes:1e8,technicalCostCents:1}).statu
 assert.throws(()=>quote({...base,freeBytes:1e9}),RangeError);
 assert.throws(()=>quote({...base,bytes:-1}),RangeError);
 console.log('Professional cloud quote policy passed');
+
+for(const costsVerified of ['false','true',1,{},[]])assert.equal(quote({...base,costsVerified}).reason,'unverified-costs');

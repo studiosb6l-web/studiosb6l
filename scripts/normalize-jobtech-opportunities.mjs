@@ -17,7 +17,7 @@ export function normalizeJobtech(payload,now=Date.now()){
   const clean=v=>typeof v==='string'?v.replace(/[<>\u0000-\u001f]/g,'').trim().slice(0,160):'';
   const employer=clean(row.employer?.name),city=clean(row.workplace_address?.municipality);
   seen.add(row.id);
-  items.push({id:'jobtech-'+row.id,title:row.headline.trim(),country:'Suécia',countryCode:'SE',languages:['sv'],category:'contratacao',source:'Arbetsförmedlingen JobSearch',sourceUrl:canonical,url:'/oportunidades/ver/?id=jobtech-'+row.id,description:[employer,city,'Suécia'].filter(Boolean).join(' · ')+'. Consulta as condições e a candidatura no anúncio oficial. Título preservado no idioma original.',expiresAt:new Date(expiry).toISOString(),deadlineDate:row.application_deadline.slice(0,10),verified:true,verifiedAt:new Date(now).toISOString()});
+  items.push({id:'jobtech-'+row.id,title:row.headline.trim(),country:'Suécia',countryCode:'SE',city,languages:['sv'],category:'contratacao',source:'Arbetsförmedlingen JobSearch',sourceUrl:canonical,url:'/oportunidades/ver/?id=jobtech-'+row.id,description:[employer,city,'Suécia'].filter(Boolean).join(' · ')+'. Consulta as condições e a candidatura no anúncio oficial. Título preservado no idioma original.',expiresAt:new Date(expiry).toISOString(),deadlineDate:row.application_deadline.slice(0,10),verified:true,verifiedAt:new Date(now).toISOString()});
  }
  return {enabled:items.length>0,updatedAt:new Date(now).toISOString(),collection:'verified_snapshot',items};
 }

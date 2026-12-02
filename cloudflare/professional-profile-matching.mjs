@@ -1,6 +1,6 @@
 import {SECTORS} from './professional-profile-schema.mjs';
 export const normalize=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-export const countryKey=value=>{const n=normalize(value);const aliases={portugal:'pt',espanha:'es',espana:'es',spain:'es',franca:'fr',france:'fr',frankreich:'fr',alemanha:'de',germany:'de',deutschland:'de',brasil:'br',brazil:'br',italia:'it',italy:'it','reino unido':'gb','united kingdom':'gb',uk:'gb','estados unidos':'us','united states':'us',usa:'us',canada:'ca',japao:'jp',japan:'jp',china:'cn'};return Object.hasOwn(aliases,n)?aliases[n]:n;};
+export const countryKey=value=>{const n=normalize(value);const aliases={portugal:'pt',espanha:'es',espana:'es',spain:'es',franca:'fr',france:'fr',frankreich:'fr',alemanha:'de',germany:'de',deutschland:'de',brasil:'br',brazil:'br',italia:'it',italy:'it','reino unido':'gb','united kingdom':'gb',uk:'gb','estados unidos':'us','united states':'us',usa:'us',suecia:'se',sweden:'se',sverige:'se',suede:'se',schweden:'se',canada:'ca',japao:'jp',japan:'jp',china:'cn'};return Object.hasOwn(aliases,n)?aliases[n]:n;};
 const list=v=>(Array.isArray(v)?v:[]).map(normalize).filter(Boolean);
 const common=(a,b)=>list(a).filter(x=>list(b).includes(x));
 export function effectiveProfilePlan(entitlement,now=Date.now()){
