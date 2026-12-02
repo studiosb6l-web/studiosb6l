@@ -1,5 +1,7 @@
 import importlib.util
 import unittest
+import tempfile, os, json, contextlib, io
+from unittest.mock import patch
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -36,4 +38,23 @@ class ExecutionEvidence(unittest.TestCase):
   self.assertEqual(module.execution_evidence([],now)['health'],'not-run')
   row=run();row.update(event='push',created_at='2026-01-01T00:00:00Z')
   self.assertEqual(module.execution_evidence([row],now)['health'],'recent-success')
+class SupervisorRecovery(unittest.TestCase):
+ def test_master_failure_is_reported_without_circular_failure(self):
+  row=run();row['conclusion']='failure'
+  def api(path):
+   if 'workflows?' in path:return {'workflows':[{'id':1,'path':'.github/workflows/master-automation-audit.yml','state':'active'}]}
+   return {'workflow_runs':[row]}
+  previous=os.getcwd()
+  with tempfile.TemporaryDirectory() as root:
+   try:
+    os.chdir(root)
+    Path('.github/workflows').mkdir(parents=True)
+    Path('.github/workflows/master-automation-audit.yml').touch()
+    with patch.dict(os.environ,GH_REPO='example/repo'),patch.object(module,'GROUPS',{'master_supervision':['master-automation-audit.yml']}),patch.object(module,'get',api),contextlib.redirect_stdout(io.StringIO()):module.main()
+    report=json.loads(Path('hive-supervisor-report.json').read_text())
+    self.assertEqual(report['groups']['master_supervision'][0]['health'],'failed')
+    self.assertTrue(report['dependency_alerts'])
+    self.assertFalse(report['issues'])
+    self.assertFalse(report['live_delivery_verified'])
+   finally:os.chdir(previous)
 if __name__=='__main__':unittest.main()

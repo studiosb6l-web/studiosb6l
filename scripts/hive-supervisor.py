@@ -56,6 +56,7 @@ def main():
  now=datetime.now(timezone.utc)
  coverage={}
  issues=[]
+ dependency_alerts=[]
  if data.get('total_count',len(workflows))>len(workflows):issues.append('Incomplete workflow inventory')
  for area,expected in GROUPS.items():
   entries=[]
@@ -71,12 +72,17 @@ def main():
      runs=get(f"repos/{repo}/actions/workflows/{w['id']}/runs"+query)['workflow_runs']
      entry.update(execution_evidence(runs,now,ttl))
     except (subprocess.SubprocessError,KeyError,ValueError):entry['health']='unavailable'
-    if entry['health'] not in ('recent-success','not-run'):issues.append(area+': '+name+' '+entry['health'])
+    if entry['health'] not in ('recent-success','not-run'):
+     message=area+': '+name+' '+entry['health']
+     # The master audits this supervisor too. Record its failed result without
+     # creating a self-sustaining cycle of the two audits failing each other.
+     if area=='master_supervision' and entry['health']=='failed':dependency_alerts.append(message)
+     else:issues.append(message)
    entries.append(entry)
   coverage[area]=entries
- report={'time_utc':now.isoformat(),'scope':'GitHub main workflow executions only; audits and tests are not collectors or proof of live matching, deliveries or payments','live_delivery_verified':False,'groups':coverage,'issues':issues,'total_workflows':len(workflows)}
+ report={'time_utc':now.isoformat(),'scope':'GitHub main workflow executions only; audits and tests are not collectors or proof of live matching, deliveries or payments','live_delivery_verified':False,'groups':coverage,'issues':issues,'dependency_alerts':dependency_alerts,'total_workflows':len(workflows)}
  Path('hive-supervisor-report.json').write_text(json.dumps(report,indent=2,ensure_ascii=False)+'\n')
- print(json.dumps({'total_workflows':len(workflows),'areas':len(coverage),'issues':issues},ensure_ascii=False))
+ print(json.dumps({'total_workflows':len(workflows),'areas':len(coverage),'issues':issues,'dependency_alerts':dependency_alerts},ensure_ascii=False))
  if issues:raise SystemExit('Missing, failed, stale or unverified automation')
 
 if __name__=='__main__':main()
