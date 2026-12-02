@@ -29,26 +29,7 @@ jobs:
            const d=await r.json().catch(()=>null);
            return {httpStatus:r.status,success:r.ok&&d?.success===true,result:d?.result,codes:(d?.errors||[]).map(e=>e.code)};
           }
-          const report={checkedAt:new Date().toISOString(),scope:'Control-plane GET metadata only; no R2 object list/read/write/delete, no billing changes',workers:[],buckets:[],backupValidated:false};
-          const scripts=await get('/workers/scripts');
-          if(scripts.success&&Array.isArray(scripts.result)){
-           report.workerInventoryComplete=scripts.result.length<=30;
-           for(const s of scripts.result.slice(0,30)){
-            const settings=await get('/workers/scripts/'+encodeURIComponent(s.id)+'/settings');
-            report.workers.push({name:s.id,settingsHttpStatus:settings.httpStatus,r2Bindings:(settings.result?.bindings||[]).filter(b=>b.type==='r2_bucket').map(b=>({name:b.name,bucketName:b.bucket_name})),settingsVerified:settings.success});
-           }
-          }else report.workerInventory={httpStatus:scripts.httpStatus,codes:scripts.codes};
-          const buckets=await get('/r2/buckets');
-          report.bucketInventory={httpStatus:buckets.httpStatus,success:buckets.success,codes:buckets.codes};
-          if(buckets.success&&Array.isArray(buckets.result?.buckets)){
-           report.bucketInventory.truncated=buckets.result.buckets.length>10;
-           for(const b of buckets.result.buckets.slice(0,10)){
-            const name=encodeURIComponent(b.name);
-            const managed=await get('/r2/buckets/'+name+'/domains/managed');
-            const custom=await get('/r2/buckets/'+name+'/domains/custom');
-            report.buckets.push({name:b.name,managedAccess:{httpStatus:managed.httpStatus,verified:managed.success,enabled:managed.result?.enabled},customAccess:{httpStatus:custom.httpStatus,verified:custom.success,domains:custom.result?.domains?.map(d=>({domain:d.domain,enabled:d.enabled}))}});
-           }
-          }
-          console.log(JSON.stringify(report));
-          
+          const m=await get('/r2/metrics');
+          console.log(JSON.stringify({checkedAt:new Date().toISOString(),scope:'R2 storage metrics only; no object operations',httpStatus:m.httpStatus,success:m.success,codes:m.codes,metrics:m.result,backupValidated:false}));
+
           JS
