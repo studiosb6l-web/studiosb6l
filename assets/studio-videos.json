@@ -1,7 +1,23 @@
 {
-  "updated": "2026-12-02T01:55:33.419999+00:00",
+  "updated": "2026-12-02T04:11:16.537564+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "Xu5Lwd1rufE",
+        "title": "The scores are in, and Amber Glenn has the best fans in the rink. 💛⛸️ #MakeTheHolidaysMagic",
+        "source": "Disney",
+        "published": "2026-12-02T02:52:56Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=Xu5Lwd1rufE"
+      },
+      {
+        "youtubeId": "-D2ydxVdZ4w",
+        "title": "Live from Central Park, and the magic is everywhere. ❄️✨ #MakeTheHolidaysMagic",
+        "source": "Disney",
+        "published": "2026-12-02T02:30:17Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=-D2ydxVdZ4w"
+      },
       {
         "youtubeId": "gSeoaWKgdeI",
         "title": "Kelly Clarkson \"Underneath The Tree\" | The Wonderful World of Disney: Holiday Spectacular",
@@ -81,22 +97,6 @@
         "published": "2026-11-24T20:00:28Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=PmNkepu1Nnk"
-      },
-      {
-        "youtubeId": "cEmwsKR1Jvo",
-        "title": "It's a holly, jolly blowout for the holidays. ✨",
-        "source": "Disney",
-        "published": "2026-11-23T23:11:34Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=cEmwsKR1Jvo"
-      },
-      {
-        "youtubeId": "zGzpe3vVIGQ",
-        "title": "Celebrating 35 years of Belle 🌹✨",
-        "source": "Disney",
-        "published": "2026-11-23T20:00:31Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=zGzpe3vVIGQ"
       }
     ],
     "warner": [
