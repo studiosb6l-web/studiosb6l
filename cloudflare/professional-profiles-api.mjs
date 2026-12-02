@@ -35,7 +35,7 @@ async function directRequestFeed(request,env,ctx){
  if(env.PROFESSIONAL_OPPORTUNITIES_ENABLED!=='true')return reply({error:'Oportunidades em preparação.'},503);
  const key=new Request(new URL('/api/profiles/requests/public',request.url)),cache=globalThis.caches?.default;
  try{
-  if(cache){const hit=await cache.match(key);if(hit){hit.headers.set('Access-Control-Allow-Origin',authResponseOrigin(request));return hit;}}
+  if(cache){const hit=await cache.match(key);if(hit){const result=new Response(hit.body,hit);result.headers.set('Access-Control-Allow-Origin',authResponseOrigin(request));return result;}}
   const limited=await checkAuthRate(request,env);if(limited)return reply({error:'Aguarda antes de tentar novamente.'},limited);
   const rows=await env.DB.prepare("SELECT o.data FROM verified_professional_opportunities o JOIN accounts a ON a.id=json_extract(o.data,'$.ownerAccountId') JOIN professional_profiles p ON p.id=json_extract(o.data,'$.profileId') JOIN professional_publications pub ON pub.profile_id=p.id WHERE o.id LIKE 'direct:%' AND o.expires_at>? AND json_extract(o.data,'$.status')='verified' AND a.verified=1 AND a.disabled=0 AND p.blocked=0 AND p.account_id=a.id AND pub.account_id=a.id ORDER BY o.expires_at LIMIT 100").bind(Date.now()).all();
   const items=(rows.results||[]).flatMap(row=>{try{const r=JSON.parse(row.data);return r.direct===true&&r.sourceAuthorized===true&&r.public===true?[publicDirectRequest(r)]:[];}catch{return [];}});
@@ -83,7 +83,7 @@ async function directRequests(request,env,session,reply){
  if(!Number.isSafeInteger(body.revision)||body.revision!==stored.revision)return reply({error:'O pedido mudou. Atualiza a lista.'},409);
  if(admin&&(!['approve','reject'].includes(body.decision)||stored.status!=='pending'||stored.expiresAt<=now))return reply({error:'Pedido indisponível para revisão.'},409);
  if(!await reserve(db))return reply({error:'Limite diário atingido.'},429);
- const next={...stored,status:admin?(body.decision==='approve'?'verified':'rejected'):'closed',sourceAuthorized:admin&&body.decision==='approve',revision:stored.revision+1};
+ const next={...stored,status:admin?(body.decision==='approve'?'verified':'rejected'):'closed',sourceAuthorized:admin&&body.decision==='approve',revision:stored.revision+1,...(admin?{reviewedAt:now,reviewedBy:session.userId}:{})};
  const result=await db.prepare('UPDATE verified_professional_opportunities SET data=? WHERE id=? AND data=?').bind(JSON.stringify(next),body.id,row.data).run();
  if(Number(result?.meta?.changes)===1)try{await globalThis.caches?.default?.delete(new Request(new URL('/api/profiles/requests/public',request.url)));}catch{}
  return Number(result?.meta?.changes)===1?reply({success:true,status:next.status}):reply({error:'O pedido mudou. Atualiza a lista.'},409);

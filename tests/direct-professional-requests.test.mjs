@@ -43,11 +43,11 @@ test('request persistence is authenticated, idempotent and private until MFA rev
  assert.equal((await call(env,'admin/requests','b')).status,403);
  sql.prepare("UPDATE sessions SET mfa_verified=0 WHERE user_id='o'").run();assert.equal((await review(env,body.id)).status,401);
  sql.prepare("UPDATE sessions SET mfa_verified=1 WHERE user_id='o'").run();assert.equal((await review(env,body.id)).status,200);
- const feed=await(await call(env,'requests/public',null)).json();assert.equal(feed.items.length,1);assert.equal(feed.items[0].paymentType,'paid');assert.equal(feed.items[0].budget,body.request.budget);assert.ok(!JSON.stringify(feed).includes('ownerAccountId'));assert.ok(!JSON.stringify(feed).includes('@example.test'));
+ const feed=await(await call(env,'requests/public',null)).json();assert.equal(feed.items.length,1);assert.equal(feed.items[0].paymentType,'paid');assert.equal(feed.items[0].budget,body.request.budget);assert.ok(!JSON.stringify(feed).includes('ownerAccountId'));assert.ok(!JSON.stringify(feed).includes('reviewedBy'));assert.ok(!JSON.stringify(feed).includes('@example.test'));
 });
 test('only the author closes a request and closure removes it from public and personalized feeds',async()=>{
  const {env}=fixture(),id=await create(env);await review(env,id);
- let feed=await(await call(env,'opportunities','b')).json();assert.ok(feed.items.some(i=>i.id===id));assert.ok(!JSON.stringify(feed).includes('ownerAccountId'));
+ let feed=await(await call(env,'opportunities','b')).json();assert.ok(feed.items.some(i=>i.id===id));assert.ok(!JSON.stringify(feed).includes('ownerAccountId'));assert.ok(!JSON.stringify(feed).includes('reviewedBy'));
  assert.equal((await call(env,'requests/close','b',{id,revision:2})).status,403);
  assert.equal((await call(env,'requests/close','a',{id,revision:1})).status,409);
  assert.equal((await call(env,'requests/close','a',{id,revision:2})).status,200);
@@ -79,3 +79,5 @@ test('request portal is authenticated, has matching CSP and no mailto publicatio
  const script=html.split('<script>')[1].split('</script>')[0];new vm.Script(script);assert.ok(response.headers.get('Content-Security-Policy').includes(createHash('sha256').update(script).digest('base64')));assert.ok(html.includes('Participação em royalties'));assert.ok(!script.includes('innerHTML'));
  const page=readFileSync('oportunidades/index.html','utf8');assert.ok(page.includes('/pedidos/'));assert.ok(!page.includes('mailto:'));assert.ok(page.includes('/api/profiles/requests/public'));
 });
+
+test('disabled or unpublished advertisers disappear from public and personalized discovery',async()=>{const {env,sql}=fixture(),id=await create(env);await review(env,id);for(const statement of ["UPDATE accounts SET disabled=1 WHERE id='a'","DELETE FROM professional_publications WHERE account_id='a'"]){sql.exec(statement);assert.equal((await(await call(env,'requests/public',null)).json()).items.length,0);assert.equal((await(await call(env,'opportunities','b')).json()).items.length,0);sql.exec("UPDATE accounts SET disabled=0 WHERE id='a'");}});
