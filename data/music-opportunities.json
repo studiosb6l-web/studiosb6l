@@ -19,7 +19,9 @@
       "expiresAt": "2026-12-31T00:00:00.000Z",
       "deadlineDate": "2026-12-31",
       "verified": true,
-      "verifiedAt": "2026-12-01T22:53:21.786Z"
+      "verifiedAt": "2026-12-01T22:53:21.786Z",
+      "city": "Falun",
+      "role": "Músico de igreja"
     },
     {
       "id": "jobtech-31777238",
@@ -37,7 +39,9 @@
       "expiresAt": "2027-02-19T00:00:00.000Z",
       "deadlineDate": "2027-02-19",
       "verified": true,
-      "verifiedAt": "2026-12-01T22:53:21.786Z"
+      "verifiedAt": "2026-12-01T22:53:21.786Z",
+      "city": "Norrköping",
+      "role": "Clarinetista — orquestra sinfónica"
     },
     {
       "id": "jobtech-31768705",
@@ -55,7 +59,9 @@
       "expiresAt": "2027-01-24T00:00:00.000Z",
       "deadlineDate": "2027-01-24",
       "verified": true,
-      "verifiedAt": "2026-12-01T22:53:21.786Z"
+      "verifiedAt": "2026-12-01T22:53:21.786Z",
+      "city": "Stockholm",
+      "role": "Contrabaixista — orquestra filarmónica"
     },
     {
       "id": "jobtech-31752505",
@@ -73,7 +79,9 @@
       "expiresAt": "2026-12-13T00:00:00.000Z",
       "deadlineDate": "2026-12-13",
       "verified": true,
-      "verifiedAt": "2026-12-01T22:53:21.786Z"
+      "verifiedAt": "2026-12-01T22:53:21.786Z",
+      "city": "Sundsvall",
+      "role": "Músico de igreja"
     },
     {
       "id": "jobtech-31752462",
@@ -91,7 +99,9 @@
       "expiresAt": "2026-12-13T00:00:00.000Z",
       "deadlineDate": "2026-12-13",
       "verified": true,
-      "verifiedAt": "2026-12-01T22:53:21.786Z"
+      "verifiedAt": "2026-12-01T22:53:21.786Z",
+      "city": "Timrå",
+      "role": "Músico de igreja"
     }
   ]
 }

@@ -13,7 +13,10 @@ test('classified validation rejects unverified and expired entries',()=>{
  assert.equal(context.validClassified(good),true);
  for(const patch of [{verified:false},{approved:false},{expiresAt:'invalid'},{expiresAt:'2000-01-01'},{source:''}])assert.equal(context.validClassified({...good,...patch}),false);
 });
-test('homepage does not render when all feed entries are invalid',async()=>{
- const context=vm.createContext({fetch:async()=>({ok:true,json:async()=>({enabled:true,items:[{...good,verified:false},{...good,expiresAt:'2000-01-01'}],opportunities:[]})})});
- await vm.runInContext(preview,context);
-});
+function harness(items){
+ class Node{constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.style={};this.hidden=false;}append(...nodes){for(const n of nodes){n.parent=this;n.isConnected=true;this.children.push(n);}}setAttribute(){}addEventListener(){}remove(){this.parent.children=this.parent.children.filter(n=>n!==this);}get firstElementChild(){return this.children[0];}replaceChildren(){this.children=[];}}
+ const body=new Node('body'),head=new Node('head'),timers=[];const document={head,body,hidden:false,documentElement:{lang:'pt'},getElementById:()=>null,createElement:t=>new Node(t)};
+ const context=vm.createContext({document,AbortSignal,Date,MutationObserver:class{observe(){}},setInterval:(fn,ms)=>timers.push({fn,ms}),fetch:async()=>({ok:true,json:async()=>({enabled:true,items,opportunities:[]})})});return {context,body,timers};
+}
+test('homepage hides invalid feed, and continues polling for future verified opportunities',async()=>{const h=harness([{...good,verified:false}]);await vm.runInContext(preview,h.context);assert.equal(h.body.children.length,0);assert.ok(h.timers.some(t=>t.ms===300000));});
+test('public alerts rotate at three seconds, never exceed three cards and show real city with registration CTA',async()=>{const h=harness(Array.from({length:5},(_,i)=>({...good,id:'role-'+i,city:'Lisboa',title:'Músico '+i})));await vm.runInContext(preview,h.context);const panel=h.body.children[0],stack=panel.children[1],tick=h.timers.find(t=>t.ms===3000).fn;assert.equal(stack.children.length,1);for(let i=0;i<12;i++){tick();assert.ok(stack.children.length<=3);}assert.equal(stack.children.length,3);assert.equal(new Set(stack.children.map(c=>c.dataset.id)).size,3);const card=stack.children[0];assert.equal(card.children[2].textContent,'Lisboa · PT');assert.match(card.children[5].href,/tipo=visitor/);});
