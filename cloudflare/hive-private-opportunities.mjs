@@ -8,10 +8,10 @@ export async function privateOpportunityApi(request,env={}){
  if(request.method!=='GET')return reply(405,{success:false});
  if(env.HIVE_PRIVATE_OPPORTUNITIES!=='true'||env.STOP_SERVICE==='true'||env.PREVIEW_ISOLATED==='true'||!env.DB)return reply(503,{success:false});
  const now=Date.now(),db=env.DB;
- // Reserve a conservative upper bound for the bounded read workload.
- if(!await reserveHiveQuota(db,{service:'private-opportunity-reads',windowId:env.HIVE_PRIVATE_QUOTA_WINDOW,units:110,now}))return reply(503,{success:false});
  const session=await resolveSession(request,env);
  if(!session)return reply(401,{success:false});
+ // Only authenticated requests may consume the private delivery quota.
+ if(!await reserveHiveQuota(db,{service:'private-opportunity-reads',windowId:env.HIVE_PRIVATE_QUOTA_WINDOW,units:110,now}))return reply(503,{success:false});
  try{
  const account=await db.prepare('SELECT id,verified,disabled,role FROM accounts WHERE id=?').bind(session.userId).first();
  const admission=await db.prepare('SELECT account_id,email_verified_at,paid_at,activated_at,revoked_at FROM account_onboarding WHERE account_id=?').bind(session.userId).first();
