@@ -134,6 +134,11 @@ async function dispatch(request,env={},ctx){
     if(!authorize(session,'profile:read'))return Response.redirect(new URL('/conta/',request.url).href,302);
     return privateInboxPortal();
   }
+  if(path==='/pedidos/'&&request.method==='GET'){
+    const session=await resolveSession(request,env);
+    if(!authorize(session,'profile:read'))return Response.redirect(new URL('/conta/',request.url).href,302);
+    return professionalProfilesApi(new Request(new URL('/api/profiles/requests/page',request.url),{headers:request.headers}),env,ctx);
+  }
   if(path.startsWith('/api/profiles/'))return professionalProfilesApi(request,env,ctx);
   if(['/perfis/editar/','/perfis/revisao/'].includes(path)&&request.method==='GET'){
     if(env.PROFESSIONAL_PROFILES_ENABLED!=='true')return reply(503,{error:'Perfis profissionais em preparação.'});
