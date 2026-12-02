@@ -23,3 +23,28 @@ test('homepage hides invalid feed, and continues polling for future verified opp
 test('public alerts rotate, never exceed three cards and show real city with registration CTA',async()=>{const h=harness(Array.from({length:5},(_,i)=>({...good,id:'role-'+i,city:'Lisboa',title:'Músico '+i})));await vm.runInContext(preview,h.context);const panel=h.body.children[0],stack=panel.children[1];assert.equal(stack.children.length,0);assert.equal(h.advance(),1000);assert.equal(stack.children.length,1);assert.equal(h.advance(),3000);assert.equal(h.advance(),3000);assert.equal(stack.children.length,3);const first=stack.children[0].dataset.id;h.advance();assert.equal(h.advance(),250);assert.ok(!stack.children.some(c=>c.dataset.id===first));for(let i=0;i<12;i++){h.advance();assert.ok(stack.children.length<=3);assert.equal(new Set(stack.children.map(c=>c.dataset.id)).size,stack.children.length);}const card=stack.children[0];assert.ok(card.children.some(c=>c.textContent==='Lisboa · PT'));assert.ok(card.children.some(c=>c.tag==='a'&&/tipo=visitor/.test(c.href||'')));});
 
 test('direct request alerts show role, actual offer, compensation and an internal detail link',async()=>{const row={...good,id:'direct:12345678-1234-4234-8234-123456789abc',role:'Tenor',title:'Procuro tenor para composição original',city:'Lisboa',paymentType:'unpaid'};const h=harness([],[row]);await vm.runInContext(preview,h.context);h.advance();const card=h.body.children[0].children[1].children[0];for(const text of ['Tenor',row.title,'Lisboa · PT','Colaboração gratuita'])assert.ok(card.children.some(c=>c.textContent===text));assert.ok(card.children.some(c=>c.tag==='a'&&c.href?.startsWith('/oportunidades/ver/?id=direct')));});
+
+test('country rotation reaches every available country before the dominant source repeats, and exhausts offers before reuse',async()=>{
+ const rows=Array.from({length:6},(_,i)=>({...good,id:'se-'+i,country:'Suécia',countryCode:'SE'}));
+ rows.push(...['PT','FR','US'].map(country=>({...good,id:country,country,countryCode:country})));
+ const h=harness(rows);await vm.runInContext(preview,h.context);
+ const stack=h.body.children[0].children[1],observed=new Set(),history=[];
+ for(let tick=0;history.length<18&&tick<150;tick++){
+  h.advance();
+  for(const card of stack.children)if(!observed.has(card)){observed.add(card);history.push(card.dataset.id);}
+  assert.ok(stack.children.length<=3);assert.equal(new Set(stack.children.map(c=>c.dataset.id)).size,stack.children.length);
+ }
+ assert.equal(history.length,18);
+ assert.deepEqual(history.slice(0,4),['se-0','PT','FR','US']);
+ for(const cycle of [history.slice(0,9),history.slice(9,18)])assert.equal(new Set(cycle).size,9);
+});
+test('refresh preserves the unseen cycle, including when only one country has offers',async()=>{
+ const rows=Array.from({length:9},(_,i)=>({...good,id:'same-country-'+i}));
+ const h=harness(rows);await vm.runInContext(preview,h.context);
+ const stack=h.body.children[0].children[1],observed=new Set(),history=[];
+ for(let tick=0;history.length<9&&tick<100;tick++){
+  h.advance();for(const card of stack.children)if(!observed.has(card)){observed.add(card);history.push(card.dataset.id);}
+  if(history.length===4){h.timers.find(t=>t.ms===300000).fn();await new Promise(setImmediate);}
+ }
+ assert.equal(history.length,9);assert.equal(new Set(history).size,9);
+});
