@@ -97,5 +97,29 @@
     "activationRequirements": [
       "No automated collection without source policy review and a verified bounded free request budget"
     ]
+  },
+  {
+    "name": "Disney Live Entertainment — Disney Auditions",
+    "country": "US",
+    "origin": "https://www.disneycareers.com",
+    "authorized": true,
+    "enabled": false,
+    "license": "Public factual metadata with original editorial summary; not CC0",
+    "authorizationBasis": "Founder-authorized manual editorial curation of the official public listing only; no bulk reuse, automation or affiliation asserted",
+    "activationRequirements": [
+      "No automated collection without source policy review and a verified bounded free request budget"
+    ]
+  },
+  {
+    "name": "Tokyo Ballet",
+    "country": "JP",
+    "origin": "https://thetokyoballet.com",
+    "authorized": true,
+    "enabled": false,
+    "license": "Public factual metadata with original editorial summary; not CC0",
+    "authorizationBasis": "Founder-authorized manual editorial curation of the official public listing only; no bulk reuse, automation or affiliation asserted",
+    "activationRequirements": [
+      "No automated collection without source policy review and a verified bounded free request budget"
+    ]
   }
 ]

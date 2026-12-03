@@ -1,7 +1,7 @@
 {
   "enabled": true,
-  "updatedAt": "2026-12-02T18:11:59.605Z",
-  "collection": "verified_editorial_snapshot",
+  "updatedAt": "2026-12-03T17:20:44.437Z",
+  "collection": "verified_mixed_snapshot",
   "items": [
     {
       "id": "jobtech-31782568",
@@ -359,6 +359,50 @@
       "expiresAt": "2027-02-14T00:00:00.000Z",
       "verified": true,
       "verifiedAt": "2026-12-02T18:11:59.605Z",
+      "verificationMethod": "editorial_primary_source",
+      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
+    },
+    {
+      "id": "official-jp-tokyo-ballet-new-members-2027",
+      "title": "Tokyo Ballet: audições para novos membros",
+      "role": "Bailarinos e bailarinas",
+      "country": "Japão",
+      "countryCode": "JP",
+      "city": "Tóquio",
+      "languages": [
+        "ja"
+      ],
+      "category": "danca",
+      "source": "Tokyo Ballet",
+      "sourceUrl": "https://thetokyoballet.com/audition/",
+      "description": "Seleção para o elenco de 2027, com pré-seleção por candidatura e audição presencial em Tóquio. Candidaturas até 1 de fevereiro, às 18h do Japão. O organizador exige comunicação em japonês para candidatos estrangeiros e indica uma taxa de 10 000 ienes apenas para quem passar à fase presencial.",
+      "deadlineDate": "2027-02-01",
+      "expiresAt": "2027-02-01T09:00:00Z",
+      "url": "/oportunidades/ver/?id=official-jp-tokyo-ballet-new-members-2027",
+      "verified": true,
+      "verifiedAt": "2026-12-03T17:20:44.437Z",
+      "verificationMethod": "editorial_primary_source",
+      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
+    },
+    {
+      "id": "official-us-disney-live-17148",
+      "title": "Disney Live Entertainment: casting para vocalistas e atores",
+      "role": "Vocalistas e atores",
+      "country": "Estados Unidos",
+      "countryCode": "US",
+      "city": "Orlando",
+      "languages": [
+        "en"
+      ],
+      "category": "audicao",
+      "source": "Disney Live Entertainment — Disney Auditions",
+      "sourceUrl": "https://www.disneycareers.com/en/auditions",
+      "description": "Candidatura inicial online para um espetáculo do Walt Disney World, na Florida. O anúncio oficial é o n.º 17148. Prazo: 11 de dezembro, às 23h30 de Nova Iorque. Exige idade mínima de 18 anos, autorização de trabalho nos EUA e disponibilidade para eventual segunda fase presencial em Orlando.",
+      "deadlineDate": "2026-12-11",
+      "expiresAt": "2026-12-12T04:30:00Z",
+      "url": "/oportunidades/ver/?id=official-us-disney-live-17148",
+      "verified": true,
+      "verifiedAt": "2026-12-03T17:20:44.437Z",
       "verificationMethod": "editorial_primary_source",
       "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
     }
