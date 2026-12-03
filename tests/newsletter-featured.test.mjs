@@ -83,3 +83,12 @@ test('the newsletter window automatically advances through the expected brands',
   assert.match(elements.get('link').href,/^https:\/\/www\.studiosb6l\.com\/oportunidades\/ver\/\?id=official-/);
  }
 });
+test('Universal, FOX and BBC get their own slot only with matching official provenance',()=>{
+ const rows=selectFeatured(feed(
+  {...base,id:'official-universal-local',source:'Universal Studios Hollywood',sourceUrl:'https://jobs.universalparks.com/universal-studios-hollywood/',city:'Universal City'},
+  {...base,id:'official-fox-los-angeles',source:'FOX Entertainment',sourceUrl:'https://www.foxcareers.com/Search/AllPositions',city:'Los Angeles'},
+  {...base,id:'official-bbc-london',source:'BBC Studios',sourceUrl:'https://careers.bbc.co.uk/',city:'London',country:'Reino Unido',countryCode:'GB'},
+  {...base,id:'official-false-bbc',source:'BBC Studios',sourceUrl:'https://careers.bbc.co.uk.example.net/',city:'London',country:'Reino Unido',countryCode:'GB'}
+ ),now);
+ assert.deepEqual(buildFeaturedRotation(rows).map(x=>x.brand),['Universal','FOX','BBC']);
+});

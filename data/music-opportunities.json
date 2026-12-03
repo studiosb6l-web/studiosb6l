@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "updatedAt": "2026-12-03T17:20:44.437Z",
+  "updatedAt": "2026-12-03T19:56:42.969350Z",
   "collection": "verified_mixed_snapshot",
   "items": [
     {
@@ -403,6 +403,94 @@
       "url": "/oportunidades/ver/?id=official-us-disney-live-17148",
       "verified": true,
       "verifiedAt": "2026-12-03T17:20:44.437Z",
+      "verificationMethod": "editorial_primary_source",
+      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
+    },
+    {
+      "id": "official-us-los-angeles-cultural-grant-panel-2026",
+      "title": "Los Angeles: seleção de avaliadores para painéis culturais",
+      "role": "Profissionais da cultura e produtores culturais",
+      "country": "Estados Unidos",
+      "countryCode": "US",
+      "city": "Los Angeles",
+      "languages": [
+        "en"
+      ],
+      "category": "contratacao",
+      "source": "City of Los Angeles Department of Cultural Affairs",
+      "sourceUrl": "https://culture.lacity.gov/calls",
+      "description": "Convocatória municipal remunerada para profissionais com experiência no setor cultural. Trata-se de avaliar candidaturas a apoios às artes, não de um casting.",
+      "deadlineDate": "2026-12-31",
+      "expiresAt": "2027-01-01T07:59:00Z",
+      "url": "/oportunidades/ver/?id=official-us-los-angeles-cultural-grant-panel-2026",
+      "verified": true,
+      "verifiedAt": "2026-12-03T19:54:17.889566Z",
+      "verificationMethod": "editorial_primary_source",
+      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
+    },
+    {
+      "id": "official-us-universal-hollywood-163605409",
+      "title": "Universal Studios Hollywood: estágio em design de áudio e vídeo",
+      "role": "Design audiovisual",
+      "country": "Estados Unidos",
+      "countryCode": "US",
+      "city": "Universal City",
+      "languages": [
+        "en"
+      ],
+      "category": "contratacao",
+      "source": "Universal Studios Hollywood",
+      "sourceUrl": "https://jobs.universalparks.com/universal-studios-hollywood/",
+      "description": "Estágio remunerado de verão para apoiar o desenvolvimento audiovisual de experiências de entretenimento.",
+      "deadlineDate": "2026-12-18",
+      "expiresAt": "2026-12-19T07:55:00Z",
+      "url": "/oportunidades/ver/?id=official-us-universal-hollywood-163605409",
+      "verified": true,
+      "verifiedAt": "2026-12-03T19:56:42.969350Z",
+      "verificationMethod": "editorial_primary_source",
+      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
+    },
+    {
+      "id": "official-us-fox-entertainment-r50033967",
+      "title": "FOX Entertainment: estágios de verão em produção e entretenimento",
+      "role": "Estágios de produção, casting e música",
+      "country": "Estados Unidos",
+      "countryCode": "US",
+      "city": "Los Angeles",
+      "languages": [
+        "en"
+      ],
+      "category": "contratacao",
+      "source": "FOX Entertainment",
+      "sourceUrl": "https://www.foxcareers.com/Search/AllPositions",
+      "description": "Programa presencial para estudantes, com áreas como produção, casting e música. Não é uma audição para um papel.",
+      "deadlineDate": "2027-01-10",
+      "expiresAt": "2027-01-10T08:00:00Z",
+      "url": "/oportunidades/ver/?id=official-us-fox-entertainment-r50033967",
+      "verified": true,
+      "verifiedAt": "2026-12-03T19:56:42.969350Z",
+      "verificationMethod": "editorial_primary_source",
+      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
+    },
+    {
+      "id": "official-gb-bbc-studios-57024",
+      "title": "BBC Studios: assistente de desenvolvimento em comédia e ficção",
+      "role": "Assistente de desenvolvimento audiovisual",
+      "country": "Reino Unido",
+      "countryCode": "GB",
+      "city": "Londres",
+      "languages": [
+        "en"
+      ],
+      "category": "contratacao",
+      "source": "BBC Studios",
+      "sourceUrl": "https://careers.bbc.co.uk/",
+      "description": "Contrato a prazo na equipa de desenvolvimento de séries de comédia e ficção.",
+      "deadlineDate": "2026-12-13",
+      "expiresAt": "2026-12-13T00:00:00Z",
+      "url": "/oportunidades/ver/?id=official-gb-bbc-studios-57024",
+      "verified": true,
+      "verifiedAt": "2026-12-03T19:56:42.969350Z",
       "verificationMethod": "editorial_primary_source",
       "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
     }

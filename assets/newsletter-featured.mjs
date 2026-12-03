@@ -1,5 +1,9 @@
 const disney=new Set(['www.disneycareers.com','join.disneycareers.com','jobs.disneycareers.com']);
 const warner=new Set(['careers.wbd.com','www.wmg.com']);
+const universal=new Set(['jobs.universalparks.com','www.nbcunicareers.com','www.universalstudioshollywood.com']);
+const fox=new Set(['www.foxcareers.com','foxcareers.com']);
+const bbc=new Set(['careers.bbc.co.uk','careers.bbc.com']);
+const order=['Disney','Warner','Hollywood','Universal','FOX','BBC'];
 const hollywood=new Set(['hollywood','west hollywood','north hollywood','los angeles','burbank']);
 const labels={
  en:['Featured opportunities','See opportunity','Previous','Next','Pause','Resume','Apply by'],
@@ -22,6 +26,9 @@ export function selectFeatured(feed,now=Date.now()){
   let brand='';
   if(disney.has(url.hostname)&&/\bdisney\b/i.test(source))brand='Disney';
   else if(warner.has(url.hostname)&&/\bwarner\b/i.test(source))brand='Warner';
+  else if(universal.has(url.hostname)&&/\buniversal\b/i.test(source))brand='Universal';
+  else if(fox.has(url.hostname)&&/\bfox\b/i.test(source))brand='FOX';
+  else if(bbc.has(url.hostname)&&/\bbbc\b/i.test(source))brand='BBC';
   else if(item.countryCode==='US'&&hollywood.has(city.toLowerCase()))brand='Hollywood';
   if(!brand)continue;
   seen.add(item.id);picked.push({id:item.id,title,source,city,country,brand,expiresAt:item.expiresAt,deadline:display(item.deadlineDate)});
@@ -30,7 +37,7 @@ export function selectFeatured(feed,now=Date.now()){
 }
 // Give each brand one turn per cycle, even when one has more listings.
 export function buildFeaturedRotation(items){
- const groups=['Disney','Warner','Hollywood']
+ const groups=order
   .map(brand=>items.filter(item=>item.brand===brand)).filter(group=>group.length);
  const rounds=Math.max(0,...groups.map(group=>group.length));
  return Array.from({length:rounds},(_,round)=>groups.map(group=>group[round%group.length])).flat();
