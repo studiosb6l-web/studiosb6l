@@ -1,0 +1,24 @@
+.b6l-home-paths,.b6l-home-entry{width:min(1180px,calc(100% - 32px));margin:22px auto;display:grid;gap:16px}
+.b6l-home-paths{grid-template-columns:repeat(2,minmax(0,1fr))}
+.b6l-home-paths a{box-sizing:border-box;min-width:0;display:grid;align-content:center;min-height:110px;padding:clamp(16px,3vw,26px);border:1px solid #d5b477;border-radius:15px;background:#14263b;color:#f8e6bf;text-decoration:none}
+.b6l-home-paths a:first-child{background:#e8c984;color:#101927}
+.b6l-home-paths strong{font:700 clamp(1.45rem,3vw,2.1rem)/1.15 system-ui,sans-serif}
+.b6l-home-paths span{font:500 clamp(1rem,1.3vw,1.12rem)/1.5 system-ui,sans-serif;margin-top:8px;overflow-wrap:anywhere}
+.b6l-home-paths a:is(:hover,:focus-visible){outline:2px solid #ffe4a9;outline-offset:3px}
+.b6l-home-entry{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}
+.b6l-home-entry:has(#b6l-opportunity-inline[hidden]){grid-template-columns:minmax(0,1fr)}
+.b6l-home-entry #b6l-visitor-entry{width:100%;margin:0;min-width:0;font-size:clamp(1rem,1.5vw,1.125rem)}
+.b6l-home-entry #b6l-visitor-entry h2{color:#ffe0a4;font-size:clamp(1.55rem,3.5vw,2.3rem)}
+#b6l-opportunity-inline{min-width:0}
+#b6l-opportunity-inline[hidden],#b6l-opportunity-inline #b6l-opportunity-alerts[hidden]{display:none!important}
+#b6l-opportunity-inline #b6l-opportunity-alerts{position:static!important;width:100%!important;max-height:none!important;overflow:visible!important;font:1rem/1.5 system-ui,sans-serif!important;overflow-wrap:anywhere;z-index:auto!important}
+#b6l-opportunity-inline #b6l-opportunity-alerts article{padding:14px!important}
+#b6l-opportunity-inline #b6l-opportunity-alerts small{font-size:.875rem!important;color:#e3daf0}
+#b6l-opportunity-inline #b6l-opportunity-alerts strong{font-size:1.13rem!important}
+#b6l-opportunity-inline #b6l-opportunity-alerts button{min-height:44px}
+#b6l-opportunity-inline #b6l-opportunity-alerts a{min-height:36px;display:inline-flex!important;align-items:center}
+#founder #founder-bio{font-size:clamp(1.0625rem,1.6vw,1.19rem);line-height:1.72;color:#e9e9ee}
+#founder #founder-bio p:first-child{font-size:inherit}
+#listen .lead,.hero .lead{font-size:clamp(1.0625rem,1.8vw,1.24rem);color:#e9e9ee;line-height:1.6}
+@media(max-width:760px){.b6l-home-entry{grid-template-columns:minmax(0,1fr)}.b6l-home-paths{gap:10px}}
+@media(max-width:360px){.b6l-home-paths{grid-template-columns:minmax(0,1fr)}}
