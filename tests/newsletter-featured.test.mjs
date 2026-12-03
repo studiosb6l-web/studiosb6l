@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {selectFeatured} from '../assets/newsletter-featured.mjs';
+import {selectFeatured,paidOpportunityPrompt} from '../assets/newsletter-featured.mjs';
 
 const now=Date.parse('2026-12-03T18:00Z');
 const base={id:'official-verified-listing',title:'Vocalistas',city:'Orlando',country:'Estados Unidos',countryCode:'US',source:'Disney Live Entertainment',sourceUrl:'https://www.disneycareers.com/en/auditions',verified:true,expiresAt:'2026-12-11T23:00Z'};
@@ -33,4 +33,16 @@ test('the original signup appears once and the new panel is next to it, hidden u
  assert.match(html,/<div class="b6l-news-split">\s*<section id="newsletter-entry"[\s\S]*?<\/section>\s*<aside[^>]*data-featured-opportunities hidden/);
  assert.match(html,/src="\/assets\/newsletter-featured\.mjs"/);
  assert.match(html,/newsletter-featured\.css/);
+});
+
+test('the fee and PRO prompt appear only after explicit rollout with a sanitized teaser',()=>{
+ const locked={...base,sourceUrl:undefined,featureBrand:'Disney',memberAccess:'pro'};
+ const disabled=feed(locked);
+ assert.deepEqual(selectFeatured(disabled,now),[]);
+ assert.equal(paidOpportunityPrompt(disabled,locked,'pt'),null);
+ const active={...disabled,memberDetailsAvailable:true};
+ assert.equal(selectFeatured(active,now)[0].memberAccess,'pro');
+ assert.match(paidOpportunityPrompt(active,locked,'pt')[0],/2,99 €.*PRO ativo/);
+ assert.equal(paidOpportunityPrompt(active,{...locked,memberAccess:null},'pt'),null);
+ assert.deepEqual(selectFeatured({...active,items:[{...locked,sourceUrl:base.sourceUrl}]},now),[]);
 });
