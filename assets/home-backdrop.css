@@ -1,11 +1,11 @@
 /* One silent scene layer for the home page; the piano and cards stay in front. */
 body.b6l-cinematic-home{isolation:isolate;background-color:#081421}
 .b6l-film-backdrop{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:#081421}
-.b6l-film-backdrop video{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s ease}
-.b6l-film-backdrop::after{content:"";position:absolute;inset:0;background:#06111e99}
+.b6l-film-backdrop video{display:block;width:100%;height:100%;object-fit:cover;filter:brightness(1.19) sepia(.18) saturate(1.12);opacity:0;transition:opacity .5s ease}
+.b6l-film-backdrop::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0a17264d,#11192138 58%,#15202b4d)}
 .b6l-film-playing .b6l-film-backdrop video{opacity:1}
 body.b6l-cinematic-home.b6l-film-playing main > #b6l-find{background:linear-gradient(135deg,#102139b8,#0b1425b8)}
-body.b6l-cinematic-home.b6l-film-playing .b6l-opportunity-hub{background:linear-gradient(145deg,#1421339e,#081424b0 75%)}
+body.b6l-cinematic-home.b6l-film-playing .b6l-opportunity-hub{background:linear-gradient(145deg,#14213378,#08142490 75%)}
 .b6l-film-toggle{float:right;position:relative;max-width:100%;margin:0 0 .45rem .75rem;min-height:44px;padding:.4rem .8rem;border:1px solid #d8b875;border-radius:.5rem;background:#0b1524;color:#ffe0a2;font:600 .85rem/1.3 system-ui;cursor:pointer}
 .b6l-film-toggle[hidden]{display:none}
 .b6l-film-toggle:focus-visible{outline:2px solid #fff;outline-offset:3px}
