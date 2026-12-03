@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "updatedAt": "2026-12-03T17:20:44.437Z",
+  "updatedAt": "2026-12-03T19:54:18.003Z",
   "collection": "verified_mixed_snapshot",
   "items": [
     {
@@ -403,6 +403,28 @@
       "url": "/oportunidades/ver/?id=official-us-disney-live-17148",
       "verified": true,
       "verifiedAt": "2026-12-03T17:20:44.437Z",
+      "verificationMethod": "editorial_primary_source",
+      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
+    },
+    {
+      "id": "official-us-los-angeles-cultural-grant-panel-2026",
+      "title": "Los Angeles: seleção de avaliadores para painéis culturais",
+      "role": "Profissionais da cultura e produtores culturais",
+      "country": "Estados Unidos",
+      "countryCode": "US",
+      "city": "Los Angeles",
+      "languages": [
+        "en"
+      ],
+      "category": "contratacao",
+      "source": "City of Los Angeles Department of Cultural Affairs",
+      "sourceUrl": "https://culture.lacity.gov/calls",
+      "description": "Convocatória municipal remunerada para profissionais com experiência no setor cultural. Trata-se de avaliar candidaturas a apoios às artes, não de um casting.",
+      "deadlineDate": "2026-12-31",
+      "expiresAt": "2027-01-01T07:59:00Z",
+      "url": "/oportunidades/ver/?id=official-us-los-angeles-cultural-grant-panel-2026",
+      "verified": true,
+      "verifiedAt": "2026-12-03T19:54:17.889566Z",
       "verificationMethod": "editorial_primary_source",
       "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
     }

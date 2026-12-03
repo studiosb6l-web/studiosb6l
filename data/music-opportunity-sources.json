@@ -121,5 +121,17 @@
     "activationRequirements": [
       "No automated collection without source policy review and a verified bounded free request budget"
     ]
+  },
+  {
+    "name": "City of Los Angeles Department of Cultural Affairs",
+    "country": "US",
+    "origin": "https://culture.lacity.gov",
+    "authorized": true,
+    "enabled": false,
+    "license": "Public factual editorial summary; no blanket republication licence asserted",
+    "authorizationBasis": "Founder-authorized editorial curation of the official municipal call; no bulk reuse, automatic collection or affiliation asserted",
+    "activationRequirements": [
+      "No automated collection without source policy review and a verified bounded free request budget"
+    ]
   }
 ]
