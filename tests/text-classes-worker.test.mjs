@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import worker from '../cloudflare/artists-api-entry.mjs';
 import {createSessionToken,SESSION_COOKIE} from '../cloudflare/session-tokens.mjs';
 import {ACCOUNT_ORIGIN} from '../cloudflare/auth-origins.mjs';
+import {persistRecurringEntitlement} from '../cloudflare/recurring-entitlement-reconcile.mjs';
 
 async function fixture(t){
  const sql=new DatabaseSync(':memory:');
@@ -46,7 +47,7 @@ async function fixture(t){
   return worker.fetch(new Request(ACCOUNT_ORIGIN+path,{headers,method:body?'POST':'GET',body:body&&JSON.stringify(body)}),{...env,...override});
  };
  const call=(user,body,override,origin)=>request(user,'/api/text-classes',body,override,origin);
- return {call,request,run,profiles,now};
+ return {call,request,run,profiles,now,DB};
 }
 
 test('actual Worker flow: approved trainer creates and assigns, only the paid PRO pupil answers, then receives the correction',async t=>{
@@ -107,4 +108,24 @@ test('the teacher can reuse a lesson, but the fifth exercise in a month is not a
  }
  assert.equal((await (await f.call('learner')).json()).received.length,4);
  assert.equal((await (await f.call('peer')).json()).received.length,1);
+});
+
+
+test('verified monthly PRO reconciliation turns text access on, and refund turns it off',async t=>{
+ const f=await fixture(t);
+ const mapping={test_monthly:{plan:'PRO',interval:'month'}};
+ const price={id:'test_monthly',active:true,currency:'eur',type:'recurring',unit_amount:499,recurring:{interval:'month',interval_count:1}};
+ const renewal={accountId:'pending',subscriptionId:'mock-recurring-pro',observedAt:f.now-3000,status:'active',invoicePaid:true,
+  admissionVerified:true,paidUntil:f.now+86400000,price};
+ const persist=async patch=>persistRecurringEntitlement(f.DB,{...renewal,...patch},mapping,f.now);
+ assert.equal((await f.call('pending')).status,403);
+ assert.equal(await persist({invoicePaid:false}),false);
+ assert.equal((await f.call('pending')).status,403);
+ assert.equal(await persist({price:{...price,unit_amount:1499}}),false);
+ assert.equal(await persist({}),true);
+ assert.equal((await f.call('pending')).status,200);
+ assert.equal(await persist({observedAt:f.now-2000,status:'refunded'}),true);
+ assert.equal((await f.call('pending')).status,403);
+ assert.equal(await persist({}),false);
+ assert.equal((await f.call('pending')).status,403);
 });
