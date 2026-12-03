@@ -19,9 +19,9 @@ test('atomic host admission suspends new rooms at weekly, monthly or reserved mi
 test('atomic attendee admission caps time remaining and denies exhausted counts or unauthorised plans',async()=>{
  const startedAt=0,member={disabled:false,paymentVerified:true,paidUntil:1e8,plan:'PRO'};
  const join=s=>reserveTransmission({accountId:'a',sessionId:'s',action:'join',now,store:{atomicReserve:async(_,check)=>{const r=check(s);return r?{allowed:true,...r}:{allowed:false};}}});
- const current={...state,membership:member,startedAt,invited:true,activeElsewhere:false,cooldownUntil:0,participantCount:19,weeklyLessonsUsed:0,monthlyLessonsUsed:3,usedMinutes:210};
+ const current={...state,membership:member,startedAt,invitation:{accountId:'a',sessionId:'s',createdAt:0,revokedAt:null},activeElsewhere:false,cooldownUntil:0,participantCount:19,weeklyLessonsUsed:0,monthlyLessonsUsed:3,usedMinutes:210};
  assert.deepEqual(await join(current),{allowed:true,expiresAt:4200000});
- for(const patch of [{participantCount:20},{monthlyLessonsUsed:4},{weeklyLessonsUsed:1},{usedMinutes:211},{reservedMinutes:undefined},{membership:{...member,plan:'VISITOR'}},{startedAt:now-4200000}])assert.deepEqual(await join({...current,...patch}),{allowed:false});
+ for(const patch of [{invitation:null,invited:true},{invitation:{...current.invitation,accountId:'other'}},{invitation:{...current.invitation,sessionId:'other'}},{invitation:{...current.invitation,revokedAt:1}},{participantCount:20},{monthlyLessonsUsed:4},{weeklyLessonsUsed:1},{usedMinutes:211},{reservedMinutes:undefined},{membership:{...member,plan:'VISITOR'}},{startedAt:now-4200000}])assert.deepEqual(await join({...current,...patch}),{allowed:false});
 });
 
 test('only an approved teacher or trainer can host a private lesson or training',async()=>{
