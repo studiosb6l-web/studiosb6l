@@ -7,9 +7,9 @@
       "expiresAt": null
     },
     "warner": {
-      "enabled": true,
-      "verified": true,
-      "youtubeId": "gBUeLN19hrU",
+      "enabled": false,
+      "verified": false,
+      "youtubeId": "",
       "expiresAt": null
     }
   }
