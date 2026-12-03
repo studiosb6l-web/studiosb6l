@@ -14,5 +14,5 @@ for(const path of ['index.html','catalogue.html']) test(path+' onboarding links 
  }
  assert.equal(routes('unknown')[2],'/artistas/en/');
  assert.ok(html.includes('b6lOnboardingLinks(lang)[i]'));
- assert.ok(html.includes('b6lOnboardingLinks(lang)[2]'));
+ assert.ok(html.includes("document.getElementById('professional-artist-link').href=b6lOnboardingLinks(lang)[2]"));
 });
