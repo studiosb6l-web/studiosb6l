@@ -46,3 +46,19 @@ h2 { font-size: clamp(1.55rem, 3vw, 2rem); }
 .work-share summary { cursor: pointer; width: fit-content; }
 .work-share input { display: block; width: 100%; margin-top: 8px; padding: 8px; min-height: 44px; font: inherit; }
 .work-share [role="status"]:empty { margin: 0; }
+
+/* Reading layout for individual works, without changing agenda pages. */
+body.b6l-work-reading main{font-size:clamp(1.05rem,1.5vw,1.16rem);line-height:1.72}
+.b6l-work-reading main>p:not(.eyebrow),.b6l-work-reading main>section:not(.work-listen):not(.work-share) p{max-width:70ch}
+.b6l-work-reading h1,.b6l-work-reading h2{color:#f9e1b4;overflow-wrap:anywhere}
+.b6l-work-reading .fine{font-size:1rem;color:#d9e2ec}
+.b6l-work-reading .work-listen{margin:28px 0 16px;padding:clamp(15px,3vw,26px);border:1px solid #d5b477;border-radius:14px;background:#14253b;scroll-margin-top:16px}
+.b6l-work-reading .work-listen h2{margin:0 0 13px}
+.b6l-work-reading .work-listen .player{display:block;border-radius:8px;background:#0c1726}
+.b6l-work-reading .work-listen p{margin:10px 0 0}
+.b6l-work-reading .work-listen a,.b6l-work-reading .work-share summary{display:inline-flex;align-items:center;min-height:44px}
+.b6l-work-reading .work-share{border-radius:14px;border-color:#ad9261}
+.b6l-work-reading .work-share .button{padding-inline:13px;font-weight:650}
+.b6l-work-reading .work-share summary{list-style:none;text-decoration:underline;text-underline-offset:.18em}
+.b6l-work-reading .work-share summary::before{content:'+';margin-inline-end:.5em}
+.b6l-work-reading .work-share details[open] summary::before{content:'−'}

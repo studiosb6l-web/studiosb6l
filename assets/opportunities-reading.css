@@ -1,0 +1,20 @@
+.b6l-opportunity-directory main{font-size:clamp(1.025rem,1.6vw,1.125rem);line-height:1.65}
+.b6l-opportunity-directory .hero{padding-block:26px 20px}
+.b6l-opportunity-directory .hero h1{max-width:24ch;color:#fff0d3;overflow-wrap:anywhere}
+.b6l-opportunity-directory .hero p{max-width:68ch}
+.b6l-opportunity-directory .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.b6l-opportunity-directory #ofertas{padding:clamp(15px,3vw,25px);scroll-margin-top:16px}
+.b6l-opportunity-directory #ofertas h2{margin:0;color:#ffe1a3}
+.b6l-opportunity-directory #ofertas input,.b6l-opportunity-directory #ofertas select{min-height:48px;color:#fff}
+.b6l-opportunity-directory #ofertas input::placeholder{color:#bfcdda}
+.b6l-opportunity-directory #opportunities-list{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:18px}
+.b6l-opportunity-directory #opportunities-list article{border-color:#ad9261;background:#0f2034;color:#f5f0e7;min-width:0;padding:clamp(14px,3vw,24px)}
+.b6l-opportunity-directory #opportunities-list h3{margin:0 0 8px;color:#ffe1a3;font-size:clamp(1.18rem,2.1vw,1.5rem);line-height:1.28;overflow-wrap:anywhere}
+.b6l-opportunity-directory #opportunities-list .small{font-size:.96rem;color:#d4deea;margin:0 0 9px}
+.b6l-opportunity-directory .b6l-deadline{display:block;width:fit-content;margin:6px 0;color:#ffe1a3;font-weight:700}
+.b6l-opportunity-directory #opportunities-list article>a,.b6l-opportunity-detail article a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-underline-offset:.2em}
+.b6l-opportunity-detail main{font-size:clamp(1.0625rem,1.8vw,1.16rem)}
+.b6l-opportunity-detail h1{color:#ffe1a3;overflow-wrap:anywhere}
+.b6l-opportunity-detail article{min-width:0;padding:clamp(16px,4vw,27px);overflow-wrap:anywhere}
+.b6l-opportunity-detail article small{font-size:.95rem;color:#d4deea}
+.b6l-opportunity-directory :is(a,button,input,select):focus-visible,.b6l-opportunity-detail :is(a,button):focus-visible{outline:2px solid #ffe4a9;outline-offset:3px}
