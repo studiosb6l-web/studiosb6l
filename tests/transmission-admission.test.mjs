@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {reserveTransmission} from '../cloudflare/transmission-admission.mjs';
 const now=1000;
-const state={stop:false,metricsFresh:true,metrics:[{used:60,reserved:9,requested:1,freeLimit:100}],membership:{disabled:false,ambassadorActive:true},activeElsewhere:false,hostBudgetAvailable:true};
+const state={stop:false,metricsFresh:true,metrics:[{used:60,reserved:9,requested:1,freeLimit:100}],membership:{disabled:false,ambassadorActive:true},activeElsewhere:false,hostBudgetAvailable:true,usedMinutes:0,reservedMinutes:0,monthlySessions:0,weeklySessions:0};
 const run=s=>reserveTransmission({accountId:'a',sessionId:'s',action:'host',now,store:{atomicReserve:async(_,check)=>{const reservation=check(s);return reservation?{allowed:true,...reservation}:{allowed:false};}}});
 test('host admission limits duration and participants',async()=>{
  assert.deepEqual(await run(state),{allowed:true,maxParticipants:20,expiresAt:now+70*60000,warningAt:now+60*60000});
@@ -10,4 +10,16 @@ test('host admission limits duration and participants',async()=>{
 test('host admission denies STOP, stale metrics, exhausted budget and quota overflow',async()=>{
  for(const s of [{...state,stop:true},{...state,metricsFresh:false},{...state,hostBudgetAvailable:false},{...state,metrics:[{used:70,reserved:0,requested:1,freeLimit:100}]}])assert.deepEqual(await run(s),{allowed:false});
  assert.deepEqual(await reserveTransmission({}),{allowed:false});
+});
+
+test('atomic host admission suspends new rooms at weekly, monthly or reserved minute limits',async()=>{
+ for(const patch of [{weeklySessions:2},{monthlySessions:8},{monthlySessions:undefined},{weeklySessions:-1},{usedMinutes:491},{usedMinutes:490,reservedMinutes:1}])assert.deepEqual(await run({...state,...patch}),{allowed:false});
+ assert.equal((await run({...state,weeklySessions:1,monthlySessions:7,usedMinutes:490})).allowed,true);
+});
+test('atomic attendee admission caps time remaining and denies exhausted counts or unauthorised plans',async()=>{
+ const startedAt=0,member={disabled:false,paymentVerified:true,paidUntil:1e8,plan:'PRO'};
+ const join=s=>reserveTransmission({accountId:'a',sessionId:'s',action:'join',now,store:{atomicReserve:async(_,check)=>{const r=check(s);return r?{allowed:true,...r}:{allowed:false};}}});
+ const current={...state,membership:member,startedAt,invited:true,activeElsewhere:false,cooldownUntil:0,participantCount:19,weeklyLessonsUsed:0,monthlyLessonsUsed:3,usedMinutes:210};
+ assert.deepEqual(await join(current),{allowed:true,expiresAt:4200000});
+ for(const patch of [{participantCount:20},{monthlyLessonsUsed:4},{weeklyLessonsUsed:1},{usedMinutes:211},{reservedMinutes:undefined},{membership:{...member,plan:'VISITOR'}},{startedAt:now-4200000}])assert.deepEqual(await join({...current,...patch}),{allowed:false});
 });
