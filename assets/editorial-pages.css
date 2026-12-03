@@ -33,3 +33,16 @@ h2 { font-size: clamp(1.55rem, 3vw, 2rem); }
   .work { grid-template-columns: 1fr; }
   .cover { max-width: 290px; }
 }
+
+.work-share { margin-block: 24px 36px; border: 1px solid var(--line); padding: clamp(14px, 4vw, 24px); background: var(--panel); border-radius: 8px; }
+.work-share h2 { margin: 0 0 .4em; }
+.work-share p { margin: .45em 0; }
+.work-share .actions { margin-block: 12px; gap: 8px; }
+.work-share .button { background: transparent; color: var(--gold); cursor: pointer; font: inherit; gap: 8px; }
+.work-share .button[hidden] { display: none; }
+.work-share .button:hover { background: var(--gold); color: var(--bg); }
+.work-share button:focus-visible, .work-share summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.work-share svg { width: 1.15em; height: 1.15em; fill: currentColor; flex: none; }
+.work-share summary { cursor: pointer; width: fit-content; }
+.work-share input { display: block; width: 100%; margin-top: 8px; padding: 8px; min-height: 44px; font: inherit; }
+.work-share [role="status"]:empty { margin: 0; }
