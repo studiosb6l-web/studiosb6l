@@ -16,7 +16,16 @@ const byId=id=>document.getElementById('opportunities-'+id);
 const visitor=byId('visitor'),share=byId('share'),label=byId('share-fallback'),field=byId('share-url'),status=byId('share-status');
 const url='https://www.studiosb6l.com/oportunidades/';
 let saved;try{saved=localStorage.getItem('b6l-language-manual');}catch{}
-const lang=[new URLSearchParams(location.search).get('lang'),saved,document.documentElement.lang].find(x=>Object.hasOwn(text,x))||'pt';
+// Return a constant, never a value taken from the URL or page DOM.
+function publicLocale(value){
+ switch(value){
+ case 'pt':return 'pt'; case 'en':return 'en'; case 'es':return 'es';
+ case 'fr':return 'fr'; case 'de':return 'de'; case 'ja':return 'ja';
+ case 'zh':return 'zh'; case 'ar':return 'ar'; case 'ru':return 'ru'; case 'uk':return 'uk';
+ default:return null;
+ }
+}
+const lang=publicLocale(new URLSearchParams(location.search).get('lang'))||publicLocale(saved)||publicLocale(document.documentElement.lang)||'pt';
 const words=text[lang];
 visitor.href='/conta/?tipo=visitor&lang='+lang+'#registration-panel';
 visitor.textContent=words[0];share.textContent=words[1];label.querySelector('span').textContent=words[2];field.value=url;share.hidden=false;
