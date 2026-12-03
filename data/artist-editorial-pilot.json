@@ -1,0 +1,92 @@
+{
+  "ana-free-q6367": {
+    "artist": "Ana Free",
+    "headline": "Do YouTube às canções de estreia",
+    "title": "Ana Free: de In My Place a TO.GET.HER",
+    "description": "Descobre o percurso de Ana Free, dos primeiros vídeos no YouTube às gravações de In My Place, Radian e TO.GET.HER.",
+    "paragraphs": [
+      "Ana Free apresentou primeiro as suas interpretações no YouTube. Em 2007, publicou um vídeo a cantar uma canção de Sheryl Crow e começou depois a mostrar também composições próprias. Dois anos mais tarde, numa entrevista ao Bairro Alto da RTP2, o tema original «In My Place» já fazia parte da história: depois dos vídeos, a canção chegou à rádio.",
+      "Para ouvir a passagem dos primeiros singles ao formato de álbum, começa por «In My Place», de 2008. O EP Radian, de 2010, inclui «Playgrounds and Kisses»; mais tarde, «Electrical Storm» entrou no álbum de estreia TO.GET.HER, de 2013. São três pontos de escuta para distinguir as primeiras canções que divulgou online do repertório que reuniu no primeiro álbum."
+    ],
+    "sources": [
+      {
+        "label": "RTP2, Bairro Alto: entrevista a Ana Free (2009)",
+        "url": "https://www.rtp.pt/programa/tv/p24878/e20"
+      },
+      {
+        "label": "Canal de Ana Free: Electrical Storm e referência ao álbum TO.GET.HER",
+        "url": "https://www.youtube.com/watch?v=clnHo0ZWayc"
+      },
+      {
+        "label": "MusicBrainz: grupos de lançamentos de Ana Free",
+        "url": "https://musicbrainz.org/artist/7aaee505-7b45-468d-9ff2-f2628d7a4ba3"
+      },
+      {
+        "label": "Catálogo Amazon Music: alinhamento do EP Radian",
+        "url": "https://music.amazon.in/albums/B003DO4L3M"
+      }
+    ]
+  },
+  "frances-ruffelle-q466934": {
+    "artist": "Frances Ruffelle",
+    "headline": "Éponine em Londres e na Broadway",
+    "title": "Frances Ruffelle: Éponine, Tony e Eurovisão",
+    "description": "Frances Ruffelle criou o papel de Éponine em Londres e na Broadway, venceu um Tony e representou o Reino Unido na Eurovisão.",
+    "paragraphs": [
+      "Frances Ruffelle interpretou Éponine no elenco original londrino de Les Misérables, cuja estreia oficial no Barbican aconteceu em outubro de 1985. Voltou à personagem na produção original da Broadway, que estreou em março de 1987. Nesse ano, ganhou o Tony de melhor atriz secundária num musical. Para quem compara os elencos das duas montagens, o ponto de ligação é este: Ruffelle foi a Éponine de ambas.",
+      "Em Dublin, na Eurovisão de 1994, representou o Reino Unido como cantora de «We Will Be Free (Lonely Symphony)» e ficou em décimo lugar. Outra etapa do seu percurso foi The Wild Party: em 2017, interpretou Queenie no The Other Palace, em Londres. A personagem dá um ponto de partida para explorar o seu trabalho para além de Éponine."
+    ],
+    "sources": [
+      {
+        "label": "Cameron Mackintosh: arquivo da produção original em Londres",
+        "url": "https://www.cameronmackintosh.com/about/history/1981-1990"
+      },
+      {
+        "label": "The Broadway League: créditos de Frances Ruffelle",
+        "url": "https://www.ibdb.com/broadway-cast-staff/frances-ruffelle-72598"
+      },
+      {
+        "label": "Tony Awards: vencedores de 1987",
+        "url": "https://www.tonyawards.com/winners/year/1987/category/any/show/any/"
+      },
+      {
+        "label": "Eurovision Song Contest: Dublin 1994, Frances Ruffelle",
+        "url": "https://www.eurovision.com/eurovision-song-contest/dublin-1994/participants/frances-ruffelle/"
+      },
+      {
+        "label": "DEM Productions: The Wild Party",
+        "url": "https://www.demproductions.co.uk/the-wild-party"
+      }
+    ],
+    "related": "joan-almedilla-q539331"
+  },
+  "joan-almedilla-q539331": {
+    "artist": "Joan Almedilla",
+    "headline": "De Kim a Fantine e Lady Thiang",
+    "title": "Joan Almedilla: Miss Saigon e Les Misérables",
+    "description": "Os papéis de Joan Almedilla no teatro musical: Kim na Broadway, Fantine em digressão e Lady Thiang em The King and I.",
+    "paragraphs": [
+      "Joan Almedilla interpretou Kim em Miss Saigon na Broadway entre 1995 e 1997. Entrou numa produção que já estava em cena: o arquivo da Broadway regista-a como substituta no papel, não como integrante do elenco de estreia. Nos Estados Unidos, interpretou depois Fantine na terceira digressão nacional de Les Misérables e regressou à personagem para a fase final da digressão, em 2005–2006.",
+      "Em The King and I, Almedilla foi Lady Thiang no elenco inicial da digressão que começou em 2016. O arquivo do The Muny também a identifica como Bloody Mary em South Pacific, em 2026. Para seguir o percurso de Almedilla, vale a pena distinguir estes papéis e as suas produções: Kim na Broadway, Fantine e Lady Thiang em digressão, e Bloody Mary na produção do The Muny."
+    ],
+    "sources": [
+      {
+        "label": "The Broadway League: créditos de Joan Almedilla na Broadway e em digressão",
+        "url": "https://www.ibdb.com/broadway-cast-staff/joan-almedilla-83958"
+      },
+      {
+        "label": "Joan Almedilla: arquivo de Miss Saigon",
+        "url": "https://www.joanalmedilla.com/media/miss-saigon"
+      },
+      {
+        "label": "Joan Almedilla: arquivo de Les Misérables",
+        "url": "https://www.joanalmedilla.com/media/les-miserables"
+      },
+      {
+        "label": "The Muny: elenco de South Pacific (2026)",
+        "url": "https://muny.org/show/southpacific/"
+      }
+    ],
+    "related": "frances-ruffelle-q466934"
+  }
+}
