@@ -1,5 +1,9 @@
 const disney=new Set(['www.disneycareers.com','join.disneycareers.com','jobs.disneycareers.com']);
 const warner=new Set(['careers.wbd.com','www.wmg.com']);
+const universal=new Set(['jobs.universalparks.com','www.nbcunicareers.com','www.universalstudioshollywood.com']);
+const fox=new Set(['www.foxcareers.com','foxcareers.com']);
+const bbc=new Set(['careers.bbc.co.uk','careers.bbc.com']);
+const order=['Disney','Warner','Hollywood','Universal','FOX','BBC'];
 const hollywood=new Set(['hollywood','west hollywood','north hollywood','los angeles','burbank']);
 const labels={
  en:['Featured opportunities','See opportunity','Previous','Next','Pause','Resume','Apply by'],
@@ -22,18 +26,33 @@ export function selectFeatured(feed,now=Date.now()){
   let brand='';
   if(disney.has(url.hostname)&&/\bdisney\b/i.test(source))brand='Disney';
   else if(warner.has(url.hostname)&&/\bwarner\b/i.test(source))brand='Warner';
+  else if(universal.has(url.hostname)&&/\buniversal\b/i.test(source))brand='Universal';
+  else if(fox.has(url.hostname)&&/\bfox\b/i.test(source))brand='FOX';
+  else if(bbc.has(url.hostname)&&/\bbbc\b/i.test(source))brand='BBC';
   else if(item.countryCode==='US'&&hollywood.has(city.toLowerCase()))brand='Hollywood';
   if(!brand)continue;
   seen.add(item.id);picked.push({id:item.id,title,source,city,country,brand,expiresAt:item.expiresAt,deadline:display(item.deadlineDate)});
  }
  return picked;
 }
+// Give each brand one turn per cycle, even when one has more listings.
+export function buildFeaturedRotation(items){
+ const groups=order
+  .map(brand=>items.filter(item=>item.brand===brand)).filter(group=>group.length);
+ const rounds=Math.max(0,...groups.map(group=>group.length));
+ return Array.from({length:rounds},(_,round)=>groups.map(group=>group[round%group.length])).flat();
+}
 function start(root){
  const q=x=>root.querySelector('[data-feature-'+x+']');
  const heading=q('heading'),brand=q('brand'),title=q('title'),where=q('where'),deadline=q('deadline'),link=q('link'),controls=q('controls'),previous=q('previous'),next=q('next'),pause=q('pause');
  if(!heading||!brand||!title||!where||!deadline||!link||!controls||!previous||!next||!pause)return;
  const media=window.matchMedia('(prefers-reduced-motion: reduce)');
- let chosen=[],index=0,stopped=media.matches,inside=false;
+ let eligible=[],chosen=[],index=0,stopped=media.matches,inside=false;
+ function update(items){
+  const current=chosen[index]?.id;eligible=items;chosen=buildFeaturedRotation(eligible);
+  const existing=chosen[index]?.id===current?index:chosen.findIndex(item=>item.id===current);
+  index=Math.max(0,existing);render();
+ }
  function render(){
   const item=chosen[index], lang=(document.documentElement.lang||'en').split('-')[0];
   const t=Object.hasOwn(labels,lang)?labels[lang]:labels.en;
@@ -50,15 +69,14 @@ function start(root){
  }
  const move=step=>{if(chosen.length){index=(index+step+chosen.length)%chosen.length;render();}};
  function expire(){
-  const current=chosen[index]?.id, fresh=chosen.filter(x=>Date.parse(x.expiresAt)>Date.now());
-  if(fresh.length!==chosen.length){chosen=fresh;index=Math.max(0,chosen.findIndex(x=>x.id===current));render();}
+  const fresh=eligible.filter(x=>Date.parse(x.expiresAt)>Date.now());
+  if(fresh.length!==eligible.length)update(fresh);
  }
  async function refresh(){
   try{
    const r=await fetch('/data/music-opportunities.json',{credentials:'omit',cache:'no-cache'});
    if(!r.ok)return;
-   const current=chosen[index]?.id;
-   chosen=selectFeatured(await r.json());index=Math.max(0,chosen.findIndex(x=>x.id===current));render();
+   update(selectFeatured(await r.json()));
   }catch{expire();}
  }
  next.addEventListener('click',()=>move(1));previous.addEventListener('click',()=>move(-1));

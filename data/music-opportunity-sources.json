@@ -121,5 +121,53 @@
     "activationRequirements": [
       "No automated collection without source policy review and a verified bounded free request budget"
     ]
+  },
+  {
+    "name": "City of Los Angeles Department of Cultural Affairs",
+    "country": "US",
+    "origin": "https://culture.lacity.gov",
+    "authorized": true,
+    "enabled": false,
+    "license": "Public factual editorial summary; no blanket republication licence asserted",
+    "authorizationBasis": "Founder-authorized editorial curation of the official municipal call; no bulk reuse, automatic collection or affiliation asserted",
+    "activationRequirements": [
+      "No automated collection without source policy review and a verified bounded free request budget"
+    ]
+  },
+  {
+    "name": "Universal Studios Hollywood",
+    "country": "US",
+    "origin": "https://jobs.universalparks.com",
+    "authorized": true,
+    "enabled": false,
+    "license": "Public factual editorial summary; no blanket republication licence asserted",
+    "authorizationBasis": "Founder-authorized editorial curation of the official listing only; no bulk reuse, automatic collection or affiliation asserted",
+    "activationRequirements": [
+      "No automated collection without source policy review and a verified bounded free request budget"
+    ]
+  },
+  {
+    "name": "FOX Entertainment",
+    "country": "US",
+    "origin": "https://www.foxcareers.com",
+    "authorized": true,
+    "enabled": false,
+    "license": "Public factual editorial summary; no blanket republication licence asserted",
+    "authorizationBasis": "Founder-authorized editorial curation of the official listing only; no bulk reuse, automatic collection or affiliation asserted",
+    "activationRequirements": [
+      "No automated collection without source policy review and a verified bounded free request budget"
+    ]
+  },
+  {
+    "name": "BBC Studios",
+    "country": "GB",
+    "origin": "https://careers.bbc.co.uk",
+    "authorized": true,
+    "enabled": false,
+    "license": "Public factual editorial summary; no blanket republication licence asserted",
+    "authorizationBasis": "Founder-authorized editorial curation of the official listing only; no bulk reuse, automatic collection or affiliation asserted",
+    "activationRequirements": [
+      "No automated collection without source policy review and a verified bounded free request budget"
+    ]
   }
 ]
