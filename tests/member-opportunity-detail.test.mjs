@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
-import {memberOpportunityDetail,publicOpportunityPreview} from '../cloudflare/member-opportunity-detail.mjs';
+import {memberOpportunityDetail,memberOpportunityPage,publicOpportunityPreview,splitApprovedExternalListings} from '../cloudflare/member-opportunity-detail.mjs';
 import {createSessionToken,SESSION_COOKIE} from '../cloudflare/session-tokens.mjs';
 
 const now=Date.now(), expiry=now+86400000,id='official-synthetic-casting';
@@ -28,11 +28,11 @@ async function fixture(t){
  run('INSERT INTO member_opportunity_details VALUES (?,?,?,?,?)',id,detail,source,1,expiry);
  const DB={prepare(q){return {bind(...args){return {async first(){return sql.prepare(q).get(...args)??null;}};}};}};
  const env={DB,MEMBER_OPPORTUNITY_DETAILS_ENABLED:'true',PAID_SUBSCRIPTIONS_VERIFIED:'true',AUTH_RATE_LIMIT:{limit:async()=>({success:true})}};
- const call=(user,{override={},listing=id,method='GET'}={})=>{
+ const call=(user,{override={},listing=id,method='GET',html=false}={})=>{
   const q=new URL('https://studiosb6l-test.invalid/api/opportunities/member-detail');q.searchParams.set('id',listing);
   const headers={'CF-Connecting-IP':'192.0.2.10'};
   if(user)headers.Cookie=SESSION_COOKIE+'='+tokens[user];
-  return memberOpportunityDetail(new Request(q,{headers,method}),{...env,...override});
+  return (html?memberOpportunityPage:memberOpportunityDetail)(new Request(q,{headers,method}),{...env,...override});
  };
  return {call,run,sql};
 }
@@ -72,4 +72,27 @@ test('the public projection retains the teaser but not the full text or official
  assert.doesNotMatch(JSON.stringify(visible),/casting\.example|exclusivamente/);
  assert.equal(publicOpportunityPreview({...input,verified:false}),null);
  assert.equal(publicOpportunityPreview(input,expiry+1),null);
+});
+
+test('private account HTML reveals nothing before verified login and opens details for eligible members',async t=>{
+ const f=await fixture(t);
+ const anon=await f.call(null,{html:true});const restricted=await anon.text();
+ assert.match(restricted,/href="\/conta\/"/);
+ assert.match(restricted,/Voltar a verificar o acesso/);
+ assert.doesNotMatch(restricted,/casting\.example|exclusivamente/);
+ const paid=await f.call('pro',{html:true});
+ assert.match(paid.headers.get('Cache-Control'),/no-store/);
+ assert.match(await paid.text(),/https:\/\/casting\.example\/official/);
+});
+test('staging separates the verified Disney teaser from complete private records',()=>{
+ const row={id,title:'Casting de teste',country:'Estados Unidos',countryCode:'US',city:'Orlando',source:'Disney Live Entertainment',
+  expiresAt:new Date(expiry).toISOString(),description:detail,sourceUrl:'https://www.disneycareers.com/en/auditions',verified:true};
+ const approval=[{authorized:true,name:row.source,origin:'https://www.disneycareers.com'}];
+ const {previews,privateRecords}=splitApprovedExternalListings({items:[row],sources:approval,now});
+ assert.equal(previews[0].featureBrand,'Disney');
+ assert.equal(previews[0].memberAccess,'pro');
+ assert.doesNotMatch(JSON.stringify(previews),/disneycareers\.com|exclusivamente/);
+ assert.equal(privateRecords[0].detail,detail);
+ assert.equal(privateRecords[0].source_url,row.sourceUrl);
+ assert.throws(()=>splitApprovedExternalListings({items:[row],sources:[],now}),/Cannot stage/);
 });

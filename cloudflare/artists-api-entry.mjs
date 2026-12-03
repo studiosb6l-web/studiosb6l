@@ -13,7 +13,7 @@ import {financeOwnerPanel} from './finance-owner-panel.mjs';
 import {privateFinanceSnapshot} from './hive-finance-dashboard.mjs';
 import {privateOpportunityApi} from './hive-private-opportunities.mjs';
 import {professionalProfilesApi} from './professional-profiles-api.mjs';
-import {memberOpportunityDetail} from './member-opportunity-detail.mjs';
+import {memberOpportunityDetail,memberOpportunityPage} from './member-opportunity-detail.mjs';
 import {transmissionStatusApi} from './transmission-status-api.mjs';
 import {ambassadorApi} from './ambassador-api.mjs';
 import {ambassadorPortal} from './ambassador-portal.mjs';
@@ -146,6 +146,7 @@ async function dispatch(request,env={},ctx){
     return professionalProfilesApi(new Request(new URL('/api/profiles/requests/page',request.url),{headers:request.headers}),env,ctx);
   }
   if(path==='/api/opportunities/member-detail')return memberOpportunityDetail(request,env);
+  if(path==='/oportunidades/membro/')return memberOpportunityPage(request,env);
   if(path.startsWith('/api/profiles/'))return professionalProfilesApi(request,env,ctx);
   if(['/perfis/editar/','/perfis/revisao/'].includes(path)&&request.method==='GET'){
     if(env.PROFESSIONAL_PROFILES_ENABLED!=='true')return reply(503,{error:'Perfis profissionais em preparação.'});
