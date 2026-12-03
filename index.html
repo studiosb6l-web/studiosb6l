@@ -561,7 +561,7 @@ const close=document.getElementById('b6l-eco-close');close.addEventListener('cli
 grid.querySelectorAll('.b6l-ecosystem-item').forEach((el,i)=>{el.setAttribute('role','button');el.setAttribute('tabindex','0');el.setAttribute('aria-haspopup','dialog');const open=()=>{h.textContent=(document.getElementById('ecosystem-item-'+i)?.textContent||'STUDIOSB6L');p.textContent=entries[i]?.[0]||'';a.href=entries[i]?.[1]||'/';d.showModal()};el.addEventListener('click',open);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})});
 
 })();
-</script><script defer src="/assets/music-classifieds.js?v=2"></script><style id="b6l-crossing-spotlights-v3">
+</script><script defer src="/assets/music-classifieds.js?v=3"></script><style id="b6l-crossing-spotlights-v3">
 /* Bright, moving theatrical beams behind the ecosystem content. */
 #founder .b6l-ecosystem{isolation:isolate;position:relative;overflow:hidden!important}
 #founder .b6l-ecosystem::before,#founder .b6l-ecosystem::after{
