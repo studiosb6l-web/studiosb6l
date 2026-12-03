@@ -1,0 +1,31 @@
+/* One visual rhythm for the search, piano and opportunities. */
+main > #b6l-find{padding-block:clamp(16px,3vw,34px);border-block:0;background:linear-gradient(135deg,#102139,#0b1425)}
+#b6l-find .b6l-find-inner{max-width:1180px}
+#b6l-find .b6l-find-top{align-items:center;margin-bottom:12px}
+#b6l-find h2,.b6l-opportunity-hub-heading h2{color:#ffe0a2;font-size:clamp(1.95rem,4.3vw,3.55rem);line-height:1.04;letter-spacing:-.025em}
+#b6l-find .b6l-find-top p,.b6l-opportunity-hub-heading p:not(.eyebrow){font-size:clamp(1rem,1.5vw,1.16rem);line-height:1.4;color:#e0e8f4}
+#b6l-find .b6l-home-paths{width:100%;margin:12px 0;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#b6l-find .b6l-home-paths a{min-height:44px;padding:8px 12px;border-radius:10px}
+#b6l-find .b6l-home-paths strong{font-size:clamp(.97rem,2vw,1.18rem)}
+#b6l-find .b6l-home-paths span{margin-top:4px;font-size:.88rem;line-height:1.3}
+.b6l-home-directory{margin-top:8px}
+.b6l-home-directory summary{display:list-item;cursor:pointer;width:fit-content;min-height:44px;padding-block:10px;color:#ffe0a2;font-weight:650}
+.b6l-home-directory summary:focus-visible{outline:2px solid #ffe0a2;outline-offset:3px}
+main > .hero#home{min-height:clamp(380px,52vh,560px)!important}
+.b6l-opportunity-hub{box-sizing:border-box;width:min(1180px,calc(100% - 28px));margin:clamp(18px,4vw,36px) auto;display:grid;gap:14px;min-width:0}
+.b6l-opportunity-hub-heading{padding:0 2px}
+.b6l-opportunity-hub-heading h2{margin:5px 0;font-family:Georgia,serif}
+.b6l-opportunity-hub-heading p{margin:0}
+.b6l-opportunity-hub #b6l-home-entry,.b6l-opportunity-hub .b6l-news-split{width:100%;max-width:none;margin:0}
+.b6l-opportunity-hub .b6l-featured{justify-content:flex-start}
+.b6l-opportunity-hub #b6l-classifieds{width:100%;max-width:none;margin:0}
+.b6l-secondary-discovery{width:min(1180px,calc(100% - 28px));margin:12px auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.b6l-secondary-discovery>div{width:100%;margin:0;padding:0}
+.b6l-secondary-discovery a{width:100%;max-width:none}
+@media(max-width:760px){
+ #b6l-find .b6l-find-top{grid-template-columns:minmax(0,1fr);gap:10px}
+ #b6l-find .b6l-home-paths span{display:none}
+ main > .hero#home{min-height:0!important}
+ main > .hero#home .wrap{padding-bottom:clamp(72px,20vw,128px)!important}
+ .b6l-secondary-discovery{grid-template-columns:minmax(0,1fr)}
+}
