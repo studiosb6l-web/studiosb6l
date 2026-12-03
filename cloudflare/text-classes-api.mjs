@@ -8,8 +8,8 @@ export const textClassesEnabled=env=>env?.TEXT_CLASSES_ENABLED==='true'&&env?.PA
 const id=v=>typeof v==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(v);
 const field=(v,max)=>typeof v==='string'&&v.trim()&&v.length<=max&&!v.includes('\0')?v.trim():null;
 const trainerAt='SELECT account_id FROM text_class_active_trainers WHERE account_id=? AND approved_at<=?';
-const learnerAt='SELECT account_id FROM text_class_pro_entitlements WHERE account_id=? AND verified_at<=? AND paid_until>?';
-const targetAt='SELECT account_id FROM text_class_pro_entitlements WHERE account_id=p.account_id AND verified_at<=? AND paid_until>?';
+const learnerAt='SELECT account_id FROM text_class_eligible_entitlements WHERE account_id=? AND verified_at<=? AND paid_until>?';
+const targetAt='SELECT account_id FROM text_class_eligible_entitlements WHERE account_id=p.account_id AND verified_at<=? AND paid_until>?';
 const reply=(status,data)=>new Response(JSON.stringify(data),{status,headers:{
  'Content-Type':'application/json; charset=utf-8','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'
 }});
@@ -59,9 +59,9 @@ export async function textClassesApi(request,env={}){
     WHERE a.learner_id=? AND a.revoked_at IS NULL AND t.approved_at<=?
     AND EXISTS(${learnerAt}) ORDER BY a.assigned_at DESC LIMIT 24`).bind(uid,now,uid,now,now).all():null;
    const review=teacher?await db.prepare(`SELECT a.id,l.title,a.answer,a.feedback,pf.id AS profileId FROM text_class_assignments a JOIN text_class_lessons l ON l.id=a.lesson_id
-    JOIN text_class_pro_entitlements p ON p.account_id=a.learner_id
     LEFT JOIN professional_profiles pf ON pf.account_id=a.learner_id AND pf.blocked=0
-    WHERE l.trainer_id=? AND a.revoked_at IS NULL AND p.verified_at<=? AND p.paid_until>? AND EXISTS(${trainerAt})
+    WHERE l.trainer_id=? AND a.revoked_at IS NULL AND EXISTS(SELECT 1 FROM text_class_eligible_entitlements e WHERE e.account_id=a.learner_id AND e.verified_at<=? AND e.paid_until>?)
+    AND EXISTS(${trainerAt})
     ORDER BY a.assigned_at DESC LIMIT 50`).bind(uid,now,now,uid,now).all():null;
    return reply(200,{success:true,teacher,learner,profileId:profile?.id||null,modules:modules?.results||[],received:received?.results||[],review:review?.results||[]});
   }
@@ -95,7 +95,7 @@ export async function textClassesApi(request,env={}){
    if(!feedback)return reply(400,{error:'Escreve uma correção até 2.000 caracteres.'});
    result=await db.prepare(`UPDATE text_class_assignments SET feedback=? WHERE id=? AND answer IS NOT NULL AND feedback IS NULL AND revoked_at IS NULL
     AND EXISTS(${trainerAt}) AND EXISTS(SELECT 1 FROM text_class_lessons l WHERE l.id=lesson_id AND l.trainer_id=?)
-    AND EXISTS(SELECT 1 FROM text_class_pro_entitlements p WHERE p.account_id=learner_id AND p.verified_at<=? AND p.paid_until>?)`)
+    AND EXISTS(SELECT 1 FROM text_class_eligible_entitlements p WHERE p.account_id=learner_id AND p.verified_at<=? AND p.paid_until>?)`)
     .bind(feedback,data.assignmentId,uid,now,uid,now,now).run();
   }else if(data.action==='revoke'&&teacher&&id(data.assignmentId)){
    result=await db.prepare(`UPDATE text_class_assignments SET revoked_at=? WHERE id=? AND revoked_at IS NULL

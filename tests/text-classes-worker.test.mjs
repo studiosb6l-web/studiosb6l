@@ -12,11 +12,11 @@ async function fixture(t){
  t.after(()=>sql.close());
  for(const n of [
   'migrations/001_sessions','migrations/002_accounts','migrations/003_account_onboarding',
-  'migrations/006_payhip_admission','migrations/009_professional_profiles','migrations/013_visitor_accounts','paid-subscription-schema','text-classes-schema'
+  'migrations/006_payhip_admission','migrations/009_professional_profiles','migrations/011_master_professional_entitlements','migrations/013_visitor_accounts','paid-subscription-schema','text-classes-schema'
  ])sql.exec(readFileSync(new URL('../cloudflare/'+n+'.sql',import.meta.url),'utf8'));
  const run=(q,...args)=>sql.prepare(q).run(...args);
  const tokens={},profiles={},now=Date.now();
- for(const user of ['teacher','otherTeacher','learner','peer','visitor','business','pending']){
+ for(const user of ['teacher','otherTeacher','learner','peer','visitor','business','basicPro','pending']){
   const role=user==='visitor'?'visitor':'artist';
   const {token,hash}=await createSessionToken();
   tokens[user]=token;
@@ -25,10 +25,12 @@ async function fixture(t){
   profiles[user]=crypto.randomUUID();
   run('INSERT INTO professional_profiles (id,account_id,kind,data,submission_id,updated_at) VALUES (?,?,?,?,?,?)',
    profiles[user],user,'musician','{}','fixture',now);
-  if(['learner','peer','business','pending'].includes(user)){
+  if(['learner','peer','business','basicPro','pending'].includes(user)){
    run('INSERT INTO account_onboarding (account_id,checkout_reference_hash,email_verified_at,paid_at) VALUES (?,?,?,?)',user,hash,now-5000,now-5000);
    run('INSERT INTO payhip_admission_payments VALUES (?,?,?,NULL)','admission-'+user,user,now-5000);
-   if(user!=='pending')run('INSERT INTO paid_subscription_entitlements VALUES (?,?,?,?,?,NULL)',
+   if(user==='learner'||user==='peer')run('INSERT INTO professional_entitlements VALUES (?,?,?,?,?,NULL)',
+    user,user==='learner'?'master_pro_monthly':'master_pro_annual','plan-'+user,now-5000,now+86400000);
+   if(user==='business'||user==='basicPro')run('INSERT INTO paid_subscription_entitlements VALUES (?,?,?,?,?,NULL)',
     user,'plan-'+user,user==='business'?'PRO_BUSINESS':'PRO',now-5000,now+86400000);
   }
   if(user.toLowerCase().endsWith('teacher'))run('INSERT INTO text_class_trainers VALUES (?,?,NULL)',user,now-5000);
@@ -50,7 +52,7 @@ async function fixture(t){
  return {call,request,run,profiles,now,DB};
 }
 
-test('actual Worker flow: approved trainer creates and assigns, only the paid PRO pupil answers, then receives the correction',async t=>{
+test('actual Worker flow: approved trainer creates and assigns, only an eligible paid pupil answers, then receives the correction',async t=>{
  const f=await fixture(t);
  const page=await f.request('teacher','/aulas/');
  assert.equal(page.status,200);
@@ -61,7 +63,7 @@ test('actual Worker flow: approved trainer creates and assigns, only the paid PR
  assert.doesNotThrow(()=>new Function(script[2]));
  assert.equal((await f.call('teacher',{action:'create',title:'Mistura de som',lesson:'Equilibra a voz.',exercise:'Explica a tua sequência de ajustes.'})).status,200);
  const lessonId=(await (await f.call('teacher')).json()).modules[0].id;
- for(const invalid of ['visitor','business','pending'])assert.equal((await f.call('teacher',{action:'assign',lessonId,profileId:f.profiles[invalid]})).status,403);
+ for(const invalid of ['visitor','basicPro','pending'])assert.equal((await f.call('teacher',{action:'assign',lessonId,profileId:f.profiles[invalid]})).status,403);
  assert.equal((await f.call('otherTeacher',{action:'assign',lessonId,profileId:f.profiles.learner})).status,403);
  assert.equal((await f.call('teacher',{action:'assign',lessonId,profileId:f.profiles.learner})).status,200);
  const assigned=(await (await f.call('learner')).json()).received;
@@ -83,7 +85,7 @@ test('actual Worker flow: approved trainer creates and assigns, only the paid PR
 test('rejects unpaid membership, revoked trainer, unavailable configuration and hidden video flag',async t=>{
  const f=await fixture(t);
  assert.equal((await f.request(null,'/aulas/')).status,302);
- for(const user of ['visitor','business','pending'])assert.ok([401,403].includes((await f.call(user)).status));
+ for(const user of ['visitor','basicPro','pending'])assert.ok([401,403].includes((await f.call(user)).status));
  assert.equal((await f.call('learner',null,{TEXT_CLASSES_ENABLED:'false'})).status,503);
  assert.equal((await f.call('learner',null,{PAID_SUBSCRIPTIONS_VERIFIED:'false'})).status,503);
  assert.equal((await f.call('learner',null,{PREVIEW_ISOLATED:'true'})).status,503);
@@ -91,7 +93,7 @@ test('rejects unpaid membership, revoked trainer, unavailable configuration and 
  assert.equal((await f.request('teacher','/api/transmissions/status')).status,503);
  assert.equal((await f.call('teacher',{action:'create',title:'L',lesson:'L',exercise:'E'},{},null)).status,403);
  assert.equal((await f.call('teacher',{action:'create',title:'L',lesson:'L',exercise:'E'},{},'https://www.studiosb6l.com')).status,403);
- f.run("UPDATE paid_subscription_entitlements SET revoked_at=? WHERE account_id='learner'",f.now);
+ f.run("UPDATE professional_entitlements SET revoked_at=? WHERE account_id='learner'",f.now);
  assert.equal((await f.call('learner')).status,403);
  f.run("UPDATE text_class_trainers SET revoked_at=? WHERE account_id='teacher'",f.now);
  assert.equal((await f.call('teacher')).status,403);
@@ -111,21 +113,32 @@ test('the teacher can reuse a lesson, but the fifth exercise in a month is not a
 });
 
 
-test('verified monthly PRO reconciliation turns text access on, and refund turns it off',async t=>{
+test('verified monthly PRO BUSINESS reconciliation turns text access on, and refund turns it off',async t=>{
  const f=await fixture(t);
- const mapping={test_monthly:{plan:'PRO',interval:'month'}};
- const price={id:'test_monthly',active:true,currency:'eur',type:'recurring',unit_amount:499,recurring:{interval:'month',interval_count:1}};
+ const mapping={test_monthly:{plan:'PRO_BUSINESS',interval:'month'}};
+ const price={id:'test_monthly',active:true,currency:'eur',type:'recurring',unit_amount:1499,recurring:{interval:'month',interval_count:1}};
  const renewal={accountId:'pending',subscriptionId:'mock-recurring-pro',observedAt:f.now-3000,status:'active',invoicePaid:true,
   admissionVerified:true,paidUntil:f.now+86400000,price};
  const persist=async patch=>persistRecurringEntitlement(f.DB,{...renewal,...patch},mapping,f.now);
  assert.equal((await f.call('pending')).status,403);
  assert.equal(await persist({invoicePaid:false}),false);
  assert.equal((await f.call('pending')).status,403);
- assert.equal(await persist({price:{...price,unit_amount:1499}}),false);
+ assert.equal(await persist({price:{...price,unit_amount:499}}),false);
  assert.equal(await persist({}),true);
  assert.equal((await f.call('pending')).status,200);
  assert.equal(await persist({observedAt:f.now-2000,status:'refunded'}),true);
  assert.equal((await f.call('pending')).status,403);
  assert.equal(await persist({}),false);
  assert.equal((await f.call('pending')).status,403);
+});
+
+
+test('Intermediate monthly and annual and PRO BUSINESS qualify, but basic PRO and unverified or expired entries do not',async t=>{
+ const f=await fixture(t);
+ for(const user of ['learner','peer','business'])assert.equal((await f.call(user)).status,200);
+ assert.equal((await f.call('basicPro')).status,403);
+ f.run("UPDATE professional_entitlements SET provider_reference='' WHERE account_id='learner'");
+ assert.equal((await f.call('learner')).status,403);
+ f.run("UPDATE professional_entitlements SET expires_at=? WHERE account_id='peer'",f.now);
+ assert.equal((await f.call('peer')).status,403);
 });
