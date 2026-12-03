@@ -1,7 +1,15 @@
 {
-  "updated": "2026-12-03T16:19:33.941060+00:00",
+  "updated": "2026-12-03T18:22:42.983358+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "Fm0AzC1Rgi8",
+        "title": "A night filled with music, magic, and the true spirit of Christmas. ✨🎄❤️",
+        "source": "Disney",
+        "published": "2026-12-03T17:00:32Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=Fm0AzC1Rgi8"
+      },
       {
         "youtubeId": "bVZzlIO-4-E",
         "title": "Hurry down and see @aespa performance of “Santa Baby” from Magic Kingdom!",
@@ -89,17 +97,17 @@
         "published": "2026-12-01T08:00:38Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=p8r4zeCfb1Y"
-      },
-      {
-        "youtubeId": "buiES9KDuyw",
-        "title": "Signed and delivered with Disney Parks holiday magic ✍️🎄✨",
-        "source": "Disney",
-        "published": "2026-12-01T01:14:50Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=buiES9KDuyw"
       }
     ],
     "warner": [
+      {
+        "youtubeId": "sHRPeIGXbDA",
+        "title": "Let them show the way. Dune: Part Three only in theaters and IMAX December 18. Get your tickets now.",
+        "source": "Warner Bros.",
+        "published": "2026-12-03T18:00:35Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=sHRPeIGXbDA"
+      },
       {
         "youtubeId": "gBUeLN19hrU",
         "title": "Dune: Part Three | World Premiere LIVE from Hollywood",
@@ -187,14 +195,6 @@
         "published": "2026-11-29T17:00:02Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=g-lVAmxWEv0"
-      },
-      {
-        "youtubeId": "XMBvFWv6tEY",
-        "title": "Face to face. Get tickets now for Dune: Part Three only in theaters and IMAX December 18. #DuneMovie",
-        "source": "Warner Bros.",
-        "published": "2026-11-28T18:00:03Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=XMBvFWv6tEY"
       }
     ]
   }
