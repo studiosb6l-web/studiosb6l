@@ -36,7 +36,15 @@
     show();
   });
   const reset = () => { playing = false; show(); };
-  film.addEventListener('pause', reset);
+  let resumeTimer;
+  film.addEventListener('pause', () => {
+    reset();
+    clearTimeout(resumeTimer);
+    // A brief browser interruption should not leave an otherwise visible page paused.
+    if (wanted && !document.hidden && !conserve()) {
+      resumeTimer = setTimeout(() => { if (film.paused && wanted && !document.hidden) void sync(); }, 600);
+    }
+  });
   film.addEventListener('error', () => { wanted = false; reset(); });
   toggle.addEventListener('click', () => { wanted = !playing; void sync(); });
   const checkPreference = () => { if (conserve()) { wanted = false; void sync(); } };
@@ -46,7 +54,9 @@
   new MutationObserver(show).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   show();
   toggle.hidden = false;
-  const start = () => { if (wanted) void sync(); };
-  if (document.readyState === 'complete') start();
-  else window.addEventListener('load', start, { once: true });
+  window.addEventListener('pageshow', event => { if (event.persisted) void sync(); });
+  const start = () => { if (wanted && !film.hasAttribute('src')) void sync(); };
+  // Do not wait for newsletter embeds, banners or other unrelated network loads.
+  if ('requestIdleCallback' in window) window.requestIdleCallback(start, { timeout: 1500 });
+  else window.setTimeout(start, 300);
 })();
