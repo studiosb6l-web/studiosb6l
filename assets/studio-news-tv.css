@@ -76,3 +76,17 @@
  #b6l-studio-news.b6l-tv-floating .b6l-tv-meta,#b6l-studio-news.b6l-tv-floating .b6l-tv-channel-label{display:none!important}
  #b6l-studio-news.b6l-tv-floating .b6l-tv{padding:0!important}
 }
+
+/* Embedded players need room for native controls instead of a half-width mobile preview. */
+#b6l-studio-news:not(.b6l-tv-floating) .b6l-tv-screen{min-height:200px!important}
+#b6l-studio-news .b6l-tv-actions{justify-content:flex-start;flex-wrap:wrap}
+#b6l-studio-news .b6l-tv-actions button:not([hidden]){min-height:40px;font-size:.875rem}
+#b6l-studio-news .b6l-tv-actions .b6l-tv-play[hidden],#b6l-studio-news .b6l-tv-actions .b6l-tv-next[hidden]{display:none}
+#b6l-studio-news .b6l-tv-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#b6l-studio-news .b6l-tv-poster-button{position:relative;z-index:1;min-height:44px;background:#0b1524;color:#ffe2a8;border-color:#d8b875;font-size:1rem}
+#b6l-studio-news .b6l-tv-meta{font-size:.875rem;line-height:1.45;opacity:1;overflow-wrap:anywhere}
+@media(max-width:650px){
+ #b6l-studio-news:not(.b6l-tv-floating) .b6l-tv-grid{grid-template-columns:1fr!important}
+ #b6l-studio-news:not(.b6l-tv-floating) .b6l-tv+.b6l-tv{border-top:1px solid #9c8359!important}
+ #b6l-studio-news:not(.b6l-tv-floating) .b6l-tv-top{font-size:.95rem}
+}

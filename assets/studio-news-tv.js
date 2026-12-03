@@ -46,6 +46,79 @@ function setTvAudio(key){
 }
 
 let latestItems=[],latestVideos={channels:{}},liveConfig={channels:{}};
+const warner={clips:[],index:0,version:0,timer:null,player:null,mode:'',seen:false};
+const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+let youtubeAPI;
+function getYoutubeAPI(){
+ if(window.YT?.Player)return Promise.resolve(window.YT);
+ if(youtubeAPI)return youtubeAPI;
+ youtubeAPI=new Promise(resolve=>{
+  let done=false;const finish=()=>{if(done)return;done=true;resolve(window.YT?.Player?window.YT:null)};
+  const previous=window.onYouTubeIframeAPIReady;
+  window.onYouTubeIframeAPIReady=()=>{try{previous?.()}finally{finish()}};
+  const script=node('script');script.async=true;script.src='https://www.youtube.com/iframe_api';script.onerror=finish;
+  document.head.append(script);setTimeout(finish,8500);
+ });
+ return youtubeAPI;
+}
+const warnerLabels={
+ pt:['Reproduzir vídeo','Próximo vídeo'],en:['Play video','Next video'],es:['Reproducir vídeo','Siguiente vídeo'],
+ fr:['Lire la vidéo','Vidéo suivante'],de:['Video abspielen','Nächstes Video'],ja:['動画を再生','次の動画'],
+ zh:['播放视频','下一个视频'],ar:['تشغيل الفيديو','الفيديو التالي'],ru:['Воспроизвести видео','Следующее видео'],uk:['Відтворити відео','Наступне відео']
+};
+function warnerWords(){return warnerLabels[Object.keys(translations).find(key=>translations[key]===words())]||warnerLabels.en}
+const warnerPanel=panels.warner;
+const warnerNext=node('button','b6l-tv-next');warnerNext.type='button';warnerNext.hidden=true;
+warnerPanel.card.querySelector('.b6l-tv-actions').append(warnerNext);
+function clearWarner(){
+ ++warner.version;clearTimeout(warner.timer);warner.timer=null;
+ try{warner.player?.destroy?.()}catch(e){}
+ warner.player=null;warner.mode='';
+}
+function visible(card){const r=card.getBoundingClientRect();return !document.hidden&&!card.hidden&&r.bottom>0&&r.top<window.innerHeight}
+function nextWarner(mode){
+ if(warner.clips.length<2)return;
+ warner.index=(warner.index+1)%warner.clips.length;renderWarner(mode);
+}
+function startWarnerPreviewTimer(){
+ if(warner.clips.length<2||reducedMotion.matches)return;
+ const version=warner.version;
+ warner.timer=setTimeout(()=>{
+  if(version!==warner.version||warner.mode!=='preview'||reducedMotion.matches)return;
+  if(!visible(warnerPanel.card)||warnerPanel.card.contains(document.activeElement)){startWarnerPreviewTimer();return}
+  nextWarner('preview');
+ },10000);
+}
+function renderWarner(mode){
+ const p=warnerPanel,clip=warner.clips[warner.index];if(!clip)return;
+ if(activeChannel==='warner')setTvAudio(null);
+ clearWarner();warner.mode=mode;const version=warner.version;
+ p.screen.replaceChildren();p.sound.hidden=true;p.sound.onclick=null;
+ p.meta.textContent=clip.title||'Warner Bros.';
+ warnerNext.hidden=warner.clips.length<2;
+ warnerNext.textContent=warnerWords()[1];
+ if(mode==='preview'){
+  const img=node('img','b6l-tv-poster');img.alt='';img.loading='lazy';img.src='https://i.ytimg.com/vi/'+clip.youtubeId+'/hqdefault.jpg';
+  img.onerror=()=>img.remove();
+  const play=node('button','b6l-tv-poster-button',warnerWords()[0]);play.type='button';
+  play.onclick=()=>renderWarner('manual');p.screen.append(img,play);
+  startWarnerPreviewTimer();return;
+ }
+ const frame=node('iframe');frame.title=clip.title||'Warner Bros.';frame.allow='autoplay; encrypted-media; picture-in-picture';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';
+ const list=warner.clips.slice(warner.index+1).concat(warner.clips.slice(0,warner.index)).map(x=>x.youtubeId).join(',');
+ frame.src='https://www.youtube-nocookie.com/embed/'+clip.youtubeId+'?autoplay=1&mute=1&playsinline=1&enablejsapi=1&origin='+encodeURIComponent(location.origin)+(list?'&playlist='+encodeURIComponent(list):'');
+ p.screen.append(frame);p.sound.hidden=false;p.sound.onclick=()=>setTvAudio(activeChannel==='warner'?null:'warner');updateLanguage();
+ const fallback=()=>{if(version===warner.version&&mode==='auto'&&!warner.seen&&!p.card.contains(document.activeElement)&&activeChannel!=='warner')renderWarner('preview')};
+ warner.seen=false;
+ void getYoutubeAPI().then(YT=>{
+  if(version!==warner.version||!frame.isConnected||!YT?.Player)return;
+  try{warner.player=new YT.Player(frame,{events:{
+   onStateChange:e=>{if(version!==warner.version)return;if(e.data===1){warner.seen=true;clearTimeout(warner.timer)}},
+   onAutoplayBlocked:fallback,onError:fallback
+  }});if(mode==='auto')warner.timer=setTimeout(fallback,13000)}catch(e){}
+ });
+}
+warnerNext.onclick=()=>nextWarner(warner.mode==='preview'?'preview':'manual');
 
 function draw(items,videos){
  for(const c of categories){
@@ -53,6 +126,16 @@ function draw(items,videos){
   const clips=(videos.channels&&videos.channels[c.key]||[]).filter(x=>x.videoVerified===true&&/^[A-Za-z0-9_-]{11}$/.test(x.youtubeId||''));
   const article=items.find(x=>Array.isArray(x.categories)&&x.categories.includes(c.key)&&x.title&&x.url);
   const live=liveConfig.channels?.[c.key];const liveId=live?.enabled===true&&live?.verified===true&&/^[A-Za-z0-9_-]{11}$/.test(live.youtubeId||'')&&(!live.expiresAt||Date.parse(live.expiresAt)>Date.now())?live.youtubeId:null;
+  if(c.key==='warner'&&!liveId&&clips.length){
+   const unique=Array.from(new Map(clips.map(x=>[x.youtubeId,x])).values());
+   const previous=warner.clips[warner.index]?.youtubeId;
+   warner.clips=unique;
+   const index=unique.findIndex(x=>x.youtubeId===previous);
+   if(warner.mode&&index>=0){warner.index=index;warnerNext.hidden=unique.length<2;continue}
+   warner.index=0;playing[c.key]=null;
+   renderWarner(reducedMotion.matches?'preview':'auto');continue;
+  }
+  if(c.key==='warner'&&warner.mode){clearWarner();warner.clips=[];warnerNext.hidden=true}
   const clip=clips[0];
   const showNews=false; // Video channels must never be interrupted by text news.
   const signature=liveId?'live:'+liveId:(clip?'video:'+clip.youtubeId:c.key+':official-uploads');
@@ -99,7 +182,10 @@ function updateLanguage(){
  for(const c of categories){const p=panels[c.key];const top=p.card.querySelector('.b6l-tv-top button');if(top){top.textContent=t[1];top.setAttribute('aria-label',t[1]+' '+c.name)}
  const restoreButton=root.querySelector('[data-restore-'+c.key+']');if(restoreButton)restoreButton.textContent=t[2]+' '+c.name;
  p.sound.textContent=activeChannel===c.key?t[4]:t[3];
- if(p.screen.querySelector('iframe'))p.meta.textContent=t[5]+' · '+c.name;
+ if(c.key==='warner'&&warner.mode){
+  warnerNext.textContent=warnerWords()[1];
+  const preview=p.screen.querySelector('.b6l-tv-poster-button');if(preview)preview.textContent=warnerWords()[0];
+ }else if(p.screen.querySelector('iframe'))p.meta.textContent=t[5]+' · '+c.name;
  }
 }
 document.getElementById('language')?.addEventListener('change',updateLanguage);
