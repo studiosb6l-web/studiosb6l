@@ -17,6 +17,11 @@
     uk: ['Відтворити фонове відео', 'Призупинити фонове відео']
   };
   const conserve = () => reduced.matches || connection?.saveData || /^(slow-2g|2g)$/.test(connection?.effectiveType || '');
+  const firstScene = film.dataset.src;
+  const chapters = firstScene?.endsWith('/reel-01.mp4')
+    ? Array.from({ length: 6 }, (_, index) => firstScene.replace('reel-01.mp4', 'reel-0' + (index + 1) + '.mp4'))
+    : [firstScene];
+  let chapter = 0;
   let wanted = !conserve();
   let playing = false;
   function show() {
@@ -26,7 +31,7 @@
   }
   async function sync() {
     if (!wanted || document.hidden) { film.pause(); return; }
-    if (!film.hasAttribute('src')) film.src = film.dataset.src;
+    if (!film.hasAttribute('src')) film.src = chapters[chapter];
     film.muted = true;
     try { await film.play(); } catch { if (film.paused) { playing = false; show(); } }
   }
@@ -45,7 +50,17 @@
       resumeTimer = setTimeout(() => { if (film.paused && wanted && !document.hidden) void sync(); }, 600);
     }
   });
-  film.addEventListener('error', () => { wanted = false; reset(); });
+  film.addEventListener('ended', () => {
+    chapter = (chapter + 1) % chapters.length;
+    film.removeAttribute('src');
+    if (wanted && !document.hidden) void sync();
+  });
+  film.addEventListener('error', () => {
+    if (!film.getAttribute('src')) return;
+    wanted = false;
+    film.removeAttribute('src');
+    reset();
+  });
   toggle.addEventListener('click', () => { wanted = !playing; void sync(); });
   const checkPreference = () => { if (conserve()) { wanted = false; void sync(); } };
   reduced.addEventListener?.('change', checkPreference);
