@@ -54,12 +54,13 @@ test('missing categories are skipped; a lone listing is never duplicated',()=>{
  assert.deepEqual(buildFeaturedRotation([h,d]),[d,h]);
  assert.deepEqual(buildFeaturedRotation([d,{id:'x',brand:'Other'}]),[d]);
 });
-test('the newsletter window automatically advances through the expected brands',async()=>{
+test('the newsletter window automatically advances every five seconds and ignores touch hover',async()=>{
  const {runInNewContext}=await import('node:vm');
  const elements=new Map(),callbacks=new Map();
  const make=()=>({addEventListener(){},hidden:true,textContent:''});
  for(const name of ['heading','brand','title','where','deadline','link','controls','previous','next','pause'])elements.set(name,make());
- const root={querySelector:s=>elements.get(s.slice(14,-1)),contains:()=>false,addEventListener(){},hidden:true};
+ const windowEvents=new Map();
+ const root={querySelector:s=>elements.get(s.slice(14,-1)),contains:()=>false,addEventListener:(event,fn)=>windowEvents.set(event,fn),hidden:true};
  const rows=feed(
   base,{...base,id:'official-disney-two'},
   {...base,id:'official-warner-one',source:'Warner Bros. Discovery',sourceUrl:'https://careers.wbd.com/jobs'},
@@ -77,11 +78,19 @@ test('the newsletter window automatically advances through the expected brands',
  const brand=()=>elements.get('brand').textContent;
  assert.equal(root.hidden,false);
  assert.equal(brand(),'Disney');
+ assert.deepEqual([...callbacks.keys()].sort((a,b)=>a-b),[5000,300000]);
+ windowEvents.get('pointerenter')({pointerType:'touch'});
  for(const expected of ['Warner','Hollywood','Disney','Warner','Hollywood','Disney']){
-  callbacks.get(8500)();
+  callbacks.get(5000)();
   assert.equal(brand(),expected);
   assert.match(elements.get('link').href,/^https:\/\/www\.studiosb6l\.com\/oportunidades\/ver\/\?id=official-/);
  }
+ windowEvents.get('pointerenter')({pointerType:'mouse'});
+ callbacks.get(5000)();
+ assert.equal(brand(),'Disney');
+ windowEvents.get('pointerleave')({pointerType:'mouse'});
+ callbacks.get(5000)();
+ assert.equal(brand(),'Warner');
 });
 test('Universal, FOX and BBC get their own slot only with matching official provenance',()=>{
  const rows=selectFeatured(feed(

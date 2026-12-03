@@ -3,6 +3,7 @@ const warner=new Set(['careers.wbd.com','www.wmg.com']);
 const universal=new Set(['jobs.universalparks.com','www.nbcunicareers.com','www.universalstudioshollywood.com']);
 const fox=new Set(['www.foxcareers.com','foxcareers.com']);
 const bbc=new Set(['careers.bbc.co.uk','careers.bbc.com']);
+const ROTATION_INTERVAL_MS=5000;
 const order=['Disney','Warner','Hollywood','Universal','FOX','BBC'];
 const hollywood=new Set(['hollywood','west hollywood','north hollywood','los angeles','burbank']);
 const labels={
@@ -82,11 +83,12 @@ function start(root){
  next.addEventListener('click',()=>move(1));previous.addEventListener('click',()=>move(-1));
  pause.addEventListener('click',()=>{stopped=!stopped;render();});
  media.addEventListener('change',()=>{if(media.matches)stopped=true;render();});
- root.addEventListener('pointerenter',()=>{inside=true;});root.addEventListener('pointerleave',()=>{inside=false;});
+ root.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse')inside=true;});root.addEventListener('pointerleave',()=>{inside=false;});
  new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- window.setInterval(()=>{expire();if(chosen.length>1&&!document.hidden&&!stopped&&!inside&&!root.contains(document.activeElement))move(1);},8500);
  window.setInterval(refresh,300000);
- refresh();
+ refresh().then(()=>{
+  window.setInterval(()=>{expire();if(chosen.length>1&&!document.hidden&&!stopped&&!inside&&!root.contains(document.activeElement))move(1);},ROTATION_INTERVAL_MS);
+ });
 }
 if(typeof document!=='undefined'){
  const root=document.querySelector('[data-featured-opportunities]');
