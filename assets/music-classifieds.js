@@ -1,10 +1,10 @@
 (()=>{'use strict';
 const translations={
-pt:['CLASSIFICADOS MUSICAIS','Ofertas e procuras da comunidade musical','Ver anúncio','Ver todos os classificados','Ainda não existem anúncios aprovados. Publica uma oportunidade para análise.','Oferta e procura'],
-es:['ANUNCIOS CLASIFICADOS MUSICALES','Ofertas y búsquedas de la comunidad musical','Ver anuncio','Ver todos los anuncios','Todavía no hay anuncios aprobados. Publica una oportunidad para revisión.','Ofertas y demandas'],
-en:['MUSIC CLASSIFIEDS','Jobs and opportunities across the music community','View listing','Explore all classifieds','No approved listings yet. Submit an opportunity for review.','Opportunities'],
-fr:['PETITES ANNONCES MUSICALES','Offres et recherches dans la communauté musicale','Voir l’annonce','Toutes les annonces','Aucune annonce approuvée pour le moment.','Opportunités'],
-de:['MUSIK-KLEINANZEIGEN','Angebote und Gesuche aus der Musikwelt','Anzeige ansehen','Alle Anzeigen','Noch keine freigegebenen Anzeigen vorhanden.','Angebote']};
+pt:['CLASSIFICADOS MUSICAIS','Ofertas e procuras da comunidade musical','Ver anúncio','Ver oportunidades verificadas','Ainda não há anúncios da comunidade aprovados. Consulta as oportunidades verificadas na página de Oportunidades.','Oferta e procura'],
+es:['ANUNCIOS CLASIFICADOS MUSICALES','Ofertas y búsquedas de la comunidad musical','Ver anuncio','Ver oportunidades verificadas','Todavía no hay anuncios de la comunidad aprobados. Consulta las oportunidades verificadas en la página de Oportunidades.','Ofertas y demandas'],
+en:['MUSIC CLASSIFIEDS','Jobs and opportunities across the music community','View listing','Explore verified opportunities','No community listings have been approved yet. You can still browse verified opportunities in the directory.','Opportunities'],
+fr:['PETITES ANNONCES MUSICALES','Offres et recherches dans la communauté musicale','Voir l’annonce','Voir les opportunités vérifiées','Aucune annonce de la communauté approuvée pour le moment. Consultez les opportunités vérifiées dans le répertoire.','Opportunités'],
+de:['MUSIK-KLEINANZEIGEN','Angebote und Gesuche aus der Musikwelt','Anzeige ansehen','Geprüfte Angebote ansehen','Noch keine freigegebenen Anzeigen aus der Community. Geprüfte Angebote findest du im Verzeichnis.','Angebote']};
 const lang=(document.documentElement.lang||'en').slice(0,2);const t=translations[lang]||translations.en;
 const style=document.createElement('style');style.textContent=`
 #b6l-classifieds{max-width:1120px;margin:34px auto;padding:clamp(17px,3vw,30px);border:1px solid #bc9559;border-radius:18px;background:linear-gradient(135deg,#14283a,#0b1727 75%);box-shadow:0 12px 34px #0005;color:#f7eddb;position:relative;isolation:isolate}
@@ -20,8 +20,8 @@ const style=document.createElement('style');style.textContent=`
 @media(max-width:600px){#b6l-classifieds{margin:20px 12px}#b6l-classifieds .b6l-cl-item{min-height:145px}}
 @media(prefers-reduced-motion:reduce){#b6l-classifieds .b6l-cl-item{transition:none}}
 `;document.head.append(style);
-const section=document.createElement('section');section.id='b6l-classifieds';section.setAttribute('aria-label',t[0]);section.innerHTML='<div class="b6l-cl-head"><div><h2></h2><p></p></div><span aria-hidden="true">✦</span></div><div class="b6l-cl-item"><div class="b6l-cl-kind"></div><h3></h3><p class="b6l-cl-detail"></p><div class="b6l-cl-actions"><a class="b6l-cl-view" href="/oportunidades/"></a></div></div><div class="b6l-cl-actions"><a href="/oportunidades/"></a></div>';
-section.querySelector('h2').textContent=t[0];section.querySelector('.b6l-cl-head p').textContent=t[1];section.querySelector('.b6l-cl-actions:last-child a').textContent=t[3];
+const section=document.createElement('section');section.id='b6l-classifieds';section.setAttribute('aria-label',t[0]);section.innerHTML='<div class="b6l-cl-head"><div><h2></h2><p></p></div><span aria-hidden="true">✦</span></div><div class="b6l-cl-item"><div class="b6l-cl-kind"></div><h3></h3><p class="b6l-cl-detail"></p><div class="b6l-cl-actions"><a class="b6l-cl-view" href="/oportunidades/"></a></div></div><div class="b6l-cl-actions"><a class="b6l-cl-directory" href="/oportunidades/"></a></div>';
+section.querySelector('h2').textContent=t[0];section.querySelector('.b6l-cl-head p').textContent=t[1];const directory=section.querySelector('.b6l-cl-directory');directory.textContent=t[3];directory.href='/oportunidades/?lang='+encodeURIComponent(lang);
 const anchor=document.querySelector('#newsletter-entry')||document.querySelector('main');if(anchor&&anchor.parentNode){anchor.parentNode.insertBefore(section,anchor)}else{document.body.append(section)}
 const card=section.querySelector('.b6l-cl-item');let items=[],position=0;
 function render(o){card.querySelector('.b6l-cl-kind').textContent=o.category||o.type||t[5];card.querySelector('h3').textContent=o.title||'';card.querySelector('.b6l-cl-detail').textContent=o.description||'';const link=card.querySelector('.b6l-cl-view');link.textContent=t[2];link.href=o.url||'/oportunidades/';link.hidden=!o.url}
