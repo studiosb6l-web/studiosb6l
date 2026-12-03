@@ -1,11 +1,12 @@
-import {loadProfessionalMembership} from './professional-membership.mjs';
+import {loadPaidMembership} from './paid-subscription-store.mjs';
+import {mayHostTraining} from './transmission-invitations.mjs';
 import {resolveSession} from './session-guard.mjs';
 import {checkAuthRate} from './auth-readiness.mjs';
 import {trustedAuthOrigin} from './auth-origins.mjs';
-import {effectivePlan,attendanceLimits,LIMITS} from './ambassador-session-policy.mjs';
+import {canAttend,attendanceLimits,LIMITS} from './ambassador-session-policy.mjs';
 import {transmissionUsage} from './transmission-usage.mjs';
 import {publicTransmissionStatus} from './transmission-public-status.mjs';
-export async function transmissionStatusApi(request,env,{loadAvailability}={}){
+export async function transmissionStatusApi(request,env,{loadAvailability,loadHostGrant}={}){
  const reply=(status,data)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
  const unavailable=()=>reply(503,{error:'Service temporarily unavailable'});
  if(request.method!=='GET')return reply(405,{error:'Method not allowed'});
@@ -18,13 +19,13 @@ export async function transmissionStatusApi(request,env,{loadAvailability}={}){
  const account=await env.DB.prepare('SELECT id,role,verified,disabled FROM accounts WHERE id=?').bind(session.userId).first();
  if(!account||account.disabled!==0||account.verified!==1||account.role!==session.role)return reply(403,{error:'Forbidden'});
  const now=Date.now();
- const membership=await loadProfessionalMembership(account.id,env,now);
- const plan=effectivePlan(membership,now);
- if(!plan)return reply(200,{canAttend:false,canHost:false});
+ const membership=await loadPaidMembership(account.id,env,now);
+ if(!canAttend(membership,now))return reply(200,{canAttend:false,canHost:false});
  const date=new Date(now),from=Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),1),periodEnd=Date.UTC(date.getUTCFullYear(),date.getUTCMonth()+1,1);
+ const hostApproved=typeof loadHostGrant==='function'&&mayHostTraining(await loadHostGrant(account.id,env,now),account.id,'lesson',now);
  const budget=attendanceLimits(membership,now).monthly*LIMITS.durationMs/60000;
  const usage=now===from?{usedMs:0,usedMinutes:0,remainingMs:budget*60000,remainingMinutes:budget}:await transmissionUsage(env.DB,account.id,from,now,budget);
  const room=await env.DB.prepare('SELECT r.started_at AS startedAt,r.expires_at AS expiresAt FROM transmission_rooms r WHERE r.closed_at IS NULL AND r.started_at<=? AND r.expires_at>? AND (r.host_account_id=? OR EXISTS(SELECT 1 FROM transmission_attendance a WHERE a.transmission_id=r.id AND a.account_id=? AND a.left_at IS NULL)) LIMIT 1').bind(now,now,account.id,account.id).first();
- return reply(200,publicTransmissionStatus({plan,usage,periodEnd,session:room,available:env.STOP_SERVICE!=='true'&&usage.remainingMs>0&&await loadAvailability(env)===true},now));
+ return reply(200,publicTransmissionStatus({plan:membership.plan,hostApproved,usage,periodEnd,session:room,available:env.STOP_SERVICE!=='true'&&usage.remainingMs>0&&await loadAvailability(env)===true},now));
  }catch{return unavailable();}
 }

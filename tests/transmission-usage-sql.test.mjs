@@ -19,15 +19,15 @@ test('host time is counted once and attendance is bounded by expiry and period',
  }finally{sqlite.close();}
 });
 
-test('staged room schema accepts 70 minutes and rejects longer sessions',()=>{
+test('staged room schema accepts 35 minutes and rejects longer sessions',()=>{
  const sql=new DatabaseSync(':memory:');
  try{
  sql.exec('CREATE TABLE accounts(id TEXT PRIMARY KEY)');
  sql.exec(readFileSync(new URL('../cloudflare/transmission-schema.sql',import.meta.url),'utf8'));
  sql.exec("INSERT INTO accounts VALUES('host')");
  const insert=sql.prepare('INSERT INTO transmission_rooms VALUES(?,?,?,?,?,NULL)');
- insert.run('room','provider-room','host',1000,4201000);
+ insert.run('room','provider-room','host',1000,2101000);
  sql.prepare('UPDATE transmission_rooms SET closed_at=expires_at').run();
- assert.throws(()=>insert.run('too-long','provider-too-long','host',1000,4201001));
+ assert.throws(()=>insert.run('too-long','provider-too-long','host',1000,2101001));
  }finally{sql.close();}
 });

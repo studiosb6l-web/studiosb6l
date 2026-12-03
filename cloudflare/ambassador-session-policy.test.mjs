@@ -12,9 +12,9 @@ test('only verified MFA owner can invite',()=>{
 });
 test('membership privileges and expiry',()=>{
  assert.equal(effectivePlan(ambassador,now),'PRO_BUSINESS');
- assert.equal(canHost(ambassador,now),true);
+ assert.equal(canHost(ambassador,now),false);
  assert.equal(canHost(pro,now),false);
- assert.equal(canAttend(pro,now),true);
+ assert.equal(canAttend(pro,now),false);
  assert.equal(canAttend({...pro,plan:'BASIC'},now),false);
  assert.equal(canAttend({...pro,paidUntil:now},now),false);
  assert.equal(canHost({...ambassador,disabled:true},now),false);
@@ -31,31 +31,31 @@ test('server time boundaries',()=>{
  assert.equal(cooldownAfter(now),now+20*3600000);
 });
 test('admission rejects unauthorized and over-capacity participants',()=>{
- const input={membership:pro,invited:true,activeElsewhere:false,cooldownUntil:now,participantCount:19,startedAt:now,stop:false,metrics,monthlyLessonsUsed:0,weeklyLessonsUsed:0};
+ const input={membership:{...pro,plan:'PRO_BUSINESS'},invited:true,activeElsewhere:false,cooldownUntil:now,participantCount:19,startedAt:now,stop:false,metrics,monthlyLessonsUsed:0,weeklyLessonsUsed:0};
  assert.equal(canJoin(input,now),true);
- for(const patch of [{monthlyLessonsUsed:4},{weeklyLessonsUsed:1},{monthlyLessonsUsed:undefined},{participantCount:20},{invited:false},{activeElsewhere:true},{cooldownUntil:now+1},{stop:true},{metrics:[]},{startedAt:now-LIMITS.durationMs},{membership:{...pro,plan:'BASIC'}}])assert.equal(canJoin({...input,...patch},now),false);
+ for(const patch of [{monthlyLessonsUsed:4},{weeklyLessonsUsed:2},{monthlyLessonsUsed:undefined},{participantCount:20},{invited:false},{activeElsewhere:true},{cooldownUntil:now+1},{stop:true},{metrics:[]},{startedAt:now-LIMITS.durationMs},{membership:{...pro,plan:'BASIC'}}])assert.equal(canJoin({...input,...patch},now),false);
 });
 
 test('universal sector access and revised limits',()=>{
- assert.equal(LIMITS.durationMs,70*60000);
- assert.equal(LIMITS.warningMs,60*60000);
+ assert.equal(LIMITS.durationMs,35*60000);
+ assert.equal(LIMITS.warningMs,30*60000);
  assert.equal(LIMITS.monthlyLessons,4);
- assert.equal(LIMITS.weeklyLessons,1);
+ assert.equal(LIMITS.weeklyLessons,2);
  for(const sector of ['teacher','musician','singer','composer','producer','audio_engineer','mastering','school','conservatory','promoter','venue','company','future_sector']){
- assert.equal(canHost({...ambassador,sector},now),true);
+ assert.equal(canHost({...ambassador,sector},now),false);
  assert.equal(canHost({...pro,plan:'PRO_BUSINESS',sector},now),true);
- assert.equal(canAttend({...pro,sector},now),true);
+ assert.equal(canAttend({...pro,sector},now),false);
  }
 });
 
 test('PRO BUSINESS extended attendance applies across sectors',()=>{
- const input={membership:{...pro,plan:'PRO_BUSINESS'},invited:true,activeElsewhere:false,cooldownUntil:now,participantCount:19,startedAt:now,stop:false,metrics,monthlyLessonsUsed:7,weeklyLessonsUsed:1};
+ const input={membership:{...pro,plan:'PRO_BUSINESS'},invited:true,activeElsewhere:false,cooldownUntil:now,participantCount:19,startedAt:now,stop:false,metrics,monthlyLessonsUsed:3,weeklyLessonsUsed:1};
  for(const sector of ['teacher','musician','company','audio_engineer','future_sector']){
  assert.equal(canJoin({...input,membership:{...input.membership,sector}},now),true);
  }
- assert.equal(canJoin({...input,monthlyLessonsUsed:8},now),false);
+ assert.equal(canJoin({...input,monthlyLessonsUsed:4},now),false);
  assert.equal(canJoin({...input,weeklyLessonsUsed:2},now),false);
  assert.equal(canJoin({...input,membership:pro},now),false);
- assert.equal(canJoin({...input,membership:ambassador},now),true);
+ assert.equal(canJoin({...input,membership:ambassador},now),false);
  assert.equal(canJoin({...input,metrics:[{used:70,reserved:0,requested:1,freeLimit:100}]},now),false);
 });

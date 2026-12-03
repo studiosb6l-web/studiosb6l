@@ -15,7 +15,7 @@ test('counts distinct sessions and resumes only when both week and month allow',
   const room=sql.prepare('INSERT INTO transmission_rooms VALUES(?,?,?,?,?,?)');
   const attend=sql.prepare('INSERT INTO transmission_attendance VALUES(?,?,?,?,?)');
   function add(id,time,host='teacher'){
-   room.run(id,'provider-'+id,host,time,time+4200000,time+4200000);
+   room.run(id,'provider-'+id,host,time,time+2100000,time+2100000);
    if(host==='teacher')attend.run(id+'-entry',id,'student',time,time+1800000);
   }
   add('old',day(3));add('old2',day(11));add('old3',day(24));add('week',day(30,8));
@@ -24,7 +24,7 @@ test('counts distinct sessions and resumes only when both week and month allow',
   add('future',day(38,8));
   const db={prepare(q){return {bind(...args){return {first:async()=>sql.prepare(q).get(...args)}}}}};
   const get=now=>transmissionSessionCounts(db,'student',now);
-  const can=(limits,now)=>canReserveTransmission({membership:{disabled:false,plan:'PRO',paymentVerified:true,paidUntil:day(40)},role:'attendee',minutes:70,usedMinutes:0,reservedMinutes:0,...limits},now);
+  const can=(limits,now)=>canReserveTransmission({membership:{disabled:false,plan:'PRO_BUSINESS',paymentVerified:true,paidUntil:day(40)},role:'attendee',minutes:35,usedMinutes:0,reservedMinutes:0,...limits},now);
   assert.deepEqual(await get(day(30,9)),{monthlySessions:4,weeklySessions:1});
   assert.equal(can(await get(day(30,9)),day(30,9)),false);
   assert.deepEqual(await get(day(31)),{monthlySessions:0,weeklySessions:2});

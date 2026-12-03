@@ -7,7 +7,7 @@ test('quota guard rejects stale, missing and excessive reservations',()=>{
  try{
  db.exec('CREATE TABLE accounts(id TEXT PRIMARY KEY)');
  for(const file of ['transmission-schema.sql','transmission-quota-guard.sql'])db.exec(readFileSync(new URL('../cloudflare/'+file,import.meta.url),'utf8'));
- db.exec("INSERT INTO accounts VALUES('a'); INSERT INTO transmission_rooms VALUES('r','provider','a',100,2700100,NULL); INSERT INTO transmission_quota_metrics VALUES('video',100,60,100,200)");
+ db.exec("INSERT INTO accounts VALUES('a'); INSERT INTO transmission_rooms VALUES('r','provider','a',100,2100100,NULL); INSERT INTO transmission_quota_metrics VALUES('video',100,60,100,200)");
  const reserve=db.prepare('INSERT INTO transmission_quota_reservations(id,transmission_id,metric,units,created_at) VALUES(?,?,?,?,?)');
  assert.throws(()=>reserve.run('x','r','missing',1,150));
  assert.throws(()=>reserve.run('x','r','video',11,150));

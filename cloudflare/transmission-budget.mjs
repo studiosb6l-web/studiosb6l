@@ -1,12 +1,12 @@
 // Internal policy: inputs must come from trusted membership and usage storage.
-import {effectivePlan, attendanceLimits, LIMITS} from './ambassador-session-policy.mjs';
+import {canAttend, attendanceLimits, LIMITS} from './ambassador-session-policy.mjs';
 export function transmissionBudget(membership, now=Date.now()) {
  const limits=attendanceLimits(membership,now);
  return Object.freeze({...limits,minutes:limits.monthly*(LIMITS.durationMs/60000)});
 }
 export function canReserveTransmission({membership,role,minutes,usedMinutes,reservedMinutes,monthlySessions,weeklySessions},now=Date.now()) {
- const plan=effectivePlan(membership,now),budget=transmissionBudget(membership,now);
- if(!plan||!['host','attendee'].includes(role)||(role==='host'&&plan!=='PRO_BUSINESS'))return false;
+ if(!canAttend(membership,now)||!['host','attendee'].includes(role))return false;
+ const budget=transmissionBudget(membership,now);
  if(![minutes,usedMinutes,reservedMinutes,monthlySessions,weeklySessions].every(Number.isSafeInteger))return false;
  return minutes>0&&minutes<=LIMITS.durationMs/60000&&usedMinutes>=0&&reservedMinutes>=0&&monthlySessions>=0&&weeklySessions>=0
  &&usedMinutes+reservedMinutes+minutes<=budget.minutes&&monthlySessions<budget.monthly&&weeklySessions<budget.weekly;

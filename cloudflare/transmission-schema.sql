@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS transmission_rooms (
  started_at INTEGER NOT NULL,
  expires_at INTEGER NOT NULL,
  closed_at INTEGER,
- CHECK(expires_at > started_at AND expires_at - started_at <= 4200000),
+ CHECK(expires_at > started_at AND expires_at - started_at <= 2100000),
  CHECK(closed_at IS NULL OR closed_at >= started_at)
 );
 CREATE INDEX IF NOT EXISTS transmission_rooms_expiry_idx ON transmission_rooms(expires_at,id) WHERE closed_at IS NULL;
