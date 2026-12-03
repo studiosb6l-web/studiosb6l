@@ -1,3 +1,4 @@
+import {visitorReferralApi,visitorReferralsEnabled} from './visitor-referrals.mjs';
 import {privateInboxApi} from './private-inbox-api.mjs';
 import {musicStoreQuoteApi} from './music-store-quote.mjs';
 import {stripeMusicApi} from './stripe-music-api.mjs';
@@ -119,6 +120,7 @@ async function dispatch(request,env={},ctx){
   }
   // Fail closed until trusted paid membership and provider availability adapters are wired.
   if(path==='/api/transmissions/status')return transmissionStatusApi(request,env);
+  if(path==='/api/visitor-referral')return visitorReferralApi(request,env);
   if(path.startsWith('/api/ambassador/'))return ambassadorApi(request,env);
   if(['/administracao/convites/','/ambassador/'].includes(path)&&request.method==='GET'){
     if(env.AMBASSADOR_ENABLED!=='true')return reply(503,{error:'Convites em preparação.'});
@@ -160,7 +162,7 @@ async function dispatch(request,env={},ctx){
     const limited=await checkAuthRate(request,env);
     if(limited)return reply(limited,{success:false,error:'Service unavailable'});
     const readiness=await authReadiness(env);
-    return reply(200,{success:true,...readiness,registrationEnabled:readiness.enabled&&registrationConfigured(env),visitorRegistrationEnabled:readiness.enabled&&visitorRegistrationConfigured(env),profilesEnabled:env.PROFESSIONAL_PROFILES_ENABLED==='true'});
+    return reply(200,{success:true,...readiness,registrationEnabled:readiness.enabled&&registrationConfigured(env),visitorRegistrationEnabled:readiness.enabled&&visitorRegistrationConfigured(env),...(visitorReferralsEnabled(env)?{visitorReferralsEnabled:true}:{}),profilesEnabled:env.PROFESSIONAL_PROFILES_ENABLED==='true'});
   }
   if(path==='/api/auth/session'&&request.method==='GET'){
     const session=await resolveSession(request,env);
