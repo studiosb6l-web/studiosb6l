@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {selectFeatured} from '../assets/newsletter-featured.mjs';
+import {selectFeatured,buildFeaturedRotation} from '../assets/newsletter-featured.mjs';
 
 const now=Date.parse('2026-12-03T18:00Z');
 const base={id:'official-verified-listing',title:'Vocalistas',city:'Orlando',country:'Estados Unidos',countryCode:'US',source:'Disney Live Entertainment',sourceUrl:'https://www.disneycareers.com/en/auditions',verified:true,expiresAt:'2026-12-11T23:00Z'};
@@ -33,4 +33,53 @@ test('the original signup appears once and the new panel is next to it, hidden u
  assert.match(html,/<div class="b6l-news-split">\s*<section id="newsletter-entry"[\s\S]*?<\/section>\s*<aside[^>]*data-featured-opportunities hidden/);
  assert.match(html,/src="\/assets\/newsletter-featured\.mjs"/);
  assert.match(html,/newsletter-featured\.css/);
+});
+
+test('the same window alternates brands, even when one brand has several offers',()=>{
+ const rows=selectFeatured(feed(
+  {...base,id:'official-disney-one'},
+  {...base,id:'official-disney-two'},
+  {...base,id:'official-disney-three'},
+  {...base,id:'official-warner-one',source:'Warner Bros. Discovery',sourceUrl:'https://careers.wbd.com/jobs'},
+  {...base,id:'official-hollywood-one',source:'Actual production',sourceUrl:'https://studio.example/jobs',city:'Los Angeles'}
+ ),now);
+ const slides=buildFeaturedRotation(rows);
+ assert.deepEqual(slides.map(x=>x.brand),['Disney','Warner','Hollywood','Disney','Warner','Hollywood','Disney','Warner','Hollywood']);
+ assert.deepEqual(new Set(slides.map(x=>x.id)),new Set(rows.map(x=>x.id)));
+});
+test('missing categories are skipped; a lone listing is never duplicated',()=>{
+ const d={id:'a',brand:'Disney'}, h={id:'b',brand:'Hollywood'};
+ assert.deepEqual(buildFeaturedRotation([d]),[d]);
+ assert.deepEqual(buildFeaturedRotation([]),[]);
+ assert.deepEqual(buildFeaturedRotation([h,d]),[d,h]);
+ assert.deepEqual(buildFeaturedRotation([d,{id:'x',brand:'Other'}]),[d]);
+});
+test('the newsletter window automatically advances through the expected brands',async()=>{
+ const {runInNewContext}=await import('node:vm');
+ const elements=new Map(),callbacks=new Map();
+ const make=()=>({addEventListener(){},hidden:true,textContent:''});
+ for(const name of ['heading','brand','title','where','deadline','link','controls','previous','next','pause'])elements.set(name,make());
+ const root={querySelector:s=>elements.get(s.slice(14,-1)),contains:()=>false,addEventListener(){},hidden:true};
+ const rows=feed(
+  base,{...base,id:'official-disney-two'},
+  {...base,id:'official-warner-one',source:'Warner Bros. Discovery',sourceUrl:'https://careers.wbd.com/jobs'},
+  {...base,id:'official-hollywood-one',source:'Actual production',sourceUrl:'https://studio.example/jobs',city:'Los Angeles'}
+ );
+ const src=readFileSync(new URL('../assets/newsletter-featured.mjs',import.meta.url),'utf8').replaceAll('export function ', 'function ');
+ class FixedDate extends Date{static now(){return now;}}
+ runInNewContext(src,{
+  Date:FixedDate,URL,location:{origin:'https://www.studiosb6l.com'},
+  document:{querySelector:()=>root,documentElement:{lang:'pt'},hidden:false},MutationObserver:class{observe(){}},
+  fetch:async()=>({ok:true,json:async()=>rows}),
+  window:{setInterval:(fn,delay)=>callbacks.set(delay,fn),matchMedia:()=>({matches:false,addEventListener(){}})}
+ });
+ await new Promise(resolve=>setImmediate(resolve));
+ const brand=()=>elements.get('brand').textContent;
+ assert.equal(root.hidden,false);
+ assert.equal(brand(),'Disney');
+ for(const expected of ['Warner','Hollywood','Disney','Warner','Hollywood','Disney']){
+  callbacks.get(8500)();
+  assert.equal(brand(),expected);
+  assert.match(elements.get('link').href,/^https:\/\/www\.studiosb6l\.com\/oportunidades\/ver\/\?id=official-/);
+ }
 });
