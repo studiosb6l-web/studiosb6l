@@ -1,7 +1,23 @@
 {
-  "updated": "2026-12-03T18:22:42.983358+00:00",
+  "updated": "2026-12-03T20:32:48.177103+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "04Eeq9Y5ovA",
+        "title": "One unforgettable day on the ice, and memories that will last forever. ⛸️❄️ #MakeTheHolidaysMagic",
+        "source": "Disney",
+        "published": "2026-12-03T20:00:33Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=04Eeq9Y5ovA"
+      },
+      {
+        "youtubeId": "X78k0mc4vUg",
+        "title": "Anthony Ramos \"En Las Alturas / In the Highest\" | The Wonderful World of Disney: Holiday Spectacular",
+        "source": "Disney",
+        "published": "2026-12-03T19:00:10Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=X78k0mc4vUg"
+      },
       {
         "youtubeId": "Fm0AzC1Rgi8",
         "title": "A night filled with music, magic, and the true spirit of Christmas. ✨🎄❤️",
@@ -81,22 +97,6 @@
         "published": "2026-12-02T02:30:17Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=-D2ydxVdZ4w"
-      },
-      {
-        "youtubeId": "gSeoaWKgdeI",
-        "title": "Kelly Clarkson \"Underneath The Tree\" | The Wonderful World of Disney: Holiday Spectacular",
-        "source": "Disney",
-        "published": "2026-12-01T22:00:36Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=gSeoaWKgdeI"
-      },
-      {
-        "youtubeId": "p8r4zeCfb1Y",
-        "title": "The Wonderful World of Disney: Holiday Spectacular | 2026 FULL SPECIAL",
-        "source": "Disney",
-        "published": "2026-12-01T08:00:38Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=p8r4zeCfb1Y"
       }
     ],
     "warner": [
