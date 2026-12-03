@@ -1,0 +1,5 @@
+# Application authorization and receipt policy
+
+The private review must display the organizer, opportunity, deadline and all the editable field values. The user must authorize that specific review. The server must reload the verified offer and the eligible session, reject any changed value or destination, and enforce expiry. The test recipient uses synthetic data only. The policy does not send anything.
+
+Before release, persist the review server-side bound to the authenticated applicant, use an atomic unique outbox constraint on the dedupe key, and use only a verified organizer endpoint that expressly accepts assisted submissions. Never use an arbitrary URL supplied by a form, or treat a draft link, queue acceptance or network attempt as delivery. Obtain an authenticated receipt for that submission before setting “Enviada” and notifying the applicant. Limit visibility and retention of the application payload. This module currently has no Worker route, database, network, recipient, charges or production flags.
