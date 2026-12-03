@@ -1,7 +1,15 @@
 {
-  "updated": "2026-12-03T20:32:48.177103+00:00",
+  "updated": "2026-12-03T22:17:40.146224+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "o5q0v00w7d0",
+        "title": "Alanis Morissette \"Christmas on the Dancefloor\" | The Wonderful World of Disney: Holiday Spectacular",
+        "source": "Disney",
+        "published": "2026-12-03T22:00:14Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=o5q0v00w7d0"
+      },
       {
         "youtubeId": "04Eeq9Y5ovA",
         "title": "One unforgettable day on the ice, and memories that will last forever. ⛸️❄️ #MakeTheHolidaysMagic",
@@ -89,17 +97,17 @@
         "published": "2026-12-02T02:52:56Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=Xu5Lwd1rufE"
-      },
-      {
-        "youtubeId": "-D2ydxVdZ4w",
-        "title": "Live from Central Park, and the magic is everywhere. ❄️✨ #MakeTheHolidaysMagic",
-        "source": "Disney",
-        "published": "2026-12-02T02:30:17Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=-D2ydxVdZ4w"
       }
     ],
     "warner": [
+      {
+        "youtubeId": "VT3T_4XzUCg",
+        "title": "Director/Producer Alejandro G. Iñárritu on Cinematographer Emmanuel “Chivo” Lubezki and VistaVision ",
+        "source": "Warner Bros.",
+        "published": "2026-12-03T22:14:22Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=VT3T_4XzUCg"
+      },
       {
         "youtubeId": "sHRPeIGXbDA",
         "title": "Let them show the way. Dune: Part Three only in theaters and IMAX December 18. Get your tickets now.",
@@ -187,14 +195,6 @@
         "published": "2026-11-30T05:00:01Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=UDjbYHmHhvk"
-      },
-      {
-        "youtubeId": "g-lVAmxWEv0",
-        "title": "The final chapter arrives December 18.",
-        "source": "Warner Bros.",
-        "published": "2026-11-29T17:00:02Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=g-lVAmxWEv0"
       }
     ]
   }
