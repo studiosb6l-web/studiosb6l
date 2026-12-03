@@ -6,7 +6,7 @@ import {transmissionSessionCounts} from '../cloudflare/transmission-session-coun
 import {canReserveTransmission} from '../cloudflare/transmission-budget.mjs';
 
 const day=(d,h=0)=>Date.UTC(2026,10,d,h);
-test('counts distinct sessions and resumes only when both week and month allow',async()=>{
+test('counts distinct attended sessions separately from hosting and resets the monthly limit',async()=>{
  const sql=new DatabaseSync(':memory:');
  try{
   sql.exec('CREATE TABLE accounts(id TEXT PRIMARY KEY)');
@@ -27,8 +27,8 @@ test('counts distinct sessions and resumes only when both week and month allow',
   const can=(limits,now)=>canReserveTransmission({membership:{disabled:false,plan:'PRO_BUSINESS',paymentVerified:true,paidUntil:day(40)},role:'attendee',minutes:35,usedMinutes:0,reservedMinutes:0,...limits},now);
   assert.deepEqual(await get(day(30,9)),{monthlySessions:4,weeklySessions:1});
   assert.equal(can(await get(day(30,9)),day(30,9)),false);
-  assert.deepEqual(await get(day(31)),{monthlySessions:0,weeklySessions:2});
-  assert.equal(can(await get(day(31)),day(31)),false);
+  assert.deepEqual(await get(day(31)),{monthlySessions:0,weeklySessions:1});
+  assert.equal(can(await get(day(31)),day(31)),true);
   assert.deepEqual(await get(day(37)),{monthlySessions:0,weeklySessions:0});
   assert.equal(can(await get(day(37)),day(37)),true);
   assert.deepEqual(await get(day(38,10)),{monthlySessions:1,weeklySessions:1});

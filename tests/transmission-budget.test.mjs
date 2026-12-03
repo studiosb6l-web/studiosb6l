@@ -11,10 +11,10 @@ test('monthly minute budgets apply universally, including ambassadors',()=>{
 });
 test('minutes include reservations and both hosting and attendance',()=>{
  assert.equal(canReserveTransmission(request,now),true);
- for(const patch of [{reservedMinutes:1},{usedMinutes:106},{minutes:36},{minutes:0},{minutes:NaN},{usedMinutes:-1},{monthlySessions:4},{weeklySessions:2},{membership:pro},{role:'unknown'},{reservedMinutes:undefined}])assert.equal(canReserveTransmission({...request,...patch},now),false);
- const extended={...request,membership:business,role:'host',usedMinutes:105,monthlySessions:3,weeklySessions:1};
+ for(const patch of [{reservedMinutes:1},{usedMinutes:106},{minutes:36},{minutes:0},{minutes:NaN},{usedMinutes:-1},{monthlySessions:4},{membership:pro},{role:'unknown'},{reservedMinutes:undefined}])assert.equal(canReserveTransmission({...request,...patch},now),false);
+ const extended={...request,membership:business,role:'host',usedMinutes:140,monthlySessions:4,hostBudgetAvailable:true};
  assert.equal(canReserveTransmission(extended,now),true);
- for(const patch of [{reservedMinutes:1},{monthlySessions:4},{weeklySessions:2}])assert.equal(canReserveTransmission({...extended,...patch},now),false);
+ assert.equal(canReserveTransmission({...extended,hostBudgetAvailable:false},now),false);
 });
 test('UTC periods preserve weeks across month and year boundaries',()=>{
  assert.deepEqual(transmissionPeriods(Date.UTC(2027,0,1)),{month:'2027-01',week:'2026-12-28'});

@@ -45,3 +45,17 @@ CREATE TABLE IF NOT EXISTS transmission_invitations (
  PRIMARY KEY(transmission_id,account_id),
  CHECK(revoked_at IS NULL OR revoked_at>=created_at)
 );
+
+
+-- The first nominal invitation to each distinct room counts, even if revoked.
+CREATE INDEX IF NOT EXISTS transmission_invitations_account_month_idx ON transmission_invitations(account_id,created_at);
+CREATE TRIGGER IF NOT EXISTS transmission_invitation_month_guard
+BEFORE INSERT ON transmission_invitations
+BEGIN
+ SELECT CASE WHEN (
+  SELECT COUNT(*) FROM transmission_invitations
+  WHERE account_id=NEW.account_id
+   AND created_at>=unixepoch(NEW.created_at/1000,'unixepoch','start of month')*1000
+   AND created_at<unixepoch(NEW.created_at/1000,'unixepoch','start of month','+1 month')*1000
+ )>=4 THEN RAISE(ABORT,'monthly invitation limit') END;
+END;

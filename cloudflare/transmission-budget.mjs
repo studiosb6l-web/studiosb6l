@@ -4,12 +4,15 @@ export function transmissionBudget(membership, now=Date.now()) {
  const limits=attendanceLimits(membership,now);
  return Object.freeze({...limits,minutes:limits.monthly*(LIMITS.durationMs/60000)});
 }
-export function canReserveTransmission({membership,role,minutes,usedMinutes,reservedMinutes,monthlySessions,weeklySessions},now=Date.now()) {
+export function canReserveTransmission({membership,role,minutes,usedMinutes,reservedMinutes,monthlySessions,hostBudgetAvailable},now=Date.now()) {
  if(!canAttend(membership,now)||!['host','attendee'].includes(role))return false;
+ if(!Number.isSafeInteger(minutes)||minutes<=0||minutes>LIMITS.durationMs/60000)return false;
+ // The trainer allowance is independent and comes from the trusted global capacity adapter.
+ if(role==='host')return hostBudgetAvailable===true;
  const budget=transmissionBudget(membership,now);
- if(![minutes,usedMinutes,reservedMinutes,monthlySessions,weeklySessions].every(Number.isSafeInteger))return false;
- return minutes>0&&minutes<=LIMITS.durationMs/60000&&usedMinutes>=0&&reservedMinutes>=0&&monthlySessions>=0&&weeklySessions>=0
- &&usedMinutes+reservedMinutes+minutes<=budget.minutes&&monthlySessions<budget.monthly&&weeklySessions<budget.weekly;
+ if(![usedMinutes,reservedMinutes,monthlySessions].every(Number.isSafeInteger))return false;
+ return usedMinutes>=0&&reservedMinutes>=0&&monthlySessions>=0
+ &&usedMinutes+reservedMinutes+minutes<=budget.minutes&&monthlySessions<budget.monthly;
 }
 // UTC periods are server-derived; ISO weeks must not reset on a month boundary.
 export function transmissionPeriods(now=Date.now()) {

@@ -33,14 +33,13 @@ test('server time boundaries',()=>{
 test('admission rejects unauthorized and over-capacity participants',()=>{
  const input={membership:{...pro,plan:'PRO_BUSINESS'},invited:true,activeElsewhere:false,cooldownUntil:now,participantCount:19,startedAt:now,stop:false,metrics,monthlyLessonsUsed:0,weeklyLessonsUsed:0};
  assert.equal(canJoin(input,now),true);
- for(const patch of [{monthlyLessonsUsed:4},{weeklyLessonsUsed:2},{monthlyLessonsUsed:undefined},{participantCount:20},{invited:false},{activeElsewhere:true},{cooldownUntil:now+1},{stop:true},{metrics:[]},{startedAt:now-LIMITS.durationMs},{membership:{...pro,plan:'BASIC'}}])assert.equal(canJoin({...input,...patch},now),false);
+ for(const patch of [{monthlyLessonsUsed:4},{monthlyLessonsUsed:undefined},{participantCount:20},{invited:false},{activeElsewhere:true},{cooldownUntil:now+1},{stop:true},{metrics:[]},{startedAt:now-LIMITS.durationMs},{membership:{...pro,plan:'BASIC'}}])assert.equal(canJoin({...input,...patch},now),false);
 });
 
 test('universal sector access and revised limits',()=>{
  assert.equal(LIMITS.durationMs,35*60000);
  assert.equal(LIMITS.warningMs,30*60000);
  assert.equal(LIMITS.monthlyLessons,4);
- assert.equal(LIMITS.weeklyLessons,2);
  for(const sector of ['teacher','musician','singer','composer','producer','audio_engineer','mastering','school','conservatory','promoter','venue','company','future_sector']){
  assert.equal(canHost({...ambassador,sector},now),false);
  assert.equal(canHost({...pro,plan:'PRO_BUSINESS',sector},now),true);
@@ -54,7 +53,7 @@ test('PRO BUSINESS extended attendance applies across sectors',()=>{
  assert.equal(canJoin({...input,membership:{...input.membership,sector}},now),true);
  }
  assert.equal(canJoin({...input,monthlyLessonsUsed:4},now),false);
- assert.equal(canJoin({...input,weeklyLessonsUsed:2},now),false);
+ assert.equal(canJoin({...input,weeklyLessonsUsed:2},now),true);
  assert.equal(canJoin({...input,membership:pro},now),false);
  assert.equal(canJoin({...input,membership:ambassador},now),false);
  assert.equal(canJoin({...input,metrics:[{used:70,reserved:0,requested:1,freeLimit:100}]},now),false);

@@ -16,12 +16,12 @@ export async function reserveTransmission({store,accountId,sessionId,action,now=
   const result=await store.atomicReserve({accountId,sessionId,action,now},state=>{
    if(!state||state.stop!==false||state.metricsFresh!==true||!canReserveQuota(state.metrics))return null;
    if(action==='host'){
-    if(!providerProtectionCovers(state.providerProtection,now,now+LIMITS.durationMs)||!mayHostTraining(state.hostGrant,accountId,state.purpose,now)||!canHost(state.membership,now)||state.activeElsewhere!==false||state.hostBudgetAvailable!==true||!canReserveTransmission({...state,role:'host',minutes:LIMITS.durationMs/60000},now))return null;
+    if(!providerProtectionCovers(state.providerProtection,now,now+LIMITS.durationMs)||!mayHostTraining(state.hostGrant,accountId,state.purpose,now)||!canHost(state.membership,now)||state.activeElsewhere!==false||!canReserveTransmission({...state,role:'host',minutes:LIMITS.durationMs/60000},now))return null;
     return {maxParticipants:LIMITS.participants,expiresAt:now+LIMITS.durationMs,warningAt:now+LIMITS.warningMs};
    }
    if(!canJoin({...state,invited:holdsRoomInvitation(state.invitation,accountId,sessionId,now)},now))return null;
    const expiresAt=state.startedAt+LIMITS.durationMs;
-   if(!providerProtectionCovers(state.providerProtection,now,expiresAt)||!canReserveTransmission({...state,role:'attendee',minutes:Math.ceil((expiresAt-now)/60000),monthlySessions:state.monthlyLessonsUsed,weeklySessions:state.weeklyLessonsUsed},now))return null;
+   if(!providerProtectionCovers(state.providerProtection,now,expiresAt)||!canReserveTransmission({...state,role:'attendee',minutes:Math.ceil((expiresAt-now)/60000),monthlySessions:state.monthlyLessonsUsed},now))return null;
    return {expiresAt};
   });
   if(result?.allowed!==true||!Number.isFinite(result.expiresAt)||result.expiresAt<=now||result.expiresAt>now+LIMITS.durationMs)return {allowed:false};

@@ -7,7 +7,7 @@ test('ambassador benefits are role-independent at policy layer and revocation pr
  const member={role,disabled:false,ambassadorActive:true,paymentVerified:false};
  assert.equal(effectivePlan(member,now),'PRO_BUSINESS');
  assert.equal(canHost(member,now),false);
- assert.deepEqual(attendanceLimits(member,now),{monthly:0,weekly:0});
+ assert.deepEqual(attendanceLimits(member,now),{monthly:0});
  assert.equal(effectivePlan({...member,ambassadorActive:false},now),null);
  assert.equal(effectivePlan({...member,ambassadorActive:false,paymentVerified:true,paidUntil:now+1,plan:'PRO'},now),'PRO');
  assert.equal(effectivePlan({...member,disabled:true},now),null);
