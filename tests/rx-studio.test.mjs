@@ -10,6 +10,9 @@ test('every Raio-X recording has unique synchronized studio data',()=>{
   const slug=path.replace(/-rx-studio\.json$/,'');
   const page=file('obras/'+slug+'/index.html','utf8');
   assert.match(page,/Medição de Estúdio/);
+  const versions=['romeo-analysis.js','rx-studio.js','rx-studio.css'].map(asset=>
+   page.split('/assets/'+asset+'?v=')[1]?.split('"')[0]);
+  assert.ok(versions[0]&&versions.every(v=>v===versions[0]),slug);
   const old=page.match(/data-rx-source="\/assets\/([^"]+)"/)[1];
   assert.ok(page.includes('data-rx-studio="/assets/'+path+'"'));
   const r=JSON.parse(file('assets/'+path,'utf8'));

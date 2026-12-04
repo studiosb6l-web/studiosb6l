@@ -11,7 +11,7 @@ const gold='#f3cc83',cyan='#75d4df',grid='#364a60',green='#62dca0',amber='#ffce6
 const fmt=(n,d=1)=>n.toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d});
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
-let time=0,paint=0;
+let time=0,paint=0,lastBucket=-1;
 function canvas(index,draw){
  const el=cards[index],box=el.getBoundingClientRect();
  const w=box.width,h=box.height;if(w<1||h<1)return;
@@ -90,10 +90,19 @@ function load(raw){
   });
  }
  function queue(){if(!paint)paint=requestAnimationFrame(draw);}
- root.addEventListener('b6l:analysis-time',e=>{if(Number.isFinite(e.detail)){time=e.detail;queue();}});
+ function follow(t){
+  if(!Number.isFinite(t))return;
+  time=t;
+  pane.dataset.studioLinked='true';
+  error.textContent='Medições do WAV original ligadas ao leitor. Os gráficos acompanham a posição da música.';
+  const bin=Math.floor(t*5);
+  if(bin!==lastBucket){lastBucket=bin;queue();}
+ }
+ root.addEventListener('b6l:analysis-time',e=>follow(e.detail));
+ if(root.dataset.analysisTime!==undefined)follow(Number(root.dataset.analysisTime));
  if(typeof ResizeObserver==='function')new ResizeObserver(queue).observe(pane);
  else window.addEventListener('resize',queue,{passive:true});
- error.textContent='Medições do WAV original, sincronizadas com o leitor.';
+ if(!pane.dataset.studioLinked)error.textContent='Medições prontas. Carrega em reproduzir no leitor para os gráficos acompanharem a música.';
  pane.dataset.studioReady='true';queue();
 }
 const source=new URL(pane.dataset.rxStudio,location.origin);
