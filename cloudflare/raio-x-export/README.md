@@ -17,3 +17,6 @@ Renderer:
 - Browser codec negotiates MP4 if it supports the requested encoder; desktop Chromium used WebM VP9/Opus in this fixture. Verify playback and compatible container on actual Android before release; label the downloadable format.
 - Peak preview uses cubic interpolation and states this is an estimate, not the 4x high-quality master algorithm used by the public catalogue. Resolve the production measurement algorithm and performance tests before claiming lab accuracy.
 - Test invalid mime/content and wrong formats, genuine paid grants, cancel/retry/expiry, ten concurrent slots, quota reset, actual mobile long export, duration and A/V drift, audio channel preservation, tab closure and privacy/no outbound calls. Block production checkout until verified entitlement is deployed, no paid resource provisioned.
+
+## Shared PRO Business limit (draft)
+A WAV analysis and a finalized Studio recording consume the same monthly pool of ten. Individual takes and individual downloads are not quota actions. Intermédio remains MP3-only with no Studio access. Active ambassadors remain ineligible. Neither the shared module nor the subscriber-facing notices are wired to production. No schema, deployment, charging, storage or account changes.
