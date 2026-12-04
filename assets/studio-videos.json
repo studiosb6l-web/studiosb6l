@@ -1,7 +1,39 @@
 {
-  "updated": "2026-12-04T21:37:33.447624+00:00",
+  "updated": "2026-12-04T22:36:52.065782+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "VuOFRZBsf3Q",
+        "title": "Make The Holidays Magic",
+        "source": "Disney",
+        "published": "2026-12-04T21:51:13Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=VuOFRZBsf3Q"
+      },
+      {
+        "youtubeId": "zvwgYaSnSco",
+        "title": "Make The Holidays Magic",
+        "source": "Disney",
+        "published": "2026-12-04T21:49:19Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=zvwgYaSnSco"
+      },
+      {
+        "youtubeId": "X-WCiaIGCSg",
+        "title": "Make The Holidays Magic",
+        "source": "Disney",
+        "published": "2026-12-04T21:47:11Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=X-WCiaIGCSg"
+      },
+      {
+        "youtubeId": "toNYYtSU7Q4",
+        "title": "Make The Holidays Magic",
+        "source": "Disney",
+        "published": "2026-12-04T21:45:53Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=toNYYtSU7Q4"
+      },
       {
         "youtubeId": "6k_PrJFGs8A",
         "title": "Dancing with the Stars Pros & Troupe Dancers | The Wonderful World of Disney: Holiday Spectacular",
@@ -65,38 +97,6 @@
         "published": "2026-12-03T17:00:32Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=Fm0AzC1Rgi8"
-      },
-      {
-        "youtubeId": "bVZzlIO-4-E",
-        "title": "Hurry down and see @aespa performance of “Santa Baby” from Magic Kingdom!",
-        "source": "Disney",
-        "published": "2026-12-03T15:00:16Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=bVZzlIO-4-E"
-      },
-      {
-        "youtubeId": "Sex_xybXYoc",
-        "title": "The city that never sleeps meets the magic that never ends. 🌃✨ #MakeTheHolidaysMagic",
-        "source": "Disney",
-        "published": "2026-12-03T02:00:14Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=Sex_xybXYoc"
-      },
-      {
-        "youtubeId": "0QPTroCsweU",
-        "title": "Derek Hough knows what Christmas all across Walt Disney World means! ❤️🎄",
-        "source": "Disney",
-        "published": "2026-12-03T01:00:15Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=0QPTroCsweU"
-      },
-      {
-        "youtubeId": "P7b2BdGBzQs",
-        "title": "aespa \"KISS N TELL\" (English version) | The Wonderful World of Disney: Holiday Spectacular",
-        "source": "Disney",
-        "published": "2026-12-03T00:00:03Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=P7b2BdGBzQs"
       }
     ],
     "warner": [
