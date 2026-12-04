@@ -23,7 +23,6 @@ const btns=data.sections.map(([t,label])=>{let b=document.createElement('button'
 function draw(force=false){
  const t=Math.min(position,data.duration),i=Math.min(data.frames.length-1,Math.floor(t*data.fps)),fr=data.frames[i],p=t/data.duration;
  if(!force&&i===lastPaint)return;lastPaint=i;
- if(document.querySelector('[data-rx-studio]'))root.dispatchEvent(new CustomEvent('b6l:analysis-time',{detail:t}));
  $('position').textContent=fmt(t)+' / '+fmt(Math.round(data.duration));
  let active=0;for(let j=0;j<data.sections.length;j++)if(t>=data.sections[j][0])active=j;btns.forEach((b,j)=>b.setAttribute('aria-current',j===active?'true':'false'));
  chart('wave',(c,w,h)=>{mid(c,w,h);data.wave.forEach((v,j)=>{let x=j*w/data.wave.length,a=v*h*.46;c.fillStyle=x<w*p?gold:'#637b94';c.fillRect(x,h/2-a,Math.max(1,w/data.wave.length-.4),2*a);});pos(c,w*p,h);});
@@ -58,7 +57,10 @@ function connect(){
  const E=window.SC.Widget.Events;
  function sync(ms){
   if(!verified||!Number.isFinite(ms))return;
-  position=Math.min(data.duration,Math.max(0,ms/1000));draw();
+  position=Math.min(data.duration,Math.max(0,ms/1000));
+  root.dataset.analysisTime=String(position);
+  if(root.querySelector('[data-rx-studio]'))root.dispatchEvent(new CustomEvent('b6l:analysis-time',{detail:position}));
+  draw();
  }
  const timeout=setTimeout(()=>{if(!verified)fallback();},15000);
  function validate(){
