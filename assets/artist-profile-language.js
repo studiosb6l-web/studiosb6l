@@ -107,3 +107,20 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+
+/* Migrate existing profile links without regenerating the artist directory. */
+(function(){
+ function init(){
+  if(!/^\/concertos\/artistas\/[^/]+\/(?:index\.html)?$/.test(location.pathname))return;
+  const actions=document.querySelectorAll('a[href="/#playlists"],a[data-b6l-catalogue-playlists]');
+  if(!actions.length)return;
+  function route(){
+   const current=document.documentElement.lang;
+   const lang=['en','es','fr','de','pt'].includes(current)?current:'en';
+   actions.forEach(a=>{a.href='/catalogue.html?lang='+lang+'#playlists';});
+  }
+  route();
+  new MutationObserver(route).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
