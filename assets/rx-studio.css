@@ -1,0 +1,12 @@
+.rx-studio{margin-block:1.75rem .65rem;padding:clamp(.65rem,2vw,1.3rem);background:linear-gradient(145deg,#17263a,#0e1929);border:1px solid #6b5b43;border-radius:1rem}
+.rx-studio h2{margin:.1rem 0 .45rem}
+.rx-studio p{margin:.4rem 0 .8rem}
+.rx-studio-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin-block:1rem}
+.rx-studio-grid article{min-width:0;background:#111e2e;border:1px solid #405470;border-radius:.75rem;padding:.8rem}
+.rx-studio-grid h3{margin:.1rem 0 .45rem;color:#ffe1a6;font-size:1.02rem}
+.rx-studio-grid p{min-height:3em;font-size:.86rem;color:#d0dbe7}
+#work-analysis .rx-studio-grid canvas{display:block;width:100%;height:130px;border-radius:.45rem;background:#0c1521}
+.rx-studio-grid output{display:block;color:#a6e5ec;min-height:2.55em;margin-top:.55rem;font:600 .8rem/1.35 system-ui}
+.rx-studio details{margin:.7rem 0 0}
+@media(max-width:880px){.rx-studio-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:610px){.rx-studio-grid{grid-template-columns:1fr}.rx-studio-grid p{min-height:0}}
