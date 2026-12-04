@@ -1,6 +1,6 @@
 # Build and review only. Never use the root production configuration for this target.
 name = "studiosb6l-artists-api-sandbox"
-main = "cloudflare/artists-api-entry.mjs"
+main = "cloudflare/subscription-sandbox-entry.mjs"
 compatibility_date = "2026-11-19"
 compatibility_flags = ["nodejs_compat"]
 workers_dev = true
