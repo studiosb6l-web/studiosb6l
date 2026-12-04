@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04T20:44:02.583590+00:00",
+  "updated": "2026-12-04T21:37:33.447624+00:00",
   "channels": {
     "disney": [
       {
@@ -101,6 +101,14 @@
     ],
     "warner": [
       {
+        "youtubeId": "W2nSc8YBjm4",
+        "title": "We gave the kids a camcorder. #DuneMovie",
+        "source": "Warner Bros.",
+        "published": "2026-12-04T21:00:07Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=W2nSc8YBjm4"
+      },
+      {
         "youtubeId": "Zbsk9cROa4o",
         "title": "You've been warned. #PanicCarefullyWatch the teaser trailer now.",
         "source": "Warner Bros.",
@@ -187,14 +195,6 @@
         "published": "2026-12-03T03:34:28Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=gBUeLN19hrU"
-      },
-      {
-        "youtubeId": "_vyTjCkxC0I",
-        "title": "Directors Alejandro G. Iñárritu and Christopher Nolan discuss the unconventional nature of Digger",
-        "source": "Warner Bros.",
-        "published": "2026-12-02T21:55:29Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=_vyTjCkxC0I"
       }
     ]
   }
