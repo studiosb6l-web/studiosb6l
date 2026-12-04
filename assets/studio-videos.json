@@ -1,7 +1,15 @@
 {
-  "updated": "2026-12-04T16:43:01.847859+00:00",
+  "updated": "2026-12-04T17:44:20.294512+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "eGPQP-Er0NU",
+        "title": "@WarrenZeiders performance of \"Last Christmas\" from EPCOT!",
+        "source": "Disney",
+        "published": "2026-12-04T17:30:19Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=eGPQP-Er0NU"
+      },
       {
         "youtubeId": "o5q0v00w7d0",
         "title": "Alanis Morissette \"Christmas on the Dancefloor\" | The Wonderful World of Disney: Holiday Spectacular",
@@ -89,14 +97,6 @@
         "published": "2026-12-02T19:00:05Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=FnjDzolW4_A"
-      },
-      {
-        "youtubeId": "Xu5Lwd1rufE",
-        "title": "The scores are in, and Amber Glenn has the best fans in the rink. 💛⛸️ #MakeTheHolidaysMagic",
-        "source": "Disney",
-        "published": "2026-12-02T02:52:56Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=Xu5Lwd1rufE"
       }
     ],
     "warner": [
