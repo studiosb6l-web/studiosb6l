@@ -29,6 +29,6 @@ test('lightweight sound data matches source duration and supplies all 32 bands',
 test('homepage discovery links to the existing public player',()=>{
  const home=file('index.html','utf8');
  assert.match(home,/id="b6l-listening-lab"/);
- assert.match(home,/href="\/obras\/romeo-e-julieta\/#listen"/);
+ assert.match(home,/href="\/raio-x\/\?lang=es"/);
  assert.ok(home.indexOf('id="b6l-listening-lab"')<home.indexOf('id="catalogue"'));
 });
