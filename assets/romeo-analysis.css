@@ -42,3 +42,5 @@
 .rx-catalog{max-width:1280px}.rx-catalog h1{text-align:start}
 .rx-catalog .b6l-listening-lab{margin-inline:0}.rx-catalog .rx-home-play{display:block;color:#f3cc83;font-size:.86rem}
 @media(max-width:600px){.b6l-listening-lab .rx-chart-names{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.rx-work-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.rx-work-nav .button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;box-sizing:border-box}.rx-work-nav [data-rx-nav=next]{background:#f3cc83;color:#18202a;border-color:#f3cc83}.rx-work-nav .button:focus-visible{outline:2px solid #fff;outline-offset:3px}
