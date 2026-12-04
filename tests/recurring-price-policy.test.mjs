@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {verifiedRecurringPrice} from '../cloudflare/recurring-price-policy.mjs';
 test('only configured active EUR recurring prices with exact amounts qualify',()=>{
  const mapping={price_fixture:{plan:'PRO_BUSINESS',interval:'month'}};
@@ -14,5 +15,12 @@ test('annual business uses the approved annual amount and unsupported tiers fail
  const mapping={annual:{plan:'PRO_BUSINESS',interval:'year'}};
  assert.deepEqual(verifiedRecurringPrice(price,mapping),{plan:'PRO_BUSINESS',interval:'year',amount:14990});
  assert.equal(verifiedRecurringPrice({...price,unit_amount:9990},mapping),null);
+ assert.equal(verifiedRecurringPrice({...price,unit_amount:17988},mapping),null);
  for(const plan of ['MASTER_PRO','PRO_PLUS','INSTITUTIONAL_PREMIUM'])assert.equal(verifiedRecurringPrice(price,{annual:{plan,interval:'year'}}),null);
+});
+
+test('rollout guide documents the standard PRO BUSINESS amount without confusing Intermediate',()=>{
+ const guide=readFileSync(new URL('../cloudflare/payhip-recurring-rollout.md',import.meta.url),'utf8');
+ assert.match(guide, /\| PRO BUSINESS \| — \| 14\.99 EUR \| 149\.90 EUR \|/);
+ assert.doesNotMatch(guide, /PRO BUSINESS: 999 cents/);
 });
