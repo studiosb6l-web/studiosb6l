@@ -17,31 +17,31 @@
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Romeu e Julieta: capa e análise sonora da cena da varanda">
+<meta property="og:image:alt" content="Capa oficial e análise sonora de Romeu e Julieta">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://www.studiosb6l.com/assets/romeo-analysis-share.jpg">
-<meta name="twitter:image:alt" content="Romeu e Julieta: capa e análise sonora da cena da varanda">
+<meta name="twitter:image:alt" content="Capa oficial e análise sonora de Romeu e Julieta">
 <link rel="stylesheet" href="/assets/editorial-pages.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "MusicRecording", "name": "Romeu e Julieta: Ato II, Cena II", "url": "https://www.studiosb6l.com/obras/romeo-e-julieta/", "duration": "PT4M59S", "byArtist": {"@type": "MusicGroup", "name": "BANDA 6 LATINOS"}, "sameAs": "https://soundcloud.com/banda6latinos/romeo-and-juliet-act-ii-scene"}</script>
 <script defer src="/assets/work-share.js"></script>
 <link rel="stylesheet" href="/assets/romeo-analysis.css">
 <script defer src="/assets/romeo-analysis.js"></script>
 </head>
-<body>
+<body class="rx-work">
 <header class="top"><a class="brand" href="/">STUDIOSB6L</a><nav aria-label="Navegação"><a href="/catalogue.html#catalogue">Catálogo musical</a></nav></header>
 <main>
-<p class="eyebrow">Ópera e teatro musical</p>
+<div class="rx-hero"><img class="rx-cover" src="https://i1.sndcdn.com/artworks-TLz4OOyRZkQQ3E4M-DJkfaw-t500x500.jpg" alt="Capa oficial de Romeu e Julieta, cena da varanda" width="500" height="500"><div><p class="eyebrow">STUDIOSB6L RAIO-X · ÓPERA</p>
 <h1>Romeu e Julieta: Ato II, Cena II</h1>
 <p class="lead">Ouve a cena da varanda da BANDA 6 LATINOS e acompanha a gravação em oito gráficos interativos.</p>
-<p class="fine">Intérprete: BANDA 6 LATINOS · 4:59</p>
+<p class="fine">Intérprete: BANDA 6 LATINOS · 4:59</p></div></div>
 <section aria-labelledby="listen">
 <h2 id="listen">Ouvir a gravação</h2>
-<iframe id="romeo-soundcloud" class="player" loading="lazy" referrerpolicy="no-referrer" title="SoundCloud: Romeu e Julieta: Ato II, Cena II" src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fbanda6latinos%2Fromeo-and-juliet-act-ii-scene&amp;color=%23d9b978&amp;auto_play=false&amp;hide_related=true&amp;show_comments=false&amp;show_reposts=false"></iframe>
-<p><a href="#share-work" class="button">Partilhar esta obra</a></p>
+<iframe id="rx-soundcloud" data-rx-player class="player" loading="lazy" referrerpolicy="no-referrer" title="SoundCloud: Romeu e Julieta: Ato II, Cena II" src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fbanda6latinos%2Fromeo-and-juliet-act-ii-scene&amp;color=%23d9b978&amp;auto_play=false&amp;hide_related=true&amp;show_comments=false&amp;show_reposts=false"></iframe>
+<p><a href="#share-work" class="button">Partilhar esta obra</a> <a href="#work-analysis" class="button">Abrir Mesa de Estúdio</a></p>
 <p><a href="https://soundcloud.com/banda6latinos/romeo-and-juliet-act-ii-scene" rel="noreferrer">Abrir no SoundCloud</a></p>
 </section>
-<section id="work-analysis" aria-labelledby="analysis-title">
-<h2 id="analysis-title">Uma obra por dentro</h2>
+<section id="work-analysis" data-rx-source="/assets/romeo-analysis-data.json" aria-labelledby="analysis-title">
+<div class="rx-desk-title"><div><p class="eyebrow">STUDIOSB6L RAIO-X</p><h2 id="analysis-title">Mesa de Estúdio</h2></div><a class="button" href="#listen">Voltar ao leitor</a></div>
 <p class="analysis-hint" id="analysis-state" role="status">A carregar a análise da gravação.</p><p class="analysis-hint">A forma de onda mostra a obra inteira. Carrega em reproduzir no leitor acima para seguir a análise.</p>
 <div class="analysis-grid">
 <article class="analysis-card"><h3>1 · Forma de onda</h3><p>O desenho da gravação completa. A linha dourada mostra onde estás.</p><canvas id="wave" role="img" aria-label="Forma de onda e posição atual"></canvas><div class="analysis-live" id="position">0:00 / 4:59</div></article>
@@ -49,7 +49,7 @@
 <article class="analysis-card"><h3>3 · Nível sonoro</h3><p>Nível médio de cada canal em dBFS. Não mede o volume na sala.</p><canvas id="level" role="img" aria-label="Nível RMS dos canais esquerdo e direito"></canvas><div class="analysis-labels"><span>−72 dBFS</span><span>−48</span><span>−24</span><span>0</span></div><div class="analysis-live" id="levelText"></div></article>
 <article class="analysis-card"><h3>4 · Espectro de frequências</h3><p>Picos por banda, de 80 Hz a 10 kHz, em dBFS.</p><canvas id="spectrum" role="img" aria-label="Espectro de frequências atual"></canvas><div class="analysis-labels"><span>80 Hz · Graves</span><span>−72 a 0 dBFS</span><span>10 kHz · Agudos</span></div></article>
 </div>
-<details id="advanced"><summary>Análise avançada · mais quatro gráficos</summary><div class="analysis-grid">
+<details id="advanced" open><summary>Análise avançada · mais quatro gráficos</summary><div class="analysis-grid">
 <article class="analysis-card"><h3>5 · Espectrograma</h3><p>Últimos 12 segundos. Tons claros indicam mais energia.</p><canvas id="spectrogram" role="img" aria-label="Espectrograma dos últimos doze segundos"></canvas><div class="analysis-labels"><span>−12 s</span><span>Agora</span></div></article>
 <article class="analysis-card"><h3>6 · Dinâmica da obra</h3><p>Evolução do nível RMS. Repara no crescendo e no recuo antes do final.</p><canvas id="dynamics" role="img" aria-label="Curva de intensidade de toda a gravação"></canvas><div class="analysis-labels"><span>0:00</span><span>4:59</span></div></article>
 <article class="analysis-card"><h3>7 · Balanço estéreo</h3><p>Mostra se há mais energia no canal esquerdo ou no direito.</p><canvas id="balance" role="img" aria-label="Balanço atual entre canais esquerdo e direito"></canvas><div class="analysis-labels"><span>Esquerda</span><span>Centro</span><span>Direita</span></div><div class="analysis-live" id="balText"></div></article>
@@ -57,6 +57,25 @@
 </div></details><aside class="analysis-metrics" aria-label="Resumo técnico do WAV original"><span><strong>−9,0 LUFS</strong> intensidade integrada</span><span><strong>−0,3 dBTP</strong> pico verdadeiro</span><span><strong>11,8 LU</strong> variação de intensidade (LRA)</span></aside>
 <details><summary>Como foi medida a gravação</summary><p>Ficheiro de origem: WAV estéreo, 24 bits / 48 kHz. LUFS, LRA e pico verdadeiro medidos no ficheiro integral com EBU R128. Os gráficos são pré-calculados a cinco leituras por segundo. RMS por canal em janelas de 200 ms; espectro mono com janela Hann de 4 096 amostras a 24 kHz, agregado em 32 bandas logarítmicas. A pulsação indica aumentos de energia espectral, não um BPM. As secções são um guia de escuta, não uma segmentação automática da partitura. O nível apresentado não mede a pressão sonora na sala.</p></details>
 <noscript><p>Ativa o JavaScript para sincronizar os gráficos. Podes ouvir a obra no leitor acima sem esta análise.</p></noscript>
+</section>
+<section id="rx-compare" class="rx-compare" aria-labelledby="rx-compare-title">
+<p class="eyebrow">STUDIOSB6L RAIO-X · COMPARADOR A/B</p>
+<h2 id="rx-compare-title">Da abertura ao clímax</h2>
+<p>Duas passagens de 12 segundos, medidas no WAV original. Os botões usam o leitor acima.</p>
+<div class="actions">
+<button type="button" class="button" data-rx-clip="12" data-rx-length="12" aria-pressed="false" disabled>Ouvir A · 0:12 a 0:24</button>
+<button type="button" class="button" data-rx-clip="198" data-rx-length="12" aria-pressed="false" disabled>Ouvir B · 3:18 a 3:30</button>
+</div>
+<p class="fine" id="rx-compare-status" role="status">A preparar o leitor.</p>
+<table><thead><tr><th scope="col">Medição</th><th scope="col">A</th><th scope="col">B</th></tr></thead><tbody>
+<tr><th scope="row">Intensidade média</th><td>−11,6 LUFS</td><td>−8,7 LUFS</td></tr>
+<tr><th scope="row">Graves · 40 a 160 Hz</th><td>8,9%</td><td>14,0%</td></tr>
+<tr><th scope="row">Energia lateral / central</th><td>−10,3 dB</td><td>−7,5 dB</td></tr>
+</tbody></table>
+<p class="rx-legend"><span>A · Abertura</span><span>B · Clímax</span></p>
+<svg viewBox="0 0 640 192" role="img" aria-labelledby="rx-spec-title"><title id="rx-spec-title">Energia relativa por banda dos graves aos agudos nos excertos A e B</title><path d="M26 26H610" stroke="#31445a"/><path d="M26 58H610" stroke="#31445a"/><path d="M26 91H610" stroke="#31445a"/><path d="M26 124H610" stroke="#31445a"/><path d="M26 156H610" stroke="#31445a"/><text x="30" y="178" fill="#c6d1de" font-size="15" text-anchor="start">40 Hz</text><text x="175" y="178" fill="#c6d1de" font-size="15" text-anchor="middle">160 Hz</text><text x="365" y="178" fill="#c6d1de" font-size="15" text-anchor="middle">1 kHz</text><text x="610" y="178" fill="#c6d1de" font-size="15" text-anchor="end">10 kHz</text><polyline points="30.0,155.5 55.2,155.6 80.4,155.4 105.7,151.1 130.9,138.2 156.1,106.9 181.3,138.3 206.5,153.1 231.7,140.2 257.0,138.3 282.2,147.4 307.4,120.1 332.6,40.9 357.8,133.0 383.0,108.2 408.3,141.8 433.5,127.2 458.7,101.0 483.9,78.9 509.1,93.0 534.3,132.5 559.6,96.2 584.8,77.5 610.0,93.0" fill="none" stroke="#76c2c6" stroke-width="3"/><polyline points="30.0,155.0 55.2,143.8 80.4,153.4 105.7,94.9 130.9,132.8 156.1,141.6 181.3,116.5 206.5,149.8 231.7,150.0 257.0,138.5 282.2,142.3 307.4,112.5 332.6,26.0 357.8,47.5 383.0,116.5 408.3,102.8 433.5,127.2 458.7,82.9 483.9,44.0 509.1,136.8 534.3,152.2 559.6,152.3 584.8,151.7 610.0,152.5" fill="none" stroke="#f3cc83" stroke-width="3"/></svg>
+<p><strong>O que ouvir:</strong> no clímax há mais peso nos graves e mais informação nas laterais. Aqui ouves os excertos com o nível original do leitor.</p>
+<details><summary>Como foi comparado</summary><p>LUFS integrado por passagem (EBU R128). Graves como percentagem da energia de 40 Hz a 10 kHz. A relação lateral/central compara as potências de (E−D)/2 e (E+D)/2. Não é uma medida da largura da sala nem identifica instrumentos.</p></details>
 </section>
 <section class="work-share" data-work-share aria-labelledby="share-work">
 <h2 id="share-work">Partilhar esta obra</h2>

@@ -15,3 +15,18 @@
 .b6l-listening-lab{margin:20px auto;color:#f8eedc}.b6l-listening-lab .b6l-lab-inner{padding:clamp(16px,3vw,26px);border:1px solid #9a7f51;border-radius:14px;background:linear-gradient(112deg,#302634,#182535)}
 .b6l-listening-lab h2{color:#f8eedc;margin:5px 0}.b6l-listening-lab p{margin:6px 0 12px;color:#e3dacd}.b6l-listening-lab a{display:inline-block;background:#f3cc83;color:#18202a;padding:8px 13px;border-radius:7px;text-decoration:none;font-weight:700}
 .b6l-listening-lab [lang]{display:none}.b6l-listening-lab [lang=en],html[lang=pt] .b6l-listening-lab [lang=pt],html[lang=es] .b6l-listening-lab [lang=es]{display:inline}html:is([lang=pt],[lang=es]) .b6l-listening-lab [lang=en]{display:none}
+.rx-work main{max-width:1280px}
+.rx-hero{display:grid;grid-template-columns:clamp(115px,20vw,220px) minmax(0,1fr);align-items:center;gap:clamp(12px,3vw,30px)}
+.rx-cover{width:100%;height:auto;border-radius:10px;border:1px solid #806b4e}
+.rx-desk-title{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.rx-desk-title h2{margin:4px 0}
+#work-analysis{scroll-margin-top:12px;margin-top:24px}
+#work-analysis .analysis-grid{margin-block:9px}
+#work-analysis .analysis-card{padding:10px}
+#work-analysis .analysis-card p{line-height:1.35}
+.rx-compare{margin:24px 0;padding:clamp(13px,3vw,24px);background:#152132;border:1px solid #806b4e;border-radius:12px}
+.rx-compare h2{margin:5px 0}.rx-compare button{background:#1b2b40;color:#f6e5c7;font:inherit}.rx-compare button:enabled{cursor:pointer}.rx-compare button:disabled{opacity:.55}.rx-compare button[aria-pressed=true]{background:#e6c789;color:#18202a}
+.rx-compare table{width:100%;border-collapse:collapse;font-size:clamp(.72rem,2.4vw,.95rem);font-variant-numeric:tabular-nums}.rx-compare td,.rx-compare th{padding:7px 4px;border-bottom:1px solid #3b5067;text-align:left}.rx-compare td{white-space:nowrap}
+.rx-compare .rx-legend{display:flex;gap:16px}.rx-legend span:first-child{color:#76c2c6}.rx-legend span:last-child{color:#f3cc83}
+.rx-compare svg{display:block;width:100%;background:#0d1622;border-radius:7px;max-height:230px}
+@media(min-width:1051px){#work-analysis .analysis-grid{grid-template-columns:repeat(4,minmax(0,1fr))}#work-analysis canvas{height:92px}}
+@media(max-width:480px){.rx-hero{grid-template-columns:85px minmax(0,1fr)}.rx-hero h1{font-size:clamp(1.65rem,7vw,2.2rem)}.rx-hero .lead{font-size:.92rem}}

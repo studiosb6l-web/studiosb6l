@@ -9,10 +9,18 @@ for (const path of ['obras/romeo-e-julieta','obras/salmo-130-de-profundis','obra
     const section = page.match(/<section class="work-share"[\s\S]*?<\/section>/)[0];
     assert.ok(page.indexOf(section) > page.indexOf('</iframe>'));
     assert.ok(section.includes('value="https://www.studiosb6l.com/' + path + '/"'));
-    for (const network of ['Facebook','Instagram','TikTok']) assert.ok(section.includes('data-copy="' + network + '"'));
+    const isRx = path === 'obras/romeo-e-julieta';
+    for (const network of isRx ? ['','Instagram','TikTok'] : ['Facebook','Instagram','TikTok']) assert.ok(section.includes('data-copy="' + network + '"'));
     assert.equal((section.match(/<svg aria-hidden="true"/g) ?? []).length, 3);
     assert.ok(page.includes('defer src="/assets/work-share.js"'));
-    assert.doesNotMatch(section, /src="https?:|href="https?:|<form/);
+    assert.doesNotMatch(section, /src="https?:|<form/);
+    const external=[...section.matchAll(/href="(https:[^"]+)"/g)].map(m=>new URL(m[1]));
+    if (isRx) {
+      assert.equal(external.length,1);
+      assert.equal(external[0].origin,'https://www.facebook.com');
+      assert.equal(external[0].pathname,'/sharer/sharer.php');
+      assert.equal(external[0].searchParams.get('u'),'https://www.studiosb6l.com/'+path+'/');
+    } else assert.equal(external.length,0);
   });
 }
 function mount({ share, writeText } = {}) {
