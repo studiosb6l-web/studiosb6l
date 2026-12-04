@@ -17,7 +17,7 @@ async function input(request){
 export async function ambassadorApi(request,env={}){
  const reply=(status,body)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Access-Control-Allow-Origin':authResponseOrigin(request),'Access-Control-Allow-Credentials':'true','Vary':'Origin'}});
  if(env.PREVIEW_ISOLATED==='true'||env.STOP_SERVICE==='true'||env.AMBASSADOR_ENABLED!=='true'||!env.DB)return reply(503,{success:false,error:'Convites temporariamente indisponíveis.'});
- const path=new URL(request.url).pathname;
+ const url=new URL(request.url),path=url.pathname;
  const methods={'/api/ambassador/admin/invites':'GET','/api/ambassador/admin/issue':'POST','/api/ambassador/admin/revoke':'POST','/api/ambassador/redeem':'POST'};
  if(!Object.hasOwn(methods,path))return reply(404,{success:false,error:'Not found'});
  if(request.method==='OPTIONS')return trustedAuthOrigin(request.headers.get('Origin'))?new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':authResponseOrigin(request),'Access-Control-Allow-Credentials':'true','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Vary':'Origin'}}):reply(403,{success:false,error:'Forbidden'});
@@ -35,8 +35,15 @@ export async function ambassadorApi(request,env={}){
   const account=await env.DB.prepare('SELECT id,role,verified,disabled FROM accounts WHERE id=?').bind(session.userId).first();
   if(!account||account.disabled!==0||account.verified!==1||account.role!==session.role)return reply(403,{success:false,error:'Forbidden'});
   if(request.method==='GET'){
-   const rows=await env.DB.prepare(`SELECT id,email,sectors_json,created_at,expires_at,redeemed_at,revoked_at FROM ambassador_invites ORDER BY created_at DESC,id LIMIT 50`).all();
-   return reply(200,{success:true,items:(rows.results||[]).map(r=>({id:r.id,email:r.email,sectors:JSON.parse(r.sectors_json),createdAt:r.created_at,expiresAt:r.expires_at,redeemedAt:r.redeemed_at,revokedAt:r.revoked_at})),limit:50});
+   const page=Number(url.searchParams.get('page')??'1'),history=url.searchParams.get('history')??'0';
+   if(!Number.isInteger(page)||page<1||page>200||!['0','1'].includes(history))return reply(400,{success:false,error:'Página inválida.'});
+   const now=Date.now();
+   const rows=await env.DB.prepare(`SELECT id,email,sectors_json,created_at,expires_at,redeemed_at,revoked_at FROM ambassador_invites
+    WHERE (?=1 AND (revoked_at IS NOT NULL OR (redeemed_at IS NULL AND expires_at<=?)))
+       OR (?=0 AND revoked_at IS NULL AND (redeemed_at IS NOT NULL OR expires_at>?))
+    ORDER BY created_at DESC,id LIMIT 51 OFFSET ?`).bind(Number(history),now,Number(history),now,(page-1)*50).all();
+   const items=rows.results||[];
+   return reply(200,{success:true,items:items.slice(0,50).map(r=>({id:r.id,email:r.email,sectors:JSON.parse(r.sectors_json),createdAt:r.created_at,expiresAt:r.expires_at,redeemedAt:r.redeemed_at,revokedAt:r.revoked_at})),limit:50,page,hasNext:items.length>50&&page<200});
   }
   const data=await input(request);if(!data)return reply(400,{success:false,error:'Pedido inválido.'});
   // Shared daily mutation cap. Counts failed attempts too, so errors cannot open
@@ -49,10 +56,10 @@ export async function ambassadorApi(request,env={}){
    return reply(201,{success:true,...invite});
   }
   if(path.endsWith('/revoke')){
-   if(Object.keys(data).some(k=>k!=='id')||typeof data.id!=='string'||!/^[-a-f0-9]{36}$/.test(data.id))return reply(400,{success:false,error:'Convite inválido.'});
+   if(Object.keys(data).some(k=>!['id','expectedUsed'].includes(k))||(data.expectedUsed!==undefined&&typeof data.expectedUsed!=='boolean')||typeof data.id!=='string'||!/^[-a-f0-9]{36}$/.test(data.id))return reply(400,{success:false,error:'Convite inválido.'});
    const nonce=crypto.randomUUID(),now=Date.now();
    const results=await env.DB.batch([
-    env.DB.prepare("INSERT INTO ambassador_audit(id,actor_id,event_type,target_id,created_at) SELECT ?,?,'invite_revoked',id,? FROM ambassador_invites WHERE id=? AND revoked_at IS NULL").bind(nonce,session.userId,now,data.id),
+    env.DB.prepare("INSERT INTO ambassador_audit(id,actor_id,event_type,target_id,created_at) SELECT ?,?,'invite_revoked',id,? FROM ambassador_invites WHERE id=? AND revoked_at IS NULL AND (? IS NULL OR (redeemed_at IS NOT NULL)=?)").bind(nonce,session.userId,now,data.id,data.expectedUsed===undefined?null:Number(data.expectedUsed),data.expectedUsed===undefined?null:Number(data.expectedUsed)),
     env.DB.prepare('UPDATE ambassador_invites SET revoked_at=? WHERE id=? AND EXISTS(SELECT 1 FROM ambassador_audit WHERE id=?)').bind(now,data.id,nonce),
     env.DB.prepare('UPDATE ambassador_grants SET revoked_at=COALESCE(revoked_at,?) WHERE invite_id=? AND EXISTS(SELECT 1 FROM ambassador_audit WHERE id=?)').bind(now,data.id,nonce),
     env.DB.prepare("UPDATE accounts SET verified=0 WHERE id IN (SELECT g.account_id FROM ambassador_grants g JOIN account_onboarding o ON o.account_id=g.account_id WHERE g.invite_id=? AND g.revoked_at IS NOT NULL AND g.activated_by_invite=1 AND o.paid_at IS NULL) AND EXISTS(SELECT 1 FROM ambassador_audit WHERE id=?)").bind(data.id,nonce),
