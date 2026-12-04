@@ -45,7 +45,7 @@ test('pending, unlinked, expired, wrong-price or real-mode payments do not produ
 import Stripe from 'stripe';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
-import {applyInitialSandboxWebhook} from '../cloudflare/sandbox-subscription-webhook.mjs';
+import {applyInitialSandboxWebhook,sandboxSubscriptionWebhook,SANDBOX_SUBSCRIPTION_WEBHOOK_PATH} from '../cloudflare/sandbox-subscription-webhook.mjs';
 import {loadPaidMembership} from '../cloudflare/paid-subscription-store.mjs';
 
 test('signed sandbox checkout evidence reaches the matching entitlement ledger, without trusting the event body',async()=>{
@@ -67,7 +67,7 @@ test('signed sandbox checkout evidence reaches the matching entitlement ledger, 
    SUBSCRIPTION_SANDBOX_KEY:'rk_test_Fixture',SUBSCRIPTION_SANDBOX_ENABLED:'true',SUBSCRIPTION_SANDBOX_DB_VERIFIED:'true',DB};
   const sdk=new Stripe('sk_test_fixture');
   let reads=0;
-  const stripe={webhooks:sdk.webhooks,
+  const stripe={constructor:Stripe,webhooks:sdk.webhooks,
    checkout:{sessions:{retrieve:async key=>{assert.equal(key,f.checkout.id);reads++;return f.checkout;}}},
    subscriptions:{retrieve:async key=>{assert.equal(key,f.subscription.id);return f.subscription;}},
    invoices:{retrieve:async key=>{assert.equal(key,f.invoice.id);return f.invoice;}},
@@ -96,6 +96,34 @@ test('signed sandbox checkout evidence reaches the matching entitlement ledger, 
   assert.equal((await membership())?.plan,'PRO_BUSINESS');
   assert.equal((await membership())?.paidUntil,f.paidUntil);
   assert.equal(await apply(),'unchanged');
+  assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM paid_subscription_entitlements').get().n,1);
+
+  sql.exec('DELETE FROM paid_subscription_entitlements');
+  let limitCalls=0, clientCalls=0;
+  const routeEnv={...env,SUBSCRIPTION_SANDBOX_WEBHOOK_ENABLED:'true',SUBSCRIPTION_SANDBOX_WEBHOOK_KEY:'rk_test_Webhook',
+   DB:{prepare(){throw new Error('Production DB must not be used by the webhook');}},
+   SUBSCRIPTION_SANDBOX_DB:DB,
+   SUBSCRIPTION_SANDBOX_WEBHOOK_RATE_LIMIT:{limit:async()=>{limitCalls++;return {success:true}}}};
+  const request=(origin='https://studiosb6l-artists-api-sandbox.studiosb6l.workers.dev',options={})=>new Request(origin+SANDBOX_SUBSCRIPTION_WEBHOOK_PATH,{
+   method:'POST',headers:{'Content-Type':'application/json','CF-Connecting-IP':'192.0.2.1','Stripe-Signature':signature},body:rawBody,...options
+  });
+  const route=(r,e=routeEnv)=>sandboxSubscriptionWebhook(r,e,{now:()=>now,makeStripe:async key=>{
+   assert.equal(key,'rk_test_Webhook');clientCalls++;return stripe;
+  }});
+  assert.equal((await route(request('https://studiosb6l-artists-api.studiosb6l.workers.dev'))).status,404);
+  assert.equal((await route(request(undefined,{method:'GET',body:undefined}))).status,405);
+  assert.equal((await route(request(),{...routeEnv,SUBSCRIPTION_SANDBOX_DB:undefined})).status,503);
+  assert.equal((await route(request(),{...routeEnv,SUBSCRIPTION_SANDBOX_WEBHOOK_KEY:'rk_live_Forbidden'})).status,503);
+  assert.equal((await route(request(),{...routeEnv,PREVIEW_ISOLATED:'true'})).status,503);
+  assert.equal(limitCalls,0);
+  assert.equal((await route(request(undefined,{body:'x'.repeat(65537)}))).status,413);
+  assert.equal(clientCalls,0);
+  assert.equal((await route(request(undefined,{body:rawBody+' '}))).status,400);
+  assert.equal(await membership(),null);
+  const completed=await route(request());
+  assert.equal(completed.status,200);assert.deepEqual(await completed.json(),{received:true});
+  assert.equal((await membership())?.plan,'PRO_BUSINESS');
+  assert.equal((await route(request())).status,200);
   assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM paid_subscription_entitlements').get().n,1);
  }finally{sql.close();}
 });

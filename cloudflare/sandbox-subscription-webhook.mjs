@@ -20,7 +20,7 @@ export async function applyInitialSandboxWebhook({stripe,env,origin,rawBody,sign
  if(typeof rawBody!=='string'||new TextEncoder().encode(rawBody).length>65536||
     typeof signature!=='string'||signature.length>4096||!Number.isSafeInteger(now))return 'invalid';
  let event;
- try{event=await stripe.webhooks.constructEventAsync(rawBody,signature,secret,300,undefined,now);}
+ try{event=await stripe.webhooks.constructEventAsync(rawBody,signature,secret,300,stripe.constructor?.createSubtleCryptoProvider?.(),now);}
  catch{return 'invalid';}
  if(event?.object!=='event'||event.livemode!==false||event.account||event.context)return 'ignored';
  if(!['checkout.session.completed','checkout.session.async_payment_succeeded'].includes(event.type))return 'ignored';
@@ -52,4 +52,65 @@ export async function applyInitialSandboxWebhook({stripe,env,origin,rawBody,sign
  const proof=firstSandboxSubscriptionProof({checkout,subscription,invoice,invoicePayments,paymentIntent,charge,accountId,admissionVerified:true,priceMap},now);
  if(!proof||paymentIntent.id!==paymentId||charge.id!==chargeId)return 'ignored';
  return await persistRecurringEntitlement(env.DB,{...proof,observedAt},priceMap,now)?'applied':'unchanged';
+}
+
+export const SANDBOX_SUBSCRIPTION_WEBHOOK_PATH='/api/billing/stripe/sandbox-checkout/webhook';
+const limitBytes=65536;
+const response=(status,body,extra={})=>new Response(JSON.stringify(body),{status,headers:{
+ 'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...extra
+}});
+const unavailable=()=>response(503,{error:'Webhook de teste indisponível.'});
+
+async function readRawBody(body){
+ const reader=body.getReader(),buffer=new Uint8Array(limitBytes);
+ let length=0;
+ try{
+  for(;;){
+   const {done,value}=await reader.read();
+   if(done)break;
+   if(length+value.length>limitBytes){await reader.cancel();return null;}
+   buffer.set(value,length);length+=value.length;
+  }
+  return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(buffer.subarray(0,length));
+ }finally{reader.releaseLock();}
+}
+
+async function makeStripe(key){
+ const {default:Stripe}=await import('stripe');
+ return new Stripe(key,{apiVersion:'2026-11-18.endive',maxNetworkRetries:0,timeout:2500});
+}
+
+// Stripe sends an HTTP POST without browser Origin or session. Authentication
+// is the Stripe signature; do not extend CORS or create any browser access.
+export async function sandboxSubscriptionWebhook(request,env={},deps={}){
+ const url=new URL(request.url);
+ if(url.origin!==sandboxOrigin||url.pathname!==SANDBOX_SUBSCRIPTION_WEBHOOK_PATH)return response(404,{error:'Not found'});
+ if(request.method!=='POST')return response(405,{error:'Method not allowed'},{Allow:'POST'});
+ if(url.search||!/^application\/json(?:\s*;|$)/i.test(request.headers.get('Content-Type')||''))return response(400,{error:'Pedido inválido.'});
+ const signature=request.headers.get('Stripe-Signature');
+ if(!signature||signature.length>4096||!request.body)return response(400,{error:'Pedido inválido.'});
+ const contentLength=request.headers.get('Content-Length');
+ if(contentLength!==null&&(!/^\d+$/.test(contentLength)||Number(contentLength)>limitBytes))return response(413,{error:'Pedido demasiado grande.'});
+
+ const key=env.SUBSCRIPTION_SANDBOX_WEBHOOK_KEY, isolated=env.SUBSCRIPTION_SANDBOX_DB;
+ const limiter=env.SUBSCRIPTION_SANDBOX_WEBHOOK_RATE_LIMIT;
+ if(env.PREVIEW_ISOLATED==='true'||env.STOP_SERVICE==='true'||env.SUBSCRIPTION_SANDBOX_ENABLED!=='true'||
+    env.SUBSCRIPTION_SANDBOX_WEBHOOK_ENABLED!=='true'||env.SUBSCRIPTION_SANDBOX_DB_VERIFIED!=='true'||
+    !/^rk_test_[A-Za-z0-9]+$/.test(key||'')||!id(env.SUBSCRIPTION_SANDBOX_WEBHOOK_SECRET,'whsec_')||
+    typeof isolated?.prepare!=='function'||typeof limiter?.limit!=='function'||limiter===env.AUTH_RATE_LIMIT)return unavailable();
+ const ip=request.headers.get('CF-Connecting-IP');
+ if(!ip)return unavailable();
+ try{
+  if(!(await limiter.limit({key:'sandbox-webhook:'+ip})).success)return response(429,{error:'Limite de pedidos atingido.'});
+  let rawBody;
+  try{rawBody=await readRawBody(request.body);}catch{return response(400,{error:'Pedido inválido.'});}
+  if(rawBody===null)return response(413,{error:'Pedido demasiado grande.'});
+  const stripe=await (deps.makeStripe||makeStripe)(key);
+  const result=await applyInitialSandboxWebhook({
+   stripe,env:{...env,DB:isolated,SUBSCRIPTION_SANDBOX_KEY:key},origin:url.origin,rawBody,signature,now:(deps.now||Date.now)()
+  });
+  if(result==='unavailable')return unavailable();
+  if(result==='invalid')return response(400,{error:'Assinatura inválida.'});
+  return response(200,{received:true});
+ }catch{return unavailable();}
 }
