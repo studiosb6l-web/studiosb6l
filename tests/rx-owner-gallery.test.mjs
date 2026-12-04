@@ -23,7 +23,7 @@ for(const [slug,title,expected,startA,startB,publicSlug=slug] of works)test(titl
  const data=JSON.parse(file('assets/'+slug+'-rx-data.json','utf8'));
  assert.ok(Math.abs(data.duration-expected)<.002);
  assert.equal(Buffer.from(data.frames,'base64').length%37,0);
- assert.equal([...page.matchAll(/<canvas /g)].length,8);
+ assert.equal([...page.matchAll(/<canvas /g)].length,11);
  assert.deepEqual([...page.matchAll(/data-rx-clip="(\d+)"/g)].map(m=>Number(m[1])),[startA,startB]);
  assert.ok(page.includes('https://soundcloud.com/banda6latinos/'+publicSlug));
  assert.ok(page.includes('https%3A%2F%2Fwww.studiosb6l.com%2Fobras%2F'+slug+'%2F'));
