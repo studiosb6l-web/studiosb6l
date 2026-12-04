@@ -35,11 +35,14 @@ for (const work of works) for (const lang of ['pt','en']) {
     if (work.url.startsWith('https://www.studiosb6l.com/')) {
       assert.ok(page.includes('src="' + new URL(work.url).pathname + '"'));
     } else assert.ok(store.includes(work.url));
-    assert.deepEqual([...page.matchAll(/<meta property="og:image" content="([^"]+)">/g)].map(m=>m[1]), [work.url]);
-    for (const key of ['width','height']) assert.ok(page.includes('property="og:image:'+key+'" content="'+work[key==='width'?'w':'h']+'"'));
-    assert.ok(page.includes('property="og:image:type" content="'+work.mime+'"'));
+    const rx = lang==='pt' && work.pt==='obras/romeo-e-julieta';
+    const expected=rx?{...work,url:'https://www.studiosb6l.com/assets/romeo-analysis-share.jpg',w:1200,h:630}:work;
+    if(rx)assert.ok(page.includes('src="'+work.url+'"'));
+    assert.deepEqual([...page.matchAll(/<meta property="og:image" content="([^"]+)">/g)].map(m=>m[1]), [expected.url]);
+    for (const key of ['width','height']) assert.ok(page.includes('property="og:image:'+key+'" content="'+expected[key==='width'?'w':'h']+'"'));
+    assert.ok(page.includes('property="og:image:type" content="'+expected.mime+'"'));
     assert.ok(page.includes('property="og:image:alt" content="'+(lang==='pt'?'Capa oficial':'Official artwork')));
-    assert.ok(page.includes('name="twitter:image" content="'+work.url+'"'));
+    assert.ok(page.includes('name="twitter:image" content="'+expected.url+'"'));
     assert.ok(page.includes('property="og:url" content="https://www.studiosb6l.com/'+work[lang]+'/"'));
   });
 }
