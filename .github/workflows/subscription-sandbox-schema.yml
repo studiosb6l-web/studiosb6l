@@ -1,0 +1,65 @@
+name: Initialize isolated test subscription database
+on:
+  push:
+    branches: [dot/signed-sandbox-subscription-fixture]
+    paths: [.github/workflows/subscription-sandbox-schema.yml]
+permissions:
+  contents: read
+concurrency: b6l-isolated-subscription-test
+jobs:
+  initialize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate the migration and synthetic fixture locally
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import sqlite3
+          names = ['migrations/001_sessions.sql','migrations/002_accounts.sql','migrations/003_account_onboarding.sql','migrations/006_payhip_admission.sql','paid-subscription-schema.sql','subscription-sandbox-fixture.sql']
+          sql = '\n'.join((Path('cloudflare')/path).read_text() for path in names)
+          db = sqlite3.connect(':memory:')
+          db.execute('PRAGMA foreign_keys=ON')
+          for _ in range(2): db.executescript(sql)
+          assert db.execute('SELECT count(*) FROM accounts').fetchone()==(1,)
+          assert db.execute('SELECT count(*) FROM payhip_admission_payments').fetchone()==(1,)
+          assert db.execute('SELECT count(*) FROM sessions').fetchone()==(0,)
+          assert db.execute('SELECT count(*) FROM paid_subscription_entitlements').fetchone()==(0,)
+          Path('/tmp/b6l-isolated-subscription.sql').write_text(sql)
+          PY
+      - name: Apply only to the verified pre-existing test database
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const token=process.env.CLOUDFLARE_API_TOKEN;
+          if (!token) throw Error('Missing GitHub Cloudflare permission');
+          const id='54a94461-1d2e-4af5-91d0-4702b05aab69';
+          const base='https://api.cloudflare.com/client/v4/accounts/8ada1c4a636906c35b369d4d682f6d4e/d1/database/'+id;
+          const headers={Authorization:'Bearer '+token,'Content-Type':'application/json'};
+          async function call(suffix,body) {
+            const r=await fetch(base+suffix,{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined,redirect:'error',signal:AbortSignal.timeout(20000)});
+            const d=await r.json().catch(()=>null);
+            if(!r.ok||d?.success!==true)throw Error('Isolated D1 request failed: HTTP '+r.status);
+            return d.result;
+          }
+          const target=await call('');
+          if(target?.name!=='studiosb6l-artists-sandbox-db'||target?.uuid!==id) throw Error('Unsafe D1 target, no changes');
+          const tables=await call('/query',{sql:"SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%'"});
+          const known=new Set(['sessions','accounts','account_onboarding','admission_payment_events','admission_payment_blocks','payhip_admission_payments','payhip_admission_refunds','paid_subscription_entitlements','paid_subscription_revocations']);
+          const list=tables?.[0]?.results;
+          if(!Array.isArray(list)||list.some(x=>!known.has(x.name)))throw Error('Unexpected existing table, no changes');
+          if(list.some(x=>x.name==='accounts')) {
+            const a=await call('/query',{sql:"SELECT COUNT(*) AS n FROM accounts WHERE id <> 'b6l-sandbox-fixture-01'"});
+            if(a?.[0]?.results?.[0]?.n!==0)throw Error('Unexpected accounts, no changes');
+          }
+          const results=await call('/query',{sql:fs.readFileSync('/tmp/b6l-isolated-subscription.sql','utf8')});
+          if(!Array.isArray(results)||results.some(row=>row.success!==true))throw Error('Sandbox schema verification failed');
+          const verify=await call('/query',{sql:"SELECT COUNT(*) AS n FROM accounts WHERE id='b6l-sandbox-fixture-01'"});
+          if(verify?.[0]?.results?.[0]?.n!==1)throw Error('Synthetic fixture missing');
+          console.log('Isolated test schema and synthetic fixture verified. No live data or payments.');
+          JS
