@@ -1,0 +1,15 @@
+#b6l-find [data-home-paths]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#b6l-find [data-home-paths] a{min-height:56px;padding:10px 12px}
+#b6l-find [data-home-paths] a[aria-expanded=true]{outline:2px solid #ffe0a2;outline-offset:2px}
+.b6l-guided{margin:12px 0 16px;padding:14px;background:#0b1524;color:#edf2f8;border:1px solid #d9b97888;border-radius:12px}
+.b6l-guided[hidden],[data-guide-instrument-label][hidden],#filter-instrument-label[hidden]{display:none!important}
+.b6l-guided-fields,.b6l-role-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.b6l-guided-fields select,.b6l-role-filters select{display:block;width:100%;min-height:44px;background:#111e31;border:1px solid #c9ab72;border-radius:8px;color:#f5f0e7;padding:8px;font-size:1rem}
+.b6l-guided-go{display:inline-flex;align-items:center;min-height:44px;background:#e6c381;color:#171c28!important;padding:8px 14px;border-radius:8px;font-weight:700;text-decoration:none}
+.b6l-guided :focus-visible,.b6l-role-filters :focus-visible{outline:2px solid #ffe0a2;outline-offset:3px}
+.b6l-guided [data-guide-note]{font-size:.92rem;margin:0 0 10px}
+#public-opportunities{scroll-margin:80px}
+@media(max-width:650px){#b6l-find [data-home-paths],.b6l-guided-fields,.b6l-role-filters{grid-template-columns:minmax(0,1fr)}}
+.b6l-role-filters[hidden]{display:none}
+.b6l-role-filters input{display:block;width:100%;min-height:44px;font-size:1rem}
+.b6l-list-entry{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:15px 0}
