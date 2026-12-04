@@ -1,0 +1,36 @@
+# Build and review only. Never use the root production configuration for this target.
+name = "studiosb6l-artists-api-sandbox"
+main = "cloudflare/artists-api-entry.mjs"
+compatibility_date = "2026-11-19"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+preview_urls = false
+keep_vars = false
+
+[vars]
+STOP_SERVICE = "true"
+LOGIN_ENABLED = "false"
+REGISTRATION_ENABLED = "false"
+SUBSCRIPTION_SANDBOX_ENABLED = "false"
+SUBSCRIPTION_SANDBOX_DB_VERIFIED = "false"
+SUBSCRIPTION_SANDBOX_WEBHOOK_ENABLED = "false"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "studiosb6l-artists-sandbox-db"
+database_id = "54a94461-1d2e-4af5-91d0-4702b05aab69"
+
+[[d1_databases]]
+binding = "SUBSCRIPTION_SANDBOX_DB"
+database_name = "studiosb6l-artists-sandbox-db"
+database_id = "54a94461-1d2e-4af5-91d0-4702b05aab69"
+
+[[ratelimits]]
+name = "AUTH_RATE_LIMIT"
+namespace_id = "2026120401"
+simple = { limit = 10, period = 60 }
+
+[[ratelimits]]
+name = "SUBSCRIPTION_SANDBOX_WEBHOOK_RATE_LIMIT"
+namespace_id = "2026120402"
+simple = { limit = 10, period = 60 }
