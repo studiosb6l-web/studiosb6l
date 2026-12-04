@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04T19:53:59.075685+00:00",
+  "updated": "2026-12-04T20:44:02.583590+00:00",
   "channels": {
     "disney": [
       {
@@ -101,6 +101,46 @@
     ],
     "warner": [
       {
+        "youtubeId": "Zbsk9cROa4o",
+        "title": "You've been warned. #PanicCarefullyWatch the teaser trailer now.",
+        "source": "Warner Bros.",
+        "published": "2026-12-04T20:20:36Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=Zbsk9cROa4o"
+      },
+      {
+        "youtubeId": "GewubUtvoKk",
+        "title": "Don’t panic. #PanicCarefully. Watch the teaser trailer now.",
+        "source": "Warner Bros.",
+        "published": "2026-12-04T20:15:25Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=GewubUtvoKk"
+      },
+      {
+        "youtubeId": "zuqCotDWLGs",
+        "title": "What about that message? #PanicCarefullyWatch the teaser trailer now.",
+        "source": "Warner Bros.",
+        "published": "2026-12-04T20:10:01Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=zuqCotDWLGs"
+      },
+      {
+        "youtubeId": "G69CTw5Jhgs",
+        "title": "The system was always for them. Until now. #PanicCarefullyWatch the teaser trailer now.",
+        "source": "Warner Bros.",
+        "published": "2026-12-04T20:05:24Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=G69CTw5Jhgs"
+      },
+      {
+        "youtubeId": "AQS0mPlPqWE",
+        "title": "The world has lost its mind. #PanicCarefullyWatch the teaser trailer now.",
+        "source": "Warner Bros.",
+        "published": "2026-12-04T20:00:34Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=AQS0mPlPqWE"
+      },
+      {
         "youtubeId": "q_aXplzFm2E",
         "title": "Something is wrong. #RemainMovie is in theaters February 5.",
         "source": "Warner Bros.",
@@ -155,46 +195,6 @@
         "published": "2026-12-02T21:55:29Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=_vyTjCkxC0I"
-      },
-      {
-        "youtubeId": "izeuVtLySn8",
-        "title": "See more of Arrakis on Discord.",
-        "source": "Warner Bros.",
-        "published": "2026-12-02T20:08:47Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=izeuVtLySn8"
-      },
-      {
-        "youtubeId": "1uqab_fA4to",
-        "title": "All stories must end. Get tickets now for Dune: Part Three only in theaters and IMAX December 18.",
-        "source": "Warner Bros.",
-        "published": "2026-12-02T19:00:03Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=1uqab_fA4to"
-      },
-      {
-        "youtubeId": "SRT4ME_x8ac",
-        "title": "Pushing the boundaries of film. #DuneMovie #FilmedForIMAX",
-        "source": "Warner Bros.",
-        "published": "2026-12-02T17:00:26Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=SRT4ME_x8ac"
-      },
-      {
-        "youtubeId": "hkA-8AkQHv8",
-        "title": "From dreams to consequences. Get tickets now for Dune: Part Three only in theaters December 18.",
-        "source": "Warner Bros.",
-        "published": "2026-12-01T22:00:02Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=hkA-8AkQHv8"
-      },
-      {
-        "youtubeId": "fSfM0OjkjRE",
-        "title": "Dune: Part Three | The end of an incredible journey.",
-        "source": "Warner Bros.",
-        "published": "2026-12-01T20:00:31Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=fSfM0OjkjRE"
       }
     ]
   }
