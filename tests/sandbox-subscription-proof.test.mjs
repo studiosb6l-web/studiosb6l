@@ -41,3 +41,61 @@ test('pending, unlinked, expired, wrong-price or real-mode payments do not produ
   {...f,charge:{...f.charge,refunded:true}},{...f,charge:undefined}
  ])assert.equal(proof(invalid,now),null);
 });
+
+import Stripe from 'stripe';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import {applyInitialSandboxWebhook} from '../cloudflare/sandbox-subscription-webhook.mjs';
+import {loadPaidMembership} from '../cloudflare/paid-subscription-store.mjs';
+
+test('signed sandbox checkout evidence reaches the matching entitlement ledger, without trusting the event body',async()=>{
+ const f=fixture('month'),sql=new DatabaseSync(':memory:');
+ try{
+  sql.exec("CREATE TABLE accounts(id TEXT PRIMARY KEY,verified INTEGER,disabled INTEGER); CREATE TABLE account_onboarding(account_id TEXT,email_verified_at INTEGER,paid_at INTEGER,revoked_at INTEGER); CREATE TABLE payhip_admission_payments(account_id TEXT,revoked_at INTEGER);");
+  sql.exec(readFileSync('cloudflare/paid-subscription-schema.sql','utf8'));
+  sql.prepare('INSERT INTO accounts VALUES(?,1,0)').run(f.accountId);
+  sql.prepare('INSERT INTO account_onboarding VALUES(?,1,2,NULL)').run(f.accountId);
+  sql.prepare('INSERT INTO payhip_admission_payments VALUES(?,NULL)').run(f.accountId);
+  const DB={prepare(sqlText){return {bind(...args){const stmt=sql.prepare(sqlText);return {
+   first:async()=>stmt.get(...args),
+   run:async()=>({meta:{changes:Number(stmt.run(...args).changes)}})
+  };}};}};
+  const secret='whsec_integration_fixture',product='prod_fixture';
+  f.subscription.items.data[0].price.product={id:product,livemode:false,active:true};
+  const env={SUBSCRIPTION_SANDBOX_ACCOUNT_ID:f.accountId,SUBSCRIPTION_SANDBOX_WEBHOOK_SECRET:secret,
+   SUBSCRIPTION_SANDBOX_PRODUCT:product,SUBSCRIPTION_SANDBOX_MONTH_PRICE:'price_approved',SUBSCRIPTION_SANDBOX_YEAR_PRICE:'price_year',
+   SUBSCRIPTION_SANDBOX_KEY:'rk_test_Fixture',SUBSCRIPTION_SANDBOX_ENABLED:'true',SUBSCRIPTION_SANDBOX_DB_VERIFIED:'true',DB};
+  const sdk=new Stripe('sk_test_fixture');
+  let reads=0;
+  const stripe={webhooks:sdk.webhooks,
+   checkout:{sessions:{retrieve:async key=>{assert.equal(key,f.checkout.id);reads++;return f.checkout;}}},
+   subscriptions:{retrieve:async key=>{assert.equal(key,f.subscription.id);return f.subscription;}},
+   invoices:{retrieve:async key=>{assert.equal(key,f.invoice.id);return f.invoice;}},
+   invoicePayments:{list:async ({invoice})=>{assert.equal(invoice,f.invoice.id);return f.invoicePayments;}},
+   paymentIntents:{retrieve:async key=>{assert.equal(key,f.paymentIntent.id);return f.paymentIntent;}},
+   charges:{retrieve:async key=>{assert.equal(key,f.charge.id);return f.charge;}}
+  };
+  const rawBody=JSON.stringify({id:'evt_fixture',object:'event',livemode:false,created:now/1000,type:'checkout.session.completed',
+   data:{object:{object:'checkout.session',id:f.checkout.id,payment_status:'paid',client_reference_id:'another-account'}}});
+  const signature=sdk.webhooks.generateTestHeaderString({payload:rawBody,secret,timestamp:now/1000});
+  const apply=(overrides={})=>applyInitialSandboxWebhook({stripe,env,origin:'https://studiosb6l-artists-api-sandbox.studiosb6l.workers.dev',rawBody,signature,now,...overrides});
+  const membership=()=>loadPaidMembership(f.accountId,{DB,PAID_SUBSCRIPTIONS_VERIFIED:'true'},now);
+  assert.equal(await membership(),null);
+  assert.equal(await apply({rawBody:rawBody+' '}),'invalid');
+  assert.equal(await apply({env:{...env,SUBSCRIPTION_SANDBOX_DB_VERIFIED:'false'}}),'unavailable');
+  assert.equal(await apply({origin:'https://studiosb6l-artists-api.studiosb6l.workers.dev'}),'unavailable');
+  assert.equal(reads,0);
+  f.checkout.payment_status='unpaid';assert.equal(await apply(),'ignored');
+  f.checkout.payment_status='paid';
+  f.checkout.client_reference_id='another-account';assert.equal(await apply(),'ignored');
+  f.checkout.client_reference_id=f.accountId;
+  f.charge.amount_refunded=1;assert.equal(await apply(),'ignored');
+  f.charge.amount_refunded=0;
+  assert.equal(await membership(),null);
+  assert.equal(await apply(),'applied');
+  assert.equal((await membership())?.plan,'PRO_BUSINESS');
+  assert.equal((await membership())?.paidUntil,f.paidUntil);
+  assert.equal(await apply(),'unchanged');
+  assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM paid_subscription_entitlements').get().n,1);
+ }finally{sql.close();}
+});
