@@ -403,7 +403,13 @@ let preferred=b6lDetectLanguage();
 try{const saved=localStorage.getItem('b6l-language-manual');if(saved&&b6lSupportedLanguages.includes(saved))preferred=saved}catch(e){}
 const explicitLanguage=new URLSearchParams(window.location.search).get('lang');
 if(b6lSupportedLanguages.includes(explicitLanguage))preferred=explicitLanguage;
-if(['ja','zh','ar','ru','uk'].includes(preferred)){
+// Legacy artist links and bookmarks used the home hash before the catalogue moved.
+if(window.location.hash==='#playlists'){
+  const target=new URL('/catalogue.html',window.location.origin);
+  target.searchParams.set('lang',['en','es','fr','de','pt'].includes(preferred)?preferred:'en');
+  target.hash='playlists';
+  window.location.replace(target.href);
+}else if(['ja','zh','ar','ru','uk'].includes(preferred)){
   const target=new URL('/'+preferred+'.html',window.location.origin);target.search=window.location.search;target.hash=window.location.hash;window.location.replace(target.href);
 }else{
   setLanguage(translations[preferred]?preferred:'en');
