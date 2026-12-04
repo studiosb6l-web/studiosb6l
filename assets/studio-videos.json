@@ -1,7 +1,23 @@
 {
-  "updated": "2026-12-04T17:44:20.294512+00:00",
+  "updated": "2026-12-04T18:44:30.156506+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "ZP7CSUl7u7w",
+        "title": "Sleeping Beauty Side by Side | Maleficent | Storyboard vs Film",
+        "source": "Disney",
+        "published": "2026-12-04T18:34:17Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=ZP7CSUl7u7w"
+      },
+      {
+        "youtubeId": "c1Rh_AG7Oi8",
+        "title": "hopped over the phone and landed in Isla de Corales 🌴",
+        "source": "Disney",
+        "published": "2026-12-04T18:02:07Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=c1Rh_AG7Oi8"
+      },
       {
         "youtubeId": "eGPQP-Er0NU",
         "title": "@WarrenZeiders performance of \"Last Christmas\" from EPCOT!",
@@ -81,22 +97,6 @@
         "published": "2026-12-02T22:30:37Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=TlVa3_2MCLU"
-      },
-      {
-        "youtubeId": "HiiFPKOSDtY",
-        "title": "That face when Mickey hands you the gold. 🥹🥇 #MakeTheHolidaysMagic",
-        "source": "Disney",
-        "published": "2026-12-02T22:20:51Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=HiiFPKOSDtY"
-      },
-      {
-        "youtubeId": "FnjDzolW4_A",
-        "title": "Madison Beer \"Please Come Home for Christmas\" | The Wonderful World of Disney: Holiday Spectacular",
-        "source": "Disney",
-        "published": "2026-12-02T19:00:05Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=FnjDzolW4_A"
       }
     ],
     "warner": [
