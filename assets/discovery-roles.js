@@ -57,10 +57,15 @@
   const target=normalize([row.title,row.role,row.country,row.city,row.categoryLabel,row.category].filter(Boolean).join(' '));
   return words.every(w=>target.includes(w));
  }
+ function locationMatch(row,query){
+  const words=normalize(query).split(' ').filter(Boolean).slice(0,8);
+  const target=normalize([row.city,row.region].filter(Boolean).join(' '));
+  return words.every(w=>target.includes(w));
+ }
  function fill(select,table,empty,value=''){
   select.replaceChildren(new Option(empty,''));
   for(const [key,row] of Object.entries(table))select.add(new Option(label(row),key));
   select.value=Object.hasOwn(table,value)?value:'';
  }
- window.b6lDiscovery=Object.freeze({roles,instruments,copy,label,match,textMatch,fill,lang});
+ window.b6lDiscovery=Object.freeze({roles,instruments,copy,label,match,textMatch,locationMatch,fill,lang});
 })();

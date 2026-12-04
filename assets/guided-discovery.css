@@ -11,3 +11,5 @@
 #public-opportunities{scroll-margin:80px}
 @media(max-width:650px){#b6l-find [data-home-paths],.b6l-guided-fields,.b6l-role-filters{grid-template-columns:minmax(0,1fr)}}
 .b6l-role-filters[hidden]{display:none}
+.b6l-role-filters input{display:block;width:100%;min-height:44px;font-size:1rem}
+.b6l-list-entry{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:15px 0}
