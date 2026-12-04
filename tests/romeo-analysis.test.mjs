@@ -1,0 +1,28 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync as file} from 'node:fs';
+const work=file('obras/romeo-e-julieta/index.html','utf8');
+test('the eight chart panels, master metrics and canonical share are present',()=>{
+ assert.equal([...work.matchAll(/<canvas /g)].length,8);
+ assert.match(work,/−9,0 LUFS/);assert.match(work,/−0,3 dBTP/);assert.match(work,/11,8 LU/);
+ const share=work.match(/href="(https:\/\/www.facebook.com\/sharer\/[^"]+)"/);
+ assert.equal(new URL(share[1]).searchParams.get('u'),'https://www.studiosb6l.com/obras/romeo-e-julieta/');
+ assert.match(work,/property="og:image" content="https:\/\/www.studiosb6l.com\/assets\/romeo-analysis-share.jpg"/);
+ assert.doesNotMatch(work,/drive.google|data:audio|\.wav["']/i);
+});
+test('lightweight sound data matches source duration and supplies all 32 bands',()=>{
+ const data=JSON.parse(file('assets/romeo-analysis-data.json','utf8'));
+ const frames=Buffer.from(data.frames,'base64');
+ assert.equal(frames.length%37,0);
+ assert.ok(Math.abs(frames.length/37/5-data.duration)<0.2);
+ assert.ok(Math.abs(data.duration-298.709333)<0.001);
+ assert.equal(data.sections.length,5);
+ assert.equal(Buffer.from(data.wave,'base64').length,560);
+ assert.ok(new Set(frames).size>50);
+});
+test('homepage discovery links to the existing public player',()=>{
+ const home=file('index.html','utf8');
+ assert.match(home,/id="b6l-listening-lab"/);
+ assert.match(home,/href="\/obras\/romeo-e-julieta\/#listen"/);
+ assert.ok(home.indexOf('id="b6l-listening-lab"')<home.indexOf('id="catalogue"'));
+});

@@ -1,0 +1,17 @@
+#work-analysis{--analysis-gold:#f3cc83;--analysis-dim:#bdc8d8}
+#work-analysis .analysis-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:12px 0}
+#work-analysis .analysis-card{min-width:0;background:#111d2b;border:1px solid #3c516a;border-radius:12px;padding:13px}
+#work-analysis .analysis-card h3{margin:0 0 4px;color:#f8eedc;font-size:1rem}
+#work-analysis .analysis-card p,#work-analysis .analysis-hint{margin:0 0 7px;color:var(--analysis-dim);font-size:.875rem}
+#work-analysis canvas{width:100%;height:100px;display:block;background:#0d1622;border-radius:6px}
+#work-analysis .analysis-labels{display:flex;justify-content:space-between;gap:4px;font-size:.73rem;color:var(--analysis-dim);margin-top:5px}
+#work-analysis .analysis-live{font-size:.85rem;font-variant-numeric:tabular-nums;color:var(--analysis-gold);min-height:1.3em}
+#work-analysis .analysis-chapters{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+#work-analysis button{background:#1b2b40;color:#f6e5c7;border:1px solid #637790;border-radius:6px;padding:5px 7px;font:inherit;font-size:.78rem}
+#work-analysis button:enabled{cursor:pointer}#work-analysis button[aria-current=true]{background:var(--analysis-gold);color:#18202a}
+#work-analysis .analysis-metrics{display:flex;flex-wrap:wrap;gap:6px 16px;margin:14px 0;color:var(--analysis-dim);font-size:.85rem}
+#work-analysis strong,#work-analysis summary{color:var(--analysis-gold)}#work-analysis summary{cursor:pointer}
+@media(max-width:660px){#work-analysis .analysis-grid{grid-template-columns:1fr}}
+.b6l-listening-lab{margin:20px auto;color:#f8eedc}.b6l-listening-lab .b6l-lab-inner{padding:clamp(16px,3vw,26px);border:1px solid #9a7f51;border-radius:14px;background:linear-gradient(112deg,#302634,#182535)}
+.b6l-listening-lab h2{color:#f8eedc;margin:5px 0}.b6l-listening-lab p{margin:6px 0 12px;color:#e3dacd}.b6l-listening-lab a{display:inline-block;background:#f3cc83;color:#18202a;padding:8px 13px;border-radius:7px;text-decoration:none;font-weight:700}
+.b6l-listening-lab [lang]{display:none}.b6l-listening-lab [lang=en],html[lang=pt] .b6l-listening-lab [lang=pt],html[lang=es] .b6l-listening-lab [lang=es]{display:inline}html:is([lang=pt],[lang=es]) .b6l-listening-lab [lang=en]{display:none}
