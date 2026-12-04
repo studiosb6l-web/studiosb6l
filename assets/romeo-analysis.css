@@ -30,3 +30,9 @@
 .rx-compare svg{display:block;width:100%;background:#0d1622;border-radius:7px;max-height:230px}
 @media(min-width:1051px){#work-analysis .analysis-grid{grid-template-columns:repeat(4,minmax(0,1fr))}#work-analysis canvas{height:92px}}
 @media(max-width:480px){.rx-hero{grid-template-columns:85px minmax(0,1fr)}.rx-hero h1{font-size:clamp(1.65rem,7vw,2.2rem)}.rx-hero .lead{font-size:.92rem}}
+
+.b6l-listening-lab .rx-home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:10px;padding:0;margin:13px 0 0;list-style:none}
+.b6l-listening-lab .rx-home-card a{display:grid;grid-template-columns:74px minmax(0,1fr);align-items:center;gap:12px;background:#1a293c;color:#f8eedc;border:1px solid #73664e;padding:9px;border-radius:8px}
+.b6l-listening-lab .rx-home-card a:hover,.b6l-listening-lab .rx-home-card a:focus-visible{border-color:#f3cc83}
+.b6l-listening-lab .rx-home-card img{width:74px;height:74px;border-radius:5px;object-fit:cover}
+.b6l-listening-lab .rx-home-card small{display:block;color:#d4cbba}.b6l-listening-lab .rx-home-play{display:block;color:#f3cc83;font-size:.86rem}
