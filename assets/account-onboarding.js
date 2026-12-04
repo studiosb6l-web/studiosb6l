@@ -5,6 +5,15 @@ const areaRoles={conductor:'artist',dancer:'artist',choreographer:'artist',dance
 const accountQuery=new URLSearchParams(location.search);
 const requestedVisitor=accountQuery.get('tipo')==='visitor'||accountQuery.get('plan')==='visitor';
 if(requestedVisitor)byId('register-role').value='visitor';
+const referralMatch=requestedVisitor?/^#referral=([A-Za-z0-9_-]{43})$/.exec(location.hash):null;
+let referralReady=false;
+if(referralMatch)history.replaceState(null,'',location.pathname+location.search+'#registration-panel');
+const referralLabel=byId('registration-referral-label');
+function syncReferral(){
+ if(referralLabel)referralLabel.hidden=!(referralReady&&referralMatch&&byId('register-role').value==='visitor');
+}
+if(referralLabel)byId('register-role').addEventListener('change',syncReferral);
+
 const requestedArea=new URLSearchParams(location.search).get('area');
 if(Object.hasOwn(areaRoles,requestedArea)){byId('register-role').value=areaRoles[requestedArea];for(const option of (byId('register-role').options||[]))option.selected=option.dataset.area===requestedArea;}
 // Email links also work when this account page is already open in the same tab.
@@ -19,7 +28,7 @@ async function call(path,payload){
 }
 async function readiness(){
  const retry=byId('retry-registration'),status=byId('registration-readiness');retry.disabled=true;status.textContent='A verificar a disponibilidade das inscrições…';
- try{const d=await call('/api/auth/status');const visitorOption=[...(byId('register-role').options||[])].find(o=>o.value==='visitor');if(visitorOption){visitorOption.disabled=d.visitorRegistrationEnabled!==true;visitorOption.hidden=visitorOption.disabled;}if(requestedVisitor&&d.visitorRegistrationEnabled!==true)throw Error('VISITOR indisponível');const enabled=d.registrationEnabled===true||d.visitorRegistrationEnabled===true;byId('registration-panel').hidden=!enabled||!!token;status.textContent=enabled?'Inscrições disponíveis. VISITOR gratuito quando indicado; contas profissionais com entrada única de 2,99 €.':'Novas inscrições temporariamente indisponíveis. Se já tens conta, usa o portal de acesso acima.';retry.hidden=enabled;}
+ try{const d=await call('/api/auth/status');referralReady=d.visitorReferralsEnabled===true;syncReferral();const visitorOption=[...(byId('register-role').options||[])].find(o=>o.value==='visitor');if(visitorOption){visitorOption.disabled=d.visitorRegistrationEnabled!==true;visitorOption.hidden=visitorOption.disabled;}if(requestedVisitor&&d.visitorRegistrationEnabled!==true)throw Error('VISITOR indisponível');const enabled=d.registrationEnabled===true||d.visitorRegistrationEnabled===true;byId('registration-panel').hidden=!enabled||!!token;status.textContent=enabled?'Inscrições disponíveis. VISITOR gratuito quando indicado; contas profissionais com entrada única de 2,99 €.':'Novas inscrições temporariamente indisponíveis. Se já tens conta, usa o portal de acesso acima.';retry.hidden=enabled;}
  catch{byId('registration-panel').hidden=true;status.textContent='Não foi possível verificar a disponibilidade. Tenta novamente ou contacta o apoio.';retry.hidden=false;}
  finally{retry.disabled=false;}
 }
@@ -28,7 +37,7 @@ if(!token)readiness();
 byId('retry-registration').addEventListener('click',readiness);
 byId('registration-form').addEventListener('submit',async e=>{
  e.preventDefault();const button=e.target.querySelector('button'),status=byId('registration-status');button.disabled=true;status.textContent='A enviar confirmação…';
- try{const d=await call('/api/auth/register',{email:byId('register-email').value.trim(),password:byId('register-password').value,role:byId('register-role').value,area:byId('register-role').selectedOptions?.[0]?.dataset.area||(Object.hasOwn(areaRoles,requestedArea)?requestedArea:undefined),acceptTerms:byId('register-consent').checked});status.textContent=d.message||'Consulta o teu email para continuar. Verifica também a pasta de spam.';}
+ try{const d=await call('/api/auth/register',{email:byId('register-email').value.trim(),password:byId('register-password').value,role:byId('register-role').value,area:byId('register-role').selectedOptions?.[0]?.dataset.area||(Object.hasOwn(areaRoles,requestedArea)?requestedArea:undefined),acceptTerms:byId('register-consent').checked,...(referralReady&&referralMatch&&byId('register-role').value==='visitor'&&byId('registration-referral-consent')?.checked?{acceptReferral:true,referralToken:referralMatch[1]}:{})});status.textContent=d.message||'Consulta o teu email para continuar. Verifica também a pasta de spam.';}
  catch(error){status.textContent=error.message;}
  finally{byId('register-password').value='';button.disabled=false;}
 });

@@ -1,3 +1,4 @@
+import {attachVisitorReferral,confirmVisitorReferral} from './visitor-referrals.mjs';
 import {digestInvite} from './ambassador-invite-crypto.mjs';
 import {redeemAmbassadorInvite} from './ambassador-redemption.mjs';
 import {SECTORS} from './professional-profile-schema.mjs';
@@ -53,7 +54,7 @@ export async function accountRegistration(request,env={}){
     ]:[])
    ]);
    if(Number(results[0]?.meta?.changes)!==1)return reply(400,{success:false,error:'Invalid or expired verification'});
-   if(visitor)return reply(200,{success:true,emailVerified:true,visitorActive:true,amount:0});
+   if(visitor){await confirmVisitorReferral(env,token.account_id,now);return reply(200,{success:true,emailVerified:true,visitorActive:true,amount:0});}
    if(env.AMBASSADOR_ENABLED==='true'&&typeof data.inviteToken==='string'&&/^[a-f0-9]{64}$/.test(data.inviteToken)){
     const redeemed=await redeemAmbassadorInvite(env,token.account_id,data.inviteToken);
     if(redeemed)return reply(200,{success:true,emailVerified:true,ambassadorActive:true,amount:0});
@@ -103,6 +104,7 @@ export async function accountRegistration(request,env={}){
     env.DB.prepare('INSERT INTO account_onboarding(account_id,checkout_reference_hash) VALUES(?,?)').bind(id,referenceHash),
     env.DB.prepare('INSERT INTO account_email_verifications(token_hash,account_id,expires_at,terms_accepted_at) VALUES(?,?,?,?)').bind(hash,id,now+30*60*1000,now)
    ]);
+   if(visitor&&data.acceptReferral===true)await attachVisitorReferral(env,id,data.referralToken,now);
   }
   reservation=reservation||await reserveEmail(env,id,now);
   if(!reservation.allowed)return reply(503,{success:false,error:'Email temporarily unavailable'});
