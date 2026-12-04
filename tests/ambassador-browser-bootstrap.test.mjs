@@ -24,7 +24,10 @@ function fakeElement(){
 for (const admin of [true,false]) test(`AMBASSADOR browser bootstrap works after bundling (${admin?'admin':'recipient'})`,async()=>{
  const response=await renderWithWorkerNameHelper(admin);
  const html=await response.text();
- const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+ // This is the generated, exact inline script, not an HTML sanitizer.
+ const [,inline]=html.split('<script>');
+ assert(inline);
+ const [script]=inline.split('</script>');
  assert.match(script,/__name\(id=>/);
  const hash=createHash('sha256').update(script).digest('base64');
  assert(response.headers.get('Content-Security-Policy').includes(`'sha256-${hash}'`));
