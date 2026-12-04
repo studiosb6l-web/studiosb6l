@@ -131,3 +131,33 @@ test('revocation preserves pre-existing accounts and closes only unpaid invitati
   assert.equal(await activeAmbassador(env,'user'),null);
  }
 });
+
+test('founder list separates active records from history and keeps older active records reachable',async()=>{
+ const {env,sql}=setup(),older=await issue(env);
+ sql.prepare('UPDATE ambassador_invites SET created_at=created_at-1000 WHERE id=?').run(older.id);
+ const insert=sql.prepare('INSERT INTO ambassador_invites(id,email,token_hash,sectors_json,issuer_id,created_at,expires_at,redeemed_at,redeemed_by,revoked_at) SELECT ?,email,?,sectors_json,issuer_id,created_at+1000,expires_at,redeemed_at,redeemed_by,revoked_at FROM ambassador_invites WHERE id=?');
+ // Clone rows only in this test database, so list paging does not consume any invite budget.
+ for(let n=0;n<50;n++)insert.run(crypto.randomUUID(),createHash('sha256').update('fixture-'+n).digest('hex'),older.id);
+ const first=await (await worker.fetch(req('/api/ambassador/admin/invites'),env)).json();
+ assert.equal(first.items.length,50);assert.equal(first.hasNext,true);
+ const second=await (await worker.fetch(req('/api/ambassador/admin/invites?page=2'),env)).json();
+ assert.deepEqual(second.items.map(i=>i.id),[older.id]);assert.equal(second.hasNext,false);
+ await worker.fetch(req('/api/ambassador/admin/revoke',{id:older.id}),env);
+ const secondAfter=await (await worker.fetch(req('/api/ambassador/admin/invites?page=2'),env)).json();
+ assert.equal(secondAfter.items.length,0);
+ const history=await (await worker.fetch(req('/api/ambassador/admin/invites?history=1'),env)).json();
+ assert.deepEqual(history.items.map(i=>i.id),[older.id]);
+ assert.equal((await worker.fetch(req('/api/ambassador/admin/invites?history=1',undefined,'user'),env)).status,403);
+ assert.equal((await worker.fetch(req('/api/ambassador/admin/invites?page=201'),env)).status,400);
+});
+
+test('cancelling a pending invite cannot silently revoke a newly accepted membership',async()=>{
+ const {env}=setup(),invite=await issue(env);
+ assert.equal((await worker.fetch(req('/api/ambassador/redeem',{token:tokenOf(invite)},'user'),env)).status,200);
+ const stale=await worker.fetch(req('/api/ambassador/admin/revoke',{id:invite.id,expectedUsed:false}),env);
+ assert.equal((await stale.json()).revoked,false);
+ assert.equal((await activeAmbassador(env,'user')).ambassadorActive,true);
+ const confirmed=await worker.fetch(req('/api/ambassador/admin/revoke',{id:invite.id,expectedUsed:true}),env);
+ assert.equal((await confirmed.json()).revoked,true);
+ assert.equal(await activeAmbassador(env,'user'),null);
+});
