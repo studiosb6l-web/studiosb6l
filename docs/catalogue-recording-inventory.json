@@ -1,0 +1,1066 @@
+{
+  "source": "music-store.html",
+  "statusNotes": {
+    "pages": "Routes handled by this Psalm batch, including existing De Profundis; other published routes not yet reconciled.",
+    "unmapped": "An absent page mapping is not a rights rejection or proof that a page is missing. Reconcile existing listening pages before creating new ones.",
+    "artwork": "Psalmus III and Psalmus XXIV share the same official image in the catalogue and SoundCloud metadata."
+  },
+  "recordings": [
+    {
+      "title": "Before Forever",
+      "recording": "https://soundcloud.com/banda6latinos/before-forever"
+    },
+    {
+      "title": "Titan’s Arrival",
+      "recording": "https://soundcloud.com/banda6latinos/titans-arrival"
+    },
+    {
+      "title": "Come What May",
+      "recording": "https://soundcloud.com/banda6latinos/come-what-may"
+    },
+    {
+      "title": "Theatrical Vicious Circle",
+      "recording": "https://soundcloud.com/banda6latinos/theatrical-vicious-circle"
+    },
+    {
+      "title": "What Is a Life Worth",
+      "recording": "https://soundcloud.com/banda6latinos/what-is-a-life-worth"
+    },
+    {
+      "title": "Salve Regina: Symphony of Mercy",
+      "recording": "https://soundcloud.com/banda6latinos/salve-regina-symphony-of-mercy"
+    },
+    {
+      "title": "The Door I No Longer Hold",
+      "recording": "https://soundcloud.com/banda6latinos/the-door-i-no-longer-hold"
+    },
+    {
+      "title": "Our Broken Forever",
+      "recording": "https://soundcloud.com/banda6latinos/our-broken-forever"
+    },
+    {
+      "title": "The Confession",
+      "recording": "https://soundcloud.com/banda6latinos/the-confession"
+    },
+    {
+      "title": "Ela Vem Sambar",
+      "recording": "https://soundcloud.com/banda6latinos/ela-vem-sambar"
+    },
+    {
+      "title": "Titan’s Bagpipes",
+      "recording": "https://soundcloud.com/banda6latinos/titans-bagpipes"
+    },
+    {
+      "title": "Run, Run, Little Wild One",
+      "recording": "https://soundcloud.com/banda6latinos/b6l-run-run-little-wild-one"
+    },
+    {
+      "title": "Dominus Regnavit",
+      "recording": "https://soundcloud.com/banda6latinos/dominus-regnavit"
+    },
+    {
+      "title": "Je Danse Sous la Lune",
+      "recording": "https://soundcloud.com/banda6latinos/je-danse-sous-la-lune"
+    },
+    {
+      "title": "The Price of True Love",
+      "recording": "https://soundcloud.com/banda6latinos/the-price-of-true-love"
+    },
+    {
+      "title": "The Night You Traded Me Away",
+      "recording": "https://soundcloud.com/banda6latinos/the-night-you-traded-me-away"
+    },
+    {
+      "title": "My Place Is With You",
+      "recording": "https://soundcloud.com/banda6latinos/my-place-is-with-you"
+    },
+    {
+      "title": "Love You Like This",
+      "recording": "https://soundcloud.com/banda6latinos/love-you-like-this"
+    },
+    {
+      "title": "Dust on the Dashboard",
+      "recording": "https://soundcloud.com/banda6latinos/dust-on-the-dashboard"
+    },
+    {
+      "title": "Just Five Minutes",
+      "recording": "https://soundcloud.com/banda6latinos/just-five-minutes"
+    },
+    {
+      "title": "The Sentence",
+      "recording": "https://soundcloud.com/banda6latinos/the-sentence"
+    },
+    {
+      "title": "Psalmus II (Quare Fremuerunt Gentes)",
+      "recording": "https://soundcloud.com/banda6latinos/psalmus-ii-quare-fremuerunt",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/psalmus-ii-quare-fremuerunt-gentes/",
+        "en": "https://www.studiosb6l.com/en/works/psalmus-ii-quare-fremuerunt-gentes/"
+      }
+    },
+    {
+      "title": "Forbidden Longing",
+      "recording": "https://soundcloud.com/banda6latinos/forbidden-longing"
+    },
+    {
+      "title": "Psalmus III Domine, Quid Multiplicati Sunt",
+      "recording": "https://soundcloud.com/banda6latinos/psalmus-iii-domine-quid",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/psalmus-iii-domine-quid-multiplicati-sunt/",
+        "en": "https://www.studiosb6l.com/en/works/psalmus-iii-domine-quid-multiplicati-sunt/"
+      }
+    },
+    {
+      "title": "Psalmus CXXX (De Profundis)",
+      "recording": "https://soundcloud.com/banda6latinos/psalmus-cxxx-de-profundis",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/salmo-130-de-profundis/",
+        "en": "https://www.studiosb6l.com/en/works/psalm-130-de-profundis/"
+      }
+    },
+    {
+      "title": "Psalmus XVIII (Caeli Enarrant Gloriam Dei - Omnipresent Bells Edition)",
+      "recording": "https://soundcloud.com/banda6latinos/psalmus-xviii-caeli-enarrant",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/psalmus-xviii-caeli-enarrant-gloriam-dei/",
+        "en": "https://www.studiosb6l.com/en/works/psalmus-xviii-caeli-enarrant-gloriam-dei/"
+      }
+    },
+    {
+      "title": "Bagpipe Call",
+      "recording": "https://soundcloud.com/banda6latinos/b6l-bagpipe-call-open-high"
+    },
+    {
+      "title": "Sacred Night",
+      "recording": "https://soundcloud.com/banda6latinos/sacred-night"
+    },
+    {
+      "title": "The Wise Men's Journey",
+      "recording": "https://soundcloud.com/banda6latinos/the-wise-mens-journey"
+    },
+    {
+      "title": "The Shepherds Path",
+      "recording": "https://soundcloud.com/banda6latinos/the-shepherds-path"
+    },
+    {
+      "title": "The Mother's Lullaby",
+      "recording": "https://soundcloud.com/banda6latinos/the-mothers-lullaby"
+    },
+    {
+      "title": "The Silver Night",
+      "recording": "https://soundcloud.com/banda6latinos/the-silver-night"
+    },
+    {
+      "title": "The Mountain of Grace",
+      "recording": "https://soundcloud.com/banda6latinos/the-mountain-of-grace"
+    },
+    {
+      "title": "The River of Frost",
+      "recording": "https://soundcloud.com/banda6latinos/the-river-of-frost"
+    },
+    {
+      "title": "The Chimes of Winter",
+      "recording": "https://soundcloud.com/banda6latinos/the-chimes-of-winter"
+    },
+    {
+      "title": "The Cathedral of Snow",
+      "recording": "https://soundcloud.com/banda6latinos/the-cathedral-of-snow"
+    },
+    {
+      "title": "The Eternal Light",
+      "recording": "https://soundcloud.com/banda6latinos/the-eternal-light"
+    },
+    {
+      "title": "The Grand Symphony of Grace",
+      "recording": "https://soundcloud.com/banda6latinos/the-grand-symphony-of-grace"
+    },
+    {
+      "title": "Kingdom of Ash and Stone",
+      "recording": "https://soundcloud.com/banda6latinos/kingdom-of-ash-and-stone"
+    },
+    {
+      "title": "Realm of Poseidon",
+      "recording": "https://soundcloud.com/banda6latinos/realm-of-poseidon"
+    },
+    {
+      "title": "Return to Atlantis",
+      "recording": "https://soundcloud.com/banda6latinos/return-to-atlantis"
+    },
+    {
+      "title": "Reclaim the Throne",
+      "recording": "https://soundcloud.com/banda6latinos/reclaim-the-throne"
+    },
+    {
+      "title": "The Weight of Vacuum",
+      "recording": "https://soundcloud.com/banda6latinos/the-weight-of-vacuum"
+    },
+    {
+      "title": "Invisible Displacement",
+      "recording": "https://soundcloud.com/banda6latinos/invisible-displacement"
+    },
+    {
+      "title": "The Roar of the Tribes",
+      "recording": "https://soundcloud.com/banda6latinos/the-roar-of-the-tribes"
+    },
+    {
+      "title": "The Creeping Air",
+      "recording": "https://soundcloud.com/banda6latinos/the-creeping-air"
+    },
+    {
+      "title": "The Invisible Storm",
+      "recording": "https://soundcloud.com/banda6latinos/the-invisible-storm"
+    },
+    {
+      "title": "The Kinetic Fear",
+      "recording": "https://soundcloud.com/banda6latinos/the-kinetic-fear"
+    },
+    {
+      "title": "The Ancestral Awakening",
+      "recording": "https://soundcloud.com/banda6latinos/the-ancestral-awakening"
+    },
+    {
+      "title": "Highland Blood Fog",
+      "recording": "https://soundcloud.com/banda6latinos/highland-blood-fog"
+    },
+    {
+      "title": "The Vacuum Punch",
+      "recording": "https://soundcloud.com/banda6latinos/the-vacuum-punch"
+    },
+    {
+      "title": "The Architect’s Secret",
+      "recording": "https://soundcloud.com/banda6latinos/the-architects-secret"
+    },
+    {
+      "title": "Old Porch Christmas",
+      "recording": "https://soundcloud.com/banda6latinos/old-porch-christmas"
+    },
+    {
+      "title": "Embers & Coffee Cups",
+      "recording": "https://soundcloud.com/banda6latinos/embers-coffee-cups"
+    },
+    {
+      "title": "Gather Round",
+      "recording": "https://soundcloud.com/banda6latinos/gather-round"
+    },
+    {
+      "title": "Bells Ring",
+      "recording": "https://soundcloud.com/banda6latinos/bells-ring"
+    },
+    {
+      "title": "Family Around the Table",
+      "recording": "https://soundcloud.com/banda6latinos/family-around-the-table"
+    },
+    {
+      "title": "The Last Voice",
+      "recording": "https://soundcloud.com/banda6latinos/the-last-voice"
+    },
+    {
+      "title": "Moyo Wa Afrika",
+      "recording": "https://soundcloud.com/banda6latinos/moyo-wa-afrika"
+    },
+    {
+      "title": "Afrika, Mama Yangu",
+      "recording": "https://soundcloud.com/banda6latinos/afrika-mama-yangu"
+    },
+    {
+      "title": "March to Glory",
+      "recording": "https://soundcloud.com/banda6latinos/march-to-glory"
+    },
+    {
+      "title": "The March of Kings",
+      "recording": "https://soundcloud.com/banda6latinos/the-march-of-kings"
+    },
+    {
+      "title": "Black Gold Groove",
+      "recording": "https://soundcloud.com/banda6latinos/black-gold-groove"
+    },
+    {
+      "title": "Ancestral Call",
+      "recording": "https://soundcloud.com/banda6latinos/ancestral-call"
+    },
+    {
+      "title": "Wimoweh The Call",
+      "recording": "https://soundcloud.com/banda6latinos/wimoweh-the-call"
+    },
+    {
+      "title": "Latino Fire Beat",
+      "recording": "https://soundcloud.com/banda6latinos/latino-fire-beat"
+    },
+    {
+      "title": "Passion",
+      "recording": "https://soundcloud.com/banda6latinos/passion"
+    },
+    {
+      "title": "Betwee Desire and Love",
+      "recording": "https://soundcloud.com/banda6latinos/betwee-desire-and-love"
+    },
+    {
+      "title": "Thank You, Life",
+      "recording": "https://soundcloud.com/banda6latinos/thank-you-life"
+    },
+    {
+      "title": "The Forgotten Note",
+      "recording": "https://soundcloud.com/banda6latinos/the-forgotten-note"
+    },
+    {
+      "title": "Rising From the Mire",
+      "recording": "https://soundcloud.com/banda6latinos/rising-from-the-mire"
+    },
+    {
+      "title": "Out of the Ashes",
+      "recording": "https://soundcloud.com/banda6latinos/out-of-the-ashes"
+    },
+    {
+      "title": "Two Hearts, One Road",
+      "recording": "https://soundcloud.com/banda6latinos/two-hearts-one-road"
+    },
+    {
+      "title": "When You Cry",
+      "recording": "https://soundcloud.com/banda6latinos/when-you-cry"
+    },
+    {
+      "title": "If It Wasnt Enough",
+      "recording": "https://soundcloud.com/banda6latinos/if-it-wasnt-enough"
+    },
+    {
+      "title": "Whole Again",
+      "recording": "https://soundcloud.com/banda6latinos/whole-again"
+    },
+    {
+      "title": "Peace Is Worth More",
+      "recording": "https://soundcloud.com/banda6latinos/peace-is-worth-more"
+    },
+    {
+      "title": "Swamp Won’t Take Me",
+      "recording": "https://soundcloud.com/banda6latinos/swamp-wont-take-me"
+    },
+    {
+      "title": "The Mask She Wears",
+      "recording": "https://soundcloud.com/banda6latinos/the-mask-she-wears"
+    },
+    {
+      "title": "Born to Fly",
+      "recording": "https://soundcloud.com/banda6latinos/born-to-fly"
+    },
+    {
+      "title": "Coming Back Stronger",
+      "recording": "https://soundcloud.com/banda6latinos/coming-back-stronger"
+    },
+    {
+      "title": "Everything New",
+      "recording": "https://soundcloud.com/banda6latinos/everything-new"
+    },
+    {
+      "title": "You & Me Forever",
+      "recording": "https://soundcloud.com/banda6latinos/you-me-forever"
+    },
+    {
+      "title": "My Light Is Still Here",
+      "recording": "https://soundcloud.com/banda6latinos/my-light-is-still-here"
+    },
+    {
+      "title": "Time Won’t Wait",
+      "recording": "https://soundcloud.com/banda6latinos/time-wont-wait"
+    },
+    {
+      "title": "War I Never Chose",
+      "recording": "https://soundcloud.com/banda6latinos/war-i-never-chose"
+    },
+    {
+      "title": "Just One More Night",
+      "recording": "https://soundcloud.com/banda6latinos/just-one-more-night"
+    },
+    {
+      "title": "Two Faces of the Same Heart",
+      "recording": "https://soundcloud.com/banda6latinos/two-faces-of-the-same-heart"
+    },
+    {
+      "title": "Conqueror",
+      "recording": "https://soundcloud.com/banda6latinos/conqueror"
+    },
+    {
+      "title": "Beyond the Horizon",
+      "recording": "https://soundcloud.com/banda6latinos/beyond-the-horizon"
+    },
+    {
+      "title": "Outside the Bar",
+      "recording": "https://soundcloud.com/banda6latinos/outside-the-bar"
+    },
+    {
+      "title": "I Survived",
+      "recording": "https://soundcloud.com/banda6latinos/i-survived"
+    },
+    {
+      "title": "Vivaldi  Summer Tempest Parte 1 (The Rising Storm)",
+      "recording": "https://soundcloud.com/banda6latinos/vivaldi-summer-tempest-parte-1"
+    },
+    {
+      "title": "Vivaldi  Summer Tempest Part2 (The Grand Climax)",
+      "recording": "https://soundcloud.com/banda6latinos/vivaldi-summer-tempest-part2"
+    },
+    {
+      "title": "Vivaldi. Cum Dederit ( Parte 2 )",
+      "recording": "https://soundcloud.com/banda6latinos/vivaldi-cum-dederit-parte-2"
+    },
+    {
+      "title": "ACT I, SCENE I",
+      "recording": "https://soundcloud.com/banda6latinos/act-i-scene-i"
+    },
+    {
+      "title": "ACT II, SCENE. III",
+      "recording": "https://soundcloud.com/banda6latinos/act-ii-scene-iii"
+    },
+    {
+      "title": "ACT II, SCENE IV",
+      "recording": "https://soundcloud.com/banda6latinos/act-ii-scene-iv"
+    },
+    {
+      "title": "ACT III , SCENE. I",
+      "recording": "https://soundcloud.com/banda6latinos/act-iii-scene-i"
+    },
+    {
+      "title": "ACT III, SCENE II",
+      "recording": "https://soundcloud.com/banda6latinos/act-iii-scene-ii"
+    },
+    {
+      "title": "ACT III. SCENE III",
+      "recording": "https://soundcloud.com/banda6latinos/act-iii-scene-iii"
+    },
+    {
+      "title": "ACT III, SCENE IV",
+      "recording": "https://soundcloud.com/banda6latinos/act-iii-scene-iv"
+    },
+    {
+      "title": "ACT IV, SCENE I",
+      "recording": "https://soundcloud.com/banda6latinos/act-iv-scene-i"
+    },
+    {
+      "title": "ACT IV, SCENE II",
+      "recording": "https://soundcloud.com/banda6latinos/act-iv-scene-ii"
+    },
+    {
+      "title": "ACT IV, SCENE III",
+      "recording": "https://soundcloud.com/banda6latinos/act-iv-scene-iii"
+    },
+    {
+      "title": "ACT IV. SCENE  IV",
+      "recording": "https://soundcloud.com/banda6latinos/act-iv-scene-iv"
+    },
+    {
+      "title": "The Seventh Apogee",
+      "recording": "https://soundcloud.com/banda6latinos/the-seventh-apogee"
+    },
+    {
+      "title": "The Fifth Seal",
+      "recording": "https://soundcloud.com/banda6latinos/the-fifth-seal"
+    },
+    {
+      "title": "Pathétique to the Abyss (Remixing Beethoven)",
+      "recording": "https://soundcloud.com/banda6latinos/pathetique-to-the-abyss"
+    },
+    {
+      "title": "Rondo a Capriccio",
+      "recording": "https://soundcloud.com/banda6latinos/rondo-a-capriccio"
+    },
+    {
+      "title": "Psalmus XXII (Deus Meus, Ut Quid Dereliquisti)",
+      "recording": "https://soundcloud.com/banda6latinos/psalmus-xxii-deus-meus-ut-quid",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/psalmus-xxii-deus-meus-ut-quid-dereliquisti/",
+        "en": "https://www.studiosb6l.com/en/works/psalmus-xxii-deus-meus-ut-quid-dereliquisti/"
+      }
+    },
+    {
+      "title": "Psalmus XXIV  Domini Est Terra",
+      "recording": "https://soundcloud.com/banda6latinos/psalmus-xxiv-domini-est-terra",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/psalmus-xxiv-domini-est-terra/",
+        "en": "https://www.studiosb6l.com/en/works/psalmus-xxiv-domini-est-terra/"
+      }
+    },
+    {
+      "title": "Te Deum Imperialis",
+      "recording": "https://soundcloud.com/banda6latinos/te-deum-imperialis"
+    },
+    {
+      "title": "Hidden Trajectory",
+      "recording": "https://soundcloud.com/banda6latinos/hidden-trajectory"
+    },
+    {
+      "title": "Miserere Meii",
+      "recording": "https://soundcloud.com/banda6latinos/miserere-mei"
+    },
+    {
+      "title": "Angeli Dei - Cantus Misericordiae",
+      "recording": "https://soundcloud.com/banda6latinos/angeli-dei-cantus"
+    },
+    {
+      "title": "Cathedral Cry",
+      "recording": "https://soundcloud.com/banda6latinos/cathedral-cry"
+    },
+    {
+      "title": "Lux Divina",
+      "recording": "https://soundcloud.com/banda6latinos/lux-divina"
+    },
+    {
+      "title": "Chamber of Whispers",
+      "recording": "https://soundcloud.com/banda6latinos/chamber-of-whispers"
+    },
+    {
+      "title": "Pater Noster — The Lord's Prayer",
+      "recording": "https://soundcloud.com/banda6latinos/pater-noster-the-lords-prayer"
+    },
+    {
+      "title": "Swan Lake",
+      "recording": "https://soundcloud.com/banda6latinos/swan-lake"
+    },
+    {
+      "title": "The Ring of Destiny",
+      "recording": "https://soundcloud.com/banda6latinos/the-ring-of-destiny"
+    },
+    {
+      "title": "The Force of the Stars",
+      "recording": "https://soundcloud.com/banda6latinos/the-force-of-the-stars"
+    },
+    {
+      "title": "O Que É Que Tu Faz",
+      "recording": "https://soundcloud.com/banda6latinos/o-que-e-que-tu-faz"
+    },
+    {
+      "title": "Último Bilhete",
+      "recording": "https://soundcloud.com/banda6latinos/ultimo-bilhete"
+    },
+    {
+      "title": "Desliga Esse Telefone",
+      "recording": "https://soundcloud.com/banda6latinos/desliga-esse-telefone"
+    },
+    {
+      "title": "Menina dos Meus Olhos",
+      "recording": "https://soundcloud.com/banda6latinos/menina-dos-meus-olhos"
+    },
+    {
+      "title": "Febre Felina",
+      "recording": "https://soundcloud.com/banda6latinos/b6l-febre-felina"
+    },
+    {
+      "title": "Clash of Armor",
+      "recording": "https://soundcloud.com/banda6latinos/clash-of-armor"
+    },
+    {
+      "title": "O Fortuna",
+      "recording": "https://soundcloud.com/banda6latinos/o-fortuna"
+    },
+    {
+      "title": "Finlandia (Re-Imagined)",
+      "recording": "https://soundcloud.com/banda6latinos/finlandia-re-imagined"
+    },
+    {
+      "title": "The Great Gate of Kiev",
+      "recording": "https://soundcloud.com/banda6latinos/the-great-gate-of-kiev"
+    },
+    {
+      "title": "Siegfrieds Funeral March",
+      "recording": "https://soundcloud.com/banda6latinos/siegfrieds-funeral-march"
+    },
+    {
+      "title": "Kinetic Grid Overture",
+      "recording": "https://soundcloud.com/banda6latinos/kinetic-grid-overture"
+    },
+    {
+      "title": "Valley of Winds",
+      "recording": "https://soundcloud.com/banda6latinos/valley-of-winds"
+    },
+    {
+      "title": "Silent Earth",
+      "recording": "https://soundcloud.com/banda6latinos/silent-earth"
+    },
+    {
+      "title": "The Mourning Wind",
+      "recording": "https://soundcloud.com/banda6latinos/the-mourning-wind"
+    },
+    {
+      "title": "Majestic Solitude",
+      "recording": "https://soundcloud.com/banda6latinos/majestic-solitude"
+    },
+    {
+      "title": "Hino da Bateria 6 Latinos",
+      "recording": "https://soundcloud.com/banda6latinos/hino-da-bateria-6-latinos"
+    },
+    {
+      "title": "Meu Carnaval é Você",
+      "recording": "https://soundcloud.com/banda6latinos/meu-carnaval-e-voce"
+    },
+    {
+      "title": "Faz a Festa",
+      "recording": "https://soundcloud.com/banda6latinos/faz-a-festa"
+    },
+    {
+      "title": "Quem Dera Esquecer",
+      "recording": "https://soundcloud.com/banda6latinos/quem-dera-esquecer"
+    },
+    {
+      "title": "Nossa Pegação",
+      "recording": "https://soundcloud.com/banda6latinos/nossa-pegacao"
+    },
+    {
+      "title": "Jeito Safado",
+      "recording": "https://soundcloud.com/banda6latinos/jeito-safado"
+    },
+    {
+      "title": "Sente o Baque",
+      "recording": "https://soundcloud.com/banda6latinos/sente-o-baque"
+    },
+    {
+      "title": "We Stand as One",
+      "recording": "https://soundcloud.com/banda6latinos/we-stand-as-one"
+    },
+    {
+      "title": "Never Back Down",
+      "recording": "https://soundcloud.com/banda6latinos/never-back-down"
+    },
+    {
+      "title": "Win With Honor",
+      "recording": "https://soundcloud.com/banda6latinos/win-with-honor"
+    },
+    {
+      "title": "San Diego NFL",
+      "recording": "https://soundcloud.com/banda6latinos/san-diego-nfl"
+    },
+    {
+      "title": "Arena Discipline 2026",
+      "recording": "https://soundcloud.com/banda6latinos/arena-discipline-2026"
+    },
+    {
+      "title": "Command Order",
+      "recording": "https://soundcloud.com/banda6latinos/command-order"
+    },
+    {
+      "title": "Hijo de la Arena",
+      "recording": "https://soundcloud.com/banda6latinos/hijo-de-la-arena"
+    },
+    {
+      "title": "El Ascenso del Imperio",
+      "recording": "https://soundcloud.com/banda6latinos/el-ascenso-del-imperio"
+    },
+    {
+      "title": "TEMPLAR REIGN",
+      "recording": "https://soundcloud.com/banda6latinos/templar-reign"
+    },
+    {
+      "title": "Sentencia de Eternidad",
+      "recording": "https://soundcloud.com/banda6latinos/b6l-sentencia-de-eternidad"
+    },
+    {
+      "title": "Latido en la Oscuridad",
+      "recording": "https://soundcloud.com/banda6latinos/latido-en-la-oscuridad"
+    },
+    {
+      "title": "Sombras sin Nombre",
+      "recording": "https://soundcloud.com/banda6latinos/sombras-sin-nombre"
+    },
+    {
+      "title": "Catedral de Tinieblas",
+      "recording": "https://soundcloud.com/banda6latinos/catedral-de-tinieblas"
+    },
+    {
+      "title": "Luz del Imperio",
+      "recording": "https://soundcloud.com/banda6latinos/luz-del-imperio"
+    },
+    {
+      "title": "+LEGADO DOS IMORTAIS",
+      "recording": "https://soundcloud.com/banda6latinos/legado-dos-imortais-2"
+    },
+    {
+      "title": "Canto de la Gloria",
+      "recording": "https://soundcloud.com/banda6latinos/canto-de-la-gloria"
+    },
+    {
+      "title": "Triunfo Infinito",
+      "recording": "https://soundcloud.com/banda6latinos/triunfo-infinito"
+    },
+    {
+      "title": "Nacimiento de Paz",
+      "recording": "https://soundcloud.com/banda6latinos/nacimiento-de-paz"
+    },
+    {
+      "title": "El Día del Triunfo Final",
+      "recording": "https://soundcloud.com/banda6latinos/el-dia-del-triunfo-final"
+    },
+    {
+      "title": "Nace la Luz",
+      "recording": "https://soundcloud.com/banda6latinos/nace-la-luz"
+    },
+    {
+      "title": "Victoria Más Allá del Fin",
+      "recording": "https://soundcloud.com/banda6latinos/victoria-mas-alla-del-fin"
+    },
+    {
+      "title": "El Trono de Las Almas",
+      "recording": "https://soundcloud.com/banda6latinos/el-trono-de-las-almas"
+    },
+    {
+      "title": "El despertar del Imperio",
+      "recording": "https://soundcloud.com/banda6latinos/el-despertar-del-imperio"
+    },
+    {
+      "title": "MARCHA DOS DEZ MIL",
+      "recording": "https://soundcloud.com/banda6latinos/marcha-dos-dez-mil"
+    },
+    {
+      "title": "MIND SANCTUARY",
+      "recording": "https://soundcloud.com/banda6latinos/mind-sanctuary"
+    },
+    {
+      "title": "SONIC ANCHOR",
+      "recording": "https://soundcloud.com/banda6latinos/sonic-anchor"
+    },
+    {
+      "title": "Aura Divina",
+      "recording": "https://soundcloud.com/banda6latinos/aura-divina"
+    },
+    {
+      "title": "MONÓLITO SUB-Hertz",
+      "recording": "https://soundcloud.com/banda6latinos/monolito-sub-hertz"
+    },
+    {
+      "title": "AXIS 2100 XI",
+      "recording": "https://soundcloud.com/banda6latinos/axis-2100-xi"
+    },
+    {
+      "title": "Kitty Cat Party",
+      "recording": "https://soundcloud.com/banda6latinos/kitty-cat-party"
+    },
+    {
+      "title": "The Kitty and the Butterfly",
+      "recording": "https://soundcloud.com/banda6latinos/the-kitty-and-the-butterfly"
+    },
+    {
+      "title": "My Little Kitty",
+      "recording": "https://soundcloud.com/banda6latinos/my-little-kitty"
+    },
+    {
+      "title": "The Secret of Three Beats",
+      "recording": "https://soundcloud.com/banda6latinos/the-secret-of-three-beats"
+    },
+    {
+      "title": "Get Happy",
+      "recording": "https://soundcloud.com/banda6latinos/get-happy"
+    },
+    {
+      "title": "Dream A Little Dream of Me",
+      "recording": "https://soundcloud.com/banda6latinos/dream-a-little-dream-of-me"
+    },
+    {
+      "title": "On The Sunny Side Of The Street",
+      "recording": "https://soundcloud.com/banda6latinos/on-the-sunny-side-of-the"
+    },
+    {
+      "title": "I'll See You in My Dreams",
+      "recording": "https://soundcloud.com/banda6latinos/ill-see-you-in-my-dreams"
+    },
+    {
+      "title": "Blue Skies",
+      "recording": "https://soundcloud.com/banda6latinos/blue-skies"
+    },
+    {
+      "title": "Yes, Sir, That's My Baby",
+      "recording": "https://soundcloud.com/banda6latinos/yes-sir-thats-my-baby"
+    },
+    {
+      "title": "After the Ball",
+      "recording": "https://soundcloud.com/banda6latinos/after-the-ball"
+    },
+    {
+      "title": "The Battle Cry of Freedom",
+      "recording": "https://soundcloud.com/banda6latinos/the-battle-cry-of-freedom"
+    },
+    {
+      "title": "Dust and Destiny",
+      "recording": "https://soundcloud.com/banda6latinos/dust-and-destiny"
+    },
+    {
+      "title": "The Reunion Tower Strike",
+      "recording": "https://soundcloud.com/banda6latinos/the-reunion-tower-strike"
+    },
+    {
+      "title": "Rush and Glory",
+      "recording": "https://soundcloud.com/banda6latinos/rush-and-glory"
+    },
+    {
+      "title": "Bulletproof Spirit",
+      "recording": "https://soundcloud.com/banda6latinos/bulletproof-spirit"
+    },
+    {
+      "title": "The Resonator’s Soul",
+      "recording": "https://soundcloud.com/banda6latinos/the-resonators-soul"
+    },
+    {
+      "title": "Bagpipe Lamento",
+      "recording": "https://soundcloud.com/banda6latinos/bagpipe-lamento"
+    },
+    {
+      "title": "Highland Battalion",
+      "recording": "https://soundcloud.com/banda6latinos/highland-battalion"
+    },
+    {
+      "title": "Highland Overlord",
+      "recording": "https://soundcloud.com/banda6latinos/highland-overlord"
+    },
+    {
+      "title": "The Piper’s Spirit",
+      "recording": "https://soundcloud.com/banda6latinos/the-pipers-spirit"
+    },
+    {
+      "title": "The Victor’s Anthem",
+      "recording": "https://soundcloud.com/banda6latinos/the-victors-anthem"
+    },
+    {
+      "title": "Resonancia del Trono",
+      "recording": "https://soundcloud.com/banda6latinos/resonancia-del-trono"
+    },
+    {
+      "title": "El Ojo en la Noche",
+      "recording": "https://soundcloud.com/banda6latinos/el-ojo-en-la-noche"
+    },
+    {
+      "title": "Furia del Reino",
+      "recording": "https://soundcloud.com/banda6latinos/furia-del-reino"
+    },
+    {
+      "title": "Silencio Mortal",
+      "recording": "https://soundcloud.com/banda6latinos/silencio-mortal"
+    },
+    {
+      "title": "Llamas del Honor",
+      "recording": "https://soundcloud.com/banda6latinos/llamas-del-honor"
+    },
+    {
+      "title": "Martillo del Juicio",
+      "recording": "https://soundcloud.com/banda6latinos/martillo-del-juicio"
+    },
+    {
+      "title": "Through Quiet Or Storm",
+      "recording": "https://soundcloud.com/banda6latinos/through-quiet-or-storm-1"
+    },
+    {
+      "title": "Where We Belong",
+      "recording": "https://soundcloud.com/banda6latinos/where-we-belong"
+    },
+    {
+      "title": "Vivaldi B6L - The Four Seasons",
+      "recording": "https://soundcloud.com/banda6latinos/vivaldi-b6l-the-four-seasons"
+    },
+    {
+      "title": "Vivaldi. Cum Dederit ( Parte 1)",
+      "recording": "https://soundcloud.com/banda6latinos/vivaldi-cum-dederit-parte-1"
+    },
+    {
+      "title": "Vivaldi PART 1  The Quad-Violin Polytonal Clash",
+      "recording": "https://soundcloud.com/banda6latinos/vivaldi-part-1-the-quad-violin"
+    },
+    {
+      "title": "ACT I, SCENE. II",
+      "recording": "https://soundcloud.com/banda6latinos/act-i-scene-ii"
+    },
+    {
+      "title": "ACT I, SCENE IV",
+      "recording": "https://soundcloud.com/banda6latinos/act-i-scene-iv"
+    },
+    {
+      "title": "ACT IV. SCENE  V",
+      "recording": "https://soundcloud.com/banda6latinos/ato-iv-cena-v"
+    },
+    {
+      "title": "Pater Noster",
+      "recording": "https://soundcloud.com/banda6latinos/pater-noster"
+    },
+    {
+      "title": "Sky of Bronze and Ash",
+      "recording": "https://soundcloud.com/banda6latinos/sky-of-bronze-and-ash"
+    },
+    {
+      "title": "Die Decima Tertia Maii",
+      "recording": "https://soundcloud.com/banda6latinos/die-decima-tertia-maii"
+    },
+    {
+      "title": "Antiquus Hymnus — Kyrie Lucis",
+      "recording": "https://soundcloud.com/banda6latinos/b6l-antiquus-hymnus-kyrie"
+    },
+    {
+      "title": "Vidi Aquam",
+      "recording": "https://soundcloud.com/banda6latinos/vidi-aquam"
+    },
+    {
+      "title": "Caminho Sem Retorno",
+      "recording": "https://soundcloud.com/banda6latinos/caminho-sem-retorno"
+    },
+    {
+      "title": "The Last Gate of Europe",
+      "recording": "https://soundcloud.com/banda6latinos/the-last-gate-of-europe"
+    },
+    {
+      "title": "Banda 6 Latinos",
+      "recording": "https://soundcloud.com/banda6latinos/banda-6-latinos"
+    },
+    {
+      "title": "Still Standing Tall",
+      "recording": "https://soundcloud.com/banda6latinos/still-standing-tall"
+    },
+    {
+      "title": "The Love I Never Gave",
+      "recording": "https://soundcloud.com/banda6latinos/the-love-i-never-gave"
+    },
+    {
+      "title": "Dancing to the Moon",
+      "recording": "https://soundcloud.com/banda6latinos/dancing-to-the-moon"
+    },
+    {
+      "title": "Vivaldi B6L",
+      "recording": "https://soundcloud.com/banda6latinos/vivaldi-fantasy"
+    },
+    {
+      "title": "COMBATE DEZ MIL",
+      "recording": "https://soundcloud.com/banda6latinos/combate-dez-mil"
+    },
+    {
+      "title": "UNIVERSO DE LUZ I",
+      "recording": "https://soundcloud.com/banda6latinos/universo-de-luz-i"
+    },
+    {
+      "title": "UNIVERSO II",
+      "recording": "https://soundcloud.com/banda6latinos/landr-universo-ii"
+    },
+    {
+      "title": "Balança, Brasil",
+      "recording": "https://soundcloud.com/banda6latinos/balanca-brasil"
+    },
+    {
+      "title": "My Best Friend Has Whiskers",
+      "recording": "https://soundcloud.com/banda6latinos/my-best-friend-has-whiskers"
+    },
+    {
+      "title": "Lacrimosa",
+      "recording": "https://soundcloud.com/banda6latinos/lacrimosa"
+    },
+    {
+      "title": "CRYSTAL HEALING",
+      "recording": "https://soundcloud.com/banda6latinos/crystal-healing"
+    },
+    {
+      "title": "COLISÃO VERTICAL",
+      "recording": "https://soundcloud.com/banda6latinos/colisao-vertical"
+    },
+    {
+      "title": "ABYSSAL VOYAGER",
+      "recording": "https://soundcloud.com/banda6latinos/abyssal-voyager"
+    },
+    {
+      "title": "The Portal of Three Beats",
+      "recording": "https://soundcloud.com/banda6latinos/the-portal-of-three-beats"
+    },
+    {
+      "title": "Hey kitty!  Where are you?",
+      "recording": "https://soundcloud.com/banda6latinos/hey-kitty-where-are-you"
+    },
+    {
+      "title": "The Rhythmic Carousel",
+      "recording": "https://soundcloud.com/banda6latinos/the-rhythmic-carousel"
+    },
+    {
+      "title": "Sunshine and My Little Cat",
+      "recording": "https://soundcloud.com/banda6latinos/sunshine-and-my-little-cat"
+    },
+    {
+      "title": "The Last Magical Chord",
+      "recording": "https://soundcloud.com/banda6latinos/b6l-the-last-magical-chord"
+    },
+    {
+      "title": "Wonderland",
+      "recording": "https://soundcloud.com/banda6latinos/wonderland"
+    },
+    {
+      "title": "Tin Roof Blues",
+      "recording": "https://soundcloud.com/banda6latinos/tin-roof-blues"
+    },
+    {
+      "title": "The weight of my own chains",
+      "recording": "https://soundcloud.com/banda6latinos/the-weight-of-my-own-chains"
+    },
+    {
+      "title": "EL LLAMADO DE LAS LEGIONES",
+      "recording": "https://soundcloud.com/banda6latinos/el-llamado-de-las-legiones"
+    },
+    {
+      "title": "MARTELO DE ÓRBITA",
+      "recording": "https://soundcloud.com/banda6latinos/martelo-de-orbita"
+    },
+    {
+      "title": "AXIS 2100",
+      "recording": "https://soundcloud.com/banda6latinos/axis-2100"
+    },
+    {
+      "title": "I Got Rhythm",
+      "recording": "https://soundcloud.com/banda6latinos/i-got-rhythm"
+    },
+    {
+      "title": "Georgia on My Mind",
+      "recording": "https://soundcloud.com/banda6latinos/georgia-on-my-mind"
+    },
+    {
+      "title": "When i Watch You Leave",
+      "recording": "https://soundcloud.com/banda6latinos/when-i-watch-you-leave"
+    },
+    {
+      "title": "Life Is Good Today",
+      "recording": "https://soundcloud.com/banda6latinos/life-is-good-today"
+    },
+    {
+      "title": "To Life or Death  Act I, Scene 5",
+      "recording": "https://soundcloud.com/banda6latinos/to-life-or-death-act-i-scene-5"
+    },
+    {
+      "title": "Vivaldi Parr 2. The Grand Quad-Violin Climax",
+      "recording": "https://soundcloud.com/banda6latinos/vivaldi-part-2-the-grand-quad"
+    },
+    {
+      "title": "ACT II , SCENE  I",
+      "recording": "https://soundcloud.com/banda6latinos/ato-ii-cena-i"
+    },
+    {
+      "title": "ACT II, SCENE. II.                   Romeo and Juliet",
+      "recording": "https://soundcloud.com/banda6latinos/romeo-and-juliet-act-ii-scene"
+    },
+    {
+      "title": "ACT. V. SCENE. I",
+      "recording": "https://soundcloud.com/banda6latinos/act-v-scene-i"
+    },
+    {
+      "title": "ACT V,  SCENE II",
+      "recording": "https://soundcloud.com/banda6latinos/ato-v-cena-ii"
+    },
+    {
+      "title": "Act V, Scene III - ( The End )",
+      "recording": "https://soundcloud.com/banda6latinos/act-v-scene-iii"
+    },
+    {
+      "title": "ACT III, SCENE V",
+      "recording": "https://soundcloud.com/banda6latinos/act-iii-scene-v"
+    },
+    {
+      "title": "The Shadow of Betrayal",
+      "recording": "https://soundcloud.com/banda6latinos/the-shadow-of-betrayal"
+    },
+    {
+      "title": "The Wounded Pride",
+      "recording": "https://soundcloud.com/banda6latinos/ato-i-cena-2"
+    },
+    {
+      "title": "The Summons of Isolde",
+      "recording": "https://soundcloud.com/banda6latinos/the-summons-of-isolde"
+    },
+    {
+      "title": "Ocean's Call",
+      "recording": "https://soundcloud.com/banda6latinos/act-1-scene-1"
+    }
+  ]
+}
