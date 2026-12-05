@@ -69,7 +69,8 @@ async function fakeSystem(run){
     resolveSession,checkAuthRate:async()=>null,
     makeStripe:async()=>({
      prices:{retrieve:async id=>({id,currency:'eur',type:'recurring',unit_amount:subtotalCents,active:true,livemode:false,
-      billing_scheme:'per_unit',recurring:{interval,interval_count:1},product:{id:'prod_fixture',active:true,livemode:false}})},
+      billing_scheme:'per_unit',recurring:{interval,interval_count:1},product:'prod_fixture'})},
+     products:{retrieve:async id=>({id,active:true,livemode:false})},
      checkout:{sessions:{create:async options=>{
       state.opened++;
       assert.equal(options.client_reference_id,'b6l-sandbox-fixture-01');

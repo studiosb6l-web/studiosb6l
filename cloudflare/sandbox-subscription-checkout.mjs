@@ -66,11 +66,16 @@ export async function sandboxSubscriptionCheckout(request,env,deps){
   if(!await hasEmptyPostBody(request))return response(400,{error:'Pedido inválido.'});
   stage='test-price';
   const stripe=await (deps.makeStripe||makeStripe)(env.SUBSCRIPTION_SANDBOX_KEY);
-  const price=await stripe.prices.retrieve(priceId,{expand:['product']});
+  const price=await stripe.prices.retrieve(priceId);
   const expected=verifiedRecurringPrice(price,{[priceId]:{plan:'PRO_BUSINESS',interval}});
+  const productId=typeof price.product==='string'?price.product:price.product?.id;
   if(!expected||price.livemode!==false||price.billing_scheme!=='per_unit'||price.transform_quantity
-    ||price.product?.id!==env.SUBSCRIPTION_SANDBOX_PRODUCT||price.product?.active!==true||price.product?.livemode!==false)
+    ||productId!==env.SUBSCRIPTION_SANDBOX_PRODUCT)
    return response(503,{error:'Checkout de teste indisponível.',stage:'price-verification'});
+  stage='test-product';
+  const product=await stripe.products.retrieve(productId);
+  if(product?.id!==productId||product?.active!==true||product.livemode!==false)
+   return response(503,{error:'Checkout de teste indisponível.',stage:'product-verification'});
   const window=String(Math.floor(Date.now()/3600000));
   stage='stripe-checkout';
   const created=await stripe.checkout.sessions.create({

@@ -69,7 +69,7 @@ export async function makeSandboxCheckout({interval,apiToken,fetchFn=fetch,now=D
   const r=await fetchBounded(origin+'/api/billing/stripe/sandbox-checkout/'+interval,{method:'POST',headers:{Origin:origin,Authorization:'Bearer '+token}});
   const body=await json(r);
   const hints=[
-   ['test-price','price-verification','stripe-checkout','checkout-verification'].includes(body?.stage)?body.stage:'',
+   ['test-price','price-verification','test-product','product-verification','stripe-checkout','checkout-verification'].includes(body?.stage)?body.stage:'',
    ['StripeAuthenticationError','StripePermissionError','StripeInvalidRequestError','StripeRateLimitError','StripeIdempotencyError','other'].includes(body?.category)?body.category:'',
    ['automatic_tax','integration_identifier','line_items','success_url','cancel_url'].includes(body?.parameter)?body.parameter:''
   ].filter(Boolean);
