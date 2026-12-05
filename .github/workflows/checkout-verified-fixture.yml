@@ -20,16 +20,21 @@ jobs:
           (async()=>{
             const root='https://api.cloudflare.com/client/v4/accounts/8ada1c4a636906c35b369d4d682f6d4e/d1/database/54a94461-1d2e-4af5-91d0-4702b05aab69/query';
             if(!process.env.CLOUDFLARE_API_TOKEN)throw Error();
-            const r=await fetch(root,{
-              method:'POST',redirect:'error',signal:AbortSignal.timeout(10000),
-              headers:{Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN,'Content-Type':'application/json'},
-              body:JSON.stringify({sql:"SELECT (SELECT COUNT(*) FROM paid_subscription_entitlements WHERE account_id=? AND plan='PRO_BUSINESS' AND revoked_at IS NOT NULL) AS monthly_revoked,(SELECT COUNT(*) FROM paid_subscription_revocations WHERE account_id=?) AS signed_monthly_marker,(SELECT COUNT(*) FROM paid_subscription_entitlements WHERE account_id=? AND plan='PRO_BUSINESS' AND revoked_at IS NULL AND paid_until > 1000 * unixepoch()) AS annual_active",params:['b6l-sandbox-fixture-01','b6l-sandbox-fixture-01','b6l-sandbox-fixture-02']})
-            });
-            const j=await r.json();
-            if(!r.ok||!j.success||!j.result?.[0]?.results?.[0])throw Error();
-            const {monthly_revoked,signed_monthly_marker,annual_active}=j.result[0].results[0];
-            console.log('Isolated refund verification [monthly revoked, signed monthly marker, annual active]: '+JSON.stringify([monthly_revoked,signed_monthly_marker,annual_active]));
-            if(monthly_revoked!==1||signed_monthly_marker!==1||annual_active!==1)throw Error();
+            async function q(sql,params){
+              const r=await fetch(root,{
+                method:'POST',redirect:'error',signal:AbortSignal.timeout(10000),
+                headers:{Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN,'Content-Type':'application/json'},
+                body:JSON.stringify({sql,params})
+              });
+              const j=await r.json();
+              if(!r.ok||!j.success||!j.result?.[0]?.results?.[0])throw Error();
+              return j.result[0].results[0];
+            }
+            const m=await q("SELECT COUNT(*) AS revoked FROM paid_subscription_entitlements WHERE account_id=? AND plan='PRO_BUSINESS' AND revoked_at IS NOT NULL",['b6l-sandbox-fixture-01']);
+            const marker=await q("SELECT COUNT(*) AS revoked FROM paid_subscription_revocations WHERE account_id=?",['b6l-sandbox-fixture-01']);
+            const y=await q("SELECT COUNT(*) AS recorded, COALESCE(SUM(CASE WHEN revoked_at IS NOT NULL THEN 1 ELSE 0 END),0) AS revoked, COALESCE(SUM(CASE WHEN paid_until=? THEN 1 ELSE 0 END),0) AS same_period, COALESCE(SUM(CASE WHEN paid_until > 1000 * unixepoch() THEN 1 ELSE 0 END),0) AS in_period FROM paid_subscription_entitlements WHERE account_id=? AND plan='PRO_BUSINESS'",[1827990988000,'b6l-sandbox-fixture-02']);
+            console.log('Isolated independent counts [monthly revoked, monthly marker, annual recorded/revoked/same period/in period]: '+JSON.stringify([m.revoked,marker.revoked,y.recorded,y.revoked,y.same_period,y.in_period]));
+            if(m.revoked!==1||marker.revoked!==1||y.recorded!==1||y.revoked!==0||y.same_period!==1||y.in_period!==1)throw Error();
           })().catch(()=>{
             console.error('The expected sandbox access states have not yet been verified.');
             process.exitCode=1;
