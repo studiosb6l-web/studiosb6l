@@ -126,7 +126,8 @@ test('the relocated public meter tracks playback and leaves the remaining output
    querySelectorAll: selector=>selector==='canvas'?canvasList:outputs
  });
  const peak=section(cards.slice(0,1),reports.slice(0,1));
- const pane={...section(cards.slice(1),reports.slice(1)),dataset:{rxStudio:'/assets/test-rx-studio.json'},querySelector:()=>({})};
+ const rms=Object.assign(canvas(),{id:'level'});
+ const pane={...section([rms,...cards.slice(1)],reports.slice(1)),dataset:{rxStudio:'/assets/test-rx-studio.json'},querySelector:()=>({})};
  const rows=Array.from({length:15},(_,i)=>[i===5?239:208,203,220,43,123,128,168]).flat();
  const raw={version:1,fps:5,duration:3,frames:Buffer.from(rows).toString('base64')};
  let follow,paint;
@@ -139,6 +140,7 @@ test('the relocated public meter tracks playback and leaves the remaining output
  await new Promise(resolve=>setImmediate(resolve));
  follow({detail:1.04});paint();
  assert.equal(reports[0].style.color,'#ff747e');
+ assert.equal(rms.calls.length,0);
  assert.equal(reports[1].textContent,'-5,0 LUFS · 0:01');
  assert.match(reports[2].textContent,/Correlação/);
  follow({detail:1.44});paint();
