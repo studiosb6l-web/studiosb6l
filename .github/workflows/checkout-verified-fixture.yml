@@ -103,30 +103,59 @@ jobs:
             confirmPage();
             await page.getByText(/^(test mode|sandbox)$/i).first().waitFor({state:'visible'});
             const form=(selector)=>page.locator(selector).first();
-            const required=async(selector,value)=>{await form(selector).fill(value);};
             const optional=async(selector,value)=>{
               const field=form(selector);
-              if(await field.isVisible()&&await field.isEditable()){const type=await field.getAttribute('type');if(type!=='checkbox'&&type!=='radio')await field.fill(value);}
-            };
-            stage='choose-card';
-            if(!await form('#cardNumber').isVisible()){
-              const card=page.getByRole('radio',{name:/^card$/i}).first();
-              if(await card.isVisible())await card.click();
-              else {
-                const button=page.getByRole('button',{name:/^card$/i}).first();
-                if(await button.isVisible())await button.click();
+              if(await field.isVisible()&&await field.isEditable()){
+                const type=await field.getAttribute('type');
+                if(type!=='checkbox'&&type!=='radio')await field.fill(value);
               }
+            };
+            const onStripe=(frame)=>{
+              try{
+                return ['https://checkout.stripe.com','https://js.stripe.com','https://elements.stripe.com'].includes(new URL(frame.url()).origin);
+              }catch{return false;}
+            };
+            const findField=async(selector,label)=>{
+              for(const frame of page.frames().filter(onStripe)){
+                for(const list of [frame.locator(selector),frame.getByLabel(label)]){
+                  const count=Math.min(await list.count(),8);
+                  for(let i=0;i<count;i++){
+                    const el=list.nth(i);
+                    if(await el.isVisible()&&await el.isEditable())return el;
+                  }
+                }
+              }
+              return null;
+            };
+            const fillCardField=async(selector,label,value)=>{
+              for(let i=0;i<8;i++){
+                const el=await findField(selector,label);
+                if(el){await el.fill(value);return;}
+                await page.waitForTimeout(500);
+              }
+              throw Error();
+            };
+            const number='#cardNumber,#card-number,input[autocomplete="cc-number"],input[name="cardnumber"],input[data-elements-stable-field-name="cardNumber"]';
+            stage='choose-card';
+            if(!await findField(number,/card number/i)){
+              const guest=page.getByRole('button',{name:/pay without link|continue as guest/i}).first();
+              if(await guest.isVisible())await guest.click();
+              const option=page.getByRole('radio',{name:/^card\b/i}).first();
+              const button=page.getByRole('button',{name:/^card\b/i}).first();
+              const text=page.getByText(/^card$/i).first();
+              if(await option.isVisible())await option.click();
+              else if(await button.isVisible())await button.click();
+              else if(await text.isVisible())await text.click();
             }
-            stage='synthetic-form-fields';
-            confirmPage();
             stage='email-field';
+            confirmPage();
             await optional('#email','subscription-fixture@b6l.invalid');
             stage='card-number-field';
-            await required('#cardNumber','4242424242424242');
+            await fillCardField(number,/card number/i,'4242424242424242');
             stage='card-expiry-field';
-            await required('#cardExpiry','1240');
+            await fillCardField('#cardExpiry,#card-expiry,input[autocomplete="cc-exp"],input[name="exp-date"]',/expir|mm\s*\/\s*yy/i,'1240');
             stage='card-security-field';
-            await required('#cardCvc','123');
+            await fillCardField('#cardCvc,#card-cvc,input[autocomplete="cc-csc"],input[name="cvc"]',/cvc|security code/i,'123');
             stage='billing-name-field';
             await optional('#billingName','B6L Sandbox Fixture');
             stage='billing-country-field';
