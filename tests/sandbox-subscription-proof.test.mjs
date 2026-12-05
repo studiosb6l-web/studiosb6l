@@ -127,3 +127,51 @@ test('signed sandbox checkout evidence reaches the matching entitlement ledger, 
   assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM paid_subscription_entitlements').get().n,1);
  }finally{sql.close();}
 });
+
+test('paid renewal extends the existing subscription once, without reactivating a revoked account',async()=>{
+ const {applySandboxRenewal}=await import('../cloudflare/sandbox-subscription-renewal.mjs');
+ const f=fixture('month'),item=f.subscription.items.data[0],sql=new DatabaseSync(':memory:');
+ try{
+  item.id='si_fixture';
+  item.current_period_start=now/1000;
+  item.price.product={id:'b6l_business',livemode:false,active:true};
+  f.invoice.billing_reason='subscription_cycle';
+  f.invoice.lines={has_more:false,data:[{
+   parent:{type:'subscription_item_details',subscription_item_details:{proration:false,subscription_item:item.id}},
+   pricing:{price_details:{price:item.price.id}},period:{start:item.current_period_start,end:item.current_period_end}
+  }]};
+  sql.exec("CREATE TABLE accounts(id TEXT PRIMARY KEY,verified INTEGER,disabled INTEGER); CREATE TABLE account_onboarding(account_id TEXT,email_verified_at INTEGER,paid_at INTEGER,revoked_at INTEGER); CREATE TABLE payhip_admission_payments(account_id TEXT,revoked_at INTEGER);");
+  sql.exec(readFileSync('cloudflare/paid-subscription-schema.sql','utf8'));
+  sql.prepare('INSERT INTO accounts VALUES(?,1,0)').run(f.accountId);
+  sql.prepare('INSERT INTO account_onboarding VALUES(?,1,2,NULL)').run(f.accountId);
+  sql.prepare('INSERT INTO payhip_admission_payments VALUES(?,NULL)').run(f.accountId);
+  sql.prepare("INSERT INTO paid_subscription_entitlements VALUES(?,?,'PRO_BUSINESS',?,?,NULL)").run(f.accountId,f.subscription.id,now-2000,now-1);
+  const db={prepare(text){return {bind(...args){const stmt=sql.prepare(text);return {
+   first:async()=>stmt.get(...args),run:async()=>({meta:{changes:Number(stmt.run(...args).changes)}})
+  };}};}};
+  const stripe={
+   invoices:{retrieve:async value=>{assert.equal(value,f.invoice.id);return f.invoice;}},
+   subscriptions:{retrieve:async value=>{assert.equal(value,f.subscription.id);return f.subscription;}},
+   invoicePayments:{list:async ({invoice})=>{assert.equal(invoice,f.invoice.id);return f.invoicePayments;}},
+   paymentIntents:{retrieve:async value=>{assert.equal(value,f.paymentIntent.id);return f.paymentIntent;}},
+   charges:{retrieve:async value=>{assert.equal(value,f.charge.id);return f.charge;}}
+  };
+  const event={data:{object:{object:'invoice',id:f.invoice.id,billing_reason:'subscription_cycle'}}};
+  const apply=(opts={})=>applySandboxRenewal({stripe,db,event,now,observedAt:now,accountId:f.accountId,product:'b6l_business',priceMap:f.priceMap,...opts});
+  const load=()=>loadPaidMembership(f.accountId,{DB:db,PAID_SUBSCRIPTIONS_VERIFIED:'true'},now);
+  assert.equal(await load(),null);
+  assert.equal(await apply({accountId:'different'}),'ignored');
+  f.invoice.lines.data[0].period.end--;
+  assert.equal(await apply(),'ignored');
+  f.invoice.lines.data[0].period.end++;
+  f.charge.amount_refunded=1;
+  assert.equal(await apply(),'ignored');
+  f.charge.amount_refunded=0;
+  assert.equal(await apply(),'applied');
+  assert.equal((await load()).paidUntil,f.paidUntil);
+  assert.equal(await apply(),'unchanged');
+  sql.prepare('UPDATE paid_subscription_entitlements SET revoked_at=?').run(now);
+  assert.equal(await apply(),'ignored');
+  assert.equal(await load(),null);
+ }finally{sql.close();}
+});

@@ -1,6 +1,7 @@
 import {firstSandboxSubscriptionProof} from './sandbox-subscription-proof.mjs';
 import {persistRecurringEntitlement} from './recurring-entitlement-reconcile.mjs';
 import {sandboxRevocationEvents,sandboxRevocationSnapshot} from './sandbox-subscription-revocation.mjs';
+import {applySandboxRenewal} from './sandbox-subscription-renewal.mjs';
 
 const sandboxOrigin='https://studiosb6l-artists-api-sandbox.studiosb6l.workers.dev';
 const id=(value,prefix)=>typeof value==='string'&&value.startsWith(prefix)&&value.length>prefix.length?value:null;
@@ -31,6 +32,10 @@ export async function applyInitialSandboxWebhook({stripe,env,origin,rawBody,sign
    const snapshot=await sandboxRevocationSnapshot(stripe,event,{observedAt,product,priceMap});
    if(!snapshot)return 'ignored';
    return await persistRecurringEntitlement(env.DB,snapshot,priceMap,now)?'applied':'unchanged';
+ }
+ if(event.type==='invoice.paid'){
+   if(env.SUBSCRIPTION_SANDBOX_RENEWAL_ENABLED!=='true')return 'ignored';
+   return applySandboxRenewal({stripe,db:env.DB,event,accountId,product,priceMap,observedAt,now});
  }
  if(!['checkout.session.completed','checkout.session.async_payment_succeeded'].includes(event.type))return 'ignored';
  const eventCheckout=event.data?.object,sessionId=id(eventCheckout?.id,'cs_test_');
