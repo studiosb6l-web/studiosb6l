@@ -72,25 +72,27 @@ const disneyChannel='https://www.youtube.com/@Disney';
 const disneyNext=node('button','b6l-tv-next');disneyNext.type='button';disneyNext.hidden=true;
 disneyPanel.card.querySelector('.b6l-tv-actions').append(disneyNext,disneyPanel.link);
 disneyPanel.link.textContent='YouTube';
-const disney={clips:[],index:0,version:0,timer:null,player:null,mode:''};
+const disney={clips:[],index:0,version:0,timer:null,player:null,mode:'',unavailable:new Set()};
 function clearDisney(){
  ++disney.version;clearTimeout(disney.timer);disney.timer=null;
  try{disney.player?.destroy?.()}catch(e){}
  disney.player=null;disney.mode='';
 }
 function nextDisney(mode){
- if(disney.clips.length<2)return;
- disney.index=(disney.index+1)%disney.clips.length;
- renderDisney(mode);
+ for(let n=1;n<disney.clips.length;n++){
+  const index=(disney.index+n)%disney.clips.length;
+  if(disney.unavailable.has(disney.clips[index].youtubeId))continue;
+  disney.index=index;renderDisney(mode);return;
+ }
 }
 function renderDisney(mode){
- const p=disneyPanel,clip=disney.clips[disney.index];
+ const p=disneyPanel,clip=mode==='unavailable'?null:disney.clips[disney.index];
  if(activeChannel==='disney')setTvAudio(null);
  clearDisney();disney.mode=mode;const version=disney.version;
  p.screen.replaceChildren();p.sound.hidden=true;p.sound.onclick=null;
  p.link.hidden=false;p.link.href=clip?'https://www.youtube.com/watch?v='+clip.youtubeId:disneyChannel;
  p.meta.textContent=clip?.title||words()[5]+' · Disney';
- disneyNext.hidden=disney.clips.length<2;
+ disneyNext.hidden=disney.clips.filter(c=>!disney.unavailable.has(c.youtubeId)).length<2;
  updateLanguage();
  if(!clip){
   const link=node('a','','YouTube · Disney');link.href=disneyChannel;link.target='_blank';link.rel='noopener noreferrer';
@@ -108,7 +110,16 @@ function renderDisney(mode){
  p.screen.append(frame);p.sound.hidden=false;p.sound.onclick=()=>setTvAudio(activeChannel==='disney'?null:'disney');updateLanguage();
  let started=false;
  const fallback=()=>{if(version===disney.version&&!started)renderDisney('preview')};
- const failed=()=>{if(version===disney.version)renderDisney('preview')};
+ const failed=e=>{
+  if(version!==disney.version)return;
+  // Respect region and embed restrictions. Try a different official clip, not
+  // a different route to the restricted clip. Each failed ID is excluded.
+  if([100,101,150].includes(e.data)){
+   disney.unavailable.add(clip.youtubeId);
+   if(disney.clips.some(c=>!disney.unavailable.has(c.youtubeId)))nextDisney(mode);
+   else renderDisney('unavailable');
+  }else renderDisney('preview');
+ };
  // A blocked IFrame API must not leave the autoplay screen stranded.
  if(mode==='auto')disney.timer=setTimeout(fallback,13000);
  void getYoutubeAPI().then(YT=>{
@@ -189,11 +200,13 @@ function draw(items,videos){
    const previous=disney.clips[disney.index]?.youtubeId;
    const index=unique.findIndex(x=>x.youtubeId===previous);
    disney.clips=unique;
-   if(disney.mode&&(index>=0||(!previous&&!unique.length))){
-    disney.index=Math.max(index,0);disneyNext.hidden=unique.length<2;continue;
+   disney.unavailable=new Set(unique.filter(c=>disney.unavailable.has(c.youtubeId)).map(c=>c.youtubeId));
+   const available=unique.filter(c=>!disney.unavailable.has(c.youtubeId));
+   if(disney.mode&&((disney.mode==='unavailable'&&!available.length)||(index>=0&&disney.mode!=='unavailable')||(!previous&&!unique.length))){
+    disney.index=Math.max(index,0);disneyNext.hidden=available.length<2;continue;
    }
-   disney.index=0;playing[c.key]=null;
-   renderDisney(reducedMotion.matches?'preview':'auto');continue;
+   disney.index=Math.max(0,unique.findIndex(c=>!disney.unavailable.has(c.youtubeId)));playing[c.key]=null;
+   renderDisney(!available.length?'unavailable':reducedMotion.matches?'preview':'auto');continue;
   }
   if(c.key==='disney'&&disney.mode){clearDisney();disney.clips=[];disneyNext.hidden=true;}
   if(c.key==='warner'&&!liveId&&clips.length){
@@ -205,10 +218,7 @@ function draw(items,videos){
    warner.index=0;playing[c.key]=null;
    renderWarner(reducedMotion.matches?'preview':'auto');continue;
   }
-  if(c.key==='disney'&&disney.mode){
-  disneyNext.textContent=clipWords()[1];
-  const preview=p.screen.querySelector('.b6l-tv-poster-button');if(preview)preview.textContent=clipWords()[0];
- }else if(c.key==='warner'&&warner.mode){clearWarner();warner.clips=[];warnerNext.hidden=true}
+  if(c.key==='warner'&&warner.mode){clearWarner();warner.clips=[];warnerNext.hidden=true}
   const clip=clips[0];
   const showNews=false; // Video channels must never be interrupted by text news.
   const signature=liveId?'live:'+liveId:(clip?'video:'+clip.youtubeId:c.key+':official-uploads');
@@ -256,7 +266,10 @@ function updateLanguage(){
  for(const c of categories){const p=panels[c.key];const top=p.card.querySelector('.b6l-tv-top button');if(top){top.textContent=t[1];top.setAttribute('aria-label',t[1]+' '+c.name)}
  const restoreButton=root.querySelector('[data-restore-'+c.key+']');if(restoreButton)restoreButton.textContent=t[2]+' '+c.name;
  p.sound.textContent=activeChannel===c.key?t[4]:t[3];
- if(c.key==='warner'&&warner.mode){
+ if(c.key==='disney'&&disney.mode){
+  disneyNext.textContent=clipWords()[1];
+  const preview=p.screen.querySelector('.b6l-tv-poster-button');if(preview)preview.textContent=clipWords()[0];
+ }else if(c.key==='warner'&&warner.mode){
   warnerNext.textContent=clipWords()[1];
   const preview=p.screen.querySelector('.b6l-tv-poster-button');if(preview)preview.textContent=clipWords()[0];
  }else if(p.screen.querySelector('iframe'))p.meta.textContent=t[5]+' · '+c.name;
