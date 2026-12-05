@@ -41,6 +41,7 @@ let activeChannel=null;
 function sendPlayer(frame,func){if(!frame?.contentWindow)return;frame.contentWindow.postMessage(JSON.stringify({event:'command',func,args:[]}), 'https://www.youtube-nocookie.com');}
 function setTvAudio(key){
  activeChannel=key;window.b6lTvAudioActive=!!key;
+ if(key)sendPlayer(mixScreen.querySelector('iframe'),'pauseVideo');
  for(const c of categories){const p=panels[c.key];const frame=p.screen.querySelector('iframe');if(frame)sendPlayer(frame,c.key===key?'unMute':'mute');p.sound.hidden=!frame;p.sound.textContent=c.key===key?'Silenciar':'Ativar som';}
  updateLanguage();window.dispatchEvent(new CustomEvent('b6l-tv-audio',{detail:{active:!!key,channel:key}}));
 }
@@ -67,6 +68,69 @@ const warnerLabels={
  zh:['播放视频','下一个视频'],ar:['تشغيل الفيديو','الفيديو التالي'],ru:['Воспроизвести видео','Следующее видео'],uk:['Відтворити відео','Наступне відео']
 };
 function clipWords(){return warnerLabels[Object.keys(translations).find(key=>translations[key]===words())]||warnerLabels.en}
+// Official music releases listed under the artist's Releases tab and checked on
+// YouTube itself. These are distribution-provided art tracks, not music videos.
+const bandClips=[['OBH7tK8HwHE','When Christmas Comes'],['zbkByhLTafM','Risen in Bethlehem'],['qbWzkS5edWk','Beyond the Horizon']];
+const mixLabel={pt:'Programação B6L',en:'B6L programme',es:'Programación B6L',fr:'Programme B6L',de:'B6L-Programm',ja:'B6L番組',zh:'B6L节目',ar:'برنامج B6L',ru:'Программа B6L',uk:'Програма B6L'};
+const mixCard=node('article','b6l-tv b6l-tv-mix');mixCard.setAttribute('style','grid-column:1 / -1');
+const mixTop=node('div','b6l-tv-top'),mixTitle=node('span');mixTop.append(mixTitle);
+const mixScreen=node('div','b6l-tv-screen');mixScreen.hidden=true;
+const mixSource=node('div','b6l-tv-meta');mixSource.setAttribute('aria-live','polite');
+const mixActions=node('div','b6l-tv-actions');
+const mixPlay=node('button'),mixNext=node('button','b6l-tv-next');mixPlay.type=mixNext.type='button';mixNext.hidden=true;
+const mixLink=node('a','','YouTube');mixLink.hidden=true;mixLink.target='_blank';mixLink.rel='noopener noreferrer';
+mixActions.append(mixPlay,mixNext,mixLink);mixCard.append(mixTop,mixScreen,mixSource,mixActions);grid.append(mixCard);
+const mix={queue:[],index:0,version:0,player:null,failed:new Set(),started:false};
+function buildMix(videos){
+ const owned=bandClips.map(([id,title])=>({id,title,source:'BANDA 6 LATINOS'}));
+ const official=key=>{
+  const channel=categories.find(c=>c.key===key).name;
+  const clips=(Array.isArray(videos.channels?.[key])?videos.channels[key]:[]).filter(c=>c?.videoVerified===true&&/^[A-Za-z0-9_-]{11}$/.test(c.youtubeId||'')&&!owned.some(o=>o.id===c.youtubeId));
+  return [...new Map(clips.map(c=>[c.youtubeId,{id:c.youtubeId,title:c.title||channel,source:channel}])).values()];
+ };
+ const disney=official('disney'),warner=official('warner'),queue=[];
+ for(let i=0;i<Math.max(Math.ceil(owned.length/2),Math.min(3,Math.max(disney.length,warner.length)));i++){
+  queue.push(owned[(i*2)%owned.length]);if(disney[i])queue.push(disney[i]);
+  queue.push(owned[(i*2+1)%owned.length]);if(warner[i])queue.push(warner[i]);
+ }
+ return queue;
+}
+function clearMix(){
+ ++mix.version;
+ try{mix.player?.destroy?.()}catch(e){}mix.player=null;mixScreen.replaceChildren();
+}
+function advanceMix(){
+ // End of list stops. An unavailable clip never starts again in this session.
+ for(let i=mix.index+1;i<mix.queue.length;i++){
+  if(mix.failed.has(mix.queue[i].id))continue;
+  mix.index=i;renderMix(mix.started&&!reducedMotion.matches&&!document.hidden);return;
+ }
+ clearMix();mixScreen.hidden=true;mixPlay.hidden=false;mixNext.hidden=true;
+ mixLink.hidden=true;mixSource.textContent='BANDA 6 LATINOS · Disney · Warner Bros. Discovery';
+}
+function renderMix(autoplay){
+ const clip=mix.queue[mix.index];if(!clip)return;
+ clearMix();const version=mix.version;
+ mixScreen.hidden=false;mixPlay.hidden=true;mixNext.hidden=false;mixLink.hidden=false;
+ mixLink.href='https://www.youtube.com/watch?v='+clip.id;mixSource.textContent=clip.source+' · '+clip.title;
+ const frame=node('iframe');frame.title=clip.source+' · '+clip.title;
+ frame.allow='autoplay; encrypted-media; picture-in-picture';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';
+ frame.src='https://www.youtube-nocookie.com/embed/'+clip.id+'?autoplay='+Number(autoplay)+'&playsinline=1&enablejsapi=1&origin='+encodeURIComponent(location.origin);
+ mixScreen.append(frame);
+ // If autoplay is denied, keep native controls and the direct YouTube link.
+ void getYoutubeAPI().then(YT=>{
+  if(version!==mix.version||!frame.isConnected||!YT?.Player)return;
+  try{mix.player=new YT.Player(frame,{events:{
+   onStateChange:e=>{if(version!==mix.version)return;
+    if(e.data===1){mix.started=true;if(activeChannel)setTvAudio(null);for(const panel of Object.values(panels))sendPlayer(panel.screen.querySelector('iframe'),'pauseVideo');}
+    if(e.data===0)advanceMix();},
+   onError:e=>{if(version!==mix.version||![100,101,150].includes(e.data))return;mix.failed.add(clip.id);advanceMix();}
+  }})}catch(e){}
+ });
+}
+mixSource.textContent='BANDA 6 LATINOS · Disney · Warner Bros. Discovery';
+mixPlay.onclick=()=>{mix.queue=buildMix(latestVideos);mix.index=0;mix.started=false;mix.failed.clear();renderMix(false);};
+mixNext.onclick=advanceMix;
 const disneyPanel=panels.disney;
 const disneyChannel='https://www.youtube.com/@Disney';
 const disneyNext=node('button','b6l-tv-next');disneyNext.type='button';disneyNext.hidden=true;
@@ -262,6 +326,8 @@ async function refresh(){
 }
 function updateLanguage(){
  const t=words();channelLabel.textContent=t[0];
+ mixTitle.textContent=mixLabel[Object.keys(translations).find(key=>translations[key]===t)]||mixLabel.en;
+ [mixPlay.textContent,mixNext.textContent]=clipWords();
  root.querySelector('[data-hide-all]').textContent=({pt:'Fechar',es:'Cerrar',fr:'Fermer',de:'Schließen'})[document.documentElement.lang]||'Close';if(restore)restore.textContent='TV · Radio';
  for(const c of categories){const p=panels[c.key];const top=p.card.querySelector('.b6l-tv-top button');if(top){top.textContent=t[1];top.setAttribute('aria-label',t[1]+' '+c.name)}
  const restoreButton=root.querySelector('[data-restore-'+c.key+']');if(restoreButton)restoreButton.textContent=t[2]+' '+c.name;

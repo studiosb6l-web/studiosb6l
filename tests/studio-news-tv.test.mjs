@@ -24,7 +24,7 @@ class Element {
 }
 
 async function setup({clips=[{youtubeId:'9Cxddxzuvk8',title:'Disney clip',videoVerified:true},
- {youtubeId:'VuOFRZBsf3Q',title:'Next clip',videoVerified:true}],api=true,reduce=false}={}){
+ {youtubeId:'VuOFRZBsf3Q',title:'Next clip',videoVerified:true}],warnerClips=[],api=true,reduce=false}={}){
  const root=new Element('section'),head=new Element('div'),grid=new Element('div'),hide=new Element('button');
  head.className='b6l-tv-head';grid.className='b6l-tv-grid';hide.setAttribute('data-hide-all','');
  head.append(hide);root.append(head,grid);
@@ -36,12 +36,12 @@ async function setup({clips=[{youtubeId:'9Cxddxzuvk8',title:'Disney clip',videoV
  const window={matchMedia:()=>({matches:reduce}),addEventListener(){},dispatchEvent(){},innerHeight:900};
  if(api)window.YT={Player:class {constructor(frame,{events}){players.push(events)}destroy(){}}};
  runInNewContext(script,{window,document,URLSearchParams,location:{origin:'https://www.studiosb6l.com',search:''},
-  fetch:async path=>({ok:true,json:async()=>path.includes('studio-videos')?{channels:{disney:clips}}:{}}),
+  fetch:async path=>({ok:true,json:async()=>path.includes('studio-videos')?{channels:{disney:clips,warner:warnerClips}}:{}}),
   setTimeout:(fn,delay)=>{const id=++sequence;timers.set(id,{fn,delay});return id},
   clearTimeout:id=>timers.delete(id),setInterval(){},CustomEvent:class{}});
  await new Promise(resolve=>setImmediate(resolve));
  const card=grid.children[0],warner=grid.children[1];
- return {card,warner,screen:card.querySelector('.b6l-tv-screen'),timers,players,language};
+ return {card,warner,mix:grid.children[2],screen:card.querySelector('.b6l-tv-screen'),timers,players,language};
 }
 
 test('Disney recovers from blocked autoplay with a localized play button and official link',async()=>{
@@ -101,4 +101,41 @@ test('Disney skips unavailable embeds once and returns to the official channel w
  players[1].onError({data:100});
  assert.equal(screen.querySelector('iframe'),null);
  assert.equal(screen.querySelector('a').href,'https://www.youtube.com/@Disney');
+});
+
+const verified=(youtubeId,title,videoVerified=true)=>({youtubeId,title,videoVerified});
+
+test('B6L programme waits for a visitor, then alternates labelled official videos and stops at the end',async()=>{
+ const {mix,players,language}=await setup({clips:[verified('9Cxddxzuvk8','Disney clip')],warnerClips:[verified('L0-btTzwA7w','Warner clip')]});
+ const screen=mix.querySelector('.b6l-tv-screen'),actions=mix.querySelector('.b6l-tv-actions');
+ const play=actions.children[0],source=mix.querySelector('.b6l-tv-meta');
+ assert.equal(screen.querySelector('iframe'),null);
+ assert.equal(mix.querySelector('.b6l-tv-top').children[0].textContent,'Programação B6L');
+ language.value='en';language.events.change();
+ assert.equal(play.textContent,'Play video');
+ play.onclick();
+ for(const [id,channel,autoplay] of [['OBH7tK8HwHE','BANDA 6 LATINOS',0],['9Cxddxzuvk8','Disney',1],['zbkByhLTafM','BANDA 6 LATINOS',1],['L0-btTzwA7w','Warner Bros. Discovery',1],['qbWzkS5edWk','BANDA 6 LATINOS',1],['OBH7tK8HwHE','BANDA 6 LATINOS',1]]){
+  assert.ok(screen.querySelector('iframe').src.includes(`/embed/${id}?autoplay=${autoplay}`));
+  assert.equal(mix.querySelector('a').href,`https://www.youtube.com/watch?v=${id}`);
+  assert.ok(source.textContent.startsWith(channel+' · '));
+  await new Promise(resolve=>setImmediate(resolve));
+  const player=players.at(-1);player.onStateChange({data:1});player.onStateChange({data:0});
+ }
+ assert.equal(screen.querySelector('iframe'),null);
+ assert.equal(play.hidden,false);
+});
+
+test('B6L programme excludes unverified items and skips errors without autoplay when not started',async()=>{
+ const {mix,players}=await setup({clips:[verified('9Cxddxzuvk8','Unavailable clip')],warnerClips:[verified('L0-btTzwA7w','Unverified',false)]});
+ const screen=mix.querySelector('.b6l-tv-screen'),actions=mix.querySelector('.b6l-tv-actions');
+ actions.children[0].onclick();
+ actions.children[1].onclick();
+ await new Promise(resolve=>setImmediate(resolve));
+ players.at(-1).onError({data:150});
+ assert.match(screen.querySelector('iframe').src,/zbkByhLTafM\?autoplay=0/);
+ actions.children[1].onclick();
+ assert.match(screen.querySelector('iframe').src,/qbWzkS5edWk\?autoplay=0/);
+ actions.children[1].onclick();
+ actions.children[1].onclick();
+ assert.equal(screen.querySelector('iframe'),null);
 });
