@@ -16,7 +16,8 @@ function fixture(interval='month'){
  const deps={async resolveSession(){return {userId:flags.userId??userId,role:flags.role,verified:true,expiresAt:Date.now()+10000};},
   async checkAuthRate(){return flags.limited||0;},async makeStripe(){
    calls.stripe++;
-   return {prices:{async retrieve(id){return {id,livemode:flags.livePrice,active:true,currency:'eur',type:'recurring',unit_amount:flags.minor,billing_scheme:'per_unit',recurring:{interval,interval_count:1},product:{id:'b6l_business',active:true,livemode:false}};}},
+   return {prices:{async retrieve(id){return {id,livemode:flags.livePrice,active:true,currency:'eur',type:'recurring',unit_amount:flags.minor,billing_scheme:'per_unit',recurring:{interval,interval_count:1},product:'b6l_business'};}},
+   products:{async retrieve(id){return {id,active:true,livemode:false};}},
    checkout:{sessions:{async create(p,opts){calls.create++;calls.request=p;calls.idempotency=opts.idempotencyKey;
     return {livemode:flags.liveCheckout,status:'open',payment_status:'unpaid',mode:'subscription',currency:'eur',amount_subtotal:minor,url:flags.url||'https://checkout.stripe.com/c/pay/cs_test_fixture'};}}}};
   }
