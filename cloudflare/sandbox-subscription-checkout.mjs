@@ -61,9 +61,10 @@ export async function sandboxSubscriptionCheckout(request,env,deps){
   const limited=await deps.checkAuthRate(request,env);
   if(limited)return response(limited,{error:'Checkout de teste indisponível.'});
   const session=await deps.resolveSession(request,env);
-  if(!authorize(session,'profile:edit')||session.userId!==env.SUBSCRIPTION_SANDBOX_ACCOUNT_ID||
-     !await admittedTestAccount(env.DB,session.userId))return response(403,{error:'Acesso de teste não autorizado.'});
+  if(!authorize(session,'profile:edit')||session.userId!==env.SUBSCRIPTION_SANDBOX_ACCOUNT_ID)
+   return response(403,{error:'Acesso de teste não autorizado.'});
   if(!await hasEmptyPostBody(request))return response(400,{error:'Pedido inválido.'});
+  if(!await admittedTestAccount(env.DB,session.userId))return response(403,{error:'Acesso de teste não autorizado.'});
   stage='test-price';
   const stripe=await (deps.makeStripe||makeStripe)(env.SUBSCRIPTION_SANDBOX_KEY);
   const price=await stripe.prices.retrieve(priceId);
