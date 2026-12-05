@@ -20,6 +20,11 @@ name = "AUTH_RATE_LIMIT"
 namespace_id = "2026112301"
 simple = { limit = 10, period = 60 }
 
+[[ratelimits]]
+name = "STRIPE_SUBSCRIPTION_WEBHOOK_RATE_LIMIT"
+namespace_id = "2026120503"
+simple = { limit = 60, period = 60 }
+
 # No migrations, schedules, paid resources or custom routes are applied here.
 # Login additionally requires runtime crypto readiness and a functioning limiter.
 # Owner accounts remain blocked pending separately verified administrative MFA.
