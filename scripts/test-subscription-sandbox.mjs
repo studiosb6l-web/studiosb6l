@@ -76,7 +76,7 @@ export async function makeSandboxCheckout({interval,apiToken,fetchFn=fetch,now=D
   check(r.ok&&body?.test===true&&body.interval===interval&&body.subtotalCents===amounts[interval],'Authenticated test Checkout was not confirmed (HTTP '+r.status+').'+(hints.length?' Safe category: '+hints.join(' / '):''));
   let link;
   try{link=new URL(body.checkoutUrl);}catch{throw new SandboxCheckError('Invalid test Checkout response.');}
-  check(link.origin==='https://checkout.stripe.com'&&!link.username&&!link.password&&/^\/c\/pay\/cs_test_[A-Za-z0-9_]+$/.test(link.pathname),'The Worker did not return a Stripe test Checkout link.');
+  check(link.origin==='https://checkout.stripe.com'&&!link.username&&!link.password&&/^\/(?:c|g)\/pay\/cs_test_[A-Za-z0-9_]+$/.test(link.pathname)&&link.search==='','The Worker did not return a Stripe test Checkout link.');
   return {checkoutUrl:link.href,interval,subtotalCents:body.subtotalCents};
  }finally{
   await query('DELETE FROM sessions WHERE token_hash=? AND user_id=?',[hash,accountId]);

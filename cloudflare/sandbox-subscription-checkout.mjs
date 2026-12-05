@@ -92,7 +92,7 @@ export async function sandboxSubscriptionCheckout(request,env,deps){
   const link=new URL(created.url);
   if(created.livemode!==false||created.mode!=='subscription'||created.status!=='open'||created.payment_status!=='unpaid'
     ||created.currency!=='eur'||created.amount_subtotal!==expected.amount||link.origin!=='https://checkout.stripe.com'
-    ||link.username||link.password||!link.pathname.startsWith('/c/pay/cs_test_'))return response(503,{error:'Checkout de teste indisponível.',stage:'checkout-verification'});
+    ||link.username||link.password||!/^\/(?:c|g)\/pay\/cs_test_[A-Za-z0-9_]+$/.test(link.pathname)||link.search!=='')return response(503,{error:'Checkout de teste indisponível.',stage:'checkout-verification'});
   return response(200,{test:true,checkoutUrl:link.href,interval,subtotalCents:expected.amount});
  }catch(error){
   if(stage==='identity')return unavailable();

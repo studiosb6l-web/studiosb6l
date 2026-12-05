@@ -75,7 +75,7 @@ async function fakeSystem(run){
       state.opened++;
       assert.equal(options.client_reference_id,'b6l-sandbox-fixture-01');
       assert.equal(options.subscription_data.metadata.account_id,'b6l-sandbox-fixture-01');
-      return {url:'https://checkout.stripe.com/c/pay/cs_'+(state.livemode?'live':'test')+'_fixture#fragment',livemode:state.livemode,mode:'subscription',
+      return {url:(state.checkoutUrl??'https://checkout.stripe.com/c/pay/cs_'+(state.livemode?'live':'test')+'_fixture#fragment'),livemode:state.livemode,mode:'subscription',
        status:'open',payment_status:'unpaid',currency:'eur',amount_subtotal:subtotalCents};
      }}}
     })
@@ -121,4 +121,20 @@ test('gateway zero-byte stream is accepted but a real request body is rejected',
  await assert.rejects(checkout('year'),/HTTP 400/);
  assert.equal(state.opened,1);
  assert.equal(sessionCount(),0);
+}));
+
+test('accepts the Stripe /g/pay test link, not other paths, query strings or hosts',()=>fakeSystem(async({state,checkout,sessionCount})=>{
+ state.checkoutUrl='https://checkout.stripe.com/g/pay/cs_test_fixture#fragment';
+ assert.equal((await checkout('month')).checkoutUrl,state.checkoutUrl);
+ for(const url of [
+  'https://checkout.stripe.com/g/pay/cs_live_fixture#fragment',
+  'https://checkout.stripe.com/g/pay/cs_test_fixture/extra',
+  'https://checkout.stripe.com/g/pay/cs_test_fixture?redirect=example',
+  'https://checkout.stripe.com.example.com/g/pay/cs_test_fixture',
+  'https://user@checkout.stripe.com/g/pay/cs_test_fixture',
+ ]){
+  state.checkoutUrl=url;
+  await assert.rejects(checkout('month'),/checkout-verification/);
+  assert.equal(sessionCount(),0);
+ }
 }));
