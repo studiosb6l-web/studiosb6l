@@ -20,7 +20,8 @@
   });
   close.addEventListener('click', () => {
     if (typeof box.close === 'function' && box.open) box.close();
-    else { box.removeAttribute('open'); restoreFocus(); }
+    else box.removeAttribute('open');
+    restoreFocus();
   });
-  box.addEventListener('close', restoreFocus);
+  box.addEventListener('close', () => { if (!box.open) restoreFocus(); });
 })();
