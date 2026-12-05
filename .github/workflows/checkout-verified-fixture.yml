@@ -147,9 +147,13 @@ jobs:
               else if(await button.isVisible())await button.click();
               else if(await text.isVisible())await text.click();
             }
+            const fillIfPresent=async(selector,label,value)=>{
+              const field=await findField(selector,label);
+              if(field)await field.fill(value);
+            };
             stage='email-field';
             confirmPage();
-            await optional('#email','subscription-fixture@b6l.invalid');
+            await fillIfPresent('input[type="email"],input[autocomplete~="email"]',/^email/i,'subscription-fixture+b6l@example.com');
             stage='card-number-field';
             await fillCardField(number,/card number/i,'4242424242424242');
             stage='card-expiry-field';
@@ -157,17 +161,30 @@ jobs:
             stage='card-security-field';
             await fillCardField('#cardCvc,#card-cvc,input[autocomplete="cc-csc"],input[name="cvc"]',/cvc|security code/i,'123');
             stage='billing-name-field';
-            await optional('#billingName','B6L Sandbox Fixture');
+            await fillIfPresent('#billingName,input[autocomplete~="cc-name"],input[autocomplete$="name"],input[name="name"]',/^full name|name on card|cardholder name|billing name/i,'B6L Sandbox Fixture');
             stage='billing-country-field';
-            const country=form('select#billingCountry');
-            if(await country.isVisible()&&await country.isEnabled()&&await country.locator('option[value="ES"]').count())await country.selectOption('ES');
+            const selectSpanish=async(selector)=>{
+              for(const frame of page.frames().filter(onStripe)){
+                const fields=frame.locator(selector);
+                for(let i=0;i<Math.min(await fields.count(),8);i++){
+                  const field=fields.nth(i);
+                  if(await field.isVisible()&&await field.isEnabled()&&await field.locator('option[value="ES"]').count()){
+                    await field.selectOption('ES');return;
+                  }
+                }
+              }
+            };
+            await selectSpanish('select#billingCountry,select[autocomplete~="country"],select[autocomplete~="country-name"],select[name*="country" i],select[id*="country" i]');
             stage='billing-address-fields';
-            await optional('#billingAddressLine1','Carrer de la Marina 1');
-            const manual=page.getByText(/^enter address manually$/i).first();
-            if(await manual.isVisible())await manual.click();
-            await optional('#billingAddressLine1','Carrer de la Marina 1');
-            await optional('#billingLocality','Barcelona');
-            await optional('#billingPostalCode','08005');
+            const address='#billingAddressLine1,input[autocomplete~="address-line1"],input[name*="addressLine1" i],input[id*="address-line1" i],input[autocomplete~="street-address"]';
+            await fillIfPresent(address,/^address line 1|^street address|^billing address/i,'Carrer de la Marina 1');
+            for(const frame of page.frames().filter(onStripe)){
+              const manual=frame.getByText(/^enter address manually$/i).first();
+              if(await manual.isVisible()){await manual.click();break;}
+            }
+            await fillIfPresent(address,/^address line 1|^street address|^billing address/i,'Carrer de la Marina 1');
+            await fillIfPresent('#billingLocality,input[autocomplete~="address-level2"],input[name*="locality" i],input[name*="city" i]',/^city|^town|^locality/i,'Barcelona');
+            await fillIfPresent('#billingPostalCode,input[autocomplete~="postal-code"],input[id*="postal" i],input[name*="postal" i]',/^postal code|^zip/i,'08005');
             stage='submit-test-once';
             confirmPage();
             const submitLabel=/\b(subscribe|pay|pay now|start (?:paid )?subscription|complete purchase|confirm subscription|suscribirse|suscribir|pagar|assinar|subscrever|abonner|payer|abonnieren|bezahlen)\b/i;
