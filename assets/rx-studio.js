@@ -5,7 +5,8 @@ const root=document.getElementById('work-analysis');
 if(!pane||!root)return;
 const peakCard=root.querySelector?.('[data-rx-moved-peak]');
 const scopes=peakCard?[peakCard,pane]:[pane];
-const cards=scopes.flatMap(scope=>[...scope.querySelectorAll('canvas')]);
+// The lower studio grid also contains the separate RMS canvas after reordering.
+const cards=scopes.flatMap(scope=>[...scope.querySelectorAll('canvas')]).filter(card=>card.id!=='level');
 const output=scopes.flatMap(scope=>[...scope.querySelectorAll('output')]);
 const error=pane.querySelector('[data-studio-status]');
 if(cards.length!==3||output.length!==3||!error)return;
