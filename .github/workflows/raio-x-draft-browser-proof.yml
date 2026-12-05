@@ -26,6 +26,10 @@ jobs:
           persist-credentials: false
       - run: |
           command -v chromedriver
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 update -qq
+            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 install -y --no-install-recommends ffmpeg
+          fi
           command -v ffmpeg
           command -v ffprobe
           node scripts/prove-local-rx-browser.mjs
