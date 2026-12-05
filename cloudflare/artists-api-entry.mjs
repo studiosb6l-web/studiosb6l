@@ -35,6 +35,7 @@ import {trustedAuthOrigin,authResponseOrigin} from './auth-origins.mjs';
 import {accountPortal} from './account-portal.mjs';
 import {resolveSession} from './session-guard.mjs';
 import {login} from './login-worker.mjs';
+import {LABEL_STAGING_PATH,labelStagingEntry} from './label-staging-entry.mjs';
 import logout from './logout-worker.mjs';
 import applications from './artists-registration-worker.js';
 const ORIGIN='https://www.studiosb6l.com';
@@ -53,6 +54,7 @@ async function dispatch(request,env={},ctx){
     if(path==='/health'&&request.method==='GET')return reply(200,{ok:true,service:'studiosb6l-artists-api',environment:'preview',operationsEnabled:false});
     return reply(503,{success:false,error:'Preview operations are disabled'});
   }
+  if(path===LABEL_STAGING_PATH)return labelStagingEntry(request,env);
   if(['/administracao','/administracao/'].includes(path)&&request.method==='GET')return ownerPortal();
   if(['/api/admin/finance','/administracao/financas/'].includes(path)){
     if(request.method!=='GET')return reply(405,{error:'Method not allowed'});
