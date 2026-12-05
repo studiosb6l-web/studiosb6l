@@ -1,0 +1,62 @@
+name: Stage the production subscription Worker without routing traffic
+on:
+  push:
+    branches: [work/subscriptions-launch-readiness]
+    paths: [.github/workflows/subscription-stage-worker.yml]
+permissions:
+  contents: read
+concurrency:
+  group: studiosb6l-cloudflare-production
+  cancel-in-progress: false
+jobs:
+  stage:
+    if: github.repository == 'studiosb6l-web/studiosb6l' && github.ref == 'refs/heads/work/subscriptions-launch-readiness'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate the billing bridge and existing platform
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test
+      - name: Inspect private credentials already present in GitHub
+        env:
+          PAYMENT_KEY: ${{ secrets.STRIPE_SUBSCRIPTIONS_LIVE_KEY }}
+          LIVE_KEY: ${{ secrets.STRIPE_LIVE_KEY }}
+          GENERIC_STRIPE_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          SIGNING_SECRET: ${{ secrets.STRIPE_SUBSCRIPTIONS_LIVE_WEBHOOK_SECRET }}
+        run: |
+          node -e 'console.log(JSON.stringify({restrictedLiveBillingKeyPresent:[process.env.PAYMENT_KEY,process.env.LIVE_KEY,process.env.GENERIC_STRIPE_KEY].some(value=>/^rk_live_[A-Za-z0-9]+$/.test(value||"")),liveSubscriptionSigningSecretPresent:/^whsec_[A-Za-z0-9]+$/.test(process.env.SIGNING_SECRET||"")}))'
+      - name: Upload a version with billing disabled and verify that traffic stays on the active version
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: '8ada1c4a636906c35b369d4d682f6d4e'
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          import {verifyCloudflareAccess} from './scripts/cloudflare-api-access.mjs';
+          const previous=await verifyCloudflareAccess();
+          const target='studiosb6l-artists-api';
+          assert.equal(previous.worker,target);
+          assert.equal(previous.database,'f53175d9-50a7-4b6a-a868-1b10c997efc8');
+          assert(previous.previousVersions.length>0);
+          const active=state=>state.previousVersions.map(item=>item.id+':'+item.percentage).sort();
+          execFileSync('npx',['--no-install','wrangler','versions','upload','--config','wrangler.toml',
+            '--name',target,'--keep-vars','--strict','--tag','managed-subscriptions-staged',
+            '--message','Managed Payments integration with charging disabled',
+            '--var','STRIPE_SUBSCRIPTIONS_LIVE_CHECKOUT_ENABLED:false',
+            '--var','STRIPE_SUBSCRIPTIONS_LIVE_WEBHOOK_ENABLED:false',
+            '--var','PAID_SUBSCRIPTIONS_VERIFIED:false'],{stdio:'inherit'});
+          const after=await verifyCloudflareAccess();
+          assert.deepEqual(active(after),active(previous));
+          assert.equal(previous.productionRegistrationEnabled,after.productionRegistrationEnabled);
+          console.log('The billing version was uploaded without changing the active Worker traffic or registration.');
+          JS
