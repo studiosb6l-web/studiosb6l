@@ -28,6 +28,7 @@ import {accountRegistration,registrationConfigured,visitorRegistrationConfigured
 import {payhipWebhook} from './payhip-admission.mjs';
 import {authReadiness,checkAuthRate} from './auth-readiness.mjs';
 import {sandboxSubscriptionCheckout} from './sandbox-subscription-checkout.mjs';
+import {sandboxSubscriptionWebhook,SANDBOX_SUBSCRIPTION_WEBHOOK_PATH} from './sandbox-subscription-webhook.mjs';
 // Unified entry point for studiosb6l-artists-api. Deployment configuration and
 // the existing D1 binding must be verified before enabling repository builds.
 import {trustedAuthOrigin,authResponseOrigin} from './auth-origins.mjs';
@@ -105,6 +106,7 @@ async function dispatch(request,env={},ctx){
   if(['/ajuda','/ajuda/'].includes(path)&&request.method==='GET')return supportPortal();
   if(path.startsWith('/api/support/'))return supportApi(request,env,ctx);
   if(path==='/api/billing/payhip/webhook')return payhipWebhook(request,env);
+  if(path===SANDBOX_SUBSCRIPTION_WEBHOOK_PATH)return sandboxSubscriptionWebhook(request,env);
   if(path==='/api/billing/stripe/music/webhook')return stripeMusicApi(request,env);
   if(path==='/api/billing/stripe/sandbox-checkout/month'||path==='/api/billing/stripe/sandbox-checkout/year')return sandboxSubscriptionCheckout(request,env,{resolveSession,checkAuthRate});
   if(path.startsWith('/api/billing/stripe/'))return reply(404,{error:'Not found'});
