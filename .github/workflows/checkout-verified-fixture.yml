@@ -1,0 +1,80 @@
+name: Open a bounded Stripe sandbox checkout
+on:
+  push:
+    branches: [dot/bounded-stripe-sandbox-purchase]
+    paths: [.github/workflows/checkout-verified-fixture.yml]
+permissions:
+  contents: read
+concurrency: b6l-isolated-subscription-test
+jobs:
+  checkout:
+    if: github.repository == 'studiosb6l-web/studiosb6l' && github.ref == 'refs/heads/dot/bounded-stripe-sandbox-purchase'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify the isolated test gate and synthetic session
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node --test tests/subscription-sandbox-entry.test.mjs tests/subscription-sandbox-operator.test.mjs
+      - name: Prepare and deploy a 25-minute test-only window
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: '8ada1c4a636906c35b369d4d682f6d4e'
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib,time,tomllib
+          base=pathlib.Path('wrangler.subscription-sandbox.toml').read_text()
+          cfg=tomllib.loads(base)
+          assert cfg['name']=='studiosb6l-artists-api-sandbox'
+          assert cfg['main']=='cloudflare/subscription-sandbox-entry.mjs'
+          assert set(cfg)=={'name','main','compatibility_date','compatibility_flags','workers_dev','preview_urls','keep_vars','vars','d1_databases','ratelimits'}
+          assert cfg['preview_urls'] is False
+          assert cfg['vars']=={'STOP_SERVICE':'true','LOGIN_ENABLED':'false','REGISTRATION_ENABLED':'false','SUBSCRIPTION_SANDBOX_ENABLED':'false','SUBSCRIPTION_SANDBOX_DB_VERIFIED':'false','SUBSCRIPTION_SANDBOX_WEBHOOK_ENABLED':'false'}
+          assert {b['binding'] for b in cfg['d1_databases']}=={'DB','SUBSCRIPTION_SANDBOX_DB'}
+          assert {b['database_id'] for b in cfg['d1_databases']}=={'54a94461-1d2e-4af5-91d0-4702b05aab69'}
+          allow={**cfg['vars'],'STOP_SERVICE':'false','SUBSCRIPTION_SANDBOX_ENABLED':'true','SUBSCRIPTION_SANDBOX_DB_VERIFIED':'true','SUBSCRIPTION_SANDBOX_WEBHOOK_ENABLED':'true'}
+          now=int(time.time()*1000)
+          allow.update(SUBSCRIPTION_SANDBOX_ACCOUNT_ID='b6l-sandbox-fixture-01',SUBSCRIPTION_SANDBOX_PRODUCT='b6l_business',SUBSCRIPTION_SANDBOX_MONTH_PRICE='price_1Uhr8LJ6rjBN2WsrLWWsaeuA',SUBSCRIPTION_SANDBOX_YEAR_PRICE='price_1Uhr8MJ6rjBN2WsrtmhiPQ10',SUBSCRIPTION_SANDBOX_WINDOW_START_MS=str(now),SUBSCRIPTION_SANDBOX_WINDOW_END_MS=str(now+25*60*1000))
+          start=base.index('[vars]\n')
+          end=base.index('[[d1_databases]]',start)
+          generated=base[:start]+'[vars]\n'+'\n'.join(f'{k} = "{v}"' for k,v in allow.items())+'\n\n'+base[end:]
+          output=tomllib.loads(generated)
+          assert output['name']==cfg['name'] and output['d1_databases']==cfg['d1_databases'] and output['ratelimits']==cfg['ratelimits']
+          assert output['vars']['LOGIN_ENABLED']=='false' and output['vars']['REGISTRATION_ENABLED']=='false'
+          pathlib.Path('wrangler.b6l-test-window.toml').write_text(generated)
+          PY
+          npx --no-install wrangler deploy --config wrangler.b6l-test-window.toml --dry-run --outdir .wrangler/b6l-bounded
+          npx --no-install wrangler deploy --config wrangler.b6l-test-window.toml
+          node --input-type=module <<'JS'
+          const base='https://studiosb6l-artists-api-sandbox.studiosb6l.workers.dev';
+          for(let i=0;i<8;i++){
+            const health=await fetch(base+'/health',{redirect:'error',signal:AbortSignal.timeout(10000)}).then(r=>r.ok?r.json():null).catch(()=>null);
+            if(health?.mode==='sandbox'&&health.checkoutEnabled===true&&health.databaseBindings===true){
+              const denial=await fetch(base+'/api/auth/login',{method:'POST',redirect:'error',signal:AbortSignal.timeout(10000)});
+              if(denial.status!==404)throw Error('The sandbox unexpectedly exposed public login.');
+              console.log('The bounded test-only window is open. No credentials printed.');
+              process.exit(0);
+            }
+            await new Promise(resolve=>setTimeout(resolve,3000));
+          }
+          throw Error('The isolated checkout did not open; the Worker fails closed.');
+          JS
+      - name: Create Checkout only for the synthetic account
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          dest="$RUNNER_TEMP/authorized-sandbox-checkout"
+          trap 'rm -f -- "$dest"' EXIT
+          node scripts/test-subscription-sandbox.mjs checkout month "$dest" studiosb6l-artists-api-sandbox
+          test -s "$dest"
+          echo "Stripe Checkout was created in test mode only. No payment attempted in this job."
