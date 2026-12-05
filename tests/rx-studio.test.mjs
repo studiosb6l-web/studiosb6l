@@ -37,3 +37,26 @@ test('every Raio-X recording has unique synchronized studio data',()=>{
  }
  assert.equal(results.size,assets.length);
 });
+
+test('the additional orchestral recordings use their own matching chart data and A/B windows',()=>{
+ const recordings=[
+  ['the-last-gate-of-europe',271.914667],
+  ['clash-of-armor',302.954667],
+  ['o-fortuna',213.930667],
+  ['siegfrieds-funeral-march',323.136],
+ ];
+ const catalogue=file('raio-x/index.html','utf8');
+ for(const [slug,duration] of recordings){
+  const href='/obras/'+slug+'/#listen';
+  assert.equal(catalogue.split('href="'+href+'"').length,2);
+  const html=file('obras/'+slug+'/index.html','utf8');
+  assert.match(html,new RegExp('https://soundcloud\\.com/banda6latinos/'+slug+'["<]'));
+  assert.equal([...html.matchAll(/<canvas /g)].length,11);
+  const studio=JSON.parse(file('assets/'+slug+'-rx-studio.json','utf8'));
+  assert.equal(studio.version,2);
+  assert.ok(Math.abs(studio.duration-duration)<.001);
+  const excerpts=[...html.matchAll(/data-rx-clip="(\d+)" data-rx-length="12"/g)].map(([,s])=>Number(s));
+  assert.equal(excerpts.length,2);
+  assert.ok(excerpts[0]+12<=excerpts[1]&&excerpts[1]+12<=duration);
+ }
+});
