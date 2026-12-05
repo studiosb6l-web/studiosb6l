@@ -32,7 +32,7 @@ export default {
     const headers = { 'Cache-Control': 'no-store' };
     if (url.origin !== 'https://'+sandboxHost) return new Response(null, {status:404,headers});
     if (request.method === 'GET' && url.pathname === '/health') {
-      return Response.json({service:'studiosb6l-artists-api-sandbox',mode:'sandbox',checkoutEnabled:isCheckoutTestWindowOpen(env),databaseBindings:!!env.DB&&!!env.SUBSCRIPTION_SANDBOX_DB},{headers});
+      return Response.json({service:'studiosb6l-artists-api-sandbox',mode:'sandbox',checkoutEnabled:isCheckoutTestWindowOpen(env)&&env.SUBSCRIPTION_SANDBOX_WEBHOOK_ONLY!=='true',databaseBindings:!!env.DB&&!!env.SUBSCRIPTION_SANDBOX_DB},{headers});
     }
     if (request.method === 'GET' && url.pathname === '/conta/') return sandboxCheckoutReturn();
     if (request.method === 'GET' && url.pathname === SANDBOX_BILLING_PAGE &&
@@ -40,6 +40,9 @@ export default {
       return sandboxSubscriptionAccount(request,env);
     }
     if (!isCheckoutTestWindowOpen(env) || request.method !== 'POST' || !routes.has(url.pathname)) {
+      return new Response(null,{status:404,headers});
+    }
+    if (env.SUBSCRIPTION_SANDBOX_WEBHOOK_ONLY === 'true' && url.pathname !== '/api/billing/stripe/sandbox-checkout/webhook') {
       return new Response(null,{status:404,headers});
     }
     return app.fetch(request,env,ctx);

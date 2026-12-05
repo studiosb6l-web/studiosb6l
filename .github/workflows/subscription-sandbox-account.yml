@@ -7,6 +7,10 @@ on:
       - cloudflare/sandbox-subscription-account.mjs
       - cloudflare/subscription-sandbox-entry.mjs
       - tests/subscription-sandbox-entry.test.mjs
+      - cloudflare/sandbox-subscription-webhook.mjs
+      - cloudflare/sandbox-subscription-revocation.mjs
+      - cloudflare/recurring-entitlement-reconcile.mjs
+      - tests/sandbox-subscription-revocation.test.mjs
 permissions:
   contents: read
 concurrency: b6l-isolated-subscription-test
@@ -25,8 +29,8 @@ jobs:
       - name: Test the Stripe return and account gates
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
-          node --test tests/subscription-sandbox-entry.test.mjs tests/subscription-sandbox-operator.test.mjs tests/paid-subscription-sql.test.mjs
-      - name: Deploy the billing read-only window to the isolated Worker
+          node --test tests/subscription-sandbox-entry.test.mjs tests/subscription-sandbox-operator.test.mjs tests/paid-subscription-sql.test.mjs tests/recurring-entitlement-reconcile.test.mjs tests/sandbox-subscription-proof.test.mjs tests/sandbox-subscription-revocation.test.mjs
+      - name: Deploy the account and webhook-only window to the isolated Worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: '8ada1c4a636906c35b369d4d682f6d4e'
@@ -51,8 +55,14 @@ jobs:
               'STOP_SERVICE':'false',
               'LOGIN_ENABLED':'false',
               'REGISTRATION_ENABLED':'false',
-              'SUBSCRIPTION_SANDBOX_ENABLED':'false',
-              'SUBSCRIPTION_SANDBOX_WEBHOOK_ENABLED':'false',
+              'SUBSCRIPTION_SANDBOX_ENABLED':'true',
+              'SUBSCRIPTION_SANDBOX_WEBHOOK_ENABLED':'true',
+              'SUBSCRIPTION_SANDBOX_WEBHOOK_ONLY':'true',
+              'SUBSCRIPTION_SANDBOX_REVOCATION_ENABLED':'true',
+              'SUBSCRIPTION_SANDBOX_ACCOUNT_ID':'b6l-sandbox-fixture-02',
+              'SUBSCRIPTION_SANDBOX_PRODUCT':'b6l_business',
+              'SUBSCRIPTION_SANDBOX_MONTH_PRICE':'price_1Uhr8LJ6rjBN2WsrLWWsaeuA',
+              'SUBSCRIPTION_SANDBOX_YEAR_PRICE':'price_1Uhr8MJ6rjBN2WsrtmhiPQ10',
               'SUBSCRIPTION_SANDBOX_DB_VERIFIED':'true',
               'SUBSCRIPTION_SANDBOX_ACCOUNT_PAGE_ENABLED':'true',
               'SUBSCRIPTION_SANDBOX_WINDOW_START_MS':str(now),
@@ -96,7 +106,14 @@ jobs:
           const health = await request(worker+'/health').then(response=>response.json());
           assert.equal(health.mode,'sandbox');
           assert.equal(health.checkoutEnabled,false);
+          for (const interval of ['month','year']) {
+            assert.equal((await request(worker+'/api/billing/stripe/sandbox-checkout/'+interval,{method:'POST'})).status,404);
+          }
           assert.equal((await request(worker+'/api/auth/login',{method:'POST'})).status,404);
+          const webhookProbe = await request(worker+'/api/billing/stripe/sandbox-checkout/webhook',{
+            method:'POST',headers:{'Content-Type':'application/json'},body:'{}'
+          });
+          assert.equal(webhookProbe.status,400);
           const landing = await request(worker+'/conta/');
           assert.equal(landing.status,200);
           const text = await landing.text();

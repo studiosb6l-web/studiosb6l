@@ -22,5 +22,10 @@ test('verified subscription persistence rejects duplicates and older renewal aft
  assert.equal(await save({...s,status:'canceled',observedAt:950}),true);
  assert.equal(await save({...s,observedAt:940}),false);
  assert.equal(sql.prepare('SELECT revoked_at FROM paid_subscription_entitlements').get().revoked_at,950);
+ assert.equal(await save({...s,observedAt:960}),true);
+ assert.equal(await save({...s,observedAt:960,status:'disputed'}),true);
+ assert.equal(await save({...s,observedAt:960,status:'disputed'}),false);
+ assert.equal(await save({...s,observedAt:960}),false);
+ assert.equal(sql.prepare('SELECT revoked_at FROM paid_subscription_entitlements').get().revoked_at,960);
  }finally{sql.close();}
 });
