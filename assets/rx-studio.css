@@ -10,3 +10,5 @@
 .rx-studio details{margin:.7rem 0 0}
 @media(max-width:880px){.rx-studio-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:610px){.rx-studio-grid{grid-template-columns:1fr}.rx-studio-grid p{min-height:0}}
+
+.rx-studio-grid [data-true-peak-output]{white-space:pre-line;overflow-wrap:anywhere}
