@@ -3,21 +3,32 @@ on:
   push:
     branches: [dot/bounded-stripe-sandbox-purchase]
     paths: [.github/workflows/subscription-sandbox-entitlement-proof.yml]
-permissions: {}
+permissions:
+  contents: read
 jobs:
   verify:
     if: github.repository == 'studiosb6l-web/studiosb6l' && github.ref == 'refs/heads/dot/bounded-stripe-sandbox-purchase'
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
-      - name: Check that the signed payment reached the synthetic account
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check both paid memberships and their expiry in isolated D1
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {loadPaidMembership} from './cloudflare/paid-subscription-store.mjs';
+
           const token = process.env.CLOUDFLARE_API_TOKEN;
           if (!token) throw new Error('The sandbox D1 credential is unavailable.');
-          const url = 'https://api.cloudflare.com/client/v4/accounts/8ada1c4a636906c35b369d4d682f6d4e/d1/database/54a94461-1d2e-4af5-91d0-4702b05aab69';
+          const id = '54a94461-1d2e-4af5-91d0-4702b05aab69';
+          const url = 'https://api.cloudflare.com/client/v4/accounts/8ada1c4a636906c35b369d4d682f6d4e/d1/database/'+id;
           const headers = {Authorization:'Bearer '+token,'Content-Type':'application/json'};
           async function call(path, body) {
             const response = await fetch(url+path, {method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined,redirect:'error',signal:AbortSignal.timeout(15000)});
@@ -27,15 +38,32 @@ jobs:
             return payload.result;
           }
           const database = await call('');
-          if (database.name !== 'studiosb6l-artists-sandbox-db' || database.uuid !== '54a94461-1d2e-4af5-91d0-4702b05aab69') throw new Error('Unexpected database.');
-          const results = await call('/query', {
-            sql: `SELECT COUNT(*) AS active,
-              COALESCE(SUM(account_id = ? AND plan = 'PRO_BUSINESS' AND verified_at = ?), 0) AS matched
-              FROM paid_subscription_entitlements WHERE revoked_at IS NULL AND paid_until > 1000 * unixepoch()`,
-            params: ['b6l-sandbox-fixture-01',1796454698000]
-          });
-          const row = results?.[0]?.results?.[0];
-          if (results?.[0]?.success !== true || !row) throw new Error('Missing entitlement read result.');
-          console.log(JSON.stringify({activeEntitlements:row.active,matchedSyntheticPayment:row.matched}));
-          if (row.active !== 1 || row.matched !== 1) throw new Error('The sandbox account entitlement could not be tied to the signed Checkout event.');
+          assert.equal(database.name,'studiosb6l-artists-sandbox-db');
+          assert.equal(database.uuid,id);
+
+          const DB = {prepare(sql) {
+            if (!/^SELECT /i.test(sql) || sql.includes(';')) throw new Error('Expected one read-only SQL statement.');
+            return {bind(...params) {
+              return {first:async () => {
+                const results = await call('/query',{sql,params});
+                if (results?.[0]?.success !== true) throw new Error('Missing membership read result.');
+                return results[0].results[0] ?? null;
+              }};
+            }};
+          }};
+          const env = {DB,PAID_SUBSCRIPTIONS_VERIFIED:'true'};
+          const expected = new Map([["b6l-sandbox-fixture-01",1799133095000],["b6l-sandbox-fixture-02",1827990988000]]);
+          for (const [account, paidUntil] of expected) {
+            const membership = {disabled:false,paymentVerified:true,plan:'PRO_BUSINESS',paidUntil};
+            assert.deepEqual(await loadPaidMembership(account,env),membership);
+            assert.deepEqual(await loadPaidMembership(account,env,paidUntil-1),membership);
+            assert.equal(await loadPaidMembership(account,env,paidUntil),null);
+            assert.equal(await loadPaidMembership(account,{...env,STOP_SERVICE:'true'}),null);
+          }
+          assert.equal(await loadPaidMembership('b6l-sandbox-fixture-unknown',env),null);
+          console.log('Both synthetic accounts have PRO Business until their matching Stripe period end. Unknown and expired memberships were denied.');
           JS
+      - name: Verify local signature, replay, renewal and revocation tests
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node --test tests/sandbox-subscription-proof.test.mjs tests/recurring-entitlement-policy.test.mjs tests/recurring-entitlement-reconcile.test.mjs tests/paid-subscription-sql.test.mjs
