@@ -1,38 +1,69 @@
-name: Verify both paid Stripe sandbox entitlements
+name: Open the isolated monthly webhook lifecycle test window
 on:
   push:
     branches: [dot/bounded-stripe-sandbox-purchase]
-    paths: [.github/workflows/checkout-verified-fixture.yml]
+    paths: [.github/workflows/checkout-verified-fixture.yml, cloudflare/sandbox-subscription-checkout.mjs]
 permissions:
   contents: read
 concurrency: b6l-isolated-subscription-test
 jobs:
-  verify:
+  checkout:
     if: github.repository == 'studiosb6l-web/studiosb6l' && github.ref == 'refs/heads/dot/bounded-stripe-sandbox-purchase'
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 8
     steps:
-      - name: Confirm both isolated fixture accounts without starting Checkout
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify the isolated test gate and synthetic session
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node --test tests/subscription-sandbox-entry.test.mjs tests/sandbox-subscription-checkout.test.mjs tests/sandbox-subscription-revocation.test.mjs
+      - name: Prepare and deploy a 25-minute test-only window
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: '8ada1c4a636906c35b369d4d682f6d4e'
+          WRANGLER_SEND_METRICS: 'false'
         run: |
-          node <<'JS'
-          (async()=>{
-            const root='https://api.cloudflare.com/client/v4/accounts/8ada1c4a636906c35b369d4d682f6d4e/d1/database/54a94461-1d2e-4af5-91d0-4702b05aab69/query';
-            if(!process.env.CLOUDFLARE_API_TOKEN)throw Error();
-            for(const expected of [['b6l-sandbox-fixture-01',1799133095000,1796454696000],['b6l-sandbox-fixture-02',1827990988000,1796454989000]]){
-              const r=await fetch(root,{
-                method:'POST',redirect:'error',signal:AbortSignal.timeout(10000),
-                headers:{Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN,'Content-Type':'application/json'},
-                body:JSON.stringify({sql:"SELECT COUNT(*) AS matches FROM paid_subscription_entitlements WHERE account_id=? AND plan='PRO_BUSINESS' AND revoked_at IS NULL AND paid_until=? AND paid_until > 1000 * unixepoch() AND abs(verified_at-?) <= 300000 AND provider_subscription_id LIKE 'sub_%'",params:expected})
-              });
-              const j=await r.json();
-              if(!r.ok||!j.success||j.result?.[0]?.results?.[0]?.matches!==1)throw Error();
-
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib,time,tomllib
+          base=pathlib.Path('wrangler.subscription-sandbox.toml').read_text()
+          cfg=tomllib.loads(base)
+          assert cfg['name']=='studiosb6l-artists-api-sandbox'
+          assert cfg['main']=='cloudflare/subscription-sandbox-entry.mjs'
+          assert set(cfg)=={'name','main','compatibility_date','compatibility_flags','workers_dev','preview_urls','keep_vars','vars','d1_databases','ratelimits'}
+          assert cfg['preview_urls'] is False
+          assert cfg['vars']=={'STOP_SERVICE':'true','LOGIN_ENABLED':'false','REGISTRATION_ENABLED':'false','SUBSCRIPTION_SANDBOX_ENABLED':'false','SUBSCRIPTION_SANDBOX_DB_VERIFIED':'false','SUBSCRIPTION_SANDBOX_WEBHOOK_ENABLED':'false'}
+          assert {b['binding'] for b in cfg['d1_databases']}=={'DB','SUBSCRIPTION_SANDBOX_DB'}
+          assert {b['database_id'] for b in cfg['d1_databases']}=={'54a94461-1d2e-4af5-91d0-4702b05aab69'}
+          allow={**cfg['vars'],'STOP_SERVICE':'false','SUBSCRIPTION_SANDBOX_ENABLED':'true','SUBSCRIPTION_SANDBOX_DB_VERIFIED':'true','SUBSCRIPTION_SANDBOX_WEBHOOK_ENABLED':'true'}
+          now=int(time.time()*1000)
+          allow.update(SUBSCRIPTION_SANDBOX_ACCOUNT_ID='b6l-sandbox-fixture-01',SUBSCRIPTION_SANDBOX_PRODUCT='b6l_business',SUBSCRIPTION_SANDBOX_MONTH_PRICE='price_1Uhr8LJ6rjBN2WsrLWWsaeuA',SUBSCRIPTION_SANDBOX_YEAR_PRICE='price_1Uhr8MJ6rjBN2WsrtmhiPQ10',SUBSCRIPTION_SANDBOX_WINDOW_START_MS=str(now),SUBSCRIPTION_SANDBOX_WINDOW_END_MS=str(now+25*60*1000))
+          start=base.index('[vars]\n')
+          end=base.index('[[d1_databases]]',start)
+          generated=base[:start]+'[vars]\n'+'\n'.join(f'{k} = "{v}"' for k,v in allow.items())+'\n\n'+base[end:]
+          output=tomllib.loads(generated)
+          assert output['name']==cfg['name'] and output['d1_databases']==cfg['d1_databases'] and output['ratelimits']==cfg['ratelimits']
+          assert output['vars']['LOGIN_ENABLED']=='false' and output['vars']['REGISTRATION_ENABLED']=='false'
+          pathlib.Path('wrangler.b6l-test-window.toml').write_text(generated)
+          PY
+          npx --no-install wrangler deploy --config wrangler.b6l-test-window.toml --dry-run --outdir .wrangler/b6l-bounded
+          npx --no-install wrangler deploy --config wrangler.b6l-test-window.toml
+          node --input-type=module <<'JS'
+          const base='https://studiosb6l-artists-api-sandbox.studiosb6l.workers.dev';
+          for(let i=0;i<8;i++){
+            const health=await fetch(base+'/health',{redirect:'error',signal:AbortSignal.timeout(10000)}).then(r=>r.ok?r.json():null).catch(()=>null);
+            if(health?.mode==='sandbox'&&health.checkoutEnabled===true&&health.databaseBindings===true){
+              const denial=await fetch(base+'/api/auth/login',{method:'POST',redirect:'error',signal:AbortSignal.timeout(10000)});
+              if(denial.status!==404)throw Error('The sandbox unexpectedly exposed public login.');
+              console.log('The bounded test-only window is open. No credentials printed.');
+              process.exit(0);
             }
-            console.log('Verified both active PRO Business test accounts with their matching Stripe invoice times and subscription periods.');
-          })().catch(()=>{
-            console.error('Could not verify the matching active entitlement in the isolated test database.');
-            process.exitCode=1;
-          });
+            await new Promise(resolve=>setTimeout(resolve,3000));
+          }
+          throw Error('The isolated checkout did not open; the Worker fails closed.');
           JS
