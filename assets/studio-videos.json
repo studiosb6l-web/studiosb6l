@@ -1,7 +1,15 @@
 {
-  "updated": "2026-12-05T17:57:00.443739+00:00",
+  "updated": "2026-12-05T18:49:36.247703+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "E_CRTsLYifA",
+        "title": "Maleficent's Iconic Laugh now in Storyboards 😈🐦‍⬛",
+        "source": "Disney",
+        "published": "2026-12-05T18:00:01Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=E_CRTsLYifA"
+      },
       {
         "youtubeId": "9Cxddxzuvk8",
         "title": "Join the Fun with D23: The Official Disney Fan Club",
@@ -89,14 +97,6 @@
         "published": "2026-12-03T20:00:33Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=04Eeq9Y5ovA"
-      },
-      {
-        "youtubeId": "X78k0mc4vUg",
-        "title": "Anthony Ramos \"En Las Alturas / In the Highest\" | The Wonderful World of Disney: Holiday Spectacular",
-        "source": "Disney",
-        "published": "2026-12-03T19:00:10Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=X78k0mc4vUg"
       }
     ],
     "warner": [
