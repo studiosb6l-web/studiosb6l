@@ -23,7 +23,7 @@ export function renewalSandboxSubscriptionProof(evidence={},now=Date.now()){
  const item=subscription.items.data[0],line=invoice.lines?.data?.[0];
  const details=line?.parent?.subscription_item_details;
  if(invoice.lines?.has_more!==false||invoice.lines.data?.length!==1||
-    line.parent?.type!=='subscription_item_details'||details?.proration!==false||
+    line?.parent?.type!=='subscription_item_details'||details?.proration!==false||
     ref(details.subscription_item)!==item.id||ref(line.pricing?.price_details?.price)!==proof.price.id||
     line.period?.start!==item.current_period_start||line.period?.end!==item.current_period_end||
     !Number.isSafeInteger(line.period?.start)||line.period.start>=line.period.end)return null;
