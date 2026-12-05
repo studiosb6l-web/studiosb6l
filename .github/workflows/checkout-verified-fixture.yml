@@ -188,9 +188,15 @@ jobs:
             stage='submit-test-once';
             confirmPage();
             const submitLabel=/\b(subscribe|pay|pay now|start (?:paid )?subscription|complete purchase|confirm subscription|suscribirse|suscribir|pagar|assinar|subscrever|abonner|payer|abonnieren|bezahlen)\b/i;
-            let submit;
+            let submit,subscribeFromRole=false;
             const frames=page.frames().filter(onStripe);
             for(const frame of frames){
+              const exact=frame.getByRole('button',{name:/^(?:subscribe|confirm subscription|start subscription|complete purchase|pay(?: now)?)$/i});
+              for(let i=0;i<Math.min(await exact.count(),8);i++){
+                const el=exact.nth(i);
+                if(await el.isVisible()&&await el.isEnabled()){subscribeFromRole=true;submit=el;break;}
+              }
+              if(submit)break;
               const groups=[frame.locator('button[data-testid="hosted-payment-submit-button"],button.SubmitButton'),frame.getByRole('button',{name:submitLabel})];
               for(const group of groups){
                 for(let i=0;i<Math.min(await group.count(),25);i++){
@@ -217,7 +223,13 @@ jobs:
                     const safe=wordlist.map(word=>allowed.test(word)?word.toLowerCase():'*').join(' ');
                     if(safe)found.add(safe);
                   }
-                  return {visible:[...found].slice(0,30),incomplete:document.querySelectorAll('input:invalid,select:invalid').length};
+                  const recognized=/^(?:email|country|country-name|name|fullName|billingName|billingCountry|postalCode|postal-code|cardNumber|cardnumber|cardExpiry|cardCvc|exp-date|cvc|cc-number|cc-exp|cc-csc|cc-name|address-level1|address-level2|address-line1|billingAddressLine1|billingPostalCode|billingLocality|street-address|phone|tel)$/i;
+                  const fields=[...document.querySelectorAll('input,select,textarea')].filter(e=>e.getClientRects().length&&e.type!=='hidden').slice(0,35)
+                    .map(e=>({label:[e.id,e.name,e.getAttribute('autocomplete')].filter(v=>v&&recognized.test(v)),
+                      type:e.type,filled:!!e.value,invalid:e.matches(':invalid,[aria-invalid="true"]'),required:e.required}));
+                  const subs=[...document.querySelectorAll('button,[role="button"],input[type="submit"]')].filter(e=>e.getClientRects().length&&/\bsubscribe\b/i.test((e.getAttribute('aria-label')||e.textContent||e.value||'').trim()))
+                    .map(e=>({disabled:e.disabled===true,ariaDisabled:e.getAttribute('aria-disabled')==='true'}));
+                  return {visible:[...found].slice(0,30),fields,subs};
                 });
                 console.error('Safe test controls frame '+index+': '+JSON.stringify(report));
               }
