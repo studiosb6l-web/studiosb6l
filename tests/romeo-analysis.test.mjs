@@ -26,9 +26,10 @@ test('lightweight sound data matches source duration and supplies all 32 bands',
  assert.equal(Buffer.from(data.wave,'base64').length,560);
  assert.ok(new Set(frames).size>50);
 });
-test('homepage discovery links to the existing public player',()=>{
+test('homepage discovery links to the English-default public catalogue',()=>{
  const home=file('index.html','utf8');
  assert.match(home,/id="b6l-listening-lab"/);
- assert.match(home,/href="\/raio-x\/\?lang=es"/);
+ const discovery=home.split('id="b6l-listening-lab"')[1].split('</aside>')[0];
+ assert.match(discovery,/<a href="\/raio-x\/\?lang=en" data-rx-explore data-rx-copy="explore">Explore Raio-X<\/a>/);
  assert.ok(home.indexOf('id="b6l-listening-lab"')<home.indexOf('id="catalogue"'));
 });
