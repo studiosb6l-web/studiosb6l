@@ -41,16 +41,26 @@ jobs:
             const j=await r.json();if(!r.ok||!j.success||j.result?.[0]?.success!==true)throw Error();
             return j.result[0].results;
           }
+          let checkpoint='identity';
           (async()=>{
             if(!process.env.CLOUDFLARE_API_TOKEN)throw Error();
+            const r=await fetch(https.slice(0,-6),{redirect:'error',headers:{Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN},signal:AbortSignal.timeout(10000)});
+            const identity=(await r.json()).result;
+            if(!r.ok||identity?.name!=='studiosb6l-artists-sandbox-db'||identity.uuid!=='54a94461-1d2e-4af5-91d0-4702b05aab69')throw Error();
+            checkpoint='preflight';
             const check=(await query("SELECT (SELECT COUNT(*) FROM accounts WHERE id NOT IN (?,?)) AS other,(SELECT COUNT(*) FROM paid_subscription_entitlements WHERE account_id=? AND plan='PRO_BUSINESS' AND revoked_at IS NULL) AS monthly,(SELECT COUNT(*) FROM paid_subscription_entitlements WHERE account_id=?) AS annual,(SELECT COUNT(*) FROM accounts WHERE id=? AND (email<>? OR role<>'artist' OR password_hash<>'NOT_A_LOGIN_PASSWORD')) AS mismatched",[month,year,month,year,year,email]))[0];
-            if(check?.other!==0||check.monthly!==1||check.annual!==0||check.mismatched!==0)throw Error();
+            if(!check)throw Error();
+            console.log('Isolated annual preflight counts: '+JSON.stringify([check.other,check.monthly,check.annual,check.mismatched].map(x=>Number.isSafeInteger(x)?x:null)));
+            if(check.other!==0||check.monthly!==1||check.annual!==0||check.mismatched!==0)throw Error();
+            checkpoint='create-account';
             await query("INSERT OR IGNORE INTO accounts (id,email,role,password_hash,verified,disabled,created_at) VALUES (?,?,'artist','NOT_A_LOGIN_PASSWORD',1,0,unixepoch()*1000)",[year,email]);
+            checkpoint='create-admission';
             await query("INSERT OR IGNORE INTO account_onboarding (account_id,checkout_reference_hash,email_verified_at,paid_at,activated_at) VALUES (?,?,unixepoch()*1000,unixepoch()*1000,unixepoch()*1000)",[year,'9d4c671e71f6189e0ed13a994bcbc51e9c41e777e2c89e4ff52ee41ddc22aa02']);
+            checkpoint='record-synthetic-admission';
             await query("INSERT OR IGNORE INTO payhip_admission_payments (transaction_id,account_id,paid_at) VALUES (?,?,unixepoch()*1000)",['sandbox-fake-admission-02',year]);
             console.log('Isolated annual fixture prepared; the existing monthly fixture was preserved.');
           })().catch(()=>{
-            console.error('Could not verify or create the separate annual test fixture.');
+            console.error('Could not verify or create the separate annual test fixture: '+checkpoint+'.');
             process.exitCode=1;
           });
           JS
