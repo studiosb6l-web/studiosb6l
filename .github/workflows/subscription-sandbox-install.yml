@@ -2,7 +2,10 @@ name: Install paused subscription test Worker
 on:
   push:
     branches: [dot/signed-sandbox-subscription-fixture]
-    paths: [.github/workflows/subscription-sandbox-install.yml]
+    paths:
+      - .github/workflows/subscription-sandbox-install.yml
+      - cloudflare/sandbox-subscription-webhook.mjs
+      - tests/sandbox-subscription-proof.test.mjs
 permissions:
   contents: read
 concurrency: b6l-isolated-subscription-test
