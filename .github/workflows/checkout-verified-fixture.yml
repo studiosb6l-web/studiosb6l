@@ -22,6 +22,11 @@ jobs:
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           node --test tests/subscription-sandbox-entry.test.mjs tests/subscription-sandbox-operator.test.mjs
+      - name: Prepare the browser for the Stripe sandbox only
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/b6l-checkout-browser" --ignore-scripts --no-audit --no-fund playwright@1.65.2
+          "$RUNNER_TEMP/b6l-checkout-browser/node_modules/.bin/playwright" install chromium
       - name: Prepare and deploy a 25-minute test-only window
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -77,4 +82,70 @@ jobs:
           trap 'rm -f -- "$dest"' EXIT
           node scripts/test-subscription-sandbox.mjs checkout month "$dest" studiosb6l-artists-api-sandbox
           test -s "$dest"
-          echo "Stripe Checkout was created in test mode only. No payment attempted in this job."
+          echo "Stripe Checkout was created in test mode only."
+          CHECKOUT_FILE="$dest" node <<'JS'
+          const {readFileSync}=require('node:fs');
+          const {chromium}=require(process.env.RUNNER_TEMP+'/b6l-checkout-browser/node_modules/playwright');
+          let stage='verify-url', browser;
+          (async()=>{
+            const link=new URL(readFileSync(process.env.CHECKOUT_FILE,'utf8').trim());
+            if(link.origin!=='https://checkout.stripe.com'||link.username||link.password||link.search||
+              !/^\/(?:g|c)\/pay\/cs_test_[A-Za-z0-9_]+$/.test(link.pathname))throw Error();
+            browser=await chromium.launch();
+            const page=await browser.newPage({locale:'en-US'});
+            page.setDefaultTimeout(12000);
+            stage='open-test-form';
+            await page.goto(link.href,{waitUntil:'domcontentloaded',timeout:30000});
+            const confirmPage=()=>{
+              const current=new URL(page.url());
+              if(current.origin!==link.origin||current.pathname!==link.pathname)throw Error();
+            };
+            confirmPage();
+            await page.getByText(/^(test mode|sandbox)$/i).first().waitFor({state:'visible'});
+            const form=(selector)=>page.locator(selector).first();
+            const required=async(selector,value)=>{await form(selector).fill(value);};
+            const optional=async(selector,value)=>{
+              const field=form(selector);
+              if(await field.isVisible()&&await field.isEditable())await field.fill(value);
+            };
+            stage='choose-card';
+            if(!await form('#cardNumber').isVisible()){
+              const card=page.getByRole('radio',{name:/^card$/i}).first();
+              if(await card.isVisible())await card.click();
+              else {
+                const button=page.getByRole('button',{name:/^card$/i}).first();
+                if(await button.isVisible())await button.click();
+              }
+            }
+            stage='synthetic-form-fields';
+            confirmPage();
+            await optional('#email','subscription-fixture@b6l.invalid');
+            await required('#cardNumber','4242424242424242');
+            await required('#cardExpiry','1240');
+            await required('#cardCvc','123');
+            await optional('#billingName','B6L Sandbox Fixture');
+            const country=form('#billingCountry');
+            if(await country.isVisible()&&await country.isEditable())await country.selectOption('ES');
+            await optional('#billingAddressLine1','Carrer de la Marina 1');
+            const manual=page.getByText(/^enter address manually$/i).first();
+            if(await manual.isVisible())await manual.click();
+            await optional('#billingAddressLine1','Carrer de la Marina 1');
+            await optional('#billingLocality','Barcelona');
+            await optional('#billingPostalCode','08005');
+            stage='submit-test-once';
+            confirmPage();
+            const submit=page.getByRole('button',{name:/^(subscribe|pay)(\s|$)/i}).last();
+            await submit.click({timeout:15000});
+            console.log('Submitted one synthetic Stripe test checkout; provider confirmation still required.');
+            await page.waitForURL(u=>u.origin==='https://studiosb6l-artists-api-sandbox.studiosb6l.workers.dev',
+              {timeout:30000,waitUntil:'commit'}).catch(()=>{});
+          })().catch(()=>{
+            console.error('Test browser stopped at stage: '+stage+'. Verify the provider before retrying.');
+            process.exitCode=1;
+          }).finally(async()=>{if(browser)await browser.close().catch(()=>{});});
+          JS
+          sleep 5
+          npx --no-install wrangler d1 execute studiosb6l-artists-sandbox-db --config wrangler.b6l-test-window.toml --remote --json \
+            --command "SELECT COUNT(*) AS matches FROM paid_subscription_entitlements WHERE account_id='b6l-sandbox-fixture-01' AND plan='PRO_BUSINESS' AND revoked_at IS NULL AND paid_until > 1000 * unixepoch()" \
+            > "$RUNNER_TEMP/b6l-entitlement-check.json"
+          node -e 'const r=require(process.env.RUNNER_TEMP+"/b6l-entitlement-check.json");const n=r[0]?.results?.[0]?.matches;if(n!==1){console.error("The synthetic PRO Business entitlement has not been verified.");process.exit(1)} console.log("The synthetic account has an active PRO Business entitlement.")'
