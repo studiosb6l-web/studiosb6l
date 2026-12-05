@@ -47,9 +47,15 @@
 }</script>
 <script defer src="/assets/analytics-consent.js"></script>
 <script defer src="/assets/work-share.js"></script>
+<link rel="stylesheet" href="/assets/romeo-analysis.css">
+<link rel="stylesheet" href="/assets/rx-studio.css?v=studio-l10n-1">
+<script defer src="/assets/rx-true-peak.js?v=studio-l10n-1"></script>
+<script defer src="/assets/rx-studio-language.js?v=studio-l10n-1"></script>
+<script defer src="/assets/rx-studio.js?v=studio-l10n-1"></script>
+<script defer src="/assets/romeo-analysis.js?v=studio-l10n-1"></script>
 </head>
-<body>
-<header class="top"><a class="brand" href="/">STUDIOS B6L</a><nav aria-label="Navegação"><a href="/#catalogue">Catálogo musical</a></nav></header>
+<body class="rx-work">
+<header class="top"><a class="brand" href="/">STUDIOS B6L</a><nav aria-label="Navegação"><a class="button rx-catalog-shortcut" href="/raio-x/?lang=pt">Catálogo Raio-X</a></nav></header>
 <main>
 <div class="work">
 <img class="cover" src="/assets/Salve_Regina_Symphonia_Misericordiae.png" alt="Capa oficial de Salve Regina: Symphony of Mercy">
@@ -66,8 +72,58 @@
 </div>
 </div>
 <h2>Ouvir a obra</h2>
-<iframe class="player" loading="lazy" title="SoundCloud · Salve Regina: Symphony of Mercy" src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fbanda6latinos%2Fsalve-regina-symphony-of-mercy&amp;color=%23d9b978&amp;auto_play=false&amp;hide_related=true&amp;show_comments=false&amp;show_reposts=false"></iframe>
+<h2 id="listen">Ouvir a gravação</h2>
+<nav class="rx-work-nav" aria-label="Navegar pela lista Raio-X">
+<a class="button" rel="prev" data-rx-nav="prev" href="/obras/die-decima-tertia-maii/#listen">Anterior</a>
+<a class="button" data-rx-nav="catalogue" href="/raio-x/?lang=pt">Lista Raio-X</a>
+<a class="button" rel="next" data-rx-nav="next" href="/obras/antiquus-hymnus-kyrie-lucis/#listen">Obra seguinte →</a>
+</nav>
+<iframe id="rx-soundcloud" data-rx-player class="player" loading="lazy" title="SoundCloud · Salve Regina: Symphony of Mercy" src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fbanda6latinos%2Fsalve-regina-symphony-of-mercy&amp;color=%23d9b978&amp;auto_play=false&amp;hide_related=true&amp;show_comments=false&amp;show_reposts=false"></iframe>
 <p><a href="https://soundcloud.com/banda6latinos/salve-regina-symphony-of-mercy" data-analytics-event="listen_external_click">Abrir no SoundCloud</a></p>
+<section id="work-analysis" data-rx-source="/assets/salve-regina-rx-data.json" aria-labelledby="analysis-title">
+<div class="rx-desk-title"><div><p class="eyebrow">STUDIOSB6L RAIO-X</p><h2 id="analysis-title">Mesa de Estúdio</h2></div><a class="button" href="#listen">Voltar ao leitor</a></div>
+<p class="analysis-hint" id="analysis-state" role="status">A carregar a análise da gravação.</p><p class="analysis-hint">A forma de onda mostra a obra inteira. Carrega em reproduzir no leitor acima para seguir a análise.</p>
+<div class="analysis-grid">
+<article class="analysis-card"><h3>1 · Forma de onda</h3><p>O desenho da gravação completa. A linha dourada mostra onde estás.</p><canvas id="wave" role="img" aria-label="Forma de onda e posição atual"></canvas><div class="analysis-live" id="position">0:00 / 4:45</div></article>
+<article class="analysis-card"><h3>2 · Guia de escuta</h3><p>Cinco pontos de navegação distribuídos ao longo da obra.</p><div class="analysis-chapters" id="chapters" aria-label="Secções do guia de escuta"></div><canvas id="map" role="img" aria-label="Mapa cronológico das cinco secções"></canvas></article>
+<article class="analysis-card"><h3>3 · Nível sonoro</h3><p>Nível médio de cada canal em dBFS. Não mede o volume na sala.</p><canvas id="level" role="img" aria-label="Nível RMS dos canais esquerdo e direito"></canvas><div class="analysis-labels"><span>−72 dBFS</span><span>−48</span><span>−24</span><span>0</span></div><div class="analysis-live" id="levelText"></div></article>
+<article class="analysis-card"><h3>4 · Espectro de frequências</h3><p>Picos por banda, de 80 Hz a 10 kHz, em dBFS.</p><canvas id="spectrum" role="img" aria-label="Espectro de frequências atual"></canvas><div class="analysis-labels"><span>80 Hz · Graves</span><span>−72 a 0 dBFS</span><span>10 kHz · Agudos</span></div></article>
+</div>
+<details id="advanced" open><summary>Análise avançada · mais quatro gráficos</summary><div class="analysis-grid">
+<article class="analysis-card"><h3>5 · Espectrograma</h3><p>Últimos 12 segundos. Tons claros indicam mais energia.</p><canvas id="spectrogram" role="img" aria-label="Espectrograma dos últimos doze segundos"></canvas><div class="analysis-labels"><span>−12 s</span><span>Agora</span></div></article>
+<article class="analysis-card"><h3>6 · Dinâmica da obra</h3><p>Evolução do nível RMS ao longo da gravação.</p><canvas id="dynamics" role="img" aria-label="Curva de intensidade de toda a gravação"></canvas><div class="analysis-labels"><span>0:00</span><span>4:45</span></div></article>
+<article class="analysis-card"><h3>7 · Balanço estéreo</h3><p>Mostra se há mais energia no canal esquerdo ou no direito.</p><canvas id="balance" role="img" aria-label="Balanço atual entre canais esquerdo e direito"></canvas><div class="analysis-labels"><span>Esquerda</span><span>Centro</span><span>Direita</span></div><div class="analysis-live" id="balText"></div></article>
+<article class="analysis-card"><h3>8 · Pulsação e ataques</h3><p>Mudanças de energia que marcam ataques e acentos. Não é uma estimativa de BPM.</p><canvas id="pulse" role="img" aria-label="Curva de ataques e acentos nos últimos doze segundos"></canvas><div class="analysis-labels"><span>−12 s</span><span>Agora</span></div></article>
+</div></details>
+<section class="rx-studio" data-rx-studio="/assets/salve-regina-rx-studio.json" aria-labelledby="rx-studio-title">
+<h2 data-studio-copy="title" id="rx-studio-title">Medição de Estúdio</h2>
+<p data-studio-copy="intro">Pico real, intensidade e campo estéreo da gravação original, ao ritmo do leitor.</p>
+<div class="rx-studio-grid">
+<article><h3 data-studio-copy="peak">9 · Pico real (dBTP)</h3><p data-studio-copy="peakHelp">Vermelho a partir de −1 dBTP. Escala até +9. O marcador dourado mostra o pico máximo até à posição atual.</p><canvas data-studio-label="peakLabel" role="img" aria-label="Pico real do canal esquerdo e direito"></canvas><output dir="auto" data-true-peak-output aria-live="off">A preparar os dados.</output></article>
+<article><h3 data-studio-copy="loud">10 · Intensidade (LUFS)</h3><p data-studio-copy="loudHelp">Vê como a intensidade sonora percebida evolui, numa janela móvel de 3 segundos.</p><canvas data-studio-label="loudLabel" role="img" aria-label="Curva de intensidade sonora ao longo da obra"></canvas><output dir="auto" aria-live="off">A preparar os dados.</output></article>
+<article><h3 data-studio-copy="stereo">11 · Campo estéreo</h3><p data-studio-copy="stereoHelp">O desenho mostra energia central e lateral. Correlação negativa pede atenção ao ouvir em mono.</p><canvas data-studio-label="stereoLabel" role="img" aria-label="Elipse do campo estéreo e indicador de correlação"></canvas><output dir="auto" aria-live="off">A preparar os dados.</output></article>
+</div>
+<p class="fine" data-studio-status data-studio-copy="waiting" dir="auto">A preparar as medições.</p>
+<p class="fine"><a href="#listen" data-studio-copy="start">Ir para o leitor para começar a ouvir</a></p>
+<details><summary data-studio-copy="legend">Como ler estes gráficos</summary><p data-studio-copy="legendHelp">O pico real é estimado com sobreamostragem de 4×, em janelas de 200 ms. O vermelho indica a referência de −1 dBTP escolhida para este visor; não implica distorção. LUFS de curto prazo segue a janela de 3 s do EBU R128. A elipse representa a distribuição estatística dos canais central e lateral e a correlação, não a posição física de instrumentos nem áudio Dolby Atmos.</p></details>
+</section>
+<aside class="analysis-metrics" aria-label="Resumo técnico do WAV original"><span><strong>−10,4 LUFS</strong> intensidade integrada</span><span><strong>−0,3 dBTP</strong> pico verdadeiro</span><span><strong>8,8 LU</strong> variação de intensidade (LRA)</span></aside>
+<details><summary>Como foi medida a gravação</summary><p>Ficheiro de origem: WAV estéreo, 24 bits / 48 kHz. LUFS, LRA e pico verdadeiro medidos no ficheiro integral com EBU R128. Os gráficos são pré-calculados a cinco leituras por segundo. RMS por canal em janelas de 200 ms; espectro mono com janela Hann de 4 096 amostras a 24 kHz, agregado em 32 bandas logarítmicas. A pulsação indica aumentos de energia espectral, não um BPM. As secções são um guia de escuta, não uma segmentação automática da partitura. O nível apresentado não mede a pressão sonora na sala.</p></details>
+<noscript><p>Ativa o JavaScript para sincronizar os gráficos. Podes ouvir a obra no leitor acima sem esta análise.</p></noscript>
+</section>
+<section id="rx-compare" class="rx-compare" aria-labelledby="rx-compare-title">
+<p class="eyebrow">STUDIOSB6L RAIO-X · COMPARADOR A/B</p>
+<h2 id="rx-compare-title">Comparar duas passagens</h2>
+<p>Duas passagens de 12 segundos escolhidas pela diferença de intensidade medida no WAV original.</p>
+<div class="actions">
+<button type="button" class="button" data-rx-clip="68" data-rx-length="12" aria-pressed="false" disabled>Ouvir A · 1:08 a 1:20</button>
+<button type="button" class="button" data-rx-clip="171" data-rx-length="12" aria-pressed="false" disabled>Ouvir B · 2:51 a 3:03</button>
+</div>
+<p class="fine" id="rx-compare-status" role="status">A preparar o leitor.</p>
+<table><thead><tr><th scope="col">Medição</th><th scope="col">A</th><th scope="col">B</th></tr></thead><tbody>
+<tr><th scope="row">Intensidade média</th><td>−15,4 LUFS</td><td>−8,1 LUFS</td></tr>
+</tbody></table>
+</section>
 <section class="work-share" data-work-share aria-labelledby="share-work">
 <h2 id="share-work">Partilhar esta obra</h2>
 <p class="fine">Escolhe uma rede para copiar a ligação e colá-la onde quiseres.</p>
