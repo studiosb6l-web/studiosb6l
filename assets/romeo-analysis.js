@@ -51,6 +51,9 @@ for(const [i,b] of comparisons.entries())b.addEventListener('click',()=>{
 $('advanced').addEventListener('toggle',prepare);window.addEventListener('resize',prepare,{passive:true});prepare();
 status.textContent='Pré-análise do WAV original. Carrega no leitor para a acompanhar.';
 function fallback(){say('O leitor não está sincronizado. Podes usar os tempos indicados acima.');status.textContent='A análise do WAV está disponível, mas não sincroniza com o leitor neste navegador.';}
+function metrics(action,value){
+ try{window.B6LRaioxAnalytics?.[action]?.(value);}catch{}
+}
 function connect(){
  if(typeof window.SC?.Widget!=='function'){fallback();return;}
  player=window.SC.Widget(frame);
@@ -77,8 +80,10 @@ function connect(){
   });
  }
  player.bind(E.READY,validate);
- player.bind(E.PLAY,validate);
+ player.bind(E.PLAY,()=>{metrics('begin');validate();});
+ if(E.PAUSE&&window.B6LRaioxAnalytics)player.bind(E.PAUSE,()=>metrics('stop'));
  player.bind(E.SEEK,e=>{
+  metrics('seek');
   const ms=e?.currentPosition;sync(ms);
   if(!clip||!Number.isFinite(ms))return;
   if(ms>=clip.start-600&&ms<clip.end)clip.armed=true;
@@ -86,11 +91,12 @@ function connect(){
  });
  player.bind(E.PLAY_PROGRESS,e=>{
   const ms=e?.currentPosition;sync(ms);
+  if(verified)metrics('progress',ms);
   if(!clip||!Number.isFinite(ms))return;
   if(ms>=clip.start-600&&ms<clip.end)clip.armed=true;
   else if(clip.armed&&ms>=clip.end){clearClip();player.pause();say('Fim do excerto. Escolhe A ou B para comparar.');}
  });
- player.bind(E.FINISH,()=>sync(data.duration*1000));
+ player.bind(E.FINISH,()=>{metrics('stop');sync(data.duration*1000);});
 }
 if(typeof window.SC?.Widget==='function'){connect();return;}
 const sdk=document.createElement('script');
