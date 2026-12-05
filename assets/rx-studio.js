@@ -10,7 +10,21 @@ if(cards.length!==3||output.length!==3||!error)return;
 const meter=globalThis.B6LTruePeak;
 if(!meter)return;
 const gold='#f3cc83',cyan='#75d4df',grid='#364a60',green='#62dca0',amber='#ffce62';
-const fmt=(n,d=1)=>n.toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const localized=globalThis.B6LRxStudioLanguage?.apply(pane);
+const {text,channels,locale}=localized??{channels:['E','D'],locale:'pt-PT',text:{
+ over:'Acima da escala',
+ current:'Atual',
+ maximum:'Máx. até aqui',
+ collecting:'A reunir os primeiros 3 s',
+ noReading:'Sem leitura neste ponto',
+ noCorrelation:'Sem correlação mensurável',
+ correlation:'Correlação',
+ mono:'Atenção em mono',
+ linked:'Medições do WAV original ligadas ao leitor. Os gráficos acompanham a posição da música.',
+ ready:'Medições prontas. Carrega em reproduzir no leitor para os gráficos acompanharem a música.',
+ failed:'As medições de estúdio não carregaram. Podes ouvir a obra e usar os gráficos anteriores.'
+}};
+const fmt=(n,d=1)=>n.toLocaleString(locale,{minimumFractionDigits:d,maximumFractionDigits:d});
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 let time=0,paint=0,lastBucket=-1;
@@ -40,7 +54,6 @@ function load(raw){
   const offset=frame*stride+(legacy?channel:channel*2);
   return legacy?db(b[offset]):(b[offset]+b[offset+1]*256-6000)/100;
  };
- const channels=['E','D'];
  const peaksText=peaks=>meter.readLevels(peaks,channels,v=>fmt(v,2),legacy);
  const highLeft=new Float64Array(N),highRight=new Float64Array(N);
  let left=-60,right=-60;
@@ -52,12 +65,12 @@ function load(raw){
   paint=0;
   const t=clamp(time,0,raw.duration),i=clamp(Math.floor(t*5),0,last),a=i*stride+stride-7;
   const current=[peakAt(i,0),peakAt(i,1)],maximum=[highLeft[i],highRight[i]];
-  const over=maximum.some(value=>value>9)?' · Acima da escala':'';
-  output[0].textContent='Atual · '+peaksText(current)+'\nMáx. até aqui · '+peaksText(maximum)+over;
+  const over=maximum.some(value=>value>9)?' · '+text.over:'';
+  output[0].textContent=text.current+' · '+peaksText(current)+'\n'+text.maximum+' · '+peaksText(maximum)+over;
   output[0].style.color=meter.color(Math.max(...current));
   canvas(0,(ctx,w,h)=>meter.draw(ctx,w,h,{current,maximum,channels}));
   const val=b[a+2];
-  output[1].textContent=(val===255?(t<2.8?'A reunir os primeiros 3 s':'Sem leitura neste ponto'):fmt(db(val))+' LUFS · '+clock(t));
+  output[1].textContent=(val===255?(t<2.8?text.collecting:text.noReading):fmt(db(val))+' LUFS · '+clock(t));
   canvas(1,(c,w,h)=>{
    const x=30,z=w-11,top=10,bottom=h-27,Y=v=>bottom-(clamp(v,-52,0)+52)/52*(bottom-top),X=j=>x+(z-x)*j/last;
    for(const v of [0,-12,-24,-36,-48]){const y=Y(v);segment(c,x,y,z,y,grid);c.fillStyle='#b9c9d9';c.fillText(String(v),3,y);}
@@ -69,7 +82,7 @@ function load(raw){
    c.textAlign='right';c.fillText(clock(Math.round(raw.duration)),z,bottom+13);c.textAlign='left';
   });
   const side=b[a+3]/254,mid=b[a+4]/254,tilt=b[a+5]/127-1,corr=b[a+6]===255?null:b[a+6]/127-1;
-  output[2].textContent=corr===null?'Sem correlação mensurável':'Correlação '+(corr>0?'+':'')+fmt(corr,2)+(corr<0?' · Atenção em mono':'');
+  output[2].textContent=corr===null?text.noCorrelation:text.correlation+' '+(corr>0?'+':'')+fmt(corr,2)+(corr<0?' · '+text.mono:'');
   output[2].style.color=corr!==null&&corr<0?amber:cyan;
   canvas(2,(c,w,h)=>{
    const cx=w/2,cy=(h-24)/2,R=Math.min(w/2-29,cy-7);
@@ -93,18 +106,49 @@ function load(raw){
   if(!Number.isFinite(t))return;
   time=t;
   pane.dataset.studioLinked='true';
-  error.textContent='Medições do WAV original ligadas ao leitor. Os gráficos acompanham a posição da música.';
+  error.textContent=text.linked;
   const bin=Math.floor(t*5);
   if(bin!==lastBucket){lastBucket=bin;queue();}
  }
  root.addEventListener('b6l:analysis-time',e=>follow(e.detail));
+ if(pane.dataset.studioStandalone==='true')connectStudioPlayer(raw.duration,follow);
  if(root.dataset.analysisTime!==undefined)follow(Number(root.dataset.analysisTime));
  if(typeof ResizeObserver==='function')new ResizeObserver(queue).observe(pane);
  else window.addEventListener('resize',queue,{passive:true});
- if(!pane.dataset.studioLinked)error.textContent='Medições prontas. Carrega em reproduzir no leitor para os gráficos acompanharem a música.';
+ if(!pane.dataset.studioLinked)error.textContent=text.ready;
  pane.dataset.studioReady='true';queue();
+}
+function connectStudioPlayer(duration, follow){
+ const frame=document.querySelector('[data-rx-studio-player]');
+ if(!frame)return;
+ function mount(){
+  const Widget=window.SC?.Widget;
+  if(typeof Widget!=='function')return;
+  const player=Widget(frame),events=Widget.Events;
+  let verified=false;
+  function sync(ms){
+   if(verified&&Number.isFinite(ms))follow(ms/1000);
+  }
+  function validate(){
+   player.getDuration(ms=>{
+    verified=Number.isFinite(ms)&&Math.abs(ms-duration*1000)<=1200;
+    if(verified)player.getPosition(sync);
+   });
+  }
+  player.bind(events.READY,validate);
+  player.bind(events.PLAY,validate);
+  player.bind(events.PLAY_PROGRESS,event=>sync(event?.currentPosition));
+  player.bind(events.SEEK,event=>sync(event?.currentPosition));
+  player.bind(events.FINISH,()=>sync(duration*1000));
+ }
+ if(typeof window.SC?.Widget==='function'){mount();return;}
+ const sdk=document.createElement('script');
+ sdk.src='https://w.soundcloud.com/player/api.js';
+ sdk.async=true;
+ sdk.onload=mount;
+ document.head.append(sdk);
 }
 const source=new URL(pane.dataset.rxStudio,location.origin);
 if(source.origin!==location.origin||!/^\/assets\/[a-z0-9-]+-rx-studio\.json$/.test(source.pathname))return;
-fetch(source,{credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error('Measurement data unavailable');return r.json();}).then(load).catch(()=>{error.textContent='As medições de estúdio não carregaram. Podes ouvir a obra e usar os gráficos anteriores.';});
+fetch(source,{credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error('Measurement data unavailable');return r.json();}).then(load).catch(()=>{error.textContent=text.failed;});
 })();
