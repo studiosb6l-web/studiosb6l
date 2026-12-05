@@ -21,8 +21,9 @@ jobs:
       - name: Validate the existing additive subscription schema
         run: |
           echo '41326d8be70a9a129d987419b56f220e7891469bbd1656296e4230b34093e051  cloudflare/paid-subscription-schema.sql' | sha256sum --check
-          node --test tests/paid-subscription-sql.test.mjs tests/recurring-entitlement-reconcile.test.mjs
+          echo '2ebef0f020f304f98168a0b4e3c2ac4d2a38a6247caf8421eed618551a8289b4  cloudflare/stripe-subscription-checkout-schema.sql' | sha256sum --check
           npm ci --ignore-scripts --no-audit --no-fund
+          node --test tests/paid-subscription-sql.test.mjs tests/recurring-entitlement-reconcile.test.mjs tests/managed-subscription-api.test.mjs
       - name: Capture the recovery point before adding empty tables
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -31,7 +32,7 @@ jobs:
         run: |
           npx --no-install wrangler d1 time-travel info DB --config wrangler.toml --json > "$RUNNER_TEMP/subscription-schema-recovery.json"
           test -s "$RUNNER_TEMP/subscription-schema-recovery.json"
-      - name: Apply only the two idempotent CREATE TABLE statements
+      - name: Verify the existing ledger and add the empty checkout reservations table
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
@@ -55,11 +56,13 @@ jobs:
           assert(settings.bindings?.some(x=>x.type==='d1'&&x.name==='DB'&&x.id===id));
           assert(!settings.bindings.some(x=>x.name==='PAID_SUBSCRIPTIONS_VERIFIED'&&x.text==='true'));
           const query=(sql,params=[])=>call(path+'/query',{sql,params});
-          const ddl=await readFile('cloudflare/paid-subscription-schema.sql','utf8');
+          const before=await query('SELECT (SELECT COUNT(*) FROM paid_subscription_entitlements) AS subscriptions, (SELECT COUNT(*) FROM paid_subscription_revocations) AS revocations');
+          assert.equal(before[0]?.success,true);
+          const ddl=await readFile('cloudflare/stripe-subscription-checkout-schema.sql','utf8');
           const migration=await query(ddl);
-          assert(migration.length===2&&migration.every(entry=>entry.success===true));
-          const result=await query('SELECT (SELECT COUNT(*) FROM paid_subscription_entitlements) AS subscriptions, (SELECT COUNT(*) FROM paid_subscription_revocations) AS revocations');
+          assert(migration.length===1&&migration[0]?.success===true);
+          const result=await query('SELECT (SELECT COUNT(*) FROM paid_subscription_entitlements) AS subscriptions, (SELECT COUNT(*) FROM paid_subscription_revocations) AS revocations, (SELECT COUNT(*) FROM stripe_subscription_checkouts) AS reservations');
           assert.equal(result[0]?.success,true);
-          assert.deepEqual(result[0].results[0],{subscriptions:0,revocations:0});
-          console.log('Both subscription tables are present and empty. No account or payment data was changed.');
+          assert.deepEqual(result[0].results[0],{...before[0].results[0],reservations:0});
+          console.log('Checkout reservations table is present and empty. Existing access and revocation records are unchanged.');
           JS

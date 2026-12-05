@@ -3,6 +3,9 @@ import {ACCOUNT_ORIGIN, trustedAuthOrigin} from './auth-origins.mjs';
 import {checkAuthRate} from './auth-readiness.mjs';
 import {authorize} from './authorization-policy.mjs';
 import {loadPaidMembership} from './paid-subscription-store.mjs';
+import {APPROVED_PLANS} from './approved-plan-catalog.mjs';
+import {subscriptionCheckoutEnabled} from './managed-subscription-api.mjs';
+import {canStartSubscription} from './managed-subscription-records.mjs';
 import {resolveSession} from './session-guard.mjs';
 
 export const SUBSCRIPTION_ACCOUNT_PATH = '/api/billing/stripe/subscription/account';
@@ -63,7 +66,12 @@ export async function subscriptionAccountApi(request, env={}, deps={}) {
     const record = await env.DB.prepare(`SELECT e.provider_subscription_id FROM paid_subscription_entitlements e
       JOIN accounts a ON a.id=e.account_id WHERE e.account_id=? AND a.verified=1 AND a.disabled=0 LIMIT 1`).bind(session.userId).first();
     const id = record?.provider_subscription_id;
-    if (!providerId(id,'sub_')) return reply(200,{success:true,membership,invoice:null});
+    if (!providerId(id,'sub_')) {
+      const offer=subscriptionCheckoutEnabled(env)&&await canStartSubscription(env,session.userId)
+        ? {month:APPROVED_PLANS.PRO_BUSINESS.monthly,year:APPROVED_PLANS.PRO_BUSINESS.annual}
+        : null;
+      return reply(200,{success:true,membership,invoice:null,...(offer?{offer}:{})});
+    }
     let invoice;
     try {
       invoice = await latestPaidInvoice((deps.createStripe || createStripe)(key),id,session.userId);
