@@ -65,5 +65,7 @@ test('Dominus Tecum uses the Ave Maria master measurements and official player',
  assert.match(page,/−11,6 LUFS/);
  assert.match(page,/−7,4 LUFS/);
  assert.doesNotMatch(page,/drive\.google|data:audio|\.wav["']/i);
- assert.ok(file('sitemap.xml','utf8').includes('https://www.studiosb6l.com/obras/dominus-tecum/'));
+ const sitemap=[...file('sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)]
+  .map(([,value])=>new URL(value));
+ assert.ok(sitemap.some(u=>u.origin==='https://www.studiosb6l.com'&&u.pathname==='/obras/dominus-tecum/'));
 });
