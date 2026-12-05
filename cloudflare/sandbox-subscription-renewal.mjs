@@ -2,13 +2,13 @@ import {renewalSandboxSubscriptionProof} from './sandbox-subscription-proof.mjs'
 
 const id = (value,prefix) => typeof value === 'string' && value.startsWith(prefix) && value.length > prefix.length ? value : null;
 
-export async function applySandboxRenewal({stripe,db,event,accountId,product,priceMap,observedAt,now}) {
+export async function applySandboxRenewal({stripe,db,event,accountId,product,priceMap,observedAt,now,managed=false}) {
   const subject = event.data?.object;
   const invoiceId = id(subject?.id,'in_');
   if (subject?.object !== 'invoice' || !invoiceId || subject.billing_reason !== 'subscription_cycle') return 'ignored';
   const invoice = await stripe.invoices.retrieve(invoiceId);
   const subscriptionId = id(invoice?.parent?.subscription_details?.subscription,'sub_');
-  if (invoice?.id !== invoiceId || invoice.livemode !== false || !subscriptionId) return 'ignored';
+  if (invoice?.id !== invoiceId || invoice.livemode !== false || !subscriptionId || (managed && invoice.issuer?.type !== 'stripe')) return 'ignored';
   const membership = await db.prepare(`SELECT 1 AS verified FROM paid_subscription_entitlements e
     JOIN accounts a ON a.id=e.account_id JOIN account_onboarding o ON o.account_id=a.id JOIN payhip_admission_payments p ON p.account_id=a.id
     WHERE e.account_id=? AND e.provider_subscription_id=? AND e.plan='PRO_BUSINESS' AND e.revoked_at IS NULL

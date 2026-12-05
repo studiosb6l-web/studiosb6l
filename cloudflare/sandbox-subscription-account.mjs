@@ -4,7 +4,7 @@ import {loadPaidMembership} from './paid-subscription-store.mjs';
 import {resolveSession} from './session-guard.mjs';
 
 export const SANDBOX_BILLING_PAGE = '/conta/faturacao/';
-const fixtures = new Set(['b6l-sandbox-fixture-01', 'b6l-sandbox-fixture-02']);
+const fixtures = new Set(['b6l-sandbox-fixture-01', 'b6l-sandbox-fixture-02', 'b6l-sandbox-fixture-03']);
 const escapeHtml = value => String(value).replace(/[&<>"']/g, character => ({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
 })[character]);

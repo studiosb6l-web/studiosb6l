@@ -9,7 +9,8 @@ const dbId='54a94461-1d2e-4af5-91d0-4702b05aab69';
 const database=cloudflare+'/d1/database/'+dbId;
 const fixtures={
  monthly:{id:'b6l-sandbox-fixture-01',email:'subscription-fixture@b6l.invalid'},
- annual:{id:'b6l-sandbox-fixture-02',email:'subscription-annual-fixture@b6l.invalid'}
+ annual:{id:'b6l-sandbox-fixture-02',email:'subscription-annual-fixture@b6l.invalid'},
+ managed:{id:'b6l-sandbox-fixture-03',email:'subscription-managed-fixture@b6l.invalid'}
 };
 const amounts={month:1499,year:14990};
 const sessionMs=180000;
@@ -22,8 +23,7 @@ export async function makeSandboxCheckout({interval,apiToken,fetchFn=fetch,now=D
  check(Object.hasOwn(amounts,interval),'Select month or year.');
  check(Object.hasOwn(fixtures,scenario)&&(scenario!=='annual'||interval==='year'),'Select a supported isolated scenario.');
  const {id:accountId,email}=fixtures[scenario];
- const {id:monthlyId}=fixtures.monthly;
- const {id:annualId}=fixtures.annual;
+ const fixtureIds=Object.values(fixtures).map(fixture=>fixture.id);
  check(typeof apiToken==='string'&&apiToken.length>0,'An existing Cloudflare operator token is required.');
  const fetchBounded=(url,options={})=>fetchFn(url,{...options,redirect:'error',signal:AbortSignal.timeout(20000)});
  async function management(url,body){
@@ -55,12 +55,12 @@ export async function makeSandboxCheckout({interval,apiToken,fetchFn=fetch,now=D
  const health=await fetchBounded(origin+'/health'), healthData=await json(health);
  check(health.ok&&healthData?.service===worker&&healthData.mode==='sandbox'&&healthData.checkoutEnabled===true&&healthData.databaseBindings===true,'The isolated Worker is not enabled for Checkout.');
  const fixture=(await query(`SELECT
-   (SELECT COUNT(*) FROM accounts WHERE id NOT IN (?, ?)) AS unexpected_accounts,
+   (SELECT COUNT(*) FROM accounts WHERE id NOT IN (?, ?, ?)) AS unexpected_accounts,
    (SELECT COUNT(*) FROM accounts a JOIN account_onboarding o ON o.account_id=a.id JOIN payhip_admission_payments p ON p.account_id=a.id
     WHERE a.id=? AND a.email=? AND a.role='artist' AND a.password_hash='NOT_A_LOGIN_PASSWORD'
       AND a.verified=1 AND a.disabled=0 AND o.email_verified_at IS NOT NULL AND o.paid_at IS NOT NULL AND o.revoked_at IS NULL
       AND p.revoked_at IS NULL) AS fixture,
-   (SELECT COUNT(*) FROM paid_subscription_entitlements WHERE account_id=?) AS recorded`,[monthlyId,annualId,accountId,email,accountId])).results?.[0];
+   (SELECT COUNT(*) FROM paid_subscription_entitlements WHERE account_id=?) AS recorded`,[...fixtureIds,accountId,email,accountId])).results?.[0];
  check(fixture?.unexpected_accounts===0&&fixture?.fixture===1,'The database is not restricted to the approved synthetic fixtures.');
  check(fixture.recorded===0,'This fixture already has an entitlement record; use an explicitly reviewed isolated scenario for a second subscription.');
 

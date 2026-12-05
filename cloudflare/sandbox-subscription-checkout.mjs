@@ -73,24 +73,27 @@ export async function sandboxSubscriptionCheckout(request,env,deps){
     ||productId!==env.SUBSCRIPTION_SANDBOX_PRODUCT)
    return response(503,{error:'Checkout de teste indisponível.',stage:'price-verification'});
   stage='test-product';
+  const managed=env.SUBSCRIPTION_SANDBOX_MANAGED_PAYMENTS_REQUIRED==='true';
   const product=await stripe.products.retrieve(productId);
-  if(product?.id!==productId||product?.active!==true||product.livemode!==false)
+  if(product?.id!==productId||product?.active!==true||product.livemode!==false||
+     (managed&&(product.tax_code!=='txcd_10103001'||price.tax_behavior!=='inclusive')))
    return response(503,{error:'Checkout de teste indisponível.',stage:'product-verification'});
   const window=String(Math.floor(Date.now()/3600000));
   stage='stripe-checkout';
   const created=await stripe.checkout.sessions.create({
-   mode:'subscription',line_items:[{price:priceId,quantity:1}],automatic_tax:{enabled:true},
+   mode:'subscription',line_items:[{price:priceId,quantity:1}],
+   ...(managed?{managed_payments:{enabled:true}}:{automatic_tax:{enabled:true}}),
    client_reference_id:session.userId,
    integration_identifier:'b6l_subscriptions_sandbox_nyfjrsvk',
    metadata:{flow:'b6l-subscription-sandbox'},
    subscription_data:{metadata:{flow:'b6l-subscription-sandbox',account_id:session.userId}},
    success_url:SUBSCRIPTION_SANDBOX_ORIGIN+'/conta/',
    cancel_url:SUBSCRIPTION_SANDBOX_ORIGIN+'/conta/'
-  },{idempotencyKey:'b6l-sandbox-'+session.userId+'-'+interval+'-'+window});
+  },{idempotencyKey:'b6l-sandbox-'+session.userId+'-'+interval+'-'+(managed?'managed-':'')+window});
   // A checkout link is not proof of payment. Never write an entitlement here.
   stage='checkout-verification';
   const link=new URL(created.url);
-  if(created.livemode!==false||created.mode!=='subscription'||created.status!=='open'||created.payment_status!=='unpaid'
+  if((managed&&created.managed_payments?.enabled!==true)||created.livemode!==false||created.mode!=='subscription'||created.status!=='open'||created.payment_status!=='unpaid'
     ||created.currency!=='eur'||created.amount_subtotal!==expected.amount||link.origin!=='https://checkout.stripe.com'
     ||link.username||link.password||!/^\/(?:c|g)\/pay\/cs_test_[A-Za-z0-9_]+$/.test(link.pathname)||link.search!=='')return response(503,{error:'Checkout de teste indisponível.',stage:'checkout-verification'});
   return response(200,{test:true,checkoutUrl:link.href,interval,subtotalCents:expected.amount});
