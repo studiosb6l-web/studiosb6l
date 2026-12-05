@@ -68,7 +68,12 @@ export async function makeSandboxCheckout({interval,apiToken,fetchFn=fetch,now=D
   check(result.meta?.changes===1,'The synthetic session was not issued.');
   const r=await fetchBounded(origin+'/api/billing/stripe/sandbox-checkout/'+interval,{method:'POST',headers:{Origin:origin,Authorization:'Bearer '+token}});
   const body=await json(r);
-  check(r.ok&&body?.test===true&&body.interval===interval&&body.subtotalCents===amounts[interval],'Authenticated test Checkout was not confirmed (HTTP '+r.status+').');
+  const hints=[
+   ['test-price','price-verification','stripe-checkout','checkout-verification'].includes(body?.stage)?body.stage:'',
+   ['StripeAuthenticationError','StripePermissionError','StripeInvalidRequestError','StripeRateLimitError','StripeIdempotencyError','other'].includes(body?.category)?body.category:'',
+   ['automatic_tax','integration_identifier','line_items','success_url','cancel_url'].includes(body?.parameter)?body.parameter:''
+  ].filter(Boolean);
+  check(r.ok&&body?.test===true&&body.interval===interval&&body.subtotalCents===amounts[interval],'Authenticated test Checkout was not confirmed (HTTP '+r.status+').'+(hints.length?' Safe category: '+hints.join(' / '):''));
   let link;
   try{link=new URL(body.checkoutUrl);}catch{throw new SandboxCheckError('Invalid test Checkout response.');}
   check(link.origin==='https://checkout.stripe.com'&&!link.username&&!link.password&&/^\/c\/pay\/cs_test_[A-Za-z0-9_]+$/.test(link.pathname),'The Worker did not return a Stripe test Checkout link.');

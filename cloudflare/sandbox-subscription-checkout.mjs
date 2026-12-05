@@ -56,6 +56,7 @@ export async function sandboxSubscriptionCheckout(request,env,deps){
  if(!interval)return response(404,{error:'Not found'});
  const priceId=interval==='month'?env.SUBSCRIPTION_SANDBOX_MONTH_PRICE:env.SUBSCRIPTION_SANDBOX_YEAR_PRICE;
  if(!/^price_[A-Za-z0-9]+$/.test(priceId||'')||!/^prod_[A-Za-z0-9]+$|^b6l_[a-z0-9_]+$/.test(env.SUBSCRIPTION_SANDBOX_PRODUCT||''))return unavailable();
+ let stage='identity';
  try{
   const limited=await deps.checkAuthRate(request,env);
   if(limited)return response(limited,{error:'Checkout de teste indisponível.'});
@@ -63,12 +64,15 @@ export async function sandboxSubscriptionCheckout(request,env,deps){
   if(!authorize(session,'profile:edit')||session.userId!==env.SUBSCRIPTION_SANDBOX_ACCOUNT_ID||
      !await admittedTestAccount(env.DB,session.userId))return response(403,{error:'Acesso de teste não autorizado.'});
   if(!await hasEmptyPostBody(request))return response(400,{error:'Pedido inválido.'});
+  stage='test-price';
   const stripe=await (deps.makeStripe||makeStripe)(env.SUBSCRIPTION_SANDBOX_KEY);
   const price=await stripe.prices.retrieve(priceId,{expand:['product']});
   const expected=verifiedRecurringPrice(price,{[priceId]:{plan:'PRO_BUSINESS',interval}});
   if(!expected||price.livemode!==false||price.billing_scheme!=='per_unit'||price.transform_quantity
-    ||price.product?.id!==env.SUBSCRIPTION_SANDBOX_PRODUCT||price.product?.active!==true||price.product?.livemode!==false)return unavailable();
+    ||price.product?.id!==env.SUBSCRIPTION_SANDBOX_PRODUCT||price.product?.active!==true||price.product?.livemode!==false)
+   return response(503,{error:'Checkout de teste indisponível.',stage:'price-verification'});
   const window=String(Math.floor(Date.now()/3600000));
+  stage='stripe-checkout';
   const created=await stripe.checkout.sessions.create({
    mode:'subscription',line_items:[{price:priceId,quantity:1}],automatic_tax:{enabled:true},
    client_reference_id:session.userId,
@@ -79,10 +83,16 @@ export async function sandboxSubscriptionCheckout(request,env,deps){
    cancel_url:SUBSCRIPTION_SANDBOX_ORIGIN+'/conta/'
   },{idempotencyKey:'b6l-sandbox-'+session.userId+'-'+interval+'-'+window});
   // A checkout link is not proof of payment. Never write an entitlement here.
+  stage='checkout-verification';
   const link=new URL(created.url);
   if(created.livemode!==false||created.mode!=='subscription'||created.status!=='open'||created.payment_status!=='unpaid'
     ||created.currency!=='eur'||created.amount_subtotal!==expected.amount||link.origin!=='https://checkout.stripe.com'
-    ||link.username||link.password||!link.pathname.startsWith('/c/pay/cs_test_'))return unavailable();
+    ||link.username||link.password||!link.pathname.startsWith('/c/pay/cs_test_'))return response(503,{error:'Checkout de teste indisponível.',stage:'checkout-verification'});
   return response(200,{test:true,checkoutUrl:link.href,interval,subtotalCents:expected.amount});
- }catch{return unavailable();}
+ }catch(error){
+  if(stage==='identity')return unavailable();
+  const type=['StripeAuthenticationError','StripePermissionError','StripeInvalidRequestError','StripeRateLimitError','StripeIdempotencyError'].includes(error?.type)?error.type:'other';
+  const parameter=['automatic_tax','integration_identifier','line_items','success_url','cancel_url'].find(value=>error?.param===value||error?.param?.startsWith(value+'['));
+  return response(503,{error:'Checkout de teste indisponível.',stage,category:type,...(parameter?{parameter}:{})});
+ }
 }
