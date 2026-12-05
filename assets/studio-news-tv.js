@@ -66,7 +66,65 @@ const warnerLabels={
  fr:['Lire la vidéo','Vidéo suivante'],de:['Video abspielen','Nächstes Video'],ja:['動画を再生','次の動画'],
  zh:['播放视频','下一个视频'],ar:['تشغيل الفيديو','الفيديو التالي'],ru:['Воспроизвести видео','Следующее видео'],uk:['Відтворити відео','Наступне відео']
 };
-function warnerWords(){return warnerLabels[Object.keys(translations).find(key=>translations[key]===words())]||warnerLabels.en}
+function clipWords(){return warnerLabels[Object.keys(translations).find(key=>translations[key]===words())]||warnerLabels.en}
+const disneyPanel=panels.disney;
+const disneyChannel='https://www.youtube.com/@Disney';
+const disneyNext=node('button','b6l-tv-next');disneyNext.type='button';disneyNext.hidden=true;
+disneyPanel.card.querySelector('.b6l-tv-actions').append(disneyNext,disneyPanel.link);
+disneyPanel.link.textContent='YouTube';
+const disney={clips:[],index:0,version:0,timer:null,player:null,mode:''};
+function clearDisney(){
+ ++disney.version;clearTimeout(disney.timer);disney.timer=null;
+ try{disney.player?.destroy?.()}catch(e){}
+ disney.player=null;disney.mode='';
+}
+function nextDisney(mode){
+ if(disney.clips.length<2)return;
+ disney.index=(disney.index+1)%disney.clips.length;
+ renderDisney(mode);
+}
+function renderDisney(mode){
+ const p=disneyPanel,clip=disney.clips[disney.index];
+ if(activeChannel==='disney')setTvAudio(null);
+ clearDisney();disney.mode=mode;const version=disney.version;
+ p.screen.replaceChildren();p.sound.hidden=true;p.sound.onclick=null;
+ p.link.hidden=false;p.link.href=clip?'https://www.youtube.com/watch?v='+clip.youtubeId:disneyChannel;
+ p.meta.textContent=clip?.title||words()[5]+' · Disney';
+ disneyNext.hidden=disney.clips.length<2;
+ updateLanguage();
+ if(!clip){
+  const link=node('a','','YouTube · Disney');link.href=disneyChannel;link.target='_blank';link.rel='noopener noreferrer';
+  p.screen.append(link);return;
+ }
+ if(mode==='preview'){
+  const img=node('img','b6l-tv-poster');img.alt='';img.loading='lazy';img.src='https://i.ytimg.com/vi/'+clip.youtubeId+'/hqdefault.jpg';
+  img.onerror=()=>img.remove();
+  const play=node('button','b6l-tv-poster-button',clipWords()[0]);play.type='button';
+  play.onclick=()=>renderDisney('manual');p.screen.append(img,play);
+  return;
+ }
+ const frame=node('iframe');frame.title=clip.title||'Disney';frame.allow='autoplay; encrypted-media; picture-in-picture';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';
+ frame.src='https://www.youtube-nocookie.com/embed/'+clip.youtubeId+'?autoplay=1&mute=1&playsinline=1&enablejsapi=1&origin='+encodeURIComponent(location.origin);
+ p.screen.append(frame);p.sound.hidden=false;p.sound.onclick=()=>setTvAudio(activeChannel==='disney'?null:'disney');updateLanguage();
+ let started=false;
+ const fallback=()=>{if(version===disney.version&&!started)renderDisney('preview')};
+ const failed=()=>{if(version===disney.version)renderDisney('preview')};
+ // A blocked IFrame API must not leave the autoplay screen stranded.
+ if(mode==='auto')disney.timer=setTimeout(fallback,13000);
+ void getYoutubeAPI().then(YT=>{
+  if(version!==disney.version||!frame.isConnected||!YT?.Player)return;
+  try{disney.player=new YT.Player(frame,{events:{
+   onStateChange:e=>{
+    if(version!==disney.version)return;
+    if(e.data===1){started=true;clearTimeout(disney.timer)}
+    if(e.data===0)nextDisney(mode);
+   },
+   onAutoplayBlocked:mode==='auto'?fallback:()=>{},onError:failed
+  }})}catch(e){}
+ });
+}
+disneyNext.onclick=()=>nextDisney(disney.mode==='preview'?'preview':'manual');
+
 const warnerPanel=panels.warner;
 const warnerNext=node('button','b6l-tv-next');warnerNext.type='button';warnerNext.hidden=true;
 warnerPanel.card.querySelector('.b6l-tv-actions').append(warnerNext);
@@ -96,11 +154,11 @@ function renderWarner(mode){
  p.screen.replaceChildren();p.sound.hidden=true;p.sound.onclick=null;
  p.meta.textContent=clip.title||'Warner Bros.';
  warnerNext.hidden=warner.clips.length<2;
- warnerNext.textContent=warnerWords()[1];
+ warnerNext.textContent=clipWords()[1];
  if(mode==='preview'){
   const img=node('img','b6l-tv-poster');img.alt='';img.loading='lazy';img.src='https://i.ytimg.com/vi/'+clip.youtubeId+'/hqdefault.jpg';
   img.onerror=()=>img.remove();
-  const play=node('button','b6l-tv-poster-button',warnerWords()[0]);play.type='button';
+  const play=node('button','b6l-tv-poster-button',clipWords()[0]);play.type='button';
   play.onclick=()=>renderWarner('manual');p.screen.append(img,play);
   startWarnerPreviewTimer();return;
  }
@@ -126,6 +184,18 @@ function draw(items,videos){
   const clips=(videos.channels&&videos.channels[c.key]||[]).filter(x=>x.videoVerified===true&&/^[A-Za-z0-9_-]{11}$/.test(x.youtubeId||''));
   const article=items.find(x=>Array.isArray(x.categories)&&x.categories.includes(c.key)&&x.title&&x.url);
   const live=liveConfig.channels?.[c.key];const liveId=live?.enabled===true&&live?.verified===true&&/^[A-Za-z0-9_-]{11}$/.test(live.youtubeId||'')&&(!live.expiresAt||Date.parse(live.expiresAt)>Date.now())?live.youtubeId:null;
+  if(c.key==='disney'&&!liveId){
+   const unique=Array.from(new Map(clips.map(x=>[x.youtubeId,x])).values());
+   const previous=disney.clips[disney.index]?.youtubeId;
+   const index=unique.findIndex(x=>x.youtubeId===previous);
+   disney.clips=unique;
+   if(disney.mode&&(index>=0||(!previous&&!unique.length))){
+    disney.index=Math.max(index,0);disneyNext.hidden=unique.length<2;continue;
+   }
+   disney.index=0;playing[c.key]=null;
+   renderDisney(reducedMotion.matches?'preview':'auto');continue;
+  }
+  if(c.key==='disney'&&disney.mode){clearDisney();disney.clips=[];disneyNext.hidden=true;}
   if(c.key==='warner'&&!liveId&&clips.length){
    const unique=Array.from(new Map(clips.map(x=>[x.youtubeId,x])).values());
    const previous=warner.clips[warner.index]?.youtubeId;
@@ -135,7 +205,10 @@ function draw(items,videos){
    warner.index=0;playing[c.key]=null;
    renderWarner(reducedMotion.matches?'preview':'auto');continue;
   }
-  if(c.key==='warner'&&warner.mode){clearWarner();warner.clips=[];warnerNext.hidden=true}
+  if(c.key==='disney'&&disney.mode){
+  disneyNext.textContent=clipWords()[1];
+  const preview=p.screen.querySelector('.b6l-tv-poster-button');if(preview)preview.textContent=clipWords()[0];
+ }else if(c.key==='warner'&&warner.mode){clearWarner();warner.clips=[];warnerNext.hidden=true}
   const clip=clips[0];
   const showNews=false; // Video channels must never be interrupted by text news.
   const signature=liveId?'live:'+liveId:(clip?'video:'+clip.youtubeId:c.key+':official-uploads');
@@ -149,6 +222,7 @@ function draw(items,videos){
    const frame=node('iframe');frame.title='Emissão oficial em direto · '+c.name;frame.allow='autoplay; encrypted-media; picture-in-picture';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';
    frame.src='https://www.youtube-nocookie.com/embed/'+liveId+'?autoplay=1&mute=1&playsinline=1&enablejsapi=1&origin='+encodeURIComponent(location.origin);
    p.screen.append(frame);p.sound.hidden=false;p.sound.textContent='Ativar som';p.sound.onclick=()=>setTvAudio(activeChannel===c.key?null:c.key);p.meta.textContent='Emissão oficial em direto · '+c.name;
+   if(c.key==='disney'){p.link.hidden=false;p.link.href='https://www.youtube.com/watch?v='+liveId;}
   }else if(clip){
    const frame=node('iframe');frame.title='Vídeo oficial '+c.name;frame.allow='autoplay; encrypted-media; picture-in-picture';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';
    const playlist=clips.map(x=>x.youtubeId).slice(1,15).join(',');
@@ -183,8 +257,8 @@ function updateLanguage(){
  const restoreButton=root.querySelector('[data-restore-'+c.key+']');if(restoreButton)restoreButton.textContent=t[2]+' '+c.name;
  p.sound.textContent=activeChannel===c.key?t[4]:t[3];
  if(c.key==='warner'&&warner.mode){
-  warnerNext.textContent=warnerWords()[1];
-  const preview=p.screen.querySelector('.b6l-tv-poster-button');if(preview)preview.textContent=warnerWords()[0];
+  warnerNext.textContent=clipWords()[1];
+  const preview=p.screen.querySelector('.b6l-tv-poster-button');if(preview)preview.textContent=clipWords()[0];
  }else if(p.screen.querySelector('iframe'))p.meta.textContent=t[5]+' · '+c.name;
  }
 }
