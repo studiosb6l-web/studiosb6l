@@ -57,7 +57,10 @@ function connect(){
  const E=window.SC.Widget.Events;
  function sync(ms){
   if(!verified||!Number.isFinite(ms))return;
-  position=Math.min(data.duration,Math.max(0,ms/1000));draw();
+  position=Math.min(data.duration,Math.max(0,ms/1000));
+  root.dataset.analysisTime=String(position);
+  if(root.querySelector('[data-rx-studio]'))root.dispatchEvent(new CustomEvent('b6l:analysis-time',{detail:position}));
+  draw();
  }
  const timeout=setTimeout(()=>{if(!verified)fallback();},15000);
  function validate(){

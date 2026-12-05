@@ -1,7 +1,79 @@
 {
-  "updated": "2026-12-04T09:56:35.654236+00:00",
+  "updated": "2026-12-05T09:37:20.877514+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "9Cxddxzuvk8",
+        "title": "Join the Fun with D23: The Official Disney Fan Club",
+        "source": "Disney",
+        "published": "2026-12-05T00:00:22Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=9Cxddxzuvk8"
+      },
+      {
+        "youtubeId": "VuOFRZBsf3Q",
+        "title": "Make The Holidays Magic",
+        "source": "Disney",
+        "published": "2026-12-04T21:51:13Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=VuOFRZBsf3Q"
+      },
+      {
+        "youtubeId": "zvwgYaSnSco",
+        "title": "Make The Holidays Magic",
+        "source": "Disney",
+        "published": "2026-12-04T21:49:19Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=zvwgYaSnSco"
+      },
+      {
+        "youtubeId": "X-WCiaIGCSg",
+        "title": "Make The Holidays Magic",
+        "source": "Disney",
+        "published": "2026-12-04T21:47:11Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=X-WCiaIGCSg"
+      },
+      {
+        "youtubeId": "toNYYtSU7Q4",
+        "title": "Make The Holidays Magic",
+        "source": "Disney",
+        "published": "2026-12-04T21:45:53Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=toNYYtSU7Q4"
+      },
+      {
+        "youtubeId": "6k_PrJFGs8A",
+        "title": "Dancing with the Stars Pros & Troupe Dancers | The Wonderful World of Disney: Holiday Spectacular",
+        "source": "Disney",
+        "published": "2026-12-04T19:00:17Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=6k_PrJFGs8A"
+      },
+      {
+        "youtubeId": "ZP7CSUl7u7w",
+        "title": "Sleeping Beauty Side by Side | Maleficent | Storyboard vs Film",
+        "source": "Disney",
+        "published": "2026-12-04T18:34:17Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=ZP7CSUl7u7w"
+      },
+      {
+        "youtubeId": "c1Rh_AG7Oi8",
+        "title": "hopped over the phone and landed in Isla de Corales 🌴",
+        "source": "Disney",
+        "published": "2026-12-04T18:02:07Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=c1Rh_AG7Oi8"
+      },
+      {
+        "youtubeId": "eGPQP-Er0NU",
+        "title": "@WarrenZeiders performance of \"Last Christmas\" from EPCOT!",
+        "source": "Disney",
+        "published": "2026-12-04T17:30:19Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=eGPQP-Er0NU"
+      },
       {
         "youtubeId": "o5q0v00w7d0",
         "title": "Alanis Morissette \"Christmas on the Dancefloor\" | The Wonderful World of Disney: Holiday Spectacular",
@@ -25,81 +97,81 @@
         "published": "2026-12-03T19:00:10Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=X78k0mc4vUg"
-      },
-      {
-        "youtubeId": "Fm0AzC1Rgi8",
-        "title": "A night filled with music, magic, and the true spirit of Christmas. ✨🎄❤️",
-        "source": "Disney",
-        "published": "2026-12-03T17:00:32Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=Fm0AzC1Rgi8"
-      },
-      {
-        "youtubeId": "bVZzlIO-4-E",
-        "title": "Hurry down and see @aespa performance of “Santa Baby” from Magic Kingdom!",
-        "source": "Disney",
-        "published": "2026-12-03T15:00:16Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=bVZzlIO-4-E"
-      },
-      {
-        "youtubeId": "Sex_xybXYoc",
-        "title": "The city that never sleeps meets the magic that never ends. 🌃✨ #MakeTheHolidaysMagic",
-        "source": "Disney",
-        "published": "2026-12-03T02:00:14Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=Sex_xybXYoc"
-      },
-      {
-        "youtubeId": "0QPTroCsweU",
-        "title": "Derek Hough knows what Christmas all across Walt Disney World means! ❤️🎄",
-        "source": "Disney",
-        "published": "2026-12-03T01:00:15Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=0QPTroCsweU"
-      },
-      {
-        "youtubeId": "P7b2BdGBzQs",
-        "title": "aespa \"KISS N TELL\" (English version) | The Wonderful World of Disney: Holiday Spectacular",
-        "source": "Disney",
-        "published": "2026-12-03T00:00:03Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=P7b2BdGBzQs"
-      },
-      {
-        "youtubeId": "TlVa3_2MCLU",
-        "title": "just making sure the gate exists",
-        "source": "Disney",
-        "published": "2026-12-02T22:30:37Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=TlVa3_2MCLU"
-      },
-      {
-        "youtubeId": "HiiFPKOSDtY",
-        "title": "That face when Mickey hands you the gold. 🥹🥇 #MakeTheHolidaysMagic",
-        "source": "Disney",
-        "published": "2026-12-02T22:20:51Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=HiiFPKOSDtY"
-      },
-      {
-        "youtubeId": "FnjDzolW4_A",
-        "title": "Madison Beer \"Please Come Home for Christmas\" | The Wonderful World of Disney: Holiday Spectacular",
-        "source": "Disney",
-        "published": "2026-12-02T19:00:05Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=FnjDzolW4_A"
-      },
-      {
-        "youtubeId": "Xu5Lwd1rufE",
-        "title": "The scores are in, and Amber Glenn has the best fans in the rink. 💛⛸️ #MakeTheHolidaysMagic",
-        "source": "Disney",
-        "published": "2026-12-02T02:52:56Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=Xu5Lwd1rufE"
       }
     ],
     "warner": [
+      {
+        "youtubeId": "L0-btTzwA7w",
+        "title": "Every minute brings us closer.",
+        "source": "Warner Bros.",
+        "published": "2026-12-04T22:53:01Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=L0-btTzwA7w"
+      },
+      {
+        "youtubeId": "W2nSc8YBjm4",
+        "title": "We gave the kids a camcorder. #DuneMovie",
+        "source": "Warner Bros.",
+        "published": "2026-12-04T21:00:07Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=W2nSc8YBjm4"
+      },
+      {
+        "youtubeId": "Zbsk9cROa4o",
+        "title": "You've been warned. #PanicCarefullyWatch the teaser trailer now.",
+        "source": "Warner Bros.",
+        "published": "2026-12-04T20:20:36Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=Zbsk9cROa4o"
+      },
+      {
+        "youtubeId": "GewubUtvoKk",
+        "title": "Don’t panic. #PanicCarefully. Watch the teaser trailer now.",
+        "source": "Warner Bros.",
+        "published": "2026-12-04T20:15:25Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=GewubUtvoKk"
+      },
+      {
+        "youtubeId": "zuqCotDWLGs",
+        "title": "What about that message? #PanicCarefullyWatch the teaser trailer now.",
+        "source": "Warner Bros.",
+        "published": "2026-12-04T20:10:01Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=zuqCotDWLGs"
+      },
+      {
+        "youtubeId": "G69CTw5Jhgs",
+        "title": "The system was always for them. Until now. #PanicCarefullyWatch the teaser trailer now.",
+        "source": "Warner Bros.",
+        "published": "2026-12-04T20:05:24Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=G69CTw5Jhgs"
+      },
+      {
+        "youtubeId": "AQS0mPlPqWE",
+        "title": "The world has lost its mind. #PanicCarefullyWatch the teaser trailer now.",
+        "source": "Warner Bros.",
+        "published": "2026-12-04T20:00:34Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=AQS0mPlPqWE"
+      },
+      {
+        "youtubeId": "q_aXplzFm2E",
+        "title": "Something is wrong. #RemainMovie is in theaters February 5.",
+        "source": "Warner Bros.",
+        "published": "2026-12-04T19:00:10Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=q_aXplzFm2E"
+      },
+      {
+        "youtubeId": "sjLK-uc_axg",
+        "title": "Panic Carefully | Official Teaser Trailer",
+        "source": "Warner Bros.",
+        "published": "2026-12-04T15:00:16Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=sjLK-uc_axg"
+      },
       {
         "youtubeId": "2UrDRQaknhg",
         "title": "Written in sand.",
@@ -123,78 +195,6 @@
         "published": "2026-12-03T18:00:35Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=sHRPeIGXbDA"
-      },
-      {
-        "youtubeId": "gBUeLN19hrU",
-        "title": "Dune: Part Three | World Premiere LIVE from Hollywood",
-        "source": "Warner Bros.",
-        "published": "2026-12-03T03:34:28Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=gBUeLN19hrU"
-      },
-      {
-        "youtubeId": "_vyTjCkxC0I",
-        "title": "Directors Alejandro G. Iñárritu and Christopher Nolan discuss the unconventional nature of Digger",
-        "source": "Warner Bros.",
-        "published": "2026-12-02T21:55:29Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=_vyTjCkxC0I"
-      },
-      {
-        "youtubeId": "izeuVtLySn8",
-        "title": "See more of Arrakis on Discord.",
-        "source": "Warner Bros.",
-        "published": "2026-12-02T20:08:47Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=izeuVtLySn8"
-      },
-      {
-        "youtubeId": "1uqab_fA4to",
-        "title": "All stories must end. Get tickets now for Dune: Part Three only in theaters and IMAX December 18.",
-        "source": "Warner Bros.",
-        "published": "2026-12-02T19:00:03Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=1uqab_fA4to"
-      },
-      {
-        "youtubeId": "SRT4ME_x8ac",
-        "title": "Pushing the boundaries of film. #DuneMovie #FilmedForIMAX",
-        "source": "Warner Bros.",
-        "published": "2026-12-02T17:00:26Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=SRT4ME_x8ac"
-      },
-      {
-        "youtubeId": "hkA-8AkQHv8",
-        "title": "From dreams to consequences. Get tickets now for Dune: Part Three only in theaters December 18.",
-        "source": "Warner Bros.",
-        "published": "2026-12-01T22:00:02Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=hkA-8AkQHv8"
-      },
-      {
-        "youtubeId": "fSfM0OjkjRE",
-        "title": "Dune: Part Three | The end of an incredible journey.",
-        "source": "Warner Bros.",
-        "published": "2026-12-01T20:00:31Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=fSfM0OjkjRE"
-      },
-      {
-        "youtubeId": "F5duXET88IQ",
-        "title": "Every call is a reminder. Check out the new Desert Chant ringtone wherever you get your ringtones.",
-        "source": "Warner Bros.",
-        "published": "2026-12-01T15:23:15Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=F5duXET88IQ"
-      },
-      {
-        "youtubeId": "Y9ivQxg2Ihg",
-        "title": "This is your invite. Tune in to the Los Angeles Premiere of Dune: Part Three December 1 at 6 PM PT.",
-        "source": "Warner Bros.",
-        "published": "2026-11-30T23:22:59Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=Y9ivQxg2Ihg"
       }
     ]
   }

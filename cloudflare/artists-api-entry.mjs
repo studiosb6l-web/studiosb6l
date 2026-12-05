@@ -1,6 +1,8 @@
 import {privateInboxApi} from './private-inbox-api.mjs';
 import {musicStoreQuoteApi} from './music-store-quote.mjs';
 import {stripeMusicApi} from './stripe-music-api.mjs';
+import {subscriptionAccountApi,SUBSCRIPTION_ACCOUNT_PATH} from './subscription-account-api.mjs';
+import {managedSubscriptionApi,MANAGED_SUBSCRIPTION_CHECKOUT,MANAGED_SUBSCRIPTION_WEBHOOK} from './managed-subscription-api.mjs';
 import {privateInboxPortal} from './private-inbox-portal.mjs';
 import {readRecordedSettlements} from './finance-reconciliation.mjs';
 import {interestsApi} from './interests-api.mjs';
@@ -105,6 +107,8 @@ async function dispatch(request,env={},ctx){
   if(path.startsWith('/api/support/'))return supportApi(request,env,ctx);
   if(path==='/api/billing/payhip/webhook')return payhipWebhook(request,env);
   if(path==='/api/billing/stripe/music/webhook')return stripeMusicApi(request,env);
+  if(path===SUBSCRIPTION_ACCOUNT_PATH)return subscriptionAccountApi(request,env);
+  if(path===MANAGED_SUBSCRIPTION_CHECKOUT||path===MANAGED_SUBSCRIPTION_WEBHOOK)return managedSubscriptionApi(request,env);
   if(path.startsWith('/api/billing/stripe/'))return reply(404,{error:'Not found'});
   const origin=request.headers.get('Origin');
   if(origin&&!trustedAuthOrigin(origin))return reply(403,{error:'Forbidden'});

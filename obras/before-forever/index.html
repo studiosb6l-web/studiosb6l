@@ -23,7 +23,9 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "MusicRecording", "name": "Before Forever", "url": "https://www.studiosb6l.com/obras/before-forever/", "duration": "PT5M23S", "byArtist": {"@type": "MusicGroup", "name": "BANDA 6 LATINOS"}, "sameAs": "https://soundcloud.com/banda6latinos/before-forever"}</script>
 <script defer src="/assets/work-share.js"></script>
 <link rel="stylesheet" href="/assets/romeo-analysis.css">
-<script defer src="/assets/romeo-analysis.js"></script>
+<link rel="stylesheet" href="/assets/rx-studio.css?v=studio-sync-2">
+<script defer src="/assets/rx-studio.js?v=studio-sync-2"></script>
+<script defer src="/assets/romeo-analysis.js?v=studio-sync-2"></script>
 </head>
 <body class="rx-work">
 <header class="top"><a class="brand" href="/">STUDIOSB6L</a><nav aria-label="Navegação"><a class="button rx-catalog-shortcut" href="/raio-x/?lang=pt">Catálogo Raio-X</a></nav></header>
@@ -57,7 +59,20 @@
 <article class="analysis-card"><h3>6 · Dinâmica da obra</h3><p>Evolução do nível RMS. Repara no crescendo e no recuo antes do final.</p><canvas id="dynamics" role="img" aria-label="Curva de intensidade de toda a gravação"></canvas><div class="analysis-labels"><span>0:00</span><span>5:23</span></div></article>
 <article class="analysis-card"><h3>7 · Balanço estéreo</h3><p>Mostra se há mais energia no canal esquerdo ou no direito.</p><canvas id="balance" role="img" aria-label="Balanço atual entre canais esquerdo e direito"></canvas><div class="analysis-labels"><span>Esquerda</span><span>Centro</span><span>Direita</span></div><div class="analysis-live" id="balText"></div></article>
 <article class="analysis-card"><h3>8 · Pulsação e ataques</h3><p>Mudanças de energia que marcam ataques e acentos. Não é uma estimativa de BPM.</p><canvas id="pulse" role="img" aria-label="Curva de ataques e acentos nos últimos doze segundos"></canvas><div class="analysis-labels"><span>−12 s</span><span>Agora</span></div></article>
-</div></details><aside class="analysis-metrics" aria-label="Resumo técnico do WAV original"><span><strong>−11,2 LUFS</strong> intensidade integrada</span><span><strong>−0,3 dBTP</strong> pico verdadeiro</span><span><strong>12,1 LU</strong> variação de intensidade (LRA)</span></aside>
+</div></details>
+<section class="rx-studio" data-rx-studio="/assets/before-forever-rx-studio.json" aria-labelledby="rx-studio-title">
+<h2 id="rx-studio-title">Medição de Estúdio</h2>
+<p>Pico real, intensidade e campo estéreo da gravação original, ao ritmo do leitor.</p>
+<div class="rx-studio-grid">
+<article><h3>9 · Pico real (dBTP)</h3><p>Pico de cada canal. Verde abaixo de −3, amarelo até −1 e vermelho a partir de −1 dBTP.</p><canvas role="img" aria-label="Pico real do canal esquerdo e direito"></canvas><output aria-live="off">A preparar os dados.</output></article>
+<article><h3>10 · Intensidade (LUFS)</h3><p>Vê como a intensidade sonora percebida evolui, numa janela móvel de 3 segundos.</p><canvas role="img" aria-label="Curva de intensidade sonora ao longo da obra"></canvas><output aria-live="off">A preparar os dados.</output></article>
+<article><h3>11 · Campo estéreo</h3><p>O desenho mostra energia central e lateral. Correlação negativa pede atenção ao ouvir em mono.</p><canvas role="img" aria-label="Elipse do campo estéreo e indicador de correlação"></canvas><output aria-live="off">A preparar os dados.</output></article>
+</div>
+<p class="fine" data-studio-status>A preparar as medições.</p>
+<p class="fine"><a href="#listen">Ir para o leitor para começar a ouvir</a></p>
+<details><summary>Como ler estes gráficos</summary><p>O pico real é estimado com sobreamostragem de 4×, em janelas de 200 ms. O vermelho indica a referência de −1 dBTP escolhida para este visor; não implica distorção. LUFS de curto prazo segue a janela de 3 s do EBU R128. A elipse representa a distribuição estatística dos canais central e lateral e a correlação, não a posição física de instrumentos nem áudio Dolby Atmos.</p></details>
+</section>
+<aside class="analysis-metrics" aria-label="Resumo técnico do WAV original"><span><strong>−11,2 LUFS</strong> intensidade integrada</span><span><strong>−0,3 dBTP</strong> pico verdadeiro</span><span><strong>12,1 LU</strong> variação de intensidade (LRA)</span></aside>
 <details><summary>Como foi medida a gravação</summary><p>Ficheiro de origem: WAV estéreo, 24 bits / 48 kHz. LUFS, LRA e pico verdadeiro medidos no ficheiro integral com EBU R128. Os gráficos são pré-calculados a cinco leituras por segundo. RMS por canal em janelas de 200 ms; espectro mono com janela Hann de 4 096 amostras a 24 kHz, agregado em 32 bandas logarítmicas. A pulsação indica aumentos de energia espectral, não um BPM. As secções são um guia de escuta, não uma segmentação automática da partitura. O nível apresentado não mede a pressão sonora na sala.</p></details>
 <noscript><p>Ativa o JavaScript para sincronizar os gráficos. Podes ouvir a obra no leitor acima sem esta análise.</p></noscript>
 </section>

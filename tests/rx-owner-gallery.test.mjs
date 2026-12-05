@@ -7,10 +7,15 @@ const promo=home.split('id="b6l-listening-lab"')[1].split('</aside>')[0];
 const gallery=file('raio-x/index.html','utf8').split('<ul class="rx-home-grid">')[1].split('</ul>')[0];
 test('the homepage names eight charts and sends users to the separate catalogue',()=>{
  assert.ok(promo.includes('STUDIOSB6L - RAIO-X'));
- assert.equal((promo.match(/<li data-rx-copy=/g)??[]).length,8);
+ const charts=[...promo.matchAll(/<li data-rx-copy="([^"]+)">([^<]+)<\/li>/g)].map(([,key,label])=>[key,label]);
+ assert.deepEqual(charts,[
+  ['wave','Waveform'],['guide','Listening guide'],['level','Sound level'],['spectrum','Frequency spectrum'],
+  ['spectrogram','Spectrogram'],['dynamics','Dynamics'],['balance','Stereo balance'],['pulse','Pulse']
+ ]);
  assert.doesNotMatch(promo,/class="rx-home-card"|href="\/obras\//);
  for(const [,title] of works)assert.ok(!promo.includes(title));
- assert.ok(promo.includes('href="/raio-x/?lang=es"'));
+ const links=[...promo.matchAll(/<a href="([^"]+)" data-rx-explore\b/g)].map(([,href])=>href);
+ assert.deepEqual(links,['/raio-x/?lang=en']);
 });
 test('the separate catalogue lists eleven distinct analyzed recordings',()=>{
  const links=[...gallery.matchAll(/href="([^"]+)"/g)].map(m=>m[1]);
@@ -23,7 +28,7 @@ for(const [slug,title,expected,startA,startB,publicSlug=slug] of works)test(titl
  const data=JSON.parse(file('assets/'+slug+'-rx-data.json','utf8'));
  assert.ok(Math.abs(data.duration-expected)<.002);
  assert.equal(Buffer.from(data.frames,'base64').length%37,0);
- assert.equal([...page.matchAll(/<canvas /g)].length,8);
+ assert.equal([...page.matchAll(/<canvas /g)].length,11);
  assert.deepEqual([...page.matchAll(/data-rx-clip="(\d+)"/g)].map(m=>Number(m[1])),[startA,startB]);
  assert.ok(page.includes('https://soundcloud.com/banda6latinos/'+publicSlug));
  assert.ok(page.includes('https%3A%2F%2Fwww.studiosb6l.com%2Fobras%2F'+slug+'%2F'));
