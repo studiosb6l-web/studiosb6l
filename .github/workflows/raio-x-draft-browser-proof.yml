@@ -1,0 +1,31 @@
+name: Isolated Raio-X browser media proof
+
+on:
+  push:
+    branches: [dot/raio-x-session-integration-proof]
+    paths:
+      - .github/workflows/raio-x-draft-browser-proof.yml
+      - scripts/prove-local-rx-browser.mjs
+      - cloudflare/raio-x-export/local-video-renderer.mjs
+
+permissions:
+  contents: read
+
+concurrency:
+  group: isolated-raio-x-draft-browser-proof
+  cancel-in-progress: true
+
+jobs:
+  synthetic-browser:
+    if: github.ref == 'refs/heads/dot/raio-x-session-integration-proof'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          command -v chromedriver
+          command -v ffmpeg
+          command -v ffprobe
+          node scripts/prove-local-rx-browser.mjs
