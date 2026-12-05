@@ -1,0 +1,59 @@
+name: Verify revoked Stripe sandbox access
+on:
+  push:
+    branches: [work/sandbox-account-billing]
+    paths: [.github/workflows/subscription-sandbox-revocation.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'studiosb6l-web/studiosb6l' && github.ref == 'refs/heads/work/sandbox-account-billing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Confirm the two signed events revoked their own memberships
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {loadPaidMembership} from './cloudflare/paid-subscription-store.mjs';
+
+          const token = process.env.CLOUDFLARE_API_TOKEN;
+          if (!token) throw new Error('Missing isolated D1 credential.');
+          const id = '54a94461-1d2e-4af5-91d0-4702b05aab69';
+          const url = 'https://api.cloudflare.com/client/v4/accounts/8ada1c4a636906c35b369d4d682f6d4e/d1/database/'+id;
+          const headers = {Authorization:'Bearer '+token,'Content-Type':'application/json'};
+          async function call(path, body) {
+            const response = await fetch(url+path,{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined,redirect:'error',signal:AbortSignal.timeout(15000)});
+            if (!response.ok) throw new Error('Isolated D1 returned HTTP '+response.status);
+            const payload = await response.json();
+            if (payload.success !== true) throw new Error('Isolated D1 did not confirm the read.');
+            return payload.result;
+          }
+          const target = await call('');
+          assert.equal(target.uuid,id);
+          assert.equal(target.name,'studiosb6l-artists-sandbox-db');
+          const DB = {prepare(sql) {
+            if (!/^SELECT /i.test(sql) || sql.includes(';')) throw new Error('Expected one read-only SQL statement.');
+            return {bind(...params) {
+              return {first:async () => {
+                const results = await call('/query',{sql,params});
+                if (results?.[0]?.success !== true) throw new Error('Missing membership read result.');
+                return results[0].results[0] ?? null;
+              }};
+            }};
+          }};
+          let failed = false;
+          for (const [account,observedAt] of [["b6l-sandbox-fixture-01",1796455565000],["b6l-sandbox-fixture-02",1796455564000]]) {
+            const record = await DB.prepare('SELECT revoked_at FROM paid_subscription_entitlements WHERE account_id=? LIMIT 1').bind(account).first();
+            const match = record?.revoked_at === observedAt;
+            const denied = await loadPaidMembership(account,{DB,PAID_SUBSCRIPTIONS_VERIFIED:'true'}) === null;
+            console.log(JSON.stringify({fixture:account.endsWith('01')?'monthly':'annual',eventMatched:match,accessDenied:denied}));
+            failed ||= !match || !denied;
+          }
+          assert.equal(failed,false,'A sandbox revocation did not reach isolated D1.');
+          JS
