@@ -169,5 +169,77 @@
     "activationRequirements": [
       "No automated collection without source policy review and a verified bounded free request budget"
     ]
+  },
+  {
+    "name": "Festival de Ópera de Óbidos",
+    "country": "PT",
+    "origin": "https://festivaloperaobidos.pt",
+    "authorized": true,
+    "enabled": false,
+    "license": "Public factual metadata with original editorial summary; not CC0",
+    "authorizationBasis": "Founder-authorized editorial curation of public official opportunity facts; no bulk reuse or API permission asserted",
+    "activationRequirements": [
+      "No automated collection without source policy review and a verified bounded free request budget"
+    ]
+  },
+  {
+    "name": "Ballet de Barcelona",
+    "country": "ES",
+    "origin": "https://www.balletdebarcelona.com",
+    "authorized": true,
+    "enabled": false,
+    "license": "Public factual metadata with original editorial summary; not CC0",
+    "authorizationBasis": "Founder-authorized editorial curation of public official opportunity facts; no bulk reuse or API permission asserted",
+    "activationRequirements": [
+      "No automated collection without source policy review and a verified bounded free request budget"
+    ]
+  },
+  {
+    "name": "Opéra National de Lyon",
+    "country": "FR",
+    "origin": "https://www.opera-lyon-auditions.com",
+    "authorized": true,
+    "enabled": false,
+    "license": "Public factual metadata with original editorial summary; not CC0",
+    "authorizationBasis": "Founder-authorized editorial curation of public official opportunity facts; no bulk reuse or API permission asserted",
+    "activationRequirements": [
+      "No automated collection without source policy review and a verified bounded free request budget"
+    ]
+  },
+  {
+    "name": "Teatro alla Scala",
+    "country": "IT",
+    "origin": "https://www.teatroallascala.org",
+    "authorized": true,
+    "enabled": false,
+    "license": "Public factual metadata with original editorial summary; not CC0",
+    "authorizationBasis": "Founder-authorized editorial curation of public official opportunity facts; no bulk reuse or API permission asserted",
+    "activationRequirements": [
+      "No automated collection without source policy review and a verified bounded free request budget"
+    ]
+  },
+  {
+    "name": "Stadttheater Gießen",
+    "country": "DE",
+    "origin": "https://stadttheater-giessen.de",
+    "authorized": true,
+    "enabled": false,
+    "license": "Public factual metadata with original editorial summary; not CC0",
+    "authorizationBasis": "Founder-authorized editorial curation of public official opportunity facts; no bulk reuse or API permission asserted",
+    "activationRequirements": [
+      "No automated collection without source policy review and a verified bounded free request budget"
+    ]
+  },
+  {
+    "name": "Northern Ballet",
+    "country": "GB",
+    "origin": "https://www.northernballet.com",
+    "authorized": true,
+    "enabled": false,
+    "license": "Public factual metadata with original editorial summary; not CC0",
+    "authorizationBasis": "Founder-authorized editorial curation of public official opportunity facts; no bulk reuse or API permission asserted",
+    "activationRequirements": [
+      "No automated collection without source policy review and a verified bounded free request budget"
+    ]
   }
 ]
