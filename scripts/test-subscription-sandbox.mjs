@@ -7,7 +7,10 @@ const origin='https://'+worker+'.studiosb6l.workers.dev';
 const cloudflare='https://api.cloudflare.com/client/v4/accounts/8ada1c4a636906c35b369d4d682f6d4e';
 const dbId='54a94461-1d2e-4af5-91d0-4702b05aab69';
 const database=cloudflare+'/d1/database/'+dbId;
-const accountId='b6l-sandbox-fixture-01';
+const fixtures={
+ monthly:{id:'b6l-sandbox-fixture-01',email:'subscription-fixture@b6l.invalid'},
+ annual:{id:'b6l-sandbox-fixture-02',email:'subscription-annual-fixture@b6l.invalid'}
+};
 const amounts={month:1499,year:14990};
 const sessionMs=180000;
 
@@ -15,8 +18,12 @@ class SandboxCheckError extends Error {}
 function check(condition,message){if(!condition)throw new SandboxCheckError(message);}
 async function json(response){return await response.json().catch(()=>null);}
 
-export async function makeSandboxCheckout({interval,apiToken,fetchFn=fetch,now=Date.now}){
+export async function makeSandboxCheckout({interval,apiToken,fetchFn=fetch,now=Date.now,scenario='monthly'}){
  check(Object.hasOwn(amounts,interval),'Select month or year.');
+ check(Object.hasOwn(fixtures,scenario)&&(scenario!=='annual'||interval==='year'),'Select a supported isolated scenario.');
+ const {id:accountId,email}=fixtures[scenario];
+ const {id:monthlyId}=fixtures.monthly;
+ const {id:annualId}=fixtures.annual;
  check(typeof apiToken==='string'&&apiToken.length>0,'An existing Cloudflare operator token is required.');
  const fetchBounded=(url,options={})=>fetchFn(url,{...options,redirect:'error',signal:AbortSignal.timeout(20000)});
  async function management(url,body){
@@ -48,13 +55,13 @@ export async function makeSandboxCheckout({interval,apiToken,fetchFn=fetch,now=D
  const health=await fetchBounded(origin+'/health'), healthData=await json(health);
  check(health.ok&&healthData?.service===worker&&healthData.mode==='sandbox'&&healthData.checkoutEnabled===true&&healthData.databaseBindings===true,'The isolated Worker is not enabled for Checkout.');
  const fixture=(await query(`SELECT
-   (SELECT COUNT(*) FROM accounts) AS accounts,
+   (SELECT COUNT(*) FROM accounts WHERE id NOT IN (?, ?)) AS unexpected_accounts,
    (SELECT COUNT(*) FROM accounts a JOIN account_onboarding o ON o.account_id=a.id JOIN payhip_admission_payments p ON p.account_id=a.id
-    WHERE a.id=? AND a.email='subscription-fixture@b6l.invalid' AND a.role='artist' AND a.password_hash='NOT_A_LOGIN_PASSWORD'
+    WHERE a.id=? AND a.email=? AND a.role='artist' AND a.password_hash='NOT_A_LOGIN_PASSWORD'
       AND a.verified=1 AND a.disabled=0 AND o.email_verified_at IS NOT NULL AND o.paid_at IS NOT NULL AND o.revoked_at IS NULL
       AND p.revoked_at IS NULL) AS fixture,
-   (SELECT COUNT(*) FROM paid_subscription_entitlements WHERE account_id=?) AS recorded`,[accountId,accountId])).results?.[0];
- check(fixture?.accounts===1&&fixture?.fixture===1,'The database is not the expected single synthetic fixture.');
+   (SELECT COUNT(*) FROM paid_subscription_entitlements WHERE account_id=?) AS recorded`,[monthlyId,annualId,accountId,email,accountId])).results?.[0];
+ check(fixture?.unexpected_accounts===0&&fixture?.fixture===1,'The database is not restricted to the approved synthetic fixtures.');
  check(fixture.recorded===0,'This fixture already has an entitlement record; use an explicitly reviewed isolated scenario for a second subscription.');
 
  const {token,hash}=await createSessionToken();
@@ -62,9 +69,9 @@ export async function makeSandboxCheckout({interval,apiToken,fetchFn=fetch,now=D
  check(Number.isSafeInteger(expiresAt),'Invalid session clock.');
  try{
   const result=await query(`INSERT INTO sessions(token_hash,user_id,role,verified,mfa_verified,disabled,expires_at)
-    SELECT ?,a.id,a.role,1,0,0,? FROM accounts a WHERE a.id=? AND a.email='subscription-fixture@b6l.invalid' AND a.role='artist' AND a.verified=1 AND a.disabled=0
+    SELECT ?,a.id,a.role,1,0,0,? FROM accounts a WHERE a.id=? AND a.email=? AND a.role='artist' AND a.verified=1 AND a.disabled=0
     AND NOT EXISTS (SELECT 1 FROM sessions s WHERE s.user_id=a.id AND s.disabled=0 AND s.expires_at>?)
-    AND NOT EXISTS (SELECT 1 FROM paid_subscription_entitlements e WHERE e.account_id=a.id)`,[hash,expiresAt,accountId,issuedAt]);
+    AND NOT EXISTS (SELECT 1 FROM paid_subscription_entitlements e WHERE e.account_id=a.id)`,[hash,expiresAt,accountId,email,issuedAt]);
   check(result.meta?.changes===1,'The synthetic session was not issued.');
   const r=await fetchBounded(origin+'/api/billing/stripe/sandbox-checkout/'+interval,{method:'POST',headers:{Origin:origin,Authorization:'Bearer '+token}});
   const body=await json(r);
@@ -87,7 +94,7 @@ async function main(){
  const [command,interval,destination,confirm,extra]=process.argv.slice(2);
  check(command==='checkout'&&destination&&confirm===worker&&!extra,'Usage: node scripts/test-subscription-sandbox.mjs checkout month|year NEW_PRIVATE_FILE studiosb6l-artists-api-sandbox');
  // Refuse to overwrite any existing file; the checkout capability is never printed.
- const result=await makeSandboxCheckout({interval,apiToken:process.env.CLOUDFLARE_API_TOKEN});
+ const result=await makeSandboxCheckout({interval,apiToken:process.env.CLOUDFLARE_API_TOKEN,scenario:process.env.B6L_SANDBOX_SCENARIO});
  await writeFile(destination,result.checkoutUrl+'\n',{flag:'wx',mode:0o600});
  console.log('Authenticated Stripe test Checkout link written to the private file. No payment attempted.');
 }
