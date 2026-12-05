@@ -12,10 +12,15 @@ test('every public Raio-X work keeps its 11 charts, uses local covers, and has a
   const html=file(path,'utf8');
   assert.match(html,/<iframe hidden [^>]+data-rx-(?:studio-)?player\b|<iframe hidden data-rx-studio-player\b/);
   assert.match(html,/<p data-rx-player-status role="status">/);
-  assert.match(html,/<a href="https:\/\/soundcloud\.com\/banda6latinos\//);
-  assert.doesNotMatch(html,/https:\/\/i\d+\.sndcdn\.com\//);
+  const origin='https://www.studiosb6l.com';
+  const urls=[...html.matchAll(/(?:href|src|content)="((?:https?:|\/)[^"]+)"/g)].map(([,value])=>new URL(value,origin));
+  assert.ok(urls.some(u=>u.origin==='https://soundcloud.com'&&u.pathname.startsWith('/banda6latinos/')));
+  assert.ok(urls.every(u=>!u.hostname.endsWith('.sndcdn.com')));
   assert.equal((html.match(/<canvas /g)||[]).length,path.startsWith('en/')?3:11);
-  for(const [,asset] of html.matchAll(/(?:src|content)="(?:https:\/\/www\.studiosb6l\.com)?\/(assets\/[^"]+\.(?:png|jpg))"/g))assert.ok(existsSync(asset),asset);
+  for(const u of urls)if(u.pathname.startsWith('/assets/')&&/\.(png|jpg)$/.test(u.pathname)){
+   assert.equal(u.origin,origin);
+   assert.ok(existsSync(u.pathname.slice(1)),u.pathname);
+  }
  }
 });
 function setup(lang){
@@ -53,7 +58,7 @@ test('Dominus Tecum uses the Ave Maria master measurements and official player',
  const data=JSON.parse(file('assets/dominus-tecum-rx-data.json','utf8'));
  const studio=JSON.parse(file('assets/dominus-tecum-rx-studio.json','utf8'));
  assert.match(page,/<h1>Dominus Tecum \(Ave Maria\)<\/h1>/);
- assert.match(page,/https:\/\/soundcloud\.com\/banda6latinos\/dominus-tecum/);
+ assert.ok([...page.matchAll(/href="([^"]+)"/g)].map(([,s])=>new URL(s,'https://www.studiosb6l.com')).some(u=>u.origin==='https://soundcloud.com'&&u.pathname==='/banda6latinos/dominus-tecum'));
  assert.ok(Math.abs(data.duration-238.599979)<.002);
  assert.ok(Math.abs(data.duration-studio.duration)<.002);
  assert.match(page,/−8,4 LUFS/);
