@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T14:34:13.326073+00:00",
+  "updated": "2026-12-05T15:22:21.654929+00:00",
   "channels": {
     "disney": [
       {
@@ -101,6 +101,14 @@
     ],
     "warner": [
       {
+        "youtubeId": "_gW30rLUSS8",
+        "title": "A generation-defining event. Experience Dune: Part Three only in theaters and IMAX December 18.",
+        "source": "Warner Bros.",
+        "published": "2026-12-05T15:00:55Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=_gW30rLUSS8"
+      },
+      {
         "youtubeId": "L0-btTzwA7w",
         "title": "Every minute brings us closer.",
         "source": "Warner Bros.",
@@ -187,14 +195,6 @@
         "published": "2026-12-03T22:14:22Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=VT3T_4XzUCg"
-      },
-      {
-        "youtubeId": "sHRPeIGXbDA",
-        "title": "Let them show the way. Dune: Part Three only in theaters and IMAX December 18. Get your tickets now.",
-        "source": "Warner Bros.",
-        "published": "2026-12-03T18:00:35Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=sHRPeIGXbDA"
       }
     ]
   }
