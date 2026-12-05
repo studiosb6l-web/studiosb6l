@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {readFileSync as file} from 'node:fs';
+import {readFileSync as file,readdirSync} from 'node:fs';
 import {test} from 'node:test';
 import {runInNewContext} from 'node:vm';
 const renderer = file('assets/rx-true-peak.js','utf8');
@@ -80,7 +80,79 @@ test('local PCM preserves decoded peaks above +9 and estimates inter-sample peak
 
 test('catalogue and the gated MP3 and Label surfaces share the meter',()=>{
  for(const page of ['raio-x/estudio/index.html','label/index.html','obras/romeo-e-julieta/index.html']){
-  assert.match(file(page,'utf8'),/\/assets\/rx-true-peak\.js\?v=(?:peak-meter-9|studio-l10n-1)/);
+  assert.match(file(page,'utf8'),/\/assets\/rx-true-peak\.js\?v=(?:peak-priority-1)/);
  }
  assert.match(file('raio-x/estudio/index.html','utf8'),/data-peak-file[^>]*disabled/);
+});
+
+test('each filled channel has one color at the exact warning boundaries',()=>{
+ const ctx={}; runInNewContext(renderer,ctx);
+ const meter=ctx.B6LTruePeak;
+ for(const [db,tone] of [[-10,'#62dca0'],[-3,'#ffce62'],[-1.01,'#ffce62'],[-1,'#ff747e'],[-.25,'#ff747e']]){
+  for(const [w,h] of [[240,58],[540,130]]){
+   const {calls,getContext}=canvas();
+   meter.draw(getContext(),w,h,{current:[db,-60],maximum:[-.1,-60]});
+   const fills=calls.flatMap(([key,value],i)=>key==='fillStyle'&&['#62dca0','#ffce62','#ff747e'].includes(value)?[[value,calls[i+1]]]:[]);
+   assert.equal(fills.length,1);
+   assert.equal(fills[0][0],tone);
+   const [op,x,,filled]=fills[0][1];
+   assert.equal(op,'fillRect');
+   assert.equal(x,23);
+   assert.ok(Math.abs(filled-(w-33)*meter.position(db))<1e-9);
+   assert.ok(calls.some(([key,value])=>key==='fillStyle'&&value==='#f3cc83'));
+  }
+ }
+});
+
+test('the public works, personal analysis and Label prioritize the peak meter above average level',()=>{
+ for(const data of readdirSync('assets').filter(name=>name.endsWith('-rx-studio.json'))){
+  const page=file('obras/'+data.replace(/-rx-studio\.json$/,'')+'/index.html','utf8');
+  assert.match(page,/data-rx-moved-peak><h3[^>]*>3 · Pico real/);
+  assert.match(page,/<h3>9 · Nível sonoro<\/h3>/);
+  assert.ok(page.indexOf('data-rx-moved-peak')<page.indexOf('id="level"'));
+  assert.equal((page.match(/<canvas /g)||[]).length,11);
+ }
+ const personal=file('raio-x/estudio/index.html','utf8');
+ assert.match(personal,/data-peak-source><h3>3 · True peak/);
+ assert.ok(personal.indexOf('data-peak-source><h3>3')<personal.indexOf('9 · Sound level'));
+ const label=file('label/index.html','utf8');
+ assert.ok(label.indexOf('data-label-true-peak')<label.indexOf('<b>L/R level</b>'));
+});
+
+test('the relocated public meter tracks playback and leaves the remaining outputs in place',async()=>{
+ const cards=Array.from({length:3},canvas);
+ const reports=cards.map(()=>({style:{}}));
+ const section=(canvasList,outputs)=>({
+   querySelectorAll: selector=>selector==='canvas'?canvasList:outputs
+ });
+ const peak=section(cards.slice(0,1),reports.slice(0,1));
+ const pane={...section(cards.slice(1),reports.slice(1)),dataset:{rxStudio:'/assets/test-rx-studio.json'},querySelector:()=>({})};
+ const rows=Array.from({length:15},(_,i)=>[i===5?239:208,203,220,43,123,128,168]).flat();
+ const raw={version:1,fps:5,duration:3,frames:Buffer.from(rows).toString('base64')};
+ let follow,paint;
+ const root={dataset:{},querySelector:()=>peak,addEventListener:(_,handler)=>{follow=handler;}};
+ const ctx={URL,atob,location:{origin:'https://example.test'},window:{addEventListener(){}},
+  document:{querySelector:()=>pane,getElementById:()=>root},
+  fetch:async()=>({ok:true,json:async()=>raw}),requestAnimationFrame:cb=>{paint=cb;return 1;}};
+ runInNewContext(renderer,ctx);
+ runInNewContext(studio,ctx);
+ await new Promise(resolve=>setImmediate(resolve));
+ follow({detail:1.04});paint();
+ assert.equal(reports[0].style.color,'#ff747e');
+ assert.equal(reports[1].textContent,'-5,0 LUFS · 0:01');
+ assert.match(reports[2].textContent,/Correlação/);
+ follow({detail:1.44});paint();
+ assert.equal(reports[0].style.color,'#62dca0');
+ assert.match(reports[0].textContent,/Máx. até aqui · E -0,25/);
+});
+
+test('the relocated true peak heading keeps its localized number in Arabic',()=>{
+ const heading={dataset:{studioCopy:'peak'}};
+ const pane={querySelectorAll:()=>[]};
+ const peak={querySelectorAll:s=>s==='[data-studio-copy]'?[heading]:[]};
+ const ctx={URLSearchParams,location:{search:'?lang=ar'},document:{documentElement:{lang:'pt'},querySelectorAll:()=>[]}};
+ runInNewContext(file('assets/rx-studio-language.js','utf8'),ctx);
+ ctx.B6LRxStudioLanguage.apply(pane,peak);
+ assert.match(heading.textContent,/^٣ · /);
+ assert.equal(peak.lang,'ar');
 });

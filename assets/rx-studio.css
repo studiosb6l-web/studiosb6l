@@ -12,3 +12,7 @@
 @media(max-width:610px){.rx-studio-grid{grid-template-columns:1fr}.rx-studio-grid p{min-height:0}}
 
 .rx-studio-grid [data-true-peak-output]{white-space:pre-line;overflow-wrap:anywhere}
+
+#work-analysis .rx-peak-priority{border-color:#a78652}
+#work-analysis .rx-peak-priority canvas{height:112px}
+#work-analysis .rx-peak-priority output{display:block;white-space:pre-line;overflow-wrap:anywhere;margin-top:.4rem;font:600 .8rem/1.35 system-ui;color:#a6e5ec}
