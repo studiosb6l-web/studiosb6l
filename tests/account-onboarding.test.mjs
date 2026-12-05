@@ -2,11 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
+const html=readFileSync(new URL('../conta/index.html',import.meta.url),'utf8');
 const source=readFileSync(new URL('../assets/account-onboarding.js',import.meta.url),'utf8');
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 async function page({hash='',search='',areas=[],reply=()=>Response.json({success:true,registrationEnabled:true})}={}){
  const nodes=new Map(),calls=[],historyCalls=[];
- function node(id){if(!nodes.has(id))nodes.set(id,{id,hidden:['registration-panel','verification-panel','verification-recovery','admission-checkout','after-checkout','retry-registration'].includes(id),disabled:false,value:'',checked:false,textContent:'',events:{},addEventListener(event,fn){this.events[event]=fn;},querySelector(){return node(id+'-button');}});return nodes.get(id);}
+ function node(id){if(!nodes.has(id))nodes.set(id,{id,hidden:['registration-panel','verification-panel','verification-recovery','admission-checkout','after-checkout','retry-registration'].includes(id),disabled:false,value:'',checked:false,textContent:'',events:{},open:false,showModal(){this.open=true;},close(){this.open=false;},reportValidity(){return true;},focus(){this.focused=true;},addEventListener(event,fn){this.events[event]=fn;},querySelector(){return node(id+'-button');}});return nodes.get(id);}
  const context={window:{addEventListener(){}},document:{getElementById:node},location:{hash,pathname:'/conta/',search},history:{replaceState(...args){historyCalls.push(args);}},URL,URLSearchParams,fetch:async(url,options)=>{calls.push({path:new URL(url).pathname,options});return reply(new URL(url).pathname,options);}};
  if(areas.length){const role=node('register-role');role.options=areas.map(([area,value])=>({dataset:{area},value,selected:false}));Object.defineProperty(role,'selectedOptions',{get:()=>role.options.filter(o=>o.selected)});}
  vm.runInNewContext(source,context);await flush();
@@ -34,7 +35,7 @@ test('wrong checkout host, embedded credentials, unexpected amount and currency 
 });
 test('registration submits consent and selected role and clears password after submission',async()=>{
  const p=await page({reply:path=>Response.json(path==='/api/auth/status'?{success:true,registrationEnabled:true}:{success:true,message:'Consulta o teu email.'},{status:path==='/api/auth/status'?200:202})});p.node('register-email').value=' fixture@invalid.example ';p.node('register-password').value='Example password for offline test';p.node('register-role').value='artist';p.node('register-consent').checked=true;
- await p.node('registration-form').events.submit({preventDefault(){},target:p.node('registration-form')});const sent=JSON.parse(p.calls.at(-1).options.body);assert.equal(sent.email,'fixture@invalid.example');assert.equal(sent.acceptTerms,true);assert.equal(sent.role,'artist');assert.equal(p.node('register-password').value,'');assert.equal(p.node('admission-checkout').hidden,true);assert.equal(p.node('registration-form-button').disabled,false);
+ await p.node('registration-form').events.submit({preventDefault(){},target:p.node('registration-form')});assert.equal(p.node('admission-dialog').open,true);assert.equal(p.calls.length,1);await p.click('admission-continue');const sent=JSON.parse(p.calls.at(-1).options.body);assert.equal(sent.email,'fixture@invalid.example');assert.equal(sent.acceptTerms,true);assert.equal(sent.role,'artist');assert.equal(p.node('register-password').value,'');assert.equal(p.node('admission-checkout').hidden,true);assert.equal(p.node('registration-form-button').disabled,false);
 });
 test('free VISITOR confirmation exposes login and never payment steps',async()=>{
  const p=await page({hash:'#verify='+'a'.repeat(43),reply:()=>Response.json({success:true,visitorActive:true,amount:0})});await p.click('verify-email');assert.equal(p.node('visitor-login').hidden,false);assert.equal(p.node('admission-checkout').hidden,true);assert.equal(p.node('after-checkout').hidden,true);assert.match(p.node('verification-status').textContent,/gratuita está ativa/);
@@ -46,6 +47,34 @@ test('changing category after entering through an actor link submits the selecte
  const role=p.node('register-role');assert.equal(role.selectedOptions[0].dataset.area,'actor');
  role.options.forEach(o=>o.selected=o.dataset.area==='school');role.value='company';
  p.node('register-email').value='fixture@invalid.example';p.node('register-password').value='Example password for offline test';p.node('register-consent').checked=true;
- await p.node('registration-form').events.submit({preventDefault(){},target:p.node('registration-form')});
+ await p.node('registration-form').events.submit({preventDefault(){},target:p.node('registration-form')});assert.equal(p.node('admission-dialog').open,true);assert.equal(p.calls.length,1);await p.click('admission-continue');
  assert.equal(payload.role,'company');assert.equal(payload.area,'school');
+});
+
+test('paid-entry dialog transparently presents a one-off fee without creating a checkout',()=>{
+ const dialog=html.match(/<dialog id="admission-dialog"[^>]*>[\s\S]*?<\/dialog>/)?.[0];
+ assert.ok(dialog);assert.match(dialog,/2,99 €.*Pagamento único, sem renovação/);
+ assert.match(dialog,/Primeiro confirmas o email; só depois podes pagar/);
+ assert.match(dialog,/Continuar como VISITOR gratuito/);
+ assert.doesNotMatch(dialog,/href=|payhip|type="submit"/i);
+});
+test('back and free alternative do not send registration or payment, and free submit skips the dialog',async()=>{
+ const p=await page({areas:[['musician','artist'],['','visitor']],reply:path=>Response.json(path==='/api/auth/status'?{success:true,registrationEnabled:true,visitorRegistrationEnabled:true}:{success:true,message:'Confirma o email.'})});
+ const form=p.node('registration-form'),role=p.node('register-role'),dialog=p.node('admission-dialog');
+ const submit=()=>form.events.submit({preventDefault(){},target:form});
+ role.value='artist';await submit();
+ assert.equal(dialog.open,true);assert.equal(p.node('admission-visitor').hidden,false);
+ await p.click('admission-cancel'); assert.equal(dialog.open,false);assert.equal(p.calls.length,1);
+ await submit();await p.click('admission-visitor');assert.equal(role.value,'visitor');assert.equal(dialog.open,false);assert.equal(role.focused,true);assert.equal(p.calls.length,1);
+ await submit();assert.equal(dialog.open,false);assert.equal(p.calls.length,2);
+ assert.equal(JSON.parse(p.calls[1].options.body).role,'visitor');
+ assert.equal(p.node('admission-checkout').hidden,true);
+});
+test('free alternative is not offered if visitor registration is unavailable',async()=>{
+ const p=await page({areas:[['musician','artist'],['','visitor']]});
+ const form=p.node('registration-form'); p.node('register-role').value='artist';
+ await form.events.submit({preventDefault(){},target:form});
+ assert.equal(p.node('admission-visitor').hidden,true);
+ await p.click('admission-visitor');assert.equal(p.node('register-role').value,'artist');
+ assert.equal(p.calls.length,1);
 });

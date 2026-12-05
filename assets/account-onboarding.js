@@ -26,12 +26,35 @@ async function readiness(){
 // Availability controls the form; only the server may enable or activate an account.
 if(!token)readiness();
 byId('retry-registration').addEventListener('click',readiness);
-byId('registration-form').addEventListener('submit',async e=>{
- e.preventDefault();const button=e.target.querySelector('button'),status=byId('registration-status');button.disabled=true;status.textContent='A enviar confirmação…';
+const registrationForm=byId('registration-form'),roleSelect=byId('register-role'),admissionDialog=byId('admission-dialog');
+const availableVisitorOption=()=>[...(roleSelect.options||[])].find(option=>option.value==='visitor'&&!option.disabled&&!option.hidden);
+byId('admission-cancel').addEventListener('click',()=>admissionDialog.close());
+byId('admission-visitor').addEventListener('click',()=>{
+ if(!availableVisitorOption())return;
+ roleSelect.value='visitor';
+ admissionDialog.close();
+ roleSelect.focus();
+});
+byId('admission-continue').addEventListener('click',async ()=>{
+ if(!admissionDialog.open)return;
+ admissionDialog.close();
+ if(roleSelect.value!=='visitor'&&registrationForm.reportValidity())await submitRegistration();
+});
+registrationForm.addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(registrationForm.querySelector('button').disabled)return;
+ if(roleSelect.value==='visitor'){await submitRegistration();return;}
+ byId('admission-visitor').hidden=!availableVisitorOption();
+ if(!admissionDialog.open)admissionDialog.showModal();
+});
+async function submitRegistration(){
+ const button=registrationForm.querySelector('button'),status=byId('registration-status');
+ if(button.disabled)return;
+ button.disabled=true;status.textContent='A enviar confirmação…';
  try{const d=await call('/api/auth/register',{email:byId('register-email').value.trim(),password:byId('register-password').value,role:byId('register-role').value,area:byId('register-role').selectedOptions?.[0]?.dataset.area||(Object.hasOwn(areaRoles,requestedArea)?requestedArea:undefined),acceptTerms:byId('register-consent').checked});status.textContent=d.message||'Consulta o teu email para continuar. Verifica também a pasta de spam.';}
  catch(error){status.textContent=error.message;}
  finally{byId('register-password').value='';button.disabled=false;}
-});
+}
 byId('verify-email').addEventListener('click',async e=>{
  const button=e.target,status=byId('verification-status');button.disabled=true;
  try{
