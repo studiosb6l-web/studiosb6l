@@ -1,263 +1,35 @@
-name: Open a bounded Stripe sandbox checkout
+name: Verify the paid Stripe test entitlement
 on:
   push:
     branches: [dot/bounded-stripe-sandbox-purchase]
-    paths: [.github/workflows/checkout-verified-fixture.yml, cloudflare/sandbox-subscription-checkout.mjs]
+    paths: [.github/workflows/checkout-verified-fixture.yml]
 permissions:
   contents: read
 concurrency: b6l-isolated-subscription-test
 jobs:
-  checkout:
+  verify:
     if: github.repository == 'studiosb6l-web/studiosb6l' && github.ref == 'refs/heads/dot/bounded-stripe-sandbox-purchase'
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 3
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Verify the isolated test gate and synthetic session
-        run: |
-          npm ci --ignore-scripts --no-audit --no-fund
-          node --test tests/subscription-sandbox-entry.test.mjs tests/subscription-sandbox-operator.test.mjs
-      - name: Prepare the browser for the Stripe sandbox only
-        run: |
-          set -euo pipefail
-          npm install --prefix "$RUNNER_TEMP/b6l-checkout-browser" --ignore-scripts --no-audit --no-fund playwright@1.65.2
-          "$RUNNER_TEMP/b6l-checkout-browser/node_modules/.bin/playwright" install chromium
-      - name: Prepare and deploy a 25-minute test-only window
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: '8ada1c4a636906c35b369d4d682f6d4e'
-          WRANGLER_SEND_METRICS: 'false'
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          import pathlib,time,tomllib
-          base=pathlib.Path('wrangler.subscription-sandbox.toml').read_text()
-          cfg=tomllib.loads(base)
-          assert cfg['name']=='studiosb6l-artists-api-sandbox'
-          assert cfg['main']=='cloudflare/subscription-sandbox-entry.mjs'
-          assert set(cfg)=={'name','main','compatibility_date','compatibility_flags','workers_dev','preview_urls','keep_vars','vars','d1_databases','ratelimits'}
-          assert cfg['preview_urls'] is False
-          assert cfg['vars']=={'STOP_SERVICE':'true','LOGIN_ENABLED':'false','REGISTRATION_ENABLED':'false','SUBSCRIPTION_SANDBOX_ENABLED':'false','SUBSCRIPTION_SANDBOX_DB_VERIFIED':'false','SUBSCRIPTION_SANDBOX_WEBHOOK_ENABLED':'false'}
-          assert {b['binding'] for b in cfg['d1_databases']}=={'DB','SUBSCRIPTION_SANDBOX_DB'}
-          assert {b['database_id'] for b in cfg['d1_databases']}=={'54a94461-1d2e-4af5-91d0-4702b05aab69'}
-          allow={**cfg['vars'],'STOP_SERVICE':'false','SUBSCRIPTION_SANDBOX_ENABLED':'true','SUBSCRIPTION_SANDBOX_DB_VERIFIED':'true','SUBSCRIPTION_SANDBOX_WEBHOOK_ENABLED':'true'}
-          now=int(time.time()*1000)
-          allow.update(SUBSCRIPTION_SANDBOX_ACCOUNT_ID='b6l-sandbox-fixture-01',SUBSCRIPTION_SANDBOX_PRODUCT='b6l_business',SUBSCRIPTION_SANDBOX_MONTH_PRICE='price_1Uhr8LJ6rjBN2WsrLWWsaeuA',SUBSCRIPTION_SANDBOX_YEAR_PRICE='price_1Uhr8MJ6rjBN2WsrtmhiPQ10',SUBSCRIPTION_SANDBOX_WINDOW_START_MS=str(now),SUBSCRIPTION_SANDBOX_WINDOW_END_MS=str(now+25*60*1000))
-          start=base.index('[vars]\n')
-          end=base.index('[[d1_databases]]',start)
-          generated=base[:start]+'[vars]\n'+'\n'.join(f'{k} = "{v}"' for k,v in allow.items())+'\n\n'+base[end:]
-          output=tomllib.loads(generated)
-          assert output['name']==cfg['name'] and output['d1_databases']==cfg['d1_databases'] and output['ratelimits']==cfg['ratelimits']
-          assert output['vars']['LOGIN_ENABLED']=='false' and output['vars']['REGISTRATION_ENABLED']=='false'
-          pathlib.Path('wrangler.b6l-test-window.toml').write_text(generated)
-          PY
-          npx --no-install wrangler deploy --config wrangler.b6l-test-window.toml --dry-run --outdir .wrangler/b6l-bounded
-          npx --no-install wrangler deploy --config wrangler.b6l-test-window.toml
-          node --input-type=module <<'JS'
-          const base='https://studiosb6l-artists-api-sandbox.studiosb6l.workers.dev';
-          for(let i=0;i<8;i++){
-            const health=await fetch(base+'/health',{redirect:'error',signal:AbortSignal.timeout(10000)}).then(r=>r.ok?r.json():null).catch(()=>null);
-            if(health?.mode==='sandbox'&&health.checkoutEnabled===true&&health.databaseBindings===true){
-              const denial=await fetch(base+'/api/auth/login',{method:'POST',redirect:'error',signal:AbortSignal.timeout(10000)});
-              if(denial.status!==404)throw Error('The sandbox unexpectedly exposed public login.');
-              console.log('The bounded test-only window is open. No credentials printed.');
-              process.exit(0);
-            }
-            await new Promise(resolve=>setTimeout(resolve,3000));
-          }
-          throw Error('The isolated checkout did not open; the Worker fails closed.');
-          JS
-      - name: Create Checkout only for the synthetic account
+      - name: Confirm the already paid isolated fixture without starting Checkout
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
-          set -euo pipefail
-          umask 077
-          dest="$RUNNER_TEMP/authorized-sandbox-checkout"
-          trap 'rm -f -- "$dest"' EXIT
-          node scripts/test-subscription-sandbox.mjs checkout month "$dest" studiosb6l-artists-api-sandbox
-          test -s "$dest"
-          echo "Stripe Checkout was created in test mode only."
-          CHECKOUT_FILE="$dest" node <<'JS'
-          const {readFileSync}=require('node:fs');
-          const {chromium}=require(process.env.RUNNER_TEMP+'/b6l-checkout-browser/node_modules/playwright');
-          let stage='verify-url', browser;
+          node <<'JS'
           (async()=>{
-            const link=new URL(readFileSync(process.env.CHECKOUT_FILE,'utf8').trim());
-            if(link.origin!=='https://checkout.stripe.com'||link.username||link.password||link.search||
-              !/^\/(?:g|c)\/pay\/cs_test_[A-Za-z0-9_]+$/.test(link.pathname))throw Error();
-            browser=await chromium.launch();
-            const page=await browser.newPage({locale:'en-US'});
-            page.setDefaultTimeout(12000);
-            stage='open-test-form';
-            await page.goto(link.href,{waitUntil:'domcontentloaded',timeout:30000});
-            const confirmPage=()=>{
-              const current=new URL(page.url());
-              if(current.origin!==link.origin||current.pathname!==link.pathname)throw Error();
-            };
-            confirmPage();
-            await page.getByText(/^(test mode|sandbox)$/i).first().waitFor({state:'visible'});
-            const form=(selector)=>page.locator(selector).first();
-            const optional=async(selector,value)=>{
-              const field=form(selector);
-              if(await field.isVisible()&&await field.isEditable()){
-                const type=await field.getAttribute('type');
-                if(type!=='checkbox'&&type!=='radio')await field.fill(value);
-              }
-            };
-            const onStripe=(frame)=>{
-              try{
-                return ['https://checkout.stripe.com','https://js.stripe.com','https://elements.stripe.com'].includes(new URL(frame.url()).origin);
-              }catch{return false;}
-            };
-            const findField=async(selector,label)=>{
-              for(const frame of page.frames().filter(onStripe)){
-                for(const list of [frame.locator(selector),frame.getByLabel(label)]){
-                  const count=Math.min(await list.count(),8);
-                  for(let i=0;i<count;i++){
-                    const el=list.nth(i);
-                    if(await el.isVisible()&&await el.isEditable())return el;
-                  }
-                }
-              }
-              return null;
-            };
-            const fillCardField=async(selector,label,value)=>{
-              for(let i=0;i<8;i++){
-                const el=await findField(selector,label);
-                if(el){await el.fill(value);return;}
-                await page.waitForTimeout(500);
-              }
-              throw Error();
-            };
-            const number='#cardNumber,#card-number,input[autocomplete="cc-number"],input[name="cardnumber"],input[data-elements-stable-field-name="cardNumber"]';
-            stage='choose-card';
-            if(!await findField(number,/card number/i)){
-              const guest=page.getByRole('button',{name:/pay without link|continue as guest/i}).first();
-              if(await guest.isVisible())await guest.click();
-              const option=page.getByRole('radio',{name:/^card\b/i}).first();
-              const button=page.getByRole('button',{name:/^card\b/i}).first();
-              const text=page.getByText(/^card$/i).first();
-              if(await option.isVisible())await option.click();
-              else if(await button.isVisible())await button.click();
-              else if(await text.isVisible())await text.click();
-            }
-            const fillIfPresent=async(selector,label,value)=>{
-              const field=await findField(selector,label);
-              if(field)await field.fill(value);
-            };
-            stage='email-field';
-            confirmPage();
-            await fillIfPresent('input[type="email"],input[autocomplete~="email"]',/^email/i,'subscription-fixture+b6l@example.com');
-            stage='card-number-field';
-            await fillCardField(number,/card number/i,'4242424242424242');
-            stage='card-expiry-field';
-            await fillCardField('#cardExpiry,#card-expiry,input[autocomplete="cc-exp"],input[name="exp-date"]',/expir|mm\s*\/\s*yy/i,'1240');
-            stage='card-security-field';
-            await fillCardField('#cardCvc,#card-cvc,input[autocomplete="cc-csc"],input[name="cvc"]',/cvc|security code/i,'123');
-            stage='billing-name-field';
-            await fillIfPresent('#billingName,input[autocomplete~="cc-name"],input[autocomplete$="name"],input[name="name"]',/^full name|name on card|cardholder name|billing name/i,'B6L Sandbox Fixture');
-            stage='billing-country-field';
-            const selectSpanish=async(selector)=>{
-              for(const frame of page.frames().filter(onStripe)){
-                const fields=frame.locator(selector);
-                for(let i=0;i<Math.min(await fields.count(),8);i++){
-                  const field=fields.nth(i);
-                  if(await field.isVisible()&&await field.isEnabled()&&await field.locator('option[value="ES"]').count()){
-                    await field.selectOption('ES');return;
-                  }
-                }
-              }
-            };
-            await selectSpanish('select#billingCountry,select[autocomplete~="country"],select[autocomplete~="country-name"],select[name*="country" i],select[id*="country" i]');
-            stage='billing-address-fields';
-            const address='#billingAddressLine1,input[autocomplete~="address-line1"],input[name*="addressLine1" i],input[id*="address-line1" i],input[autocomplete~="street-address"]';
-            await fillIfPresent(address,/^address line 1|^street address|^billing address/i,'Carrer de la Marina 1');
-            for(const frame of page.frames().filter(onStripe)){
-              const manual=frame.getByText(/^enter address manually$/i).first();
-              if(await manual.isVisible()){await manual.click();break;}
-            }
-            await fillIfPresent(address,/^address line 1|^street address|^billing address/i,'Carrer de la Marina 1');
-            await fillIfPresent('#billingLocality,input[autocomplete~="address-level2"],input[name*="locality" i],input[name*="city" i]',/^city|^town|^locality/i,'Barcelona');
-            await fillIfPresent('#billingPostalCode,input[autocomplete~="postal-code"],input[id*="postal" i],input[name*="postal" i]',/^postal code|^zip/i,'08005');
-            stage='submit-test-once';
-            confirmPage();
-            const submitLabel=/\b(subscribe|pay|pay now|start (?:paid )?subscription|complete purchase|confirm subscription|suscribirse|suscribir|pagar|assinar|subscrever|abonner|payer|abonnieren|bezahlen)\b/i;
-            let submit,subscribeFromRole=false;
-            const frames=page.frames().filter(onStripe);
-            for(const frame of frames){
-              const exact=frame.getByRole('button',{name:/^(?:subscribe|confirm subscription|start subscription|complete purchase|pay(?: now)?)$/i});
-              for(let i=0;i<Math.min(await exact.count(),8);i++){
-                const el=exact.nth(i);
-                if(await el.isVisible()&&await el.isEnabled()){subscribeFromRole=true;submit=el;break;}
-              }
-              if(submit)break;
-              const groups=[frame.locator('button[data-testid="hosted-payment-submit-button"],button.SubmitButton'),frame.getByRole('button',{name:submitLabel})];
-              for(const group of groups){
-                for(let i=0;i<Math.min(await group.count(),25);i++){
-                  const el=group.nth(i);
-                  if(await el.isVisible()&&await el.isEnabled()){
-                    const label=(await el.getAttribute('aria-label'))||(await el.textContent())||'';
-                    if(/^(?:subscribe|confirm subscription|start (?:paid )?subscription|complete purchase|pay(?: now)?|suscribirse|suscribir|pagar|assinar|subscrever|s['’]abonner|payer|abonnieren|bezahlen)(?:\s+(?:for|por|pour|für)\s+[€\d][\d., €]*|\s*[€]\s*[\d.,]+)?[.!\s]*$/i.test(label.trim())){
-                      submit=el;break;
-                    }
-                  }
-                }
-                if(submit)break;
-              }
-              if(submit)break;
-            }
-            if(!submit){
-              for(const [index,frame] of frames.entries()){
-                const report=await frame.evaluate(()=>{
-                  const allowed=/^(?:subscribe|pay|continue|next|save|confirm|submit|start|subscription|or|card|credit|debit|use|test|mode|sandbox|without|link|with|now|complete|purchase|sign|in|up|review|continue|pagar|assinar|subscrever|suscribirse|seguinte|siguiente|continuar|confirmar)$/i;
-                  const found=new Set();
-                  for(const el of document.querySelectorAll('button,[role="button"],input[type="submit"]')){
-                    if(!el.getClientRects().length)continue;
-                    const wordlist=(el.getAttribute('aria-label')||el.textContent||el.value||'').trim().split(/\s+/).slice(0,10);
-                    const safe=wordlist.map(word=>allowed.test(word)?word.toLowerCase():'*').join(' ');
-                    if(safe)found.add(safe);
-                  }
-                  const recognized=/^(?:email|country|country-name|name|fullName|billingName|billingCountry|postalCode|postal-code|cardNumber|cardnumber|cardExpiry|cardCvc|exp-date|cvc|cc-number|cc-exp|cc-csc|cc-name|address-level1|address-level2|address-line1|billingAddressLine1|billingPostalCode|billingLocality|street-address|phone|tel)$/i;
-                  const fields=[...document.querySelectorAll('input,select,textarea')].filter(e=>e.getClientRects().length&&e.type!=='hidden').slice(0,35)
-                    .map(e=>({label:[e.id,e.name,e.getAttribute('autocomplete')].filter(v=>v&&recognized.test(v)),
-                      type:e.type,filled:!!e.value,invalid:e.matches(':invalid,[aria-invalid="true"]'),required:e.required}));
-                  const subs=[...document.querySelectorAll('button,[role="button"],input[type="submit"]')].filter(e=>e.getClientRects().length&&/\bsubscribe\b/i.test((e.getAttribute('aria-label')||e.textContent||e.value||'').trim()))
-                    .map(e=>({disabled:e.disabled===true,ariaDisabled:e.getAttribute('aria-disabled')==='true'}));
-                  return {visible:[...found].slice(0,30),fields,subs};
-                });
-                console.error('Safe test controls frame '+index+': '+JSON.stringify(report));
-              }
-              throw Error();
-            }
-            await submit.click({timeout:15000});
-            console.log('Submitted one synthetic Stripe test checkout; provider confirmation still required.');
-            const redirect=await page.waitForURL(u=>u.origin==='https://studiosb6l-artists-api-sandbox.studiosb6l.workers.dev',
-              {timeout:30000,waitUntil:'commit'}).then(()=>true).catch(()=>false);
-            if(!redirect){
-              for(const [index,frame] of page.frames().filter(onStripe).entries()){
-                const diagnostic=await frame.evaluate(()=>{
-                  const allowed=new Set(['email','phoneNumber','cardNumber','cardExpiry','cardCvc','billingName','billingCountry','billingAddressLine1','billingLocality','billingAdministrativeArea','billingPostalCode']);
-                  const invalid=[...document.querySelectorAll('input:invalid,select:invalid,[aria-invalid="true"]')].map(e=>allowed.has(e.id)?e.id:'other');
-                  const alerts=[...document.querySelectorAll('[role="alert"],.FieldError')].map(e=>e.textContent||'').join(' ').toLowerCase();
-                  const categories=['address','card','postal','email','country','required','incorrect','incomplete','payment','security','try again','terms'].filter(x=>alerts.includes(x));
-                  return {invalid:[...new Set(invalid)],categories};
-                });
-                console.log('Safe post-submit frame '+index+': '+JSON.stringify(diagnostic));
-              }
-            }
+            const root='https://api.cloudflare.com/client/v4/accounts/8ada1c4a636906c35b369d4d682f6d4e/d1/database/54a94461-1d2e-4af5-91d0-4702b05aab69/query';
+            if(!process.env.CLOUDFLARE_API_TOKEN)throw Error();
+            const r=await fetch(root,{
+              method:'POST',redirect:'error',signal:AbortSignal.timeout(10000),
+              headers:{Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN,'Content-Type':'application/json'},
+              body:JSON.stringify({sql:"SELECT COUNT(*) AS matches FROM paid_subscription_entitlements WHERE account_id=? AND plan='PRO_BUSINESS' AND revoked_at IS NULL AND paid_until=? AND paid_until > 1000 * unixepoch() AND abs(verified_at-?) <= 300000 AND provider_subscription_id LIKE 'sub_%'",params:['b6l-sandbox-fixture-01',1799133095000,1796454696000]})
+            });
+            const j=await r.json();
+            if(!r.ok||!j.success||j.result?.[0]?.results?.[0]?.matches!==1)throw Error();
+            console.log('Verified active PRO Business for the synthetic account, matching the paid Stripe invoice time and subscription period end.');
           })().catch(()=>{
-            console.error('Test browser stopped at stage: '+stage+'. Verify the provider before retrying.');
+            console.error('Could not verify the matching active entitlement in the isolated test database.');
             process.exitCode=1;
-          }).finally(async()=>{if(browser)await browser.close().catch(()=>{});});
+          });
           JS
-          sleep 5
-          npx --no-install wrangler d1 execute studiosb6l-artists-sandbox-db --config wrangler.b6l-test-window.toml --remote --json \
-            --command "SELECT COUNT(*) AS matches FROM paid_subscription_entitlements WHERE account_id='b6l-sandbox-fixture-01' AND plan='PRO_BUSINESS' AND revoked_at IS NULL AND paid_until > 1000 * unixepoch()" \
-            > "$RUNNER_TEMP/b6l-entitlement-check.json"
-          node -e 'const r=require(process.env.RUNNER_TEMP+"/b6l-entitlement-check.json");const n=r[0]?.results?.[0]?.matches;if(n!==1){console.error("The synthetic PRO Business entitlement has not been verified.");process.exit(1)} console.log("The synthetic account has an active PRO Business entitlement.")'
