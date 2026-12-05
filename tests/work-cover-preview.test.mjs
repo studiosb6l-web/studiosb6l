@@ -7,6 +7,7 @@ const works = [
     "pt": "obras/romeo-e-julieta",
     "en": "en/works/romeo-and-juliet",
     "url": "https://i1.sndcdn.com/artworks-TLz4OOyRZkQQ3E4M-DJkfaw-t500x500.jpg",
+    "localUrl": "https://www.studiosb6l.com/assets/raiox-covers/romeo-e-julieta.jpg",
     "w": 500,
     "h": 500,
     "mime": "image/jpeg"
@@ -36,8 +37,9 @@ for (const work of works) for (const lang of ['pt','en']) {
       assert.ok(page.includes('src="' + new URL(work.url).pathname + '"'));
     } else assert.ok(store.includes(work.url));
     const rx = lang==='pt' && work.pt==='obras/romeo-e-julieta';
-    const expected=rx?{...work,url:'https://www.studiosb6l.com/assets/romeo-analysis-share.jpg',w:1200,h:630}:work;
-    if(rx)assert.ok(page.includes('src="'+work.url+'"'));
+    const expected=rx?{...work,url:'https://www.studiosb6l.com/assets/romeo-analysis-share.jpg',w:1200,h:630}
+      :work.localUrl?{...work,url:work.localUrl,w:400,h:400}:work;
+    if(rx)assert.ok(page.includes('src="'+new URL(work.localUrl).pathname+'"'));
     assert.deepEqual([...page.matchAll(/<meta property="og:image" content="([^"]+)">/g)].map(m=>m[1]), [expected.url]);
     for (const key of ['width','height']) assert.ok(page.includes('property="og:image:'+key+'" content="'+expected[key==='width'?'w':'h']+'"'));
     assert.ok(page.includes('property="og:image:type" content="'+expected.mime+'"'));

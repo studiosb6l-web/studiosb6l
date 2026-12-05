@@ -66,6 +66,7 @@ function connect(){
  function validate(){
   player.getDuration(duration=>{
    if(!Number.isFinite(duration)||duration<=0)return;
+   if(frame.hidden)frame.dispatchEvent(new Event('b6l:raiox-reader-ready'));
    clearTimeout(timeout);
    verified=Math.abs(duration-data.duration*1000)<=1200;
    [...btns,...comparisons].forEach(b=>b.disabled=!verified);
