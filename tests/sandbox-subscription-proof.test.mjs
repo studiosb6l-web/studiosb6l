@@ -60,7 +60,7 @@ test('signed sandbox checkout evidence reaches the matching entitlement ledger, 
    first:async()=>stmt.get(...args),
    run:async()=>({meta:{changes:Number(stmt.run(...args).changes)}})
   };}};}};
-  const secret='whsec_integration_fixture',product='prod_fixture';
+  const secret='whsec_integration_fixture',product='b6l_business';
   f.subscription.items.data[0].price.product={id:product,livemode:false,active:true};
   const env={SUBSCRIPTION_SANDBOX_ACCOUNT_ID:f.accountId,SUBSCRIPTION_SANDBOX_WEBHOOK_SECRET:secret,
    SUBSCRIPTION_SANDBOX_PRODUCT:product,SUBSCRIPTION_SANDBOX_MONTH_PRICE:'price_approved',SUBSCRIPTION_SANDBOX_YEAR_PRICE:'price_year',
