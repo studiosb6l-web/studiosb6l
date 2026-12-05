@@ -31,6 +31,13 @@
    const i=names.indexOf(node.dataset.rxCopy);if(i>=0)node.textContent=texts[lang][i];
   }
   for(const a of root.querySelectorAll('[data-rx-explore]'))a.href='/raio-x/?lang='+lang;
+  if(root.dataset.rxCatalog){
+   for(const a of root.querySelectorAll('.rx-home-grid a')){
+    const url=new URL(a.href,location.href);
+    url.searchParams.set('lang',lang);
+    a.href=url.pathname+url.search+url.hash;
+   }
+  }
   for(const a of root.querySelectorAll('[data-rx-back]'))a.href='/?lang='+lang+'#b6l-listening-lab';
  }
  paint();

@@ -80,7 +80,7 @@ test('local PCM preserves decoded peaks above +9 and estimates inter-sample peak
 
 test('catalogue and the gated MP3 and Label surfaces share the meter',()=>{
  for(const page of ['raio-x/estudio/index.html','label/index.html','obras/romeo-e-julieta/index.html']){
-  assert.match(file(page,'utf8'),/\/assets\/rx-true-peak\.js\?v=peak-meter-9/);
+  assert.match(file(page,'utf8'),/\/assets\/rx-true-peak\.js\?v=(?:peak-meter-9|studio-l10n-1)/);
  }
  assert.match(file('raio-x/estudio/index.html','utf8'),/data-peak-file[^>]*disabled/);
 });
