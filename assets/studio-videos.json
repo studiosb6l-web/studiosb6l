@@ -1,7 +1,15 @@
 {
-  "updated": "2026-12-04T23:37:02.357114+00:00",
+  "updated": "2026-12-05T00:39:30.055004+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "9Cxddxzuvk8",
+        "title": "Join the Fun with D23: The Official Disney Fan Club",
+        "source": "Disney",
+        "published": "2026-12-05T00:00:22Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=9Cxddxzuvk8"
+      },
       {
         "youtubeId": "VuOFRZBsf3Q",
         "title": "Make The Holidays Magic",
@@ -89,14 +97,6 @@
         "published": "2026-12-03T19:00:10Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=X78k0mc4vUg"
-      },
-      {
-        "youtubeId": "Fm0AzC1Rgi8",
-        "title": "A night filled with music, magic, and the true spirit of Christmas. ✨🎄❤️",
-        "source": "Disney",
-        "published": "2026-12-03T17:00:32Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=Fm0AzC1Rgi8"
       }
     ],
     "warner": [
