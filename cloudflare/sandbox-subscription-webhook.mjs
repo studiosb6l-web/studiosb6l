@@ -15,7 +15,7 @@ export async function applyInitialSandboxWebhook({stripe,env,origin,rawBody,sign
  if(origin!==sandboxOrigin||env?.STOP_SERVICE==='true'||env?.PREVIEW_ISOLATED==='true'||env?.SUBSCRIPTION_SANDBOX_ENABLED!=='true'||
     env?.SUBSCRIPTION_SANDBOX_DB_VERIFIED!=='true'||!env.DB||!stripe||
     !/^rk_test_[A-Za-z0-9]+$/.test(env.SUBSCRIPTION_SANDBOX_KEY||'')||
-    !/^[A-Za-z0-9_-]{16,80}$/.test(accountId||'')||!id(secret,'whsec_')||!id(product,'prod_')||
+    !/^[A-Za-z0-9_-]{16,80}$/.test(accountId||'')||!id(secret,'whsec_')||!(id(product,'prod_')||product==='b6l_business')||
     !id(month,'price_')||!id(year,'price_')||month===year)return 'unavailable';
  if(typeof rawBody!=='string'||new TextEncoder().encode(rawBody).length>65536||
     typeof signature!=='string'||signature.length>4096||!Number.isSafeInteger(now))return 'invalid';
