@@ -68,8 +68,9 @@ const warnerLabels={
  zh:['播放视频','下一个视频'],ar:['تشغيل الفيديو','الفيديو التالي'],ru:['Воспроизвести видео','Следующее видео'],uk:['Відтворити відео','Наступне відео']
 };
 function clipWords(){return warnerLabels[Object.keys(translations).find(key=>translations[key]===words())]||warnerLabels.en}
-// Original uploads, verified against the band's official channel and YouTube oEmbed.
-const bandClips=[['LIbifFfn38M','Ritmo Prohibido'],['NDMedjsDrYw','Donde Nace Nuestro Amor']];
+// Official music releases listed under the artist's Releases tab and checked on
+// YouTube itself. These are distribution-provided art tracks, not music videos.
+const bandClips=[['OBH7tK8HwHE','When Christmas Comes'],['zbkByhLTafM','Risen in Bethlehem'],['qbWzkS5edWk','Beyond the Horizon']];
 const mixLabel={pt:'Programação B6L',en:'B6L programme',es:'Programación B6L',fr:'Programme B6L',de:'B6L-Programm',ja:'B6L番組',zh:'B6L节目',ar:'برنامج B6L',ru:'Программа B6L',uk:'Програма B6L'};
 const mixCard=node('article','b6l-tv b6l-tv-mix');mixCard.setAttribute('style','grid-column:1 / -1');
 const mixTop=node('div','b6l-tv-top'),mixTitle=node('span');mixTop.append(mixTitle);
@@ -88,7 +89,7 @@ function buildMix(videos){
   return [...new Map(clips.map(c=>[c.youtubeId,{id:c.youtubeId,title:c.title||channel,source:channel}])).values()];
  };
  const disney=official('disney'),warner=official('warner'),queue=[];
- for(let i=0;i<Math.max(1,disney.length,warner.length);i++){
+ for(let i=0;i<Math.max(Math.ceil(owned.length/2),Math.min(3,Math.max(disney.length,warner.length)));i++){
   queue.push(owned[(i*2)%owned.length]);if(disney[i])queue.push(disney[i]);
   queue.push(owned[(i*2+1)%owned.length]);if(warner[i])queue.push(warner[i]);
  }

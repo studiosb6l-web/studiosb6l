@@ -114,7 +114,7 @@ test('B6L programme waits for a visitor, then alternates labelled official video
  language.value='en';language.events.change();
  assert.equal(play.textContent,'Play video');
  play.onclick();
- for(const [id,channel,autoplay] of [['LIbifFfn38M','BANDA 6 LATINOS',0],['9Cxddxzuvk8','Disney',1],['NDMedjsDrYw','BANDA 6 LATINOS',1],['L0-btTzwA7w','Warner Bros. Discovery',1]]){
+ for(const [id,channel,autoplay] of [['OBH7tK8HwHE','BANDA 6 LATINOS',0],['9Cxddxzuvk8','Disney',1],['zbkByhLTafM','BANDA 6 LATINOS',1],['L0-btTzwA7w','Warner Bros. Discovery',1],['qbWzkS5edWk','BANDA 6 LATINOS',1],['OBH7tK8HwHE','BANDA 6 LATINOS',1]]){
   assert.ok(screen.querySelector('iframe').src.includes(`/embed/${id}?autoplay=${autoplay}`));
   assert.equal(mix.querySelector('a').href,`https://www.youtube.com/watch?v=${id}`);
   assert.ok(source.textContent.startsWith(channel+' · '));
@@ -132,7 +132,10 @@ test('B6L programme excludes unverified items and skips errors without autoplay 
  actions.children[1].onclick();
  await new Promise(resolve=>setImmediate(resolve));
  players.at(-1).onError({data:150});
- assert.match(screen.querySelector('iframe').src,/NDMedjsDrYw\?autoplay=0/);
+ assert.match(screen.querySelector('iframe').src,/zbkByhLTafM\?autoplay=0/);
+ actions.children[1].onclick();
+ assert.match(screen.querySelector('iframe').src,/qbWzkS5edWk\?autoplay=0/);
+ actions.children[1].onclick();
  actions.children[1].onclick();
  assert.equal(screen.querySelector('iframe'),null);
 });
