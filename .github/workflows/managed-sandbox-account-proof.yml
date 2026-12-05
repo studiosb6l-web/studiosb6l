@@ -1,0 +1,59 @@
+name: Verify the Managed Payments invoice in the synthetic account
+on:
+  push:
+    branches: [work/sandbox-managed-subscription]
+    paths: [.github/workflows/managed-sandbox-account-proof.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'studiosb6l-web/studiosb6l' && github.ref == 'refs/heads/work/sandbox-managed-subscription'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Confirm the invoice and entitlement over the authenticated Worker route
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {createSessionToken,SESSION_COOKIE} from './cloudflare/session-tokens.mjs';
+          const token=process.env.CLOUDFLARE_API_TOKEN;
+          if(!token) throw new Error('Missing isolated D1 credential.');
+          const id='54a94461-1d2e-4af5-91d0-4702b05aab69';
+          const base='https://api.cloudflare.com/client/v4/accounts/8ada1c4a636906c35b369d4d682f6d4e/d1/database/'+id;
+          const endpoint='https://studiosb6l-artists-api-sandbox.studiosb6l.workers.dev/conta/faturacao/';
+          const fetchBounded=(url,options={})=>fetch(url,{...options,redirect:'error',signal:AbortSignal.timeout(15000)});
+          async function call(path,body) {
+            const response=await fetchBounded(base+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+            const data=await response.json();
+            if(!response.ok||data.success!==true) throw new Error('Isolated D1 request returned HTTP '+response.status);
+            return data.result;
+          }
+          const target=await call('');
+          assert.equal(target.uuid,id);
+          assert.equal(target.name,'studiosb6l-artists-sandbox-db');
+          const sql=(sql,params=[])=>call('/query',{sql,params});
+          assert.equal((await fetchBounded(endpoint)).status,401);
+          const account='b6l-sandbox-fixture-03';
+          const session=await createSessionToken();
+          const stored=await sql(`INSERT INTO sessions(token_hash,user_id,role,verified,mfa_verified,disabled,expires_at)
+            SELECT ?,a.id,a.role,1,0,0,? FROM accounts a WHERE a.id=? AND a.verified=1 AND a.disabled=0 AND a.password_hash='NOT_A_LOGIN_PASSWORD'`,[session.hash,Date.now()+120000,account]);
+          assert.equal(stored[0]?.meta?.changes,1);
+          try {
+            const response=await fetchBounded(endpoint,{headers:{Cookie:SESSION_COOKIE+'='+session.token}});
+            assert.equal(response.status,200);
+            assert.match(response.headers.get('Cache-Control')||'',/no-store/);
+            const html=await response.text();
+            if(!html.includes('PRO Business mensal')||!html.includes('JKDTTIR7-0004')||!html.includes('14,99')||
+               !html.includes('href="https://invoice.stripe.com/')||html.includes('UIOSD4B1-0004')||html.includes('UIOSD4B1-0005')) {
+              throw new Error('The active plan and expected private invoice did not match.');
+            }
+          } finally {
+            await sql('DELETE FROM sessions WHERE token_hash=? AND user_id=?',[session.hash,account]);
+          }
+          console.log('The authenticated synthetic account displayed its active PRO Business and its own Managed Payments invoice.');
+          JS
