@@ -20,3 +20,7 @@ Renderer:
 
 ## Shared PRO Business limit (draft)
 A WAV analysis and a finalized Studio recording consume the same monthly pool of ten. Individual takes and individual downloads are not quota actions. Intermédio remains MP3-only with no Studio access. Active ambassadors remain ineligible. Neither the shared module nor the subscriber-facing notices are wired to production. No schema, deployment, charging, storage or account changes.
+
+## Retry-safe shared reservation (follow-up draft)
+
+The new receipt helper is not wired or migrated. Once both staging routes are ready, reserve one opaque UUID v4 per local analysis or finalized recording. Retrying across a network failure must reuse that exact UUID; re-validate paid access and exclusions every time. WAV/video descargas and retakes do not reserve additional slots, so they must not call this helper. The helper shares the existing account/month limit, rejects reuse with a different action, format or quota window, and never accepts file names, fingerprints, audio or video. It cannot police a locally modified client or guarantee DRM. Before live rollout, install the reviewed schema in isolation, check actual D1 batch behavior, and set a bounded cleanup policy for expired receipts and quota rows; do not treat an expired receipt as a fresh operation.
