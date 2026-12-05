@@ -1,0 +1,14 @@
+.rx-chart-heading{display:flex;align-items:center;justify-content:space-between;gap:.45rem;min-width:0;margin-bottom:.3rem}
+.rx-chart-heading h3{min-width:0;overflow-wrap:anywhere}
+#work-analysis .rx-chart-enlarge,.rx-chart-dialog button{min-height:44px;min-width:44px;padding:.35rem .65rem;background:#253750;border:1px solid #7289a2;border-radius:7px;color:#fff4db;cursor:pointer;font:600 .85rem/1.2 system-ui}
+#work-analysis .rx-chart-enlarge:focus-visible,.rx-chart-dialog button:focus-visible{outline:2px solid #f3cc83;outline-offset:2px}
+.rx-chart-dialog{width:min(920px,calc(100% - 1rem));box-sizing:border-box;max-width:none;max-height:calc(100dvh - 1rem);overflow:auto;padding:clamp(.65rem,2.25vw,1.35rem);color:#f8eedc;background:#111e2e;border:1px solid #a78652;border-radius:12px}
+.rx-chart-dialog::backdrop{background:#070c16db}
+.rx-chart-dialog header{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.75rem}
+.rx-chart-dialog h2{color:#ffe1a6;font:650 clamp(1.05rem,3vw,1.65rem)/1.25 system-ui;margin:0;min-width:0;overflow-wrap:anywhere}
+.rx-zoom-surface{padding:.35rem;background:#0d1622;border-radius:8px;overflow:hidden}
+.rx-zoom-surface :is(canvas,svg){display:block;width:100%;height:auto;max-height:64dvh;object-fit:contain}
+.rx-zoom-surface svg{fill:none;stroke:#506780;stroke-width:1}
+.rx-zoom-surface svg .rx-reference{stroke:#f3cc83}
+.rx-zoom-readings{white-space:pre-line;overflow-wrap:anywhere;color:#b9dbe7;font:600 clamp(.85rem,2vw,1rem)/1.4 system-ui;margin:.6rem 0 0}
+.rx-zoom-readings:empty{display:none}
