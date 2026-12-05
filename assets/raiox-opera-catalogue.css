@@ -1,0 +1,45 @@
+/* A decorative, static backdrop only for the public work catalogue. */
+.rx-opera-catalogue {
+  background: #0b1321;
+  min-block-size: 100vh;
+  isolation: isolate;
+}
+.rx-opera-catalogue::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(6, 14, 30, .30) 0%, rgba(10, 22, 43, .43) 50%, rgba(7, 17, 34, .68) 100%),
+    url("/assets/raiox-opera-house.webp") center center / cover no-repeat;
+}
+.rx-opera-catalogue .rx-catalog {
+  position: relative;
+  z-index: 1;
+}
+.rx-opera-catalogue .rx-catalog h1,
+.rx-opera-catalogue .rx-catalog .lead {
+  text-shadow: 0 2px 8px #030816, 0 1px 3px #030816;
+}
+.rx-opera-catalogue .rx-catalog [data-rx-back] {
+  display: inline-flex;
+  background: #101e30;
+  border: 1px solid #73664e;
+  border-radius: .55rem;
+  padding: .38rem .75rem;
+}
+.rx-opera-catalogue .rx-catalog .rx-home-card a {
+  background: #142438f5;
+}
+@media (max-width: 600px) {
+  .rx-opera-catalogue::before {
+    background-position: center, 26% center;
+  }
+}
+@media (prefers-contrast: more) {
+  .rx-opera-catalogue .rx-catalog .rx-home-card a { background: #101d2e; }
+}
+@media (forced-colors: active) {
+  .rx-opera-catalogue::before { display: none; }
+}
