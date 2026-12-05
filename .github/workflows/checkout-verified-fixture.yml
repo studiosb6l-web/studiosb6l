@@ -170,7 +170,28 @@ jobs:
             await optional('#billingPostalCode','08005');
             stage='submit-test-once';
             confirmPage();
-            const submit=page.getByRole('button',{name:/^(subscribe|pay)(\s|$)/i}).last();
+            const submitLabel=/\b(subscribe|pay|start subscription|complete purchase|confirm subscription)\b/i;
+            let submit;
+            const candidateGroups=[page.locator('button[data-testid="hosted-payment-submit-button"],button.SubmitButton'),page.getByRole('button',{name:submitLabel})];
+            for(const group of candidateGroups){
+              for(let i=0;i<Math.min(await group.count(),15);i++){
+                const el=group.nth(i);
+                if(await el.isVisible()&&await el.isEnabled()){
+                  const label=await el.textContent()||'';
+                  if(submitLabel.test(label)&&!/without link|apple pay|google pay|amazon pay|other way/i.test(label)){
+                    submit=el;break;
+                  }
+                }
+              }
+              if(submit)break;
+            }
+            if(!submit){
+              const primary=await page.locator('button[type="submit"]:visible').count();
+              const enabled=await page.locator('button[type="submit"]:visible:enabled').count();
+              const incomplete=await page.locator('input:invalid:visible,select:invalid:visible').count();
+              console.error('Test form controls: '+primary+' visible submit, '+enabled+' enabled, '+incomplete+' incomplete fields.');
+              throw Error();
+            }
             await submit.click({timeout:15000});
             console.log('Submitted one synthetic Stripe test checkout; provider confirmation still required.');
             await page.waitForURL(u=>u.origin==='https://studiosb6l-artists-api-sandbox.studiosb6l.workers.dev',
