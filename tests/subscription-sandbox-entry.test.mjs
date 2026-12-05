@@ -34,3 +34,14 @@ test('isolated checkout must have a bounded current test-only window',async()=>{
  for(const path of ['/api/auth/login','/conta/','/api/billing/stripe/sandbox-checkout/no-plan'])
   assert.equal((await worker.fetch(new Request(base+path,{method:'POST'}),configured)).status,404);
 });
+
+test('Stripe return is public without private billing information or an active window',async()=>{
+ const base='https://studiosb6l-artists-api-sandbox.studiosb6l.workers.dev';
+ const response=await worker.fetch(new Request(base+'/conta/?session_id=cs_test_untrusted'),{});
+ assert.equal(response.status,200);
+ assert.equal(response.headers.get('Referrer-Policy'),'no-referrer');
+ const html=await response.text();
+ assert.match(html,/href="\/conta\/faturacao\//);
+ assert.doesNotMatch(html,/cs_test_untrusted|invoice\.stripe\.com/);
+ assert.equal((await worker.fetch(new Request(base+'/conta/faturacao/'),{})).status,404);
+});

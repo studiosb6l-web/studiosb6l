@@ -1,4 +1,5 @@
 import app from './artists-api-entry.mjs';
+import {sandboxCheckoutReturn,sandboxSubscriptionAccount,SANDBOX_BILLING_PAGE} from './sandbox-subscription-account.mjs';
 
 const sandboxHost = 'studiosb6l-artists-api-sandbox.studiosb6l.workers.dev';
 const routes = new Set([
@@ -14,6 +15,9 @@ export function isCheckoutTestWindowOpen(env, now = Date.now()) {
       !env.DB || !env.SUBSCRIPTION_SANDBOX_DB || !/^rk_test_[A-Za-z0-9]+$/.test(env.SUBSCRIPTION_SANDBOX_KEY || '') ||
       !/^rk_test_[A-Za-z0-9]+$/.test(env.SUBSCRIPTION_SANDBOX_WEBHOOK_KEY || '') ||
       !/^whsec_[A-Za-z0-9]+$/.test(env.SUBSCRIPTION_SANDBOX_WEBHOOK_SECRET || '')) return false;
+  return isSandboxWindowOpen(env,now);
+}
+function isSandboxWindowOpen(env,now = Date.now()) {
   const start = env.SUBSCRIPTION_SANDBOX_WINDOW_START_MS || '';
   const end = env.SUBSCRIPTION_SANDBOX_WINDOW_END_MS || '';
   if (!/^\d{13}$/.test(start) || !/^\d{13}$/.test(end)) return false;
@@ -26,9 +30,14 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const headers = { 'Cache-Control': 'no-store' };
-    if (url.hostname !== sandboxHost) return new Response(null, {status:404,headers});
+    if (url.origin !== 'https://'+sandboxHost) return new Response(null, {status:404,headers});
     if (request.method === 'GET' && url.pathname === '/health') {
       return Response.json({service:'studiosb6l-artists-api-sandbox',mode:'sandbox',checkoutEnabled:isCheckoutTestWindowOpen(env),databaseBindings:!!env.DB&&!!env.SUBSCRIPTION_SANDBOX_DB},{headers});
+    }
+    if (request.method === 'GET' && url.pathname === '/conta/') return sandboxCheckoutReturn();
+    if (request.method === 'GET' && url.pathname === SANDBOX_BILLING_PAGE &&
+        isSandboxWindowOpen(env) && env.SUBSCRIPTION_SANDBOX_ACCOUNT_PAGE_ENABLED === 'true') {
+      return sandboxSubscriptionAccount(request,env);
     }
     if (!isCheckoutTestWindowOpen(env) || request.method !== 'POST' || !routes.has(url.pathname)) {
       return new Response(null,{status:404,headers});

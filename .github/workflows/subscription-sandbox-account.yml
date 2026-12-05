@@ -1,0 +1,132 @@
+name: Verify the Stripe sandbox account and invoices
+on:
+  push:
+    branches: [work/sandbox-account-billing]
+    paths:
+      - .github/workflows/subscription-sandbox-account.yml
+      - cloudflare/sandbox-subscription-account.mjs
+      - cloudflare/subscription-sandbox-entry.mjs
+      - tests/subscription-sandbox-entry.test.mjs
+permissions:
+  contents: read
+concurrency: b6l-isolated-subscription-test
+jobs:
+  verify:
+    if: github.repository == 'studiosb6l-web/studiosb6l' && github.ref == 'refs/heads/work/sandbox-account-billing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test the Stripe return and account gates
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node --test tests/subscription-sandbox-entry.test.mjs tests/subscription-sandbox-operator.test.mjs tests/paid-subscription-sql.test.mjs
+      - name: Deploy the billing read-only window to the isolated Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: '8ada1c4a636906c35b369d4d682f6d4e'
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import time
+          import tomllib
+
+          source = Path('wrangler.subscription-sandbox.toml').read_text()
+          config = tomllib.loads(source)
+          assert config['name'] == 'studiosb6l-artists-api-sandbox'
+          assert config['main'] == 'cloudflare/subscription-sandbox-entry.mjs'
+          assert config['preview_urls'] is False
+          assert set(config) == {'name','main','compatibility_date','compatibility_flags','workers_dev','preview_urls','keep_vars','vars','d1_databases','ratelimits'}
+          assert {b['binding'] for b in config['d1_databases']} == {'DB','SUBSCRIPTION_SANDBOX_DB'}
+          assert {b['database_id'] for b in config['d1_databases']} == {'54a94461-1d2e-4af5-91d0-4702b05aab69'}
+          now = int(time.time() * 1000)
+          variables = {
+              'STOP_SERVICE':'false',
+              'LOGIN_ENABLED':'false',
+              'REGISTRATION_ENABLED':'false',
+              'SUBSCRIPTION_SANDBOX_ENABLED':'false',
+              'SUBSCRIPTION_SANDBOX_WEBHOOK_ENABLED':'false',
+              'SUBSCRIPTION_SANDBOX_DB_VERIFIED':'true',
+              'SUBSCRIPTION_SANDBOX_ACCOUNT_PAGE_ENABLED':'true',
+              'SUBSCRIPTION_SANDBOX_WINDOW_START_MS':str(now),
+              'SUBSCRIPTION_SANDBOX_WINDOW_END_MS':str(now+15*60*1000),
+          }
+          start = source.index('[vars]\n')
+          end = source.index('[[d1_databases]]',start)
+          vars_text = '\n'.join(f'{name} = "{value}"' for name,value in variables.items())
+          Path('wrangler.b6l-account-window.toml').write_text(source[:start]+'[vars]\n'+vars_text+'\n\n'+source[end:])
+          PY
+          npx --no-install wrangler deploy --config wrangler.b6l-account-window.toml --dry-run --outdir .wrangler/b6l-account
+          npx --no-install wrangler deploy --config wrangler.b6l-account-window.toml
+      - name: Open each paid invoice from its own authenticated test account
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {createSessionToken,SESSION_COOKIE} from './cloudflare/session-tokens.mjs';
+
+          const worker = 'https://studiosb6l-artists-api-sandbox.studiosb6l.workers.dev';
+          const id = '54a94461-1d2e-4af5-91d0-4702b05aab69';
+          const databaseUrl = 'https://api.cloudflare.com/client/v4/accounts/8ada1c4a636906c35b369d4d682f6d4e/d1/database/'+id;
+          const token = process.env.CLOUDFLARE_API_TOKEN;
+          if (!token) throw new Error('Missing isolated D1 credential.');
+          const request = (url,options={})=>fetch(url,{...options,redirect:'error',signal:AbortSignal.timeout(15000)});
+          async function cloudflare(path,body) {
+            const response = await request(databaseUrl+path,{
+              method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+              body:body?JSON.stringify(body):undefined
+            });
+            const payload = await response.json();
+            if (!response.ok || payload.success !== true) throw new Error('Isolated D1 request failed: HTTP '+response.status);
+            return payload.result;
+          }
+          const target = await cloudflare('');
+          assert.equal(target.uuid,id);
+          assert.equal(target.name,'studiosb6l-artists-sandbox-db');
+          const sql = (statement,params=[])=>cloudflare('/query',{sql:statement,params});
+          const endpoint = worker+'/conta/faturacao/';
+          const health = await request(worker+'/health').then(response=>response.json());
+          assert.equal(health.mode,'sandbox');
+          assert.equal(health.checkoutEnabled,false);
+          assert.equal((await request(worker+'/api/auth/login',{method:'POST'})).status,404);
+          const landing = await request(worker+'/conta/');
+          assert.equal(landing.status,200);
+          const text = await landing.text();
+          assert(text.includes('href="/conta/faturacao/"') && !text.includes('invoice.stripe.com'),'Wrong public account response.');
+          assert.equal((await request(endpoint)).status,401);
+
+          const expected = [
+            {account:'b6l-sandbox-fixture-01',plan:'PRO Business mensal',invoice:'UIOSD4B1-0004',amount:'14,99'},
+            {account:'b6l-sandbox-fixture-02',plan:'PRO Business anual',invoice:'UIOSD4B1-0005',amount:'149,90'}
+          ];
+          for (const [index,entry] of expected.entries()) {
+            const session = await createSessionToken();
+            const expiresAt = Date.now()+120000;
+            const issued = await sql(`INSERT INTO sessions(token_hash,user_id,role,verified,mfa_verified,disabled,expires_at)
+              SELECT ?,id,role,1,0,0,? FROM accounts
+              WHERE id=? AND verified=1 AND disabled=0 AND password_hash='NOT_A_LOGIN_PASSWORD'`,[session.hash,expiresAt,entry.account]);
+            assert.equal(issued[0]?.meta?.changes,1);
+            let result;
+            try {
+              result = await request(endpoint,{headers:{Cookie:SESSION_COOKIE+'='+session.token}});
+              assert.equal(result.status,200);
+              assert.match(result.headers.get('Cache-Control')||'',/no-store/);
+              const html = await result.text();
+              const other = expected[1-index];
+              const isOwnInvoice = html.includes(entry.plan) && html.includes(entry.invoice) &&
+                html.includes(entry.amount) && html.includes('href="https://invoice.stripe.com/') && !html.includes(other.invoice);
+              if (!isOwnInvoice) throw new Error('The authenticated page did not return this fixture’s Stripe invoice.');
+            } finally {
+              await sql('DELETE FROM sessions WHERE token_hash=? AND user_id=?',[session.hash,entry.account]);
+            }
+          }
+          console.log('Both authenticated synthetic accounts displayed their own paid Stripe invoice. Guest and login gates were validated.');
+          JS
