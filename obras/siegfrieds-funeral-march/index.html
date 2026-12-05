@@ -12,11 +12,11 @@
 <meta property="og:image" content="https://i1.sndcdn.com/artworks-1s85HzjBD5S329rZ-y4fBzw-t500x500.jpg">
 <link rel="stylesheet" href="/assets/editorial-pages.css">
 <link rel="stylesheet" href="/assets/romeo-analysis.css">
-<link rel="stylesheet" href="/assets/rx-studio.css?v=studio-l10n-1">
-<script defer src="/assets/rx-true-peak.js?v=studio-l10n-1"></script>
-<script defer src="/assets/rx-studio-language.js?v=studio-l10n-1"></script>
-<script defer src="/assets/rx-studio.js?v=studio-l10n-1"></script>
-<script defer src="/assets/romeo-analysis.js?v=studio-l10n-1"></script>
+<link rel="stylesheet" href="/assets/rx-studio.css?v=peak-priority-1">
+<script defer src="/assets/rx-true-peak.js?v=peak-priority-1"></script>
+<script defer src="/assets/rx-studio-language.js?v=peak-priority-1"></script>
+<script defer src="/assets/rx-studio.js?v=peak-priority-1"></script>
+<script defer src="/assets/romeo-analysis.js?v=peak-priority-1"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "MusicRecording", "name": "Siegfrieds Funeral March", "url": "https://www.studiosb6l.com/obras/siegfrieds-funeral-march/", "duration": "PT5M23S", "byArtist": {"@type": "MusicGroup", "name": "BANDA 6 LATINOS"}, "sameAs": "https://soundcloud.com/banda6latinos/siegfrieds-funeral-march"}</script>
 <script defer src="/assets/work-share.js"></script>
 </head>
@@ -44,7 +44,7 @@
 <div class="analysis-grid">
 <article class="analysis-card"><h3>1 · Forma de onda</h3><p>O desenho da gravação completa. A linha dourada mostra onde estás.</p><canvas id="wave" role="img" aria-label="Forma de onda e posição atual"></canvas><div class="analysis-live" id="position">0:00 / 5:23</div></article>
 <article class="analysis-card"><h3>2 · Guia de escuta</h3><p>Cinco pontos de navegação distribuídos ao longo da obra.</p><div class="analysis-chapters" id="chapters" aria-label="Secções do guia de escuta"></div><canvas id="map" role="img" aria-label="Mapa cronológico das cinco secções"></canvas></article>
-<article class="analysis-card"><h3>3 · Nível sonoro</h3><p>Nível médio de cada canal em dBFS. Não mede o volume na sala.</p><canvas id="level" role="img" aria-label="Nível RMS dos canais esquerdo e direito"></canvas><div class="analysis-labels"><span>−72 dBFS</span><span>−48</span><span>−24</span><span>0</span></div><div class="analysis-live" id="levelText"></div></article>
+<article class="analysis-card rx-peak-priority" data-rx-moved-peak><h3 data-studio-copy="peak">3 · Pico real (dBTP)</h3><p data-studio-copy="peakHelp">Vermelho a partir de −1 dBTP. Escala até +9. O marcador dourado mostra o pico máximo até à posição atual.</p><canvas data-studio-label="peakLabel" role="img" aria-label="Pico real do canal esquerdo e direito"></canvas><output dir="auto" data-true-peak-output aria-live="off">A preparar os dados.</output></article>
 <article class="analysis-card"><h3>4 · Espectro de frequências</h3><p>Picos por banda, de 80 Hz a 10 kHz, em dBFS.</p><canvas id="spectrum" role="img" aria-label="Espectro de frequências atual"></canvas><div class="analysis-labels"><span>80 Hz · Graves</span><span>−72 a 0 dBFS</span><span>10 kHz · Agudos</span></div></article>
 </div>
 <details id="advanced" open><summary>Análise avançada · mais quatro gráficos</summary><div class="analysis-grid">
@@ -55,9 +55,9 @@
 </div></details>
 <section class="rx-studio" data-rx-studio="/assets/siegfrieds-funeral-march-rx-studio.json" aria-labelledby="rx-studio-title">
 <h2 data-studio-copy="title" id="rx-studio-title">Medição de Estúdio</h2>
-<p data-studio-copy="intro">Pico real, intensidade e campo estéreo da gravação original, ao ritmo do leitor.</p>
+<p data-studio-copy="intro">Nível sonoro médio, intensidade percebida e campo estéreo da gravação original, ao ritmo do leitor.</p>
 <div class="rx-studio-grid">
-<article><h3 data-studio-copy="peak">9 · Pico real (dBTP)</h3><p data-studio-copy="peakHelp">Vermelho a partir de −1 dBTP. Escala até +9. O marcador dourado mostra o pico máximo até à posição atual.</p><canvas data-studio-label="peakLabel" role="img" aria-label="Pico real do canal esquerdo e direito"></canvas><output dir="auto" data-true-peak-output aria-live="off">A preparar os dados.</output></article>
+<article class="analysis-card"><h3>9 · Nível sonoro</h3><p>Nível médio de cada canal em dBFS. Não mede o volume na sala.</p><canvas id="level" role="img" aria-label="Nível RMS dos canais esquerdo e direito"></canvas><div class="analysis-labels"><span>−72 dBFS</span><span>−48</span><span>−24</span><span>0</span></div><div class="analysis-live" id="levelText"></div></article>
 <article><h3 data-studio-copy="loud">10 · Intensidade (LUFS)</h3><p data-studio-copy="loudHelp">Vê como a intensidade sonora percebida evolui, numa janela móvel de 3 segundos.</p><canvas data-studio-label="loudLabel" role="img" aria-label="Curva de intensidade sonora ao longo da obra"></canvas><output dir="auto" aria-live="off">A preparar os dados.</output></article>
 <article><h3 data-studio-copy="stereo">11 · Campo estéreo</h3><p data-studio-copy="stereoHelp">O desenho mostra energia central e lateral. Correlação negativa pede atenção ao ouvir em mono.</p><canvas data-studio-label="stereoLabel" role="img" aria-label="Elipse do campo estéreo e indicador de correlação"></canvas><output dir="auto" aria-live="off">A preparar os dados.</output></article>
 </div>

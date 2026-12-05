@@ -43,12 +43,9 @@
       ctx.fillText(name, 6, y + barHeight / 2);
       ctx.fillStyle = '#213246';
       ctx.fillRect(left, y, right-left, barHeight);
-      for (const [start, end, tone] of [[low, -3, green], [-3, -1, amber], [-1, high, red]]) {
-        const filled = X(Math.min(peak, end)) - X(start);
-        if (filled > 0) {
-          ctx.fillStyle = tone;
-          ctx.fillRect(X(start), y, filled, barHeight);
-        }
+      if (Number.isFinite(peak) && peak > low) {
+        ctx.fillStyle = color(peak);
+        ctx.fillRect(left, y, X(peak) - left, barHeight);
       }
       if (Number.isFinite(peak) && peak >= low) {
         ctx.fillStyle = ink;

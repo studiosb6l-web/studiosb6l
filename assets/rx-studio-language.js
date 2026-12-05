@@ -91,16 +91,21 @@
   const text=Object.fromEntries(keys.map((key,i)=>[key,dictionaries[lang][i]]));
   return {lang,text,channels:lang==='pt'?['E','D']:['L','R'],locale:lang==='pt'?'pt-PT':lang==='ar'?'ar-u-nu-latn':lang};
  }
- function apply(pane){
+ function apply(pane, peakCard){
   const requested=new URLSearchParams(location.search).get('lang');
   const copy=resolve(requested,document.documentElement.lang);
   pane.lang=copy.lang==='pt'?'pt-PT':copy.lang;
-  for(const node of pane.querySelectorAll('[data-studio-copy]')){
-   node.textContent=copy.text[node.dataset.studioCopy];
-   node.dir='auto';
-  }
-  for(const node of pane.querySelectorAll('[data-studio-label]')){
-   node.setAttribute('aria-label',copy.text[node.dataset.studioLabel]);
+  for(const scope of peakCard?[pane,peakCard]:[pane]){
+   scope.lang=pane.lang;
+   for(const node of scope.querySelectorAll('[data-studio-copy]')){
+    const key=node.dataset.studioCopy;
+    const value=scope===peakCard&&key==='peak'?copy.text[key].replace(/^[9٩] · /,copy.lang==='ar'?'٣ · ':'3 · '):copy.text[key];
+    node.textContent=value;
+    node.dir='auto';
+   }
+   for(const node of scope.querySelectorAll('[data-studio-label]')){
+    node.setAttribute('aria-label',copy.text[node.dataset.studioLabel]);
+   }
   }
   for(const a of document.querySelectorAll('[data-rx-nav], .rx-catalog-shortcut')){
    const url=new URL(a.href,location.href);

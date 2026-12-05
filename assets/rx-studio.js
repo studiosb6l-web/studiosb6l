@@ -3,14 +3,16 @@
 const pane=document.querySelector('[data-rx-studio]');
 const root=document.getElementById('work-analysis');
 if(!pane||!root)return;
-const cards=[...pane.querySelectorAll('canvas')];
-const output=[...pane.querySelectorAll('output')];
+const peakCard=root.querySelector?.('[data-rx-moved-peak]');
+const scopes=peakCard?[peakCard,pane]:[pane];
+const cards=scopes.flatMap(scope=>[...scope.querySelectorAll('canvas')]);
+const output=scopes.flatMap(scope=>[...scope.querySelectorAll('output')]);
 const error=pane.querySelector('[data-studio-status]');
 if(cards.length!==3||output.length!==3||!error)return;
 const meter=globalThis.B6LTruePeak;
 if(!meter)return;
 const gold='#f3cc83',cyan='#75d4df',grid='#364a60',green='#62dca0',amber='#ffce62';
-const localized=globalThis.B6LRxStudioLanguage?.apply(pane);
+const localized=globalThis.B6LRxStudioLanguage?.apply(pane,peakCard);
 const {text,channels,locale}=localized??{channels:['E','D'],locale:'pt-PT',text:{
  over:'Acima da escala',
  current:'Atual',
@@ -113,7 +115,11 @@ function load(raw){
  root.addEventListener('b6l:analysis-time',e=>follow(e.detail));
  if(pane.dataset.studioStandalone==='true')connectStudioPlayer(raw.duration,follow);
  if(root.dataset.analysisTime!==undefined)follow(Number(root.dataset.analysisTime));
- if(typeof ResizeObserver==='function')new ResizeObserver(queue).observe(pane);
+ if(typeof ResizeObserver==='function'){
+  const observer=new ResizeObserver(queue);
+  observer.observe(pane);
+  if(peakCard)observer.observe(peakCard);
+ }
  else window.addEventListener('resize',queue,{passive:true});
  if(!pane.dataset.studioLinked)error.textContent=text.ready;
  pane.dataset.studioReady='true';queue();
