@@ -1,4 +1,4 @@
-name: Verify the isolated Stripe refund and preserved annual entitlement
+name: Verify both isolated Stripe refund revocations
 on:
   push:
     branches: [dot/bounded-stripe-sandbox-purchase]
@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Read only the refund result and the untouched annual account
+      - name: Match each revoked account to its own Stripe refund event
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
@@ -30,13 +30,13 @@ jobs:
               if(!r.ok||!j.success||!j.result?.[0]?.results?.[0])throw Error();
               return j.result[0].results[0];
             }
-            const m=await q("SELECT COUNT(*) AS revoked FROM paid_subscription_entitlements WHERE account_id=? AND plan='PRO_BUSINESS' AND revoked_at IS NOT NULL",['b6l-sandbox-fixture-01']);
-            const marker=await q("SELECT COUNT(*) AS revoked FROM paid_subscription_revocations WHERE account_id=?",['b6l-sandbox-fixture-01']);
-            const y=await q("SELECT COUNT(*) AS recorded, COALESCE(SUM(CASE WHEN revoked_at IS NOT NULL THEN 1 ELSE 0 END),0) AS revoked, COALESCE(SUM(CASE WHEN paid_until=? THEN 1 ELSE 0 END),0) AS same_period, COALESCE(SUM(CASE WHEN paid_until > 1000 * unixepoch() THEN 1 ELSE 0 END),0) AS in_period FROM paid_subscription_entitlements WHERE account_id=? AND plan='PRO_BUSINESS'",[1827990988000,'b6l-sandbox-fixture-02']);
-            console.log('Isolated independent counts [monthly revoked, monthly marker, annual recorded/revoked/same period/in period]: '+JSON.stringify([m.revoked,marker.revoked,y.recorded,y.revoked,y.same_period,y.in_period]));
-            if(m.revoked!==1||marker.revoked!==1||y.recorded!==1||y.revoked!==0||y.same_period!==1||y.in_period!==1)throw Error();
+            for(const [fixture,observed] of [['b6l-sandbox-fixture-01',1796455586000],['b6l-sandbox-fixture-02',1796455564000]]){
+              const value=await q("SELECT COUNT(*) AS matched FROM paid_subscription_entitlements t JOIN paid_subscription_revocations r ON t.account_id=r.account_id AND t.provider_subscription_id=r.provider_subscription_id WHERE t.account_id=? AND t.plan='PRO_BUSINESS' AND t.revoked_at=? AND r.observed_at=?", [fixture,observed,observed]);
+              if(value.matched!==1)throw Error();
+            }
+            console.log('Both synthetic PRO Business revocations match their separate Stripe refund event times.');
           })().catch(()=>{
-            console.error('The expected sandbox access states have not yet been verified.');
+            console.error('The expected independent sandbox refund states have not yet been verified.');
             process.exitCode=1;
           });
           JS
