@@ -106,7 +106,7 @@ jobs:
             const required=async(selector,value)=>{await form(selector).fill(value);};
             const optional=async(selector,value)=>{
               const field=form(selector);
-              if(await field.isVisible()&&await field.isEditable())await field.fill(value);
+              if(await field.isVisible()&&await field.isEditable()){const type=await field.getAttribute('type');if(type!=='checkbox'&&type!=='radio')await field.fill(value);}
             };
             stage='choose-card';
             if(!await form('#cardNumber').isVisible()){
@@ -119,13 +119,20 @@ jobs:
             }
             stage='synthetic-form-fields';
             confirmPage();
+            stage='email-field';
             await optional('#email','subscription-fixture@b6l.invalid');
+            stage='card-number-field';
             await required('#cardNumber','4242424242424242');
+            stage='card-expiry-field';
             await required('#cardExpiry','1240');
+            stage='card-security-field';
             await required('#cardCvc','123');
+            stage='billing-name-field';
             await optional('#billingName','B6L Sandbox Fixture');
-            const country=form('#billingCountry');
-            if(await country.isVisible()&&await country.isEditable())await country.selectOption('ES');
+            stage='billing-country-field';
+            const country=form('select#billingCountry');
+            if(await country.isVisible()&&await country.isEnabled()&&await country.locator('option[value="ES"]').count())await country.selectOption('ES');
+            stage='billing-address-fields';
             await optional('#billingAddressLine1','Carrer de la Marina 1');
             const manual=page.getByText(/^enter address manually$/i).first();
             if(await manual.isVisible())await manual.click();
