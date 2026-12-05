@@ -21,6 +21,25 @@ async function makeStripe(key){
  return new Stripe(key,{apiVersion:'2026-11-18.endive',maxNetworkRetries:2,timeout:10000});
 }
 
+// Some HTTP gateways deliver a zero-byte POST as an already-closed stream.
+async function hasEmptyPostBody(request) {
+ const length=request.headers.get('Content-Length');
+ if(length!==null&&length!=='0')return false;
+ if(request.body===null)return true;
+ const reader=request.body.getReader();
+ let timer;
+ try{
+  return await Promise.race([
+   reader.read().then((chunk)=>chunk.done===true),
+   new Promise(resolve=>{timer=setTimeout(()=>resolve(false),1000);})
+  ]);
+ }catch{return false;}
+ finally{
+  clearTimeout(timer);
+  reader.cancel().catch(()=>{});
+ }
+}
+
 export async function sandboxSubscriptionCheckout(request,env,deps){
  const url=new URL(request.url);
  // Production host must not exercise this route, even with sandbox variables present.
@@ -31,7 +50,7 @@ export async function sandboxSubscriptionCheckout(request,env,deps){
     ||!/^[A-Za-z0-9_-]{16,80}$/.test(env.SUBSCRIPTION_SANDBOX_ACCOUNT_ID||''))return unavailable();
  if(request.method!=='POST')return response(405,{error:'Method not allowed'});
  if(request.headers.get('Origin')!==SUBSCRIPTION_SANDBOX_ORIGIN)return response(403,{error:'Forbidden'});
- if(url.search||request.body!==null)return response(400,{error:'Pedido inválido.'});
+ if(url.search)return response(400,{error:'Pedido inválido.'});
  const interval=url.pathname==='/api/billing/stripe/sandbox-checkout/month'?'month':
   url.pathname==='/api/billing/stripe/sandbox-checkout/year'?'year':null;
  if(!interval)return response(404,{error:'Not found'});
@@ -43,6 +62,7 @@ export async function sandboxSubscriptionCheckout(request,env,deps){
   const session=await deps.resolveSession(request,env);
   if(!authorize(session,'profile:edit')||session.userId!==env.SUBSCRIPTION_SANDBOX_ACCOUNT_ID||
      !await admittedTestAccount(env.DB,session.userId))return response(403,{error:'Acesso de teste não autorizado.'});
+  if(!await hasEmptyPostBody(request))return response(400,{error:'Pedido inválido.'});
   const stripe=await (deps.makeStripe||makeStripe)(env.SUBSCRIPTION_SANDBOX_KEY);
   const price=await stripe.prices.retrieve(priceId,{expand:['product']});
   const expected=verifiedRecurringPrice(price,{[priceId]:{plan:'PRO_BUSINESS',interval}});

@@ -28,7 +28,7 @@ async function fakeSystem(run){
     SUBSCRIPTION_SANDBOX_WEBHOOK_ENABLED:'true',SUBSCRIPTION_SANDBOX_DB_VERIFIED:'true',SUBSCRIPTION_SANDBOX_ACCOUNT_ID:'b6l-sandbox-fixture-01'
    }).map(([name,value])=>({name,text:value,type:'plain_text'}))
   ]};
-  const state={writes:0,opened:0,posted:0,enable:true,livemode:false,checkoutStatus:200};
+  const state={writes:0,opened:0,posted:0,enable:true,livemode:false,checkoutStatus:200,bodyMode:null};
   const workerEnv={DB,STOP_SERVICE:'false',SUBSCRIPTION_SANDBOX_ENABLED:'true',SUBSCRIPTION_SANDBOX_DB_VERIFIED:'true',
    SUBSCRIPTION_SANDBOX_KEY:'rk_test_Fixture',SUBSCRIPTION_SANDBOX_ACCOUNT_ID:'b6l-sandbox-fixture-01',
    SUBSCRIPTION_SANDBOX_MONTH_PRICE:'price_month',SUBSCRIPTION_SANDBOX_YEAR_PRICE:'price_year',SUBSCRIPTION_SANDBOX_PRODUCT:'prod_fixture'};
@@ -62,7 +62,10 @@ async function fakeSystem(run){
    if(state.checkoutStatus!==200)return new Response('untrusted response text',{status:state.checkoutStatus});
    const interval=url.pathname.endsWith('/year')?'year':'month';
    const subtotalCents=interval==='year'?14990:1499;
-   return sandboxSubscriptionCheckout(new Request(input,{method:options.method,headers}),workerEnv,{
+   let body;
+   if(state.bodyMode==='gateway-empty')body=new ReadableStream({start(stream){stream.close();}});
+   if(state.bodyMode==='unexpected')body='x';
+   return sandboxSubscriptionCheckout(new Request(input,{method:options.method,headers,...(body===undefined?{}:{body,duplex:'half'})}),workerEnv,{
     resolveSession,checkAuthRate:async()=>null,
     makeStripe:async()=>({
      prices:{retrieve:async id=>({id,currency:'eur',type:'recurring',unit_amount:subtotalCents,active:true,livemode:false,
@@ -107,5 +110,14 @@ test('route failure and impossible live Checkout both remove the temporary sessi
  assert.equal(sessionCount(),0);
  state.checkoutStatus=200;state.livemode=true;
  await assert.rejects(checkout('year'),/HTTP 503/);
+ assert.equal(sessionCount(),0);
+}));
+
+test('gateway zero-byte stream is accepted but a real request body is rejected',()=>fakeSystem(async({state,checkout,sessionCount})=>{
+ state.bodyMode='gateway-empty';
+ assert.equal((await checkout('month')).subtotalCents,1499);
+ state.bodyMode='unexpected';
+ await assert.rejects(checkout('year'),/HTTP 400/);
+ assert.equal(state.opened,1);
  assert.equal(sessionCount(),0);
 }));

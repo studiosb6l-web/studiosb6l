@@ -2,7 +2,7 @@ name: Open a bounded Stripe sandbox checkout
 on:
   push:
     branches: [dot/bounded-stripe-sandbox-purchase]
-    paths: [.github/workflows/checkout-verified-fixture.yml]
+    paths: [.github/workflows/checkout-verified-fixture.yml, cloudflare/sandbox-subscription-checkout.mjs]
 permissions:
   contents: read
 concurrency: b6l-isolated-subscription-test
