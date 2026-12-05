@@ -3,7 +3,7 @@
  const frame=document.querySelector('iframe[hidden][data-rx-player],iframe[hidden][data-rx-studio-player]');
  const status=document.querySelector('[data-rx-player-status]');
  if(!frame||!status)return;
- const pt=document.documentElement.lang==='pt';
+ const pt=/^pt(?:-|$)/i.test(document.documentElement.lang);
  const unavailable=()=>{
   if(!frame.hidden)return;
   status.textContent=pt
