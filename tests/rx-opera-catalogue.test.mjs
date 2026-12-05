@@ -9,7 +9,7 @@ test('the lightweight theatre background is scoped to the catalogue and does not
  assert.match(page,/href="\/assets\/raiox-opera-catalogue\.css\?v=3"/);
  assert.match(css,/\.rx-opera-catalogue::before\s*\{[^}]+position: fixed;[^}]+pointer-events: none;/s);
  assert.match(css,/\.rx-opera-catalogue \.rx-catalog\s*\{[^}]+z-index: 1;/s);
- assert.match(css,/\.rx-opera-catalogue::before\s*\{[^}]+filter: brightness\(1\.28\);/s);
+ assert.match(css,/\.rx-opera-catalogue::before\s*\{[^}]+filter: brightness\(1\.65\);/s);
  assert.match(css,/linear-gradient\(180deg, rgba\(6, 14, 30, \.12\) 0%, rgba\(10, 22, 43, \.24\) 50%, rgba\(7, 17, 34, \.42\) 100%\)/);
  assert.match(css,/url\("\/assets\/raiox-opera-house\.webp"\)/);
  assert.ok(image.length<140000);
