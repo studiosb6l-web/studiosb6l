@@ -9,4 +9,14 @@ Payhip events: paid, refunded, subscription.created, subscription.deleted. The d
 Before production: confirm actual Payhip product keys, Stripe price IDs, renewal amounts and intervals; verify authenticated account linking and webhook delivery; test paid renewal, duplicate events, cancellation, refund, failed payment, expiry and cross-account attempts. Keep PAID_SUBSCRIPTIONS_VERIFIED off until complete. Preserve ambassador-only exemption. No fixed charges or paid infrastructure activation. No deployment until quota and rollback checks pass.
 
 ## Approved EUR commercial amounts
-Admission: 299 cents once. PRO: 499 cents monthly or 4990 cents annually. PRO BUSINESS: 999 cents monthly or 9990 cents annually. Ambassador: no admission or subscription charge, verified founder invitation only. These amounts are approved configuration targets, not proof of live provider prices. Verify actual provider IDs and amounts before enabling.
+The executable source of truth is `approved-plan-catalog.mjs`.
+
+| Product | One-time | Monthly | Annual |
+| --- | ---: | ---: | ---: |
+| Professional admission | 2.99 EUR | — | — |
+| PRO | — | 4.99 EUR | 49.90 EUR |
+| PRO BUSINESS | — | 14.99 EUR | 149.90 EUR |
+
+The 9.99 EUR / 99.90 EUR amounts are for the Intermediate plan, not PRO BUSINESS. The standard PRO BUSINESS checkout must not map a 179.88 EUR annual reactivation price or a sandbox price to the standard annual offer. Do not migrate existing customers automatically. Ambassadors require a verified founder invitation and remain exempt.
+
+Price activation in Stripe is not site activation. Before enabling recurring billing, verify the site creates the correct authenticated subscription checkout in an isolated test environment; configure a signed live endpoint and independently retrieve the subscription and paid invoice before granting access. Never mark the verification flag true based solely on a product or price existing.
