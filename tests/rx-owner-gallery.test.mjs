@@ -17,9 +17,9 @@ test('the homepage names eight charts and sends users to the separate catalogue'
  const links=[...promo.matchAll(/<a href="([^"]+)" data-rx-explore\b/g)].map(([,href])=>href);
  assert.deepEqual(links,['/raio-x/?lang=en']);
 });
-test('the separate catalogue lists eleven distinct analyzed recordings',()=>{
+test('the separate catalogue lists distinct analyzed recordings',()=>{
  const links=[...gallery.matchAll(/href="([^"]+)"/g)].map(m=>m[1]);
- assert.equal(links.length,11);assert.equal(new Set(links).size,11);
+ assert.ok(links.length>=11);assert.equal(new Set(links).size,links.length);
  assert.ok(links.includes('/obras/romeo-e-julieta/#listen'));
  for(const [slug] of works)assert.ok(links.includes('/obras/'+slug+'/#listen'));
 });

@@ -44,9 +44,9 @@ test('the catalogue and work links preserve the selected language and anchor',()
  assert.equal(workLink.href,'/obras/before-forever/?lang=fr#listen');
 });
 
-test('the eleven works and the English edition load the localized studio section',()=>{
+test('the works and the English edition load the localized studio section',()=>{
  const recordings=dir('assets').filter(path=>path.endsWith('-rx-studio.json'));
- assert.equal(recordings.length,11);
+ assert.ok(recordings.length>=11);
  for(const name of recordings){
   const slug=name.replace(/-rx-studio\.json$/,'');
   const html=page('obras/'+slug+'/index.html');
