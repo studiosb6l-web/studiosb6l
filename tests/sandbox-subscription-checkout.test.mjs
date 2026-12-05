@@ -5,7 +5,7 @@ import {sandboxSubscriptionCheckout as run,SUBSCRIPTION_SANDBOX_ORIGIN as host} 
 function fixture(interval='month'){
  const userId='synthetic-testing-account';
  const minor=interval==='month'?1499:14990;
- const calls={stripe:0,create:0,db:0};
+ const calls={stripe:0,product:0,create:0,db:0};
  const flags={admitted:true,role:'artist',livePrice:false,liveCheckout:false,minor};
  const env={SUBSCRIPTION_SANDBOX_ENABLED:'true',SUBSCRIPTION_SANDBOX_DB_VERIFIED:'true',
   SUBSCRIPTION_SANDBOX_KEY:'rk_'+'test_'+'SyntheticFixture',
@@ -16,7 +16,8 @@ function fixture(interval='month'){
  const deps={async resolveSession(){return {userId:flags.userId??userId,role:flags.role,verified:true,expiresAt:Date.now()+10000};},
   async checkAuthRate(){return flags.limited||0;},async makeStripe(){
    calls.stripe++;
-   return {prices:{async retrieve(id){return {id,livemode:flags.livePrice,active:true,currency:'eur',type:'recurring',unit_amount:flags.minor,billing_scheme:'per_unit',recurring:{interval,interval_count:1},product:{id:'b6l_business',active:true,livemode:false}};}},
+   return {prices:{async retrieve(id){return {id,livemode:flags.livePrice,active:true,currency:'eur',type:'recurring',unit_amount:flags.minor,billing_scheme:'per_unit',recurring:{interval,interval_count:1},product:'b6l_business'};}},
+   products:{async retrieve(id){calls.product++;assert.equal(id,'b6l_business');return {id:flags.productId??id,active:!flags.inactiveProduct,livemode:!!flags.liveProduct};}},
    checkout:{sessions:{async create(p,opts){calls.create++;calls.request=p;calls.idempotency=opts.idempotencyKey;
     return {livemode:flags.liveCheckout,status:'open',payment_status:'unpaid',mode:'subscription',currency:'eur',amount_subtotal:minor,url:flags.url||'https://checkout.stripe.com/c/pay/cs_test_fixture'};}}}};
   }
@@ -27,6 +28,7 @@ function fixture(interval='month'){
 for(const [interval,expected] of [['month',1499],['year',14990]])test(interval+' uses the signed-in test account and a verified Stripe sandbox price',async()=>{
  const f=fixture(interval),r=await run(f.request(),f.env,f.deps);
  assert.equal(r.status,200);assert.deepEqual(await r.json(),{test:true,checkoutUrl:'https://checkout.stripe.com/c/pay/cs_test_fixture',interval,subtotalCents:expected});
+ assert.equal(f.calls.product,1);
  assert.equal(f.calls.request.client_reference_id,f.env.SUBSCRIPTION_SANDBOX_ACCOUNT_ID);
  assert.deepEqual(f.calls.request.subscription_data.metadata,{flow:'b6l-subscription-sandbox',account_id:f.env.SUBSCRIPTION_SANDBOX_ACCOUNT_ID});
  assert.equal(f.calls.request.line_items[0].price,f.env[interval==='month'?'SUBSCRIPTION_SANDBOX_MONTH_PRICE':'SUBSCRIPTION_SANDBOX_YEAR_PRICE']);
@@ -71,4 +73,15 @@ test('rejects price drift or live prices before creation and refuses unexpected 
 test('worker routes explicitly dispatch only the two sandbox intervals',()=>{
  const entry=readFileSync(new URL('../cloudflare/artists-api-entry.mjs',import.meta.url),'utf8');
  assert.match(entry,/if\(path==='\/api\/billing\/stripe\/sandbox-checkout\/month'\|\|path==='\/api\/billing\/stripe\/sandbox-checkout\/year'\)return sandboxSubscriptionCheckout/);
+});
+
+test('rejects mismatched, inactive or live Product before starting Stripe Checkout',async()=>{
+ for(const patch of [{productId:'prod_unapproved'},{inactiveProduct:true},{liveProduct:true}]){
+  const f=fixture();Object.assign(f.flags,patch);
+  const r=await run(f.request(),f.env,f.deps);
+  assert.equal(r.status,503);
+  assert.equal((await r.json()).stage,'product-verification');
+  assert.equal(f.calls.product,1);
+  assert.equal(f.calls.create,0);
+ }
 });
