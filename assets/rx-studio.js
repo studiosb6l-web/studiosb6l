@@ -138,6 +138,7 @@ function connectStudioPlayer(duration, follow){
   }
   function validate(){
    player.getDuration(ms=>{
+    if(frame.hidden&&Number.isFinite(ms)&&ms>0)frame.dispatchEvent(new Event('b6l:raiox-reader-ready'));
     verified=Number.isFinite(ms)&&Math.abs(ms-duration*1000)<=1200;
     if(verified)player.getPosition(sync);
    });
