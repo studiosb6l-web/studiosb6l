@@ -21,5 +21,9 @@ jobs:
           if (!r.ok) throw new Error('Read-only test Worker request returned HTTP '+r.status);
           const data = await r.json();
           if (data.success !== true || !data.result) throw new Error('Cloudflare did not confirm test Worker access');
-          console.log('GitHub credential can read the test Worker. No change was made.');
+          const bindings = Array.isArray(data.result.bindings) ? data.result.bindings : [];
+          const required = ['SUBSCRIPTION_SANDBOX_KEY','SUBSCRIPTION_SANDBOX_WEBHOOK_KEY','SUBSCRIPTION_SANDBOX_WEBHOOK_SECRET'];
+          const present = Object.fromEntries(required.map(name => [name, bindings.some(binding => binding.name === name && binding.type === 'secret_text')]));
+          console.log(JSON.stringify({bindingMetadataAvailable:Array.isArray(data.result.bindings),stripeTestSecretsPresent:present}));
+          console.log('Read-only test Worker check. No secret values returned or changes made.');
           JS
