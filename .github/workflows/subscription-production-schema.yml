@@ -1,0 +1,65 @@
+name: Prepare empty production subscription tables
+on:
+  push:
+    branches: [work/subscriptions-launch-readiness]
+    paths: [.github/workflows/subscription-production-schema.yml]
+permissions:
+  contents: read
+concurrency: b6l-production-subscriptions
+jobs:
+  prepare:
+    if: github.repository == 'studiosb6l-web/studiosb6l' && github.ref == 'refs/heads/work/subscriptions-launch-readiness'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate the existing additive subscription schema
+        run: |
+          echo '41326d8be70a9a129d987419b56f220e7891469bbd1656296e4230b34093e051  cloudflare/paid-subscription-schema.sql' | sha256sum --check
+          node --test tests/paid-subscription-sql.test.mjs tests/recurring-entitlement-reconcile.test.mjs
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Capture the recovery point before adding empty tables
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: '8ada1c4a636906c35b369d4d682f6d4e'
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          npx --no-install wrangler d1 time-travel info DB --config wrangler.toml --json > "$RUNNER_TEMP/subscription-schema-recovery.json"
+          test -s "$RUNNER_TEMP/subscription-schema-recovery.json"
+      - name: Apply only the two idempotent CREATE TABLE statements
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFile} from 'node:fs/promises';
+          const token=process.env.CLOUDFLARE_API_TOKEN, id='f53175d9-50a7-4b6a-a868-1b10c997efc8';
+          if(!token) throw new Error('Production schema credential is unavailable.');
+          const base='https://api.cloudflare.com/client/v4/accounts/8ada1c4a636906c35b369d4d682f6d4e';
+          const path='/d1/database/'+id;
+          async function call(suffix,body) {
+            const response=await fetch(base+suffix,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,redirect:'error',signal:AbortSignal.timeout(15000)});
+            const payload=await response.json();
+            if(!response.ok||payload.success!==true)throw new Error('Cloudflare D1 operation returned HTTP '+response.status);
+            return payload.result;
+          }
+          const target=await call(path);
+          assert.equal(target.uuid,id);
+          assert.equal(target.name,'studiosb6l-artists-db');
+          const settings=await call('/workers/scripts/studiosb6l-artists-api/settings');
+          assert(settings.bindings?.some(x=>x.type==='d1'&&x.name==='DB'&&x.id===id));
+          assert(!settings.bindings.some(x=>x.name==='PAID_SUBSCRIPTIONS_VERIFIED'&&x.text==='true'));
+          const query=(sql,params=[])=>call(path+'/query',{sql,params});
+          const ddl=await readFile('cloudflare/paid-subscription-schema.sql','utf8');
+          const migration=await query(ddl);
+          assert(migration.length===2&&migration.every(entry=>entry.success===true));
+          const result=await query('SELECT (SELECT COUNT(*) FROM paid_subscription_entitlements) AS subscriptions, (SELECT COUNT(*) FROM paid_subscription_revocations) AS revocations');
+          assert.equal(result[0]?.success,true);
+          assert.deepEqual(result[0].results[0],{subscriptions:0,revocations:0});
+          console.log('Both subscription tables are present and empty. No account or payment data was changed.');
+          JS
