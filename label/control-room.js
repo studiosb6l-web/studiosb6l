@@ -8,6 +8,10 @@
   const title = panel.querySelector('#ctrl-dialog-title');
   const content = dialog.querySelector('div');
   const baseWidth = 1160;
+  const truePeakCanvas = panel.querySelector('[data-label-true-peak]');
+  const truePeak = globalThis.B6LTruePeak;
+  const peakReading = {channels:document.documentElement.lang.startsWith('pt')?['E','D']:['L','R']};
+  if (truePeakCanvas && truePeak) truePeak.watch(truePeakCanvas, peakReading);
   let scale = 1;
   let opener = null;
   let mode = 'fit';
@@ -43,8 +47,18 @@
     opener = button;
     const graph = button.closest('.ctrl-scope');
     title.textContent = graph.querySelector('b').textContent;
-    content.replaceChildren(graph.querySelector('svg').cloneNode(true));
+    const original = graph.querySelector('svg,canvas');
+    const expanded = original.cloneNode(true);
+    content.replaceChildren(expanded);
     dialog.showModal();
+    if (original === truePeakCanvas && truePeak) {
+      // The public console has no recording signal.
+      expanded.style.height = '130px';
+      const box = expanded.getBoundingClientRect();
+      expanded.width = Math.round(box.width);
+      expanded.height = Math.round(box.height);
+      truePeak.draw(expanded.getContext('2d'), box.width, box.height, peakReading);
+    }
   }));
   dialog.querySelector('button').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => { if (opener) opener.focus(); });

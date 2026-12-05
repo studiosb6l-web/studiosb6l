@@ -12,6 +12,10 @@ def read_metadata(f, filters):
     raw=ff('-i',f,'-af',filters+',ametadata=mode=print:file=-','-f','null','-').decode()
     return [dict(re.findall(r'^([^=\n]+)=([^\n]+)$',p,re.M)) for p in raw.split('frame:')[1:]]
 
+def pack_peak(level):
+    value = max(0, min(65535, round((level + 60) * 100))) if math.isfinite(level) else 0
+    return value.to_bytes(2, 'little')
+
 def encode(f):
     m=json.loads(subprocess.check_output(['ffprobe','-v','error','-select_streams','a:0','-show_entries','stream=sample_rate,channels','-of','json',f]))['streams'][0]
     sr=int(m['sample_rate'])
@@ -22,7 +26,7 @@ def encode(f):
         raise ValueError('Invalid audio duration or samples')
     n=sr//5
     count=math.ceil(len(pcm)/n)
-    peak=read_metadata(f,f'aformat=sample_fmts=dbl,aresample={sr*4}:filter_size=64,asetnsamples=n={n*4}:p=0,astats=metadata=1:reset=1:measure_perchannel=Peak_level:measure_overall=none')
+    peak=read_metadata(f,f'aformat=sample_fmts=dbl,aresample={sr*4}:filter_size=64:osf=dblp:tsf=dblp,asetnsamples=n={n*4}:p=0,astats=metadata=1:reset=1:measure_perchannel=Peak_level:measure_overall=none')
     loud=read_metadata(f,'ebur128=metadata=1')
     if len(peak)!=count or not (2*count-2<=len(loud)<=2*count):
         raise ValueError('Unexpected FFmpeg measurement framing')
@@ -39,15 +43,16 @@ def encode(f):
         value=float(loud[2*i+1]['lavfi.r128.S']) if valid_lufs else -121
         ms=(L-R)/4
         rho=C/math.sqrt(L*R) if L>1e-14 and R>1e-14 else None
+        for channel in (1, 2):
+            packed.extend(pack_peak(float(peak[i][f'lavfi.astats.{channel}.Peak_level'])))
         packed.extend([
-            *(byte((float(peak[i][f'lavfi.astats.{c}.Peak_level'])+60)*4) if peak[i][f'lavfi.astats.{c}.Peak_level']!='-inf' else 0 for c in (1,2)),
             byte((value+60)*4) if value>-120 else 255,
             byte(254*math.sqrt(S/energy)) if energy>1e-14 else 0,
             byte(254*math.sqrt(P/energy)) if energy>1e-14 else 0,
             byte(127*(1+ms/math.sqrt(P*S))) if min(P,S)>1e-14 else 127,
             byte(127*(1+rho)) if rho is not None else 255,
         ])
-    return {'version':1,'fps':5,'duration':round(len(pcm)/sr,6),'frames':base64.b64encode(packed).decode()}
+    return {'version':2,'fps':5,'duration':round(len(pcm)/sr,6),'frames':base64.b64encode(packed).decode()}
 
 if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__)

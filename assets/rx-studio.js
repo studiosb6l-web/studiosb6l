@@ -7,7 +7,9 @@ const cards=[...pane.querySelectorAll('canvas')];
 const output=[...pane.querySelectorAll('output')];
 const error=pane.querySelector('[data-studio-status]');
 if(cards.length!==3||output.length!==3||!error)return;
-const gold='#f3cc83',cyan='#75d4df',grid='#364a60',green='#62dca0',amber='#ffce62',red='#ff747e';
+const meter=globalThis.B6LTruePeak;
+if(!meter)return;
+const gold='#f3cc83',cyan='#75d4df',grid='#364a60',green='#62dca0',amber='#ffce62';
 const fmt=(n,d=1)=>n.toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d});
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
@@ -25,45 +27,42 @@ function canvas(index,draw){
  draw(c,w,h);
 }
 function segment(c,x,y,u,v,col){c.strokeStyle=col;c.lineWidth=1;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke();}
-function color(p){return p>=-1?red:p>=-3?amber:green;}
 function load(raw){
- if(raw.version!==1||raw.fps!==5||!Number.isFinite(raw.duration)||raw.duration<3||raw.duration>3600||typeof raw.frames!=='string'||raw.frames.length>169000)throw Error('Invalid frames');
+ const legacy=raw.version===1;
+ const stride=legacy?7:9;
+ const frames=Math.ceil(raw.duration*5-0.00001);
+ if((!legacy&&raw.version!==2)||raw.fps!==5||!Number.isFinite(raw.duration)||raw.duration<3||raw.duration>3600||typeof raw.frames!=='string'||raw.frames.length!==4*Math.ceil(frames*stride/3))throw Error('Invalid frames');
  const b=Uint8Array.from(atob(raw.frames),ch=>ch.charCodeAt(0));
- if(b.length!==Math.ceil(raw.duration*5-0.00001)*7)throw Error('Invalid frame length');
- const N=b.length/7,last=N-1;
+ if(b.length!==frames*stride)throw Error('Invalid frame length');
+ const N=frames,last=N-1;
  const db=j=>j/4-60;
+ const peakAt=(frame,channel)=>{
+  const offset=frame*stride+(legacy?channel:channel*2);
+  return legacy?db(b[offset]):(b[offset]+b[offset+1]*256-6000)/100;
+ };
+ const channels=['E','D'];
+ const peaksText=peaks=>meter.readLevels(peaks,channels,v=>fmt(v,2),legacy);
+ const highLeft=new Float64Array(N),highRight=new Float64Array(N);
+ let left=-60,right=-60;
+ for(let frame=0;frame<N;frame++){
+  highLeft[frame]=left=Math.max(left,peakAt(frame,0));
+  highRight[frame]=right=Math.max(right,peakAt(frame,1));
+ }
  function draw(){
   paint=0;
-  const t=clamp(time,0,raw.duration),i=clamp(Math.floor(t*5),0,last),a=i*7;
-  const p=[db(b[a]),db(b[a+1])],pk=Math.max(...p);
-  const state=pk>=-1?'Acima da referência':pk>=-3?'Perto da referência':'Abaixo da referência';
-  output[0].textContent='E '+(b[a]?fmt(p[0]):'≤ −60')+' · D '+(b[a+1]?fmt(p[1]):'≤ −60')+' dBTP · '+state;
-  output[0].style.color=color(pk);
-  canvas(0,(c,w,h)=>{
-   const x=31,end=w-14,Y=h-26,X=v=>x+(end-x)*(clamp(v,-42,0)+42)/42;
-   for (const [j,name] of ['E','D'].entries()){
-    const y=24+j*38;
-    c.fillStyle='#b9c9d9';c.fillText(name,12,y+9);
-    c.fillStyle='#213246';c.fillRect(x,y,end-x,18);
-    for(const [lo,hi,col] of [[-42,-3,green],[-3,-1,amber],[-1,0,red]]){
-     const x1=X(lo),x2=X(Math.min(hi,p[j]));
-     if(x2>x1){c.fillStyle=col;c.fillRect(x1,y,x2-x1,18);}
-    }
-    const p0=X(p[j]);if(p[j]>-42){c.fillStyle='#fff4db';c.fillRect(p0-1,y-2,2,22);}
-   }
-   for(const v of [-42,-30,-18,-6,0]){
-    const xx=X(v);segment(c,xx,Y-9,xx,Y-3,grid);c.fillStyle='#b9c9d9';
-    c.textAlign=v===0?'right':v===-42?'left':'center';c.fillText(String(v),xx,Y+7);
-   }
-   c.textAlign='left';
-  });
+  const t=clamp(time,0,raw.duration),i=clamp(Math.floor(t*5),0,last),a=i*stride+stride-7;
+  const current=[peakAt(i,0),peakAt(i,1)],maximum=[highLeft[i],highRight[i]];
+  const over=maximum.some(value=>value>9)?' · Acima da escala':'';
+  output[0].textContent='Atual · '+peaksText(current)+'\nMáx. até aqui · '+peaksText(maximum)+over;
+  output[0].style.color=meter.color(Math.max(...current));
+  canvas(0,(ctx,w,h)=>meter.draw(ctx,w,h,{current,maximum,channels}));
   const val=b[a+2];
   output[1].textContent=(val===255?(t<2.8?'A reunir os primeiros 3 s':'Sem leitura neste ponto'):fmt(db(val))+' LUFS · '+clock(t));
   canvas(1,(c,w,h)=>{
    const x=30,z=w-11,top=10,bottom=h-27,Y=v=>bottom-(clamp(v,-52,0)+52)/52*(bottom-top),X=j=>x+(z-x)*j/last;
    for(const v of [0,-12,-24,-36,-48]){const y=Y(v);segment(c,x,y,z,y,grid);c.fillStyle='#b9c9d9';c.fillText(String(v),3,y);}
    c.lineWidth=1.5;c.strokeStyle=cyan;c.beginPath();let started=false;
-   for(let j=0;j<N;j++){const v=b[j*7+2];if(v===255){started=false;continue;}const xx=X(j),yy=Y(db(v));if(started)c.lineTo(xx,yy);else c.moveTo(xx,yy);started=true;}c.stroke();
+   for(let j=0;j<N;j++){const v=b[j*stride+stride-5];if(v===255){started=false;continue;}const xx=X(j),yy=Y(db(v));if(started)c.lineTo(xx,yy);else c.moveTo(xx,yy);started=true;}c.stroke();
    const xx=X(i);segment(c,xx,top,xx,bottom,gold);
    if(val!==255){c.fillStyle=gold;c.beginPath();c.arc(xx,Y(db(val)),4,0,Math.PI*2);c.fill();}
    c.fillStyle='#b9c9d9';c.fillText('0:00',x,bottom+13);
