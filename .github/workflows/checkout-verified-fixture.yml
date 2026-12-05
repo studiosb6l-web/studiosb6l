@@ -180,7 +180,7 @@ jobs:
                   const el=group.nth(i);
                   if(await el.isVisible()&&await el.isEnabled()){
                     const label=(await el.getAttribute('aria-label'))||(await el.textContent())||'';
-                    if(submitLabel.test(label)&&!/without link|with card|apple pay|google pay|amazon pay|other way/i.test(label)){
+                    if(/^(?:subscribe|confirm subscription|start (?:paid )?subscription|complete purchase|pay(?: now)?|suscribirse|suscribir|pagar|assinar|subscrever|s['’]abonner|payer|abonnieren|bezahlen)(?:\s+(?:for|por|pour|für)\s+[€\d][\d., €]*|\s*[€]\s*[\d.,]+)?[.!\s]*$/i.test(label.trim())){
                       submit=el;break;
                     }
                   }
@@ -208,8 +208,20 @@ jobs:
             }
             await submit.click({timeout:15000});
             console.log('Submitted one synthetic Stripe test checkout; provider confirmation still required.');
-            await page.waitForURL(u=>u.origin==='https://studiosb6l-artists-api-sandbox.studiosb6l.workers.dev',
-              {timeout:30000,waitUntil:'commit'}).catch(()=>{});
+            const redirect=await page.waitForURL(u=>u.origin==='https://studiosb6l-artists-api-sandbox.studiosb6l.workers.dev',
+              {timeout:30000,waitUntil:'commit'}).then(()=>true).catch(()=>false);
+            if(!redirect){
+              for(const [index,frame] of page.frames().filter(onStripe).entries()){
+                const diagnostic=await frame.evaluate(()=>{
+                  const allowed=new Set(['email','phoneNumber','cardNumber','cardExpiry','cardCvc','billingName','billingCountry','billingAddressLine1','billingLocality','billingAdministrativeArea','billingPostalCode']);
+                  const invalid=[...document.querySelectorAll('input:invalid,select:invalid,[aria-invalid="true"]')].map(e=>allowed.has(e.id)?e.id:'other');
+                  const alerts=[...document.querySelectorAll('[role="alert"],.FieldError')].map(e=>e.textContent||'').join(' ').toLowerCase();
+                  const categories=['address','card','postal','email','country','required','incorrect','incomplete','payment','security','try again','terms'].filter(x=>alerts.includes(x));
+                  return {invalid:[...new Set(invalid)],categories};
+                });
+                console.log('Safe post-submit frame '+index+': '+JSON.stringify(diagnostic));
+              }
+            }
           })().catch(()=>{
             console.error('Test browser stopped at stage: '+stage+'. Verify the provider before retrying.');
             process.exitCode=1;
