@@ -16,9 +16,15 @@
  const root=document.querySelector('[data-rx-localize]');
  if(!root)return;
  function paint(){
-  const requested=(root.dataset.rxCatalog ? new URLSearchParams(location.search).get('lang') : document.documentElement.lang)||'es';
-  const base=requested.toLowerCase().split('-')[0];
-  const lang=Object.hasOwn(texts,base)?base:'es';
+  const supported=value=>{
+   const base=typeof value==='string'?value.toLowerCase().split('-')[0]:'';
+   return Object.hasOwn(texts,base)?base:null;
+  };
+  let saved=null;
+  if(root.dataset.rxCatalog){try{saved=supported(localStorage.getItem('b6l-language-manual'));}catch{}}
+  const lang=(root.dataset.rxCatalog
+   ? supported(new URLSearchParams(location.search).get('lang'))||saved
+   : supported(document.documentElement.lang))||'en';
   if(root.dataset.rxCatalog){ document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr'; }
   root.dir=lang==='ar'?'rtl':'ltr';
   for(const node of root.querySelectorAll('[data-rx-copy]')){
