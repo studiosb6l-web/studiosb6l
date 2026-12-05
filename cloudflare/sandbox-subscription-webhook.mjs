@@ -1,10 +1,60 @@
 import {firstSandboxSubscriptionProof} from './sandbox-subscription-proof.mjs';
+import {verifiedRecurringPrice} from './recurring-price-policy.mjs';
 import {persistRecurringEntitlement} from './recurring-entitlement-reconcile.mjs';
 
 const sandboxOrigin='https://studiosb6l-artists-api-sandbox.studiosb6l.workers.dev';
 const id=(value,prefix)=>typeof value==='string'&&value.startsWith(prefix)&&value.length>prefix.length?value:null;
 
-// Internal first-payment adapter only. No HTTP route or billing flag is added by
+const flow='b6l-subscription-sandbox';
+const lifecycleTypes=['charge.refunded','customer.subscription.deleted'];
+const ref=value=>typeof value==='string'?value:value?.id;
+
+function trustedSandboxSubscription(subscription,subscriptionId,accountId,priceMap,product){
+ const item=subscription?.items?.data?.[0], price=item?.price;
+ return subscription?.object==='subscription'&&subscription.id===subscriptionId&&subscription.livemode===false&&
+  subscription.metadata?.flow===flow&&subscription.metadata?.account_id===accountId&&
+  subscription.items?.has_more===false&&subscription.items.data?.length===1&&item?.quantity===1&&
+  price?.livemode===false&&ref(price.product)===product&&verifiedRecurringPrice(price,priceMap)?.plan==='PRO_BUSINESS';
+}
+
+// Signed events identify which Stripe objects to retrieve; the event payload
+// itself is never proof of a qualifying refund or an actual cancellation.
+async function reconcileSandboxRevocation({event,stripe,env,accountId,priceMap,product,observedAt,now}){
+ const locator=event.data?.object;
+ let subscriptionId, charge, invoice;
+ if(event.type==='customer.subscription.deleted'){
+  subscriptionId=locator?.object==='subscription'&&id(locator.id,'sub_');
+ }else{
+  const chargeId=locator?.object==='charge'&&id(locator.id,'ch_');
+  if(!chargeId)return 'ignored';
+  charge=await stripe.charges.retrieve(chargeId);
+  const paymentIntentId=id(ref(charge?.payment_intent),'pi_');
+  if(charge?.object!=='charge'||charge.id!==chargeId||charge.livemode!==false||
+   charge.status!=='succeeded'||charge.currency!=='eur'||charge.paid!==true||charge.captured!==true||
+   charge.refunded!==true||!Number.isSafeInteger(charge.amount_captured)||charge.amount_captured<=0||
+   charge.amount_refunded!==charge.amount_captured||!paymentIntentId)return 'ignored';
+  const matches=await stripe.invoicePayments.list({payment:{type:'payment_intent',payment_intent:paymentIntentId},limit:2});
+  const match=matches?.data?.[0],invoiceId=id(ref(match?.invoice),'in_');
+  if(matches?.has_more!==false||matches.data?.length!==1||match?.object!=='invoice_payment'||
+   match.livemode!==false||match.status!=='paid'||match.currency!=='eur'||match.amount_paid!==charge.amount_captured||
+   match.payment?.type!=='payment_intent'||ref(match.payment.payment_intent)!==paymentIntentId||!invoiceId)return 'ignored';
+  invoice=await stripe.invoices.retrieve(invoiceId);
+  if(invoice?.object!=='invoice'||invoice.id!==invoiceId||invoice.livemode!==false||invoice.status!=='paid'||
+   invoice.currency!=='eur'||invoice.amount_paid!==charge.amount_captured||invoice.parent?.type!=='subscription_details'||
+   !id(ref(invoice.customer),'cus_')||ref(invoice.customer)!==ref(charge.customer))return 'ignored';
+  subscriptionId=id(ref(invoice.parent.subscription_details?.subscription),'sub_');
+ }
+ if(!subscriptionId)return 'ignored';
+ const subscription=await stripe.subscriptions.retrieve(subscriptionId);
+ if(!trustedSandboxSubscription(subscription,subscriptionId,accountId,priceMap,product))return 'ignored';
+ // A refund on a superseded invoice must not revoke a later paid period.
+ if(invoice&&(ref(subscription.latest_invoice)!==invoice.id||ref(subscription.customer)!==ref(invoice.customer)))return 'ignored';
+ if(!invoice&&subscription.status!=='canceled')return 'ignored';
+ const snapshot={subscriptionId,accountId,observedAt,status:invoice?'refunded':'canceled'};
+ return await persistRecurringEntitlement(env.DB,snapshot,priceMap,now)?'applied':'unchanged';
+}
+
+// Internal sandbox lifecycle adapter. No HTTP route or billing flag is added by
 // this module. The caller must pass the Stripe SDK for the isolated test account
 // and the raw, bounded webhook body. Transient Stripe/D1 errors must be retried.
 export async function applyInitialSandboxWebhook({stripe,env,origin,rawBody,signature,now=Date.now()}){
@@ -23,11 +73,13 @@ export async function applyInitialSandboxWebhook({stripe,env,origin,rawBody,sign
  try{event=await stripe.webhooks.constructEventAsync(rawBody,signature,secret,300,stripe.constructor?.createSubtleCryptoProvider?.(),now);}
  catch{return 'invalid';}
  if(event?.object!=='event'||event.livemode!==false||event.account||event.context)return 'ignored';
+ const observedAt=event.created*1000;
+ if(!Number.isSafeInteger(event.created)||!Number.isSafeInteger(observedAt)||observedAt<=0||observedAt>now)return 'ignored';
+ const priceMap={[month]:{plan:'PRO_BUSINESS',interval:'month'},[year]:{plan:'PRO_BUSINESS',interval:'year'}};
+ if(lifecycleTypes.includes(event.type))return reconcileSandboxRevocation({event,stripe,env,accountId,priceMap,product,observedAt,now});
  if(!['checkout.session.completed','checkout.session.async_payment_succeeded'].includes(event.type))return 'ignored';
  const eventCheckout=event.data?.object,sessionId=id(eventCheckout?.id,'cs_test_');
- const observedAt=event.created*1000;
- if(eventCheckout?.object!=='checkout.session'||!sessionId||!Number.isSafeInteger(event.created)||
-    !Number.isSafeInteger(observedAt)||observedAt<=0||observedAt>now)return 'ignored';
+ if(eventCheckout?.object!=='checkout.session'||!sessionId)return 'ignored';
 
  const checkout=await stripe.checkout.sessions.retrieve(sessionId);
  if(checkout?.id!==sessionId||checkout.livemode!==false||checkout.client_reference_id!==accountId||
@@ -48,7 +100,6 @@ export async function applyInitialSandboxWebhook({stripe,env,origin,rawBody,sign
  const chargeId=id(paymentIntent?.latest_charge,'ch_');
  if(!chargeId)return 'ignored';
  const charge=await stripe.charges.retrieve(chargeId);
- const priceMap={[month]:{plan:'PRO_BUSINESS',interval:'month'},[year]:{plan:'PRO_BUSINESS',interval:'year'}};
  const proof=firstSandboxSubscriptionProof({checkout,subscription,invoice,invoicePayments,paymentIntent,charge,accountId,admissionVerified:true,priceMap},now);
  if(!proof||paymentIntent.id!==paymentId||charge.id!==chargeId)return 'ignored';
  return await persistRecurringEntitlement(env.DB,{...proof,observedAt},priceMap,now)?'applied':'unchanged';
