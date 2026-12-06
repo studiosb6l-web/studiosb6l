@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Validate checkout and signed Stripe test events
+      - name: Validate streamed checkout requests and signed Stripe test events
         run: |
           node --test tests/sandbox-subscription-checkout.test.mjs tests/sandbox-subscription-proof.test.mjs tests/sandbox-subscription-entry.test.mjs tests/recurring-price-policy.test.mjs
           python3 - <<'PY'

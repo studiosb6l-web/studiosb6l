@@ -49,6 +49,14 @@ test('blocks production, wrong origins, disabled or live configuration and clien
  ])assert.equal((await run(req,env,f.deps)).status,status);
  assert.equal(f.calls.stripe,0);assert.equal(f.calls.db,0);
 });
+test('a streamed empty POST is equivalent to a POST without a body',async()=>{
+ const f=fixture();
+ const body=new ReadableStream({start(controller){controller.close();}});
+ const request=new Request(host+'/api/billing/stripe/sandbox-checkout/month',{
+  method:'POST',headers:{Origin:host},body,duplex:'half'
+ });
+ assert.equal((await run(request,f.env,f.deps)).status,200);
+});
 test('refuses other users, visitors, accounts without admission and rate-limited requests',async()=>{
  const f=fixture();f.flags.userId='different-test-user';
  assert.equal((await run(f.request(),f.env,f.deps)).status,403);

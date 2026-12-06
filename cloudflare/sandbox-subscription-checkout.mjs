@@ -35,7 +35,18 @@ export async function sandboxSubscriptionCheckout(request,env,deps){
     ||!/^[A-Za-z0-9_-]{16,80}$/.test(env.SUBSCRIPTION_SANDBOX_ACCOUNT_ID||''))return unavailable();
  if(request.method!=='POST')return response(405,{error:'Method not allowed'});
  if(request.headers.get('Origin')!==SUBSCRIPTION_SANDBOX_ORIGIN)return response(403,{error:'Forbidden'});
- if(url.search||request.body!==null)return response(400,{error:'Pedido inválido.'});
+ if(url.search)return response(400,{error:'Pedido inválido.'});
+ if(request.body){
+  const reader=request.body.getReader();
+  try{
+   for(;;){
+    const {done,value}=await reader.read();
+    if(done)break;
+    if(value.byteLength){await reader.cancel();return response(400,{error:'Pedido inválido.'});}
+   }
+  }catch{return response(400,{error:'Pedido inválido.'});}
+  finally{reader.releaseLock();}
+ }
  const interval=url.pathname==='/api/billing/stripe/sandbox-checkout/month'?'month':
   url.pathname==='/api/billing/stripe/sandbox-checkout/year'?'year':null;
  if(!interval)return response(404,{error:'Not found'});
