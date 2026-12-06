@@ -1,0 +1,65 @@
+name: Verify the customer entry to live card sales
+on:
+  push:
+    branches: [work/live-card-entry-verification]
+    paths: [.github/workflows/live-card-entry-verification.yml]
+permissions: {}
+jobs:
+  verify:
+    if: github.repository == 'studiosb6l-web/studiosb6l' && github.ref == 'refs/heads/work/live-card-entry-verification'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Confirm live entry and aggregate checkout state without a purchase
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const origin='https://studiosb6l-artists-api.studiosb6l.workers.dev';
+          const cloud='https://api.cloudflare.com/client/v4/accounts/8ada1c4a636906c35b369d4d682f6d4e';
+          const db='f53175d9-50a7-4b6a-a868-1b10c997efc8';
+          const paths={settings:'/workers/scripts/studiosb6l-artists-api/settings',query:'/d1/database/'+db+'/query'};
+          const token=process.env.CLOUDFLARE_API_TOKEN;assert(token);
+          async function call(path,body) {
+            const r=await fetch(cloud+path,{method:body?'POST':'GET',headers:{
+              Authorization:'Bearer '+token,'Content-Type':'application/json'},
+              body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(14000),redirect:'error'});
+            const j=await r.json();
+            assert(r.ok&&j.success,'Cloudflare check failed: HTTP '+r.status);
+            return j.result;
+          }
+          async function publicRequest(path,body) {
+            return fetch(origin+path,{method:body?'POST':'GET',body:body?JSON.stringify(body):undefined,
+              headers:{Origin:origin,'Content-Type':'application/json'},signal:AbortSignal.timeout(12000),redirect:'manual'});
+          }
+          const settings=await call(paths.settings);
+          assert(settings.bindings?.some(x=>x.type==='d1'&&x.name==='DB'&&x.id===db),'Wrong D1 binding');
+          const flag=name=>settings.bindings.some(x=>x.name===name&&x.type==='plain_text'&&x.text==='true');
+          const refs=['PAID_SUBSCRIPTIONS_VERIFIED','STRIPE_SUBSCRIPTIONS_LIVE_CHECKOUT_ENABLED',
+            'STRIPE_SUBSCRIPTIONS_LIVE_WEBHOOK_ENABLED','STRIPE_SUBSCRIPTIONS_LIVE_PRO_OFFER_ENABLED',
+            'STRIPE_SUBSCRIPTIONS_LIVE_INTERMEDIATE_OFFER_ENABLED','PAYHIP_ACTIVATION_VERIFIED',
+            'APPLICATION_SEND_ENABLED','APPLICATION_DRAFTS_ENABLED','PROFESSIONAL_PROFILES_ENABLED','PRIVATE_INBOX_ENABLED'];
+          const rows=await call(paths.query,{sql:`SELECT
+            (SELECT COUNT(*) FROM accounts a JOIN account_onboarding o ON a.id=o.account_id
+             WHERE a.disabled=0 AND a.role NOT IN ('owner','visitor') AND o.email_verified_at IS NOT NULL AND o.revoked_at IS NULL
+             AND a.id NOT LIKE '%fixture%') AS confirmed_professional_email,
+            (SELECT COUNT(*) FROM accounts a JOIN account_onboarding o ON a.id=o.account_id JOIN payhip_admission_payments p ON p.account_id=a.id
+             WHERE a.verified=1 AND a.disabled=0 AND a.role NOT IN ('owner','visitor') AND o.email_verified_at IS NOT NULL AND o.paid_at IS NOT NULL AND o.revoked_at IS NULL AND p.revoked_at IS NULL
+             AND a.id NOT LIKE '%fixture%') AS admitted_professionals,
+            (SELECT COUNT(*) FROM paid_subscription_entitlements WHERE revoked_at IS NULL AND paid_until>unixepoch()*1000 AND account_id NOT LIKE '%fixture%') AS active_subscriptions`});
+          assert(rows.length===1&&rows[0].success);
+          const flags=Object.fromEntries(refs.map(name=>[name,flag(name)]));
+          const auth=await publicRequest('/api/auth/status');
+          const authData=auth.ok?await auth.json():{};
+          const planStatuses={};
+          for(const [key,plan] of [['PRO','PRO'],['Business','PRO_BUSINESS'],['Intermedio','MASTER_PRO'],['Institucional','INSTITUTIONAL_PREMIUM']]){
+            planStatuses[key]={};
+            for(const interval of ['month','year']){
+              const r=await publicRequest('/api/billing/stripe/subscription/checkout',{plan,interval});
+              assert.notEqual(r.status,200,'Unauthenticated checkout unexpectedly succeeded');
+              planStatuses[key][interval]=r.status;
+            }
+          }
+          console.log(JSON.stringify({flags,auth:{http:auth.status,login:authData.enabled,professionalRegistration:authData.registrationEnabled,profiles:authData.profilesEnabled},planStatuses,aggregate:rows[0].results[0]}));
+          JS
