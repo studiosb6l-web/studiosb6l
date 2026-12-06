@@ -50,3 +50,9 @@ test('the named music school matches the founder biography', () => {
   assert.equal(byId('founder').alumniOf.name, 'Escola de Música de Alverca');
   assert.match(html, /studied music at Escola de Música de Alverca and played with the S\.F\.O\./);
 });
+
+test('later training is summarized without claiming qualifications', () => {
+  assert.match(html, /courses and hands-on work in music production and audio engineering/);
+  const line = html.match(/id="b6l-founder-musical-path">([^<]+)<\/span>/)?.[1];
+  assert.ok(line && !/certif|degree/i.test(line));
+});
