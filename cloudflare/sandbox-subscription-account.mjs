@@ -1,3 +1,4 @@
+import {sandboxSubscriptionFixture,sandboxSubscriptionPlan} from './sandbox-subscription-checkout.mjs';
 import {checkAuthRate} from './auth-readiness.mjs';
 import {authorize} from './authorization-policy.mjs';
 import {loadPaidMembership} from './paid-subscription-store.mjs';
@@ -54,13 +55,16 @@ export async function sandboxSubscriptionAccount(request, env, deps = {}) {
     const limited = await (deps.checkAuthRate || checkAuthRate)(request, accountEnv);
     if (limited) return limited === 429 ? page(429, 'Demasiados pedidos', '<p>Tenta novamente mais tarde.</p>') : unavailable();
     const session = await (deps.resolveSession || resolveSession)(request, accountEnv);
-    if (!authorize(session,'profile:read') || !fixtures.has(session.userId)) {
+    const expected=sandboxSubscriptionPlan(env);
+    const allowed=expected==='MASTER_PRO'?new Set([sandboxSubscriptionFixture(env,'month'),sandboxSubscriptionFixture(env,'year')].filter(Boolean)):fixtures;
+    if (!authorize(session,'profile:read') || !allowed.has(session.userId)) {
       return page(401, 'Sessão de teste necessária', '<p>Abre a área de faturação com uma sessão de teste válida.</p>');
     }
     const now = Date.now();
     const membership = await loadPaidMembership(session.userId, accountEnv, now);
-    if (membership?.plan !== 'PRO_BUSINESS') {
-      return page(200, 'Faturação de teste', '<p>A conta ainda não tem um plano PRO Business ativo.</p>');
+    const planLabel=expected==='MASTER_PRO'?'Intermédio':'PRO Business';
+    if (!expected || membership?.plan !== expected) {
+      return page(200, 'Faturação de teste', `<p>A conta ainda não tem um plano ${planLabel} ativo.</p>`);
     }
     const row = await isolated.prepare('SELECT provider_subscription_id FROM paid_subscription_entitlements WHERE account_id=? AND plan=? AND paid_until=? AND revoked_at IS NULL LIMIT 1')
       .bind(session.userId,membership.plan,membership.paidUntil).first();
@@ -83,7 +87,7 @@ export async function sandboxSubscriptionAccount(request, env, deps = {}) {
 
     const formatter = new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'});
     const until = new Intl.DateTimeFormat('pt-PT',{dateStyle:'long',timeZone:'Europe/Madrid'}).format(membership.paidUntil);
-    return page(200, 'Faturação de teste', `<dl><dt>Plano</dt><dd>PRO Business ${label}</dd><dt>Acesso ativo até</dt><dd>${until}</dd><dt>Valor pago</dt><dd>${formatter.format(invoice.amount_paid/100)}</dd><dt>Fatura paga</dt><dd>${escapeHtml(invoice.number)}</dd></dl><p><a href="${escapeHtml(invoiceUrl)}" rel="noreferrer">Abrir fatura no Stripe</a></p>`);
+    return page(200, 'Faturação de teste', `<dl><dt>Plano</dt><dd>${planLabel} ${label}</dd><dt>Acesso ativo até</dt><dd>${until}</dd><dt>Valor pago</dt><dd>${formatter.format(invoice.amount_paid/100)}</dd><dt>Fatura paga</dt><dd>${escapeHtml(invoice.number)}</dd></dl><p><a href="${escapeHtml(invoiceUrl)}" rel="noreferrer">Abrir fatura no Stripe</a></p>`);
   } catch {
     return unavailable();
   }

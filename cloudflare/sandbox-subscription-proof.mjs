@@ -37,7 +37,7 @@ function paidSandboxInvoice({subscription,invoice,invoicePayments,paymentIntent,
     subscription.metadata?.account_id!==accountId||subscription.items?.has_more!==false||subscription.items?.data?.length!==1)return null;
  const item=subscription.items.data[0], price=item?.price;
  const approved=verifiedRecurringPrice(price,priceMap);
- if(approved?.plan!=='PRO_BUSINESS'||price.livemode!==false||price.billing_scheme!=='per_unit'||price.transform_quantity||
+ if(!['PRO_BUSINESS','MASTER_PRO'].includes(approved?.plan)||price.livemode!==false||price.billing_scheme!=='per_unit'||price.transform_quantity||
     item.quantity!==1)return null;
  const customer=ref(subscription.customer);
  if(!key(customer,'cus_')||ref(invoice?.customer)!==customer)return null;

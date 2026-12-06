@@ -5,6 +5,18 @@ export const SUBSCRIPTION_SANDBOX_ORIGIN='https://studiosb6l-artists-api-sandbox
 const response=(status,body)=>new Response(JSON.stringify(body),{status,headers:{
  'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'
 }});
+export function sandboxSubscriptionPlan(env) {
+ const plan=env.SUBSCRIPTION_SANDBOX_PLAN || 'PRO_BUSINESS';
+ return ['PRO_BUSINESS','MASTER_PRO'].includes(plan)?plan:null;
+}
+export function sandboxSubscriptionFixture(env,interval) {
+ const plan=sandboxSubscriptionPlan(env);
+ const month=env.SUBSCRIPTION_SANDBOX_ACCOUNT_ID;
+ const year=env.SUBSCRIPTION_SANDBOX_YEAR_ACCOUNT_ID;
+ if(plan!=='MASTER_PRO')return month;
+ if(!/^b6l-intermedio-fixture-m\d\d$/.test(month||'')||!/^b6l-intermedio-fixture-y\d\d$/.test(year||''))return null;
+ return interval==='year'?year:month;
+}
 const unavailable=()=>response(503,{error:'Checkout de teste indisponível.'});
 
 async function admittedTestAccount(db,accountId){
@@ -54,6 +66,8 @@ export async function sandboxSubscriptionCheckout(request,env,deps){
  const interval=url.pathname==='/api/billing/stripe/sandbox-checkout/month'?'month':
   url.pathname==='/api/billing/stripe/sandbox-checkout/year'?'year':null;
  if(!interval)return response(404,{error:'Not found'});
+ const plan=sandboxSubscriptionPlan(env), account=sandboxSubscriptionFixture(env,interval);
+ if(!plan||!account)return unavailable();
  const priceId=interval==='month'?env.SUBSCRIPTION_SANDBOX_MONTH_PRICE:env.SUBSCRIPTION_SANDBOX_YEAR_PRICE;
  if(!/^price_[A-Za-z0-9]+$/.test(priceId||'')||!/^prod_[A-Za-z0-9]+$|^b6l_[a-z0-9_]+$/.test(env.SUBSCRIPTION_SANDBOX_PRODUCT||''))return unavailable();
  let stage='identity';
@@ -62,19 +76,19 @@ export async function sandboxSubscriptionCheckout(request,env,deps){
   if(limited)return response(limited,{error:'Checkout de teste indisponível.'});
   if(!await hasEmptyPostBody(request))return response(400,{error:'Pedido inválido.'});
   const session=await deps.resolveSession(request,env);
-  if(!authorize(session,'profile:edit')||session.userId!==env.SUBSCRIPTION_SANDBOX_ACCOUNT_ID||
+  if(!authorize(session,'profile:edit')||session.userId!==account||
      !await admittedTestAccount(env.DB,session.userId))return response(403,{error:'Acesso de teste não autorizado.'});
   stage='test-price';
   const stripe=await (deps.makeStripe||makeStripe)(env.SUBSCRIPTION_SANDBOX_KEY);
-  const price=await stripe.prices.retrieve(priceId);
-  const expected=verifiedRecurringPrice(price,{[priceId]:{plan:'PRO_BUSINESS',interval}});
+  const price=await stripe.prices.retrieve(priceId,plan==='MASTER_PRO'?{expand:['product']}:undefined);
+  const expected=verifiedRecurringPrice(price,{[priceId]:{plan,interval}});
   const productId=typeof price.product==='string'?price.product:price.product?.id;
   if(!expected||price.livemode!==false||price.billing_scheme!=='per_unit'||price.transform_quantity
     ||productId!==env.SUBSCRIPTION_SANDBOX_PRODUCT)
    return response(503,{error:'Checkout de teste indisponível.',stage:'price-verification'});
   stage='test-product';
   const managed=env.SUBSCRIPTION_SANDBOX_MANAGED_PAYMENTS_REQUIRED==='true';
-  const product=await stripe.products.retrieve(productId);
+  const product=plan==='MASTER_PRO'&&price.product?.id===productId?price.product:await stripe.products.retrieve(productId);
   if(product?.id!==productId||product?.active!==true||product.livemode!==false||
      (managed&&(product.tax_code!=='txcd_10103001'||price.tax_behavior!=='inclusive')))
    return response(503,{error:'Checkout de teste indisponível.',stage:'product-verification'});
@@ -89,7 +103,7 @@ export async function sandboxSubscriptionCheckout(request,env,deps){
    subscription_data:{metadata:{flow:'b6l-subscription-sandbox',account_id:session.userId}},
    success_url:SUBSCRIPTION_SANDBOX_ORIGIN+'/conta/',
    cancel_url:SUBSCRIPTION_SANDBOX_ORIGIN+'/conta/'
-  },{idempotencyKey:'b6l-sandbox-'+session.userId+'-'+interval+'-'+(managed?'managed-':'')+window});
+  },{idempotencyKey:'b6l-sandbox-'+session.userId+'-'+priceId+'-'+interval+'-'+(managed?'managed-':'')+window});
   // A checkout link is not proof of payment. Never write an entitlement here.
   stage='checkout-verification';
   const link=new URL(created.url);
