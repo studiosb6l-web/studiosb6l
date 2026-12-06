@@ -1,3 +1,4 @@
+import {recordingBundle,sourceLevels} from './label-followup.mjs';
 import {creditRoles,recordingCredits,creditText,embedWavCredits,normaliseIsrc} from './label-credits.mjs';
 import {kWeighting,momentaryLufs} from './label-meter-dsp.mjs';
 const pt = new Map([["Records · Recording Studio","Records · Estúdio de Gravação"],["Label Studios B6L | Music for Film, Theatre and Stage","Label Studios B6L | Música para cinema, teatro e palco"],["Original music by BANDA 6 LATINOS for film and stage, with a recording studio console for vocals, instruments and video.","Música original da BANDA 6 LATINOS para cinema e palco, com uma consola de estúdio para voz, instrumentos e vídeo."],["STUDIOS B6L Label","Label Studios B6L"],["Navigation","Navegação"],["Home","Página principal"],["Control room","Sala de controlo"],["Vocals, instruments and video · No signal","Voz, instrumentos e vídeo · Sem sinal"],["Create an account","Criar conta"],["View plans","Ver planos"],["Equipment and connections","Equipamento e ligações"],["Recording and export: PRO Business.","Gravação e exportação: PRO Business."],["Explore the console and enlarge any graph.","Explora a consola e amplia qualquer gráfico."],["Move around the console","Navegar pela consola"],["Pan left","Deslocar para a esquerda"],["Pan right","Deslocar para a direita"],["Zoom out","Afastar"],["Zoom in","Aproximar"],["Fit to screen","Ajustar ao ecrã"],["On a phone, swipe sideways across the console. Use + and − to zoom, or tap ⤢ to enlarge a graph.","No telemóvel, desliza a consola para os lados. Usa + e − para ajustar o zoom ou toca em ⤢ para ampliar um gráfico."],["Studio console, scrollable","Consola do Estúdio, deslocável"],["Transport controls","Transporte"],["▶ Play","▶ Reproduzir"],["■ Stop","■ Parar"],["● Start recording","● Iniciar gravação"],["Time signature","Compasso"],["Beats in the bar","Tempos do compasso"],["Metronome","Metrónomo"],["3 · 2 · 1 · Now","3 · 2 · 1 · Agora"],["11 studio meters","11 medidores do Estúdio"],["Spectrum","Espectro"],["Enlarge spectrum","Ampliar Espectro"],["Stereo field","Campo estéreo"],["Enlarge stereo field","Ampliar Campo estéreo"],["L/R level","Nível L/R"],["Enlarge L/R level","Ampliar Nível L/R"],["True peak","Pico real"],["Enlarge true peak","Ampliar Pico real"],["Waveform","Forma de onda"],["Time","Tempo"],["Enlarge waveform","Ampliar Forma de onda"],["Loudness","Intensidade"],["Enlarge loudness","Ampliar Intensidade"],["Dynamics","Dinâmica"],["Enlarge dynamics","Ampliar Dinâmica"],["Correlation","Correlação"],["−1 to +1","−1 a +1"],["Enlarge correlation","Ampliar Correlação"],["Headroom","Margem"],["Enlarge headroom","Ampliar Margem"],["Clipping","Saturação"],["Peaks","Picos"],["Enlarge clipping","Ampliar Saturação"],["Balance","Balanço"],["Enlarge balance","Ampliar Balanço"],["Timeline","Linha do tempo"],["01 · Voice / choir","01 · Voz / coro"],["Vocal input · No signal","Entrada de voz · Sem sinal"],["02 · Instrumental","02 · Instrumental"],["Instrument input · No signal","Entrada de instrumento · Sem sinal"],["03 · Final mix","03 · Mistura final"],["Stereo output · No signal","Saída estéreo · Sem sinal"],["Camera preview","Pré-visualização da câmara"],["VIDEO","VÍDEO"],["Optional camera","Câmara opcional"],["Camera off","Câmara desligada"],["Left and right vertical meters with no signal","Medidores verticais esquerdo e direito sem sinal"],["Recording analysis","Análise da gravação"],["Analyze","Analisar"],["No recording to analyze. Observations about the vocals and instruments appear here, with a timestamp for each alert.","Sem gravação para analisar. Aqui aparecem as observações da voz e do instrumental, com o momento de cada alerta."],["Tuner","Afinador"],["Key","Tonalidade"],["Inputs and equipment","Entradas e equipamento"],["Microphone / interface","Microfone / interface"],["No input selected","Nenhuma entrada selecionada"],["Camera","Câmara"],["Off","Desligada"],["Mode","Modo"],["Record by track","Gravar por pistas"],["Record everyone together","Gravar todos juntos"],["Mixing console","Mesa de mistura"],["Vocals","Voz"],["Vocal gain","Ganho de Voz"],["Choir","Coro"],["Choir gain","Ganho de Coro"],["Instrument L gain","Ganho de Inst. L"],["Instrument R gain","Ganho de Inst. R"],["Mix","Mistura"],["Mix gain","Ganho de Mistura"],["Recording ISRC","ISRC da gravação"],["(optional)","(opcional)"],["Download without ISRC","Descarregar sem ISRC"],["I already have an ISRC","Já tenho ISRC"],["My ISRC","O meu ISRC"],["12 characters","12 caracteres"],["Request an ISRC from STUDIOSB6L","Pedir ISRC à STUDIOSB6L"],["Export recording","Exportar gravação"],["Download WAV","Descarregar WAV"],["Download video with sound","Descarregar vídeo com som"],["Graph","Gráfico"],["Close","Fechar"],["No signal","Sem sinal"],["Label catalogue","Catálogo da Label"],["Original BANDA 6 LATINOS works for film, theatre and stage. Explore the STUDIOSB6L catalogue and look inside the recordings with Raio-X.","Obras originais da BANDA 6 LATINOS para cinema, teatro e palco. Explora o catálogo da STUDIOSB6L e ouve as gravações por dentro, no Raio-X."],["View the recording studio","Ver o Estúdio de Gravação"],["Explore the music catalogue","Explorar o catálogo musical"],["Listen in Raio-X","Ouvir no Raio-X"],["Pause the moving lights","Pausar movimento das luzes"],["The studio in motion","O estúdio em movimento"],["Muted video of spotlights illuminating the piano","Vídeo sem som dos projetores a iluminar o piano"],["Open the video directly","Abrir o vídeo diretamente"],["How to capture better sound","Como captar melhor o som"],["You don't need a full studio to get started. Choose an input for what you want to record:","Não precisas de começar com um estúdio completo. Escolhe a entrada de acordo com o que vais gravar:"],["Voice or acoustic instrument:","Voz ou instrumento acústico:"],["connect a USB microphone to the computer. For an XLR microphone, use an audio interface. For vocals, a pop filter and a room with little reverberation help you capture cleaner sound.","liga um microfone USB ao computador. Para um microfone XLR, usa uma interface de áudio. Na voz, um filtro antissopro e uma sala com pouca reverberação ajudam a captar um som mais limpo."],["Electric guitar or bass:","Guitarra ou baixo elétrico:"],["connect to the","liga à entrada"],["input on your interface if the instrument has an output jack. To capture the amplifier's sound, use a microphone.","da interface, se o instrumento tiver saída própria. Para captar o som do amplificador, usa um microfone."],["Keyboard or digital piano:","Teclado ou piano digital:"],["connect the audio output to a line input on your interface. Use the left and right outputs to record in stereo. USB MIDI alone doesn't carry the sound of the keyboard.","liga a saída de áudio à entrada de linha da interface. Usa as duas saídas, esquerda e direita, se quiseres gravar em estéreo. USB-MIDI, por si só, não transporta o som do teclado."],["Band, choir or orchestra:","Banda, coro ou orquestra:"],["connect the mixing desk's stereo output to two line inputs on your interface to capture the ensemble as a single mix. Simultaneous recording to separate tracks requires a compatible multichannel interface.","liga a saída estéreo da mesa de som a duas entradas de linha da interface para captar o conjunto numa só mistura. A gravação simultânea em pistas separadas depende de uma interface multicanal e de compatibilidade confirmada."],["Camera and headphones:","Câmara e auscultadores:"],["connect a webcam to your computer via USB, or use the built-in camera. Plug your headphones into your computer or interface. A USB MIDI connection isn't a substitute for an audio input.","liga a webcam ao computador por USB, ou usa a integrada. Liga os auscultadores ao computador ou à interface. Uma ligação USB-MIDI não substitui uma entrada de áudio."],["Monitor with closed-back headphones. Play or sing the loudest section and set the gain so that peaks sit near −12 dBFS and never reach the red. To record vocals and an instrument on separate tracks at the same time, you need two independently recognized inputs.","Ouve com auscultadores fechados. Toca ou canta a parte mais forte e ajusta o ganho para o pico ficar perto de −12 dBFS, sem chegar ao vermelho. Para gravar voz e instrumento em pistas separadas ao mesmo tempo, precisas de duas entradas que o programa reconheça separadamente."],["Microphone and audio interface compatibility depends on your browser and connected devices.","A compatibilidade do microfone e da interface depende do navegador e dos dispositivos ligados."]]);
@@ -25,8 +26,21 @@ const record=el('label-record');
 const stop=el('label-stop');
 const play=el('label-play');
 const saveWav=el('label-wav');
-const saveVideo=el('label-video');
-const saveLinks={wav:el('label-wav-link'),video:el('label-video-link')};
+const saveVideo=el('label-video'),saveBoth=el('label-both');
+const inputRole=el('label-input-role');
+const cameraExpand=el('label-camera-expand'),cameraDialog=el('label-camera-dialog'),cameraLarge=el('label-camera-large');
+const sourceMeters=Object.fromEntries(['voice','instrument','mix'].map(key=>[key,{meter:el('label-level-'+key),text:el('label-source-'+key)}]));
+let cameraReviewUrl;
+cameraExpand.onclick=()=>{
+ const live=active?.stream?.getVideoTracks().some(track=>track.readyState==='live');
+ if(live){cameraLarge.controls=false;cameraLarge.muted=true;cameraLarge.srcObject=active.stream;}
+ else if(take?.video){cameraLarge.controls=true;cameraLarge.muted=false;cameraReviewUrl=URL.createObjectURL(take.video);cameraLarge.src=cameraReviewUrl;}
+ else return;
+ cameraDialog.showModal();if(live)void cameraLarge.play().catch(()=>{});
+};
+el('label-camera-close').onclick=()=>cameraDialog.close();
+cameraDialog.addEventListener('close',()=>{cameraLarge.pause();cameraLarge.srcObject=null;cameraLarge.removeAttribute('src');cameraLarge.load();if(cameraReviewUrl)URL.revokeObjectURL(cameraReviewUrl);cameraReviewUrl=null;});
+const saveLinks={wav:el('label-wav-link'),video:el('label-video-link'),both:el('label-both-link')};
 const mix=Object.fromEntries(['l','r','out'].map(k=>[k,el('label-mix-'+k)]));
 const recordTop=el('label-start-top'),stopTop=el('label-stop-top');
 const inputSignal=el('label-input-signal'),testInput=el('label-test-input');
@@ -43,16 +57,16 @@ function chosenIsrc(){
 const showIsrc=()=>{
  const own=isrcOptions.querySelector('input:checked')?.value==='own';
  el('label-isrc-field').hidden=!own;
- isrcInput.disabled=!own;clearDownload('wav');exportStatus.textContent='';
+ isrcInput.disabled=!own;clearDownload('wav');clearDownload('both');exportStatus.textContent='';
 };
 isrcOptions.addEventListener('change',showIsrc);
-isrcInput.addEventListener('input',()=>{clearDownload('wav');exportStatus.textContent='';});
-openExport.onclick=()=>{exportStatus.textContent='';exportDialog.showModal();};
+isrcInput.addEventListener('input',()=>{clearDownload('wav');clearDownload('both');exportStatus.textContent='';});
+openExport.onclick=()=>{const stamp=el('label-recorded-at');stamp.dateTime=take.recordedAt;stamp.textContent=new Date(take.recordedAt).toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'long'});exportStatus.textContent='';exportDialog.showModal();};
 el('label-back').onclick=()=>exportDialog.close();
 exportDialog.addEventListener('close',()=>openExport.focus());
 function readCredits(){
  return recordingCredits({
-  title:el('label-credit-title').value,artist:el('label-credit-artist').value,
+  recordedAt:take?.recordedAt,title:el('label-credit-title').value,artist:el('label-credit-artist').value,
   location:el('label-credit-location').value,notes:el('label-credit-notes').value,isrc:chosenIsrc(),
   entries:[...creditRows.children].map(row=>Object.fromEntries(
    [...row.querySelectorAll('[data-credit]')].map(field=>[field.dataset.credit,field.value])))
@@ -63,7 +77,7 @@ function clearDownload(kind){
  if(url)URL.revokeObjectURL(url);
  link.removeAttribute('href');link.hidden=true;
 }
-creditsRoot.addEventListener('input',()=>clearDownload('wav'));
+creditsRoot.addEventListener('input',()=>{clearDownload('wav');clearDownload('both');});
 addCredit.onclick=()=>{
  if(creditRows.childElementCount>=24)return;
  const row=document.createElement('fieldset');
@@ -80,7 +94,7 @@ addCredit.onclick=()=>{
  for(const [key,title] of creditRoles)role.add(new Option(title,key));
  field('input','instrument','Instrumento / detalhe');
  const remove=document.createElement('button');remove.type='button';remove.textContent='Remover crédito';
- remove.onclick=()=>{row.remove();addCredit.disabled=false;clearDownload('wav');addCredit.focus();};row.append(remove);
+ remove.onclick=()=>{row.remove();addCredit.disabled=false;clearDownload('wav');clearDownload('both');addCredit.focus();};row.append(remove);
  creditRows.append(row);addCredit.disabled=creditRows.childElementCount>=24;name.focus();
 };
 const AudioCtx=globalThis.AudioContext||globalThis.webkitAudioContext;
@@ -103,11 +117,12 @@ function display(){
  recordTop.disabled=record.disabled=busy||!!active||!available();
  stopTop.disabled=stop.disabled=!active||busy;
  mix.r.disabled=active?.inputChannels!==2;
- el('label-mix-r-db').textContent=mix.r.disabled?(active?'Mono':'Só estéreo'):mix.r.value+' dB';
+ el('label-mix-r-db').textContent=mix.r.disabled?(active?'Mono · sem canal direito':'Só estéreo'):mix.r.value+' dB';
  play.disabled=!take?.audio||busy||!!active;
- camera.disabled=mic.disabled=busy||!!active;
+ camera.disabled=mic.disabled=inputRole.disabled=busy||!!active;
+ cameraExpand.disabled=!take?.video&&!active?.stream?.getVideoTracks().length;
  saveWav.disabled=!take?.audio||busy||!!active;
- saveVideo.disabled=!take?.video||busy||!!active;
+ saveBoth.disabled=saveVideo.disabled=!take?.video||busy||!!active;
  saveCredits.disabled=openExport.disabled=continueDownload.disabled=!take?.audio||busy||!!active;
  if(!take?.video)saveWav.checked=true;
 }
@@ -300,7 +315,8 @@ function loop(s){
  const now=performance.now();
  if(now-s.lastPaint<35)return;
  s.lastPaint=now;
- let raw=0;for(const a of s.rawChannels){a.getFloatTimeDomainData(s.channelBuffer);raw=Math.max(raw,valuesOf(s.channelBuffer)[0]);}
+ const inputs=s.rawChannels.map(a=>{a.getFloatTimeDomainData(s.channelBuffer);return valuesOf(s.channelBuffer)[0];});
+ const raw=Math.max(...inputs);
  if(raw>=.001)s.signalUntil=now+450;
  const track=s.stream.getAudioTracks()[0];
  signal(track?.readyState==='live' && !track.muted && now<s.signalUntil,s.inputChannels===2?' · estéreo':' · mono');
@@ -322,6 +338,7 @@ function loop(s){
   s.values.lufs=momentaryLufs(s.loudness.buffers,s.loudness.samples);
  }
  const [l,r]=s.values.levels;
+ showSources(sourceLevels(s.role,inputs,Math.sqrt((l*l+r*r)/2)));
  s.values.balance=l+r>1e-5?(r-l)/(r+l):null;
  let dot=0;for(let i=0;i<s.values.left.length;i++)dot+=s.values.left[i]*s.values.right[i];
  s.values.corr=l*r>1e-10?Math.max(-1,Math.min(1,dot/(l*r*s.values.left.length))):null;
@@ -339,6 +356,14 @@ function loop(s){
   line?.style.setProperty('--pilot-recorded',Math.min(100,elapsed/60*100).toFixed(1)+'%');
  }
 }
+function showSources(levels={}){
+ for(const [key,{meter,text}] of Object.entries(sourceMeters)){
+  const value=levels[key];
+  const label=value==null?(key==='mix'?'Sem sinal':'Sem entrada separada'):(value>=.001?'Sinal detetado':'Sem sinal');
+  meter.value=value==null?0:Math.max(0,1+db(value)/72);
+  if(text.textContent!==label)text.textContent=label;
+ }
+}
 function clock(t){
  const s=Math.floor(t);
  return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')+'.'+String(Math.floor((t-s)*1000)).padStart(3,'0');
@@ -349,6 +374,7 @@ function buildRecorderGraph(s){
  // WebAudio's splitter outputs silence for a channel that is absent.
  // For a mono mic, explicitly send its only channel to both output sides.
  s.inputChannels=source.mediaStream.getAudioTracks()[0]?.getSettings?.().channelCount>=2?2:1;
+ s.role=inputRole.value;
  const split=ctx.createChannelSplitter(2);
  const merge=ctx.createChannelMerger(2);
  const l=ctx.createGain(),r=ctx.createGain(),out=ctx.createGain();
@@ -427,6 +453,8 @@ function clean(s){
  s.stream?.getTracks().forEach(x=>x.stop());
  s.processed?.getTracks().forEach(x=>x.stop());
  if(s.ctx?.state!=='closed')void s.ctx?.close().catch(()=>{});
+ if(cameraDialog.open&&cameraLarge.srcObject)cameraDialog.close();
+ showSources();
  preview.pause();preview.srcObject=null;preview.hidden=true;cameraOff.hidden=false;
  if(active===s)active=null;
  signal(false);
@@ -450,7 +478,7 @@ async function finish(){
   const audio=await s.audio.result;
   let video=null;
   try {video=s.video?await s.video.result:null;}catch{}
-  take={audio,video,operation:crypto.randomUUID()};
+  take={audio,video,recordedAt:s.recordedAt,operation:crypto.randomUUID()};
   showTake();
   const clip=s.firstClip;
   el('label-analysis').textContent=Number.isFinite(clip)?'Pico junto a 0 dBFS aos '+clock(clip)+'; reduz o ganho se ouvires distorção.':'Não foi detetado um pico a 0 dBFS durante a medição disponível.';
@@ -510,7 +538,7 @@ async function start(){
   if(active!==s||s.finishing)return;
   el('label-countdown').textContent='Agora';
   s.audio.r.start(250);s.video?.r.start(250);
-  s.started=performance.now();
+  s.started=performance.now();s.recordedAt=new Date().toISOString();
   s.timer=setTimeout(()=>void finish(),360000);
   say('A gravar localmente…');
  }catch(error){
@@ -546,6 +574,7 @@ async function wavFromAudio(blob){
  }finally{void context.close().catch(()=>{});}
 }
 function exportFile(kind,s){
+ if(kind==='both')return {name:'studiosb6l-label.zip',mime:'application/zip',extension:'.zip'};
  if(kind==='wav')return {name:'studiosb6l-label.wav',mime:'audio/wav',extension:'.wav'};
  const extension=s.video?.type.includes('mp4')?'.mp4':'.webm';
  return {name:'studiosb6l-label'+extension,mime:extension==='.mp4'?'video/mp4':'video/webm',extension};
@@ -556,7 +585,7 @@ async function save(kind){
  const s=take;
  try{
   const c=readCredits(),file=exportFile(kind,s);
-  if(kind==='video'&&!s.video?.size)throw new Error('A gravação não tem vídeo para descarregar.');
+  if(kind!=='wav'&&!s.video?.size)throw new Error('A gravação não tem vídeo para descarregar.');
   let handle=null;
   // The native picker must be invoked during this tap, before any async conversion or network call.
   if(typeof window.showSaveFilePicker==='function'){
@@ -569,11 +598,16 @@ async function save(kind){
   }
   say('A preparar a descarga…');
   let blob=s.video;
-  if(kind==='wav'){
+  if(kind!=='video'){
    s.wav??=await wavFromAudio(s.audio);
    const key=JSON.stringify(c);
-   if(s.writtenCredits?.key!==key){clearDownload('wav');s.writtenCredits={key,blob:await embedWavCredits(s.wav,c)};}
+   if(s.writtenCredits?.key!==key){clearDownload('wav');clearDownload('both');s.writtenCredits={key,blob:await embedWavCredits(s.wav,c)};}
    blob=s.writtenCredits.blob;
+   if(kind==='both')blob=await recordingBundle([
+    {name:exportFile('wav',s).name,data:blob},
+    {name:exportFile('video',s).name,data:s.video},
+    {name:'studiosb6l-creditos.txt',data:new Blob([creditText(c)+'\n'])},
+   ],new Date(s.recordedAt));
   }
   await allow(s.operation);
   if(handle){
@@ -588,7 +622,7 @@ async function save(kind){
  }catch(error){say(error.message);}
  finally{busy=false;display();}
 }
-continueDownload.onclick=()=>void save(saveVideo.checked?'video':'wav');
+continueDownload.onclick=()=>void save(saveBoth.checked?'both':saveVideo.checked?'video':'wav');
 saveCredits.onclick=()=>{
  if(!take||busy||active)return;
  let fields;try{fields=readCredits();}catch(error){say(error.message);return;}

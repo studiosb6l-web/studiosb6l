@@ -140,7 +140,9 @@ exportButton.addEventListener('click',async()=>{
   cancel.disabled=true;
   if(controller.signal.aborted)throw new DOMException('Cancelado','AbortError');
   await allowance('rx',operation);
-  showVideoLink(selected.video);status.textContent='Vídeo completo pronto. Toca em «Guardar vídeo no dispositivo».';
+  showVideoLink(selected.video);
+  ready.click();
+  status.textContent='Descarga pedida automaticamente. Se não arrancar, toca em «Guardar vídeo no dispositivo».';
  }catch(error){
   if(!allowed&&selected)selected.video=null;
   status.textContent=error.name==='AbortError'?'Exportação cancelada. Nenhuma utilização foi debitada pela preparação cancelada.':error.message==='local_video_tab_hidden'?

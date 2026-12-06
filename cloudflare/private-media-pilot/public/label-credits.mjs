@@ -16,11 +16,13 @@ export function recordingCredits(fields={}) {
   const name=clean(row.name),instrument=clean(row.instrument),role=Object.hasOwn(roles,row.role)?roles[row.role]:'';
   return name||instrument?[{name,instrument,role}]:[];
  });
- return {title:clean(fields.title),artist:clean(fields.artist),location:clean(fields.location),notes:clean(fields.notes,1000),isrc:normaliseIsrc(fields.isrc),entries};
+ const recordedAt=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(fields.recordedAt??'')?fields.recordedAt:'';
+ return {recordedAt,title:clean(fields.title),artist:clean(fields.artist),location:clean(fields.location),notes:clean(fields.notes,1000),isrc:normaliseIsrc(fields.isrc),entries};
 }
 export function creditText(c) {
  return [
   'Gravado em: '+studio,
+  c.recordedAt&&'Data e hora da gravação (UTC): '+c.recordedAt,
   c.title&&'Título: '+c.title,
   c.artist&&'Artista / banda: '+c.artist,
   c.location&&'Local de captação: '+c.location,
@@ -41,7 +43,7 @@ function riffChunk(id,body) {
  return concat([h,body,new Uint8Array(body.length%2)]);
 }
 function listInfo(c) {
- const meta=[['INAM',c.title],['IART',c.artist],['ICMT',creditText(c)]];
+ const meta=[['INAM',c.title],['IART',c.artist],['ICRD',c.recordedAt],['ICMT',creditText(c)]];
  return riffChunk('LIST',concat([UTF8.encode('INFO'),...meta.filter(([,v])=>v).map(([id,v])=>riffChunk(id,UTF8.encode(v+'\0')))]));
 }
 export async function embedWavCredits(blob,c) {

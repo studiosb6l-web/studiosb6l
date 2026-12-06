@@ -22,7 +22,7 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci --no-audit --no-fund
-      - run: node --test tests/paid-private-pilot.test.mjs tests/subscription-sandbox-entry.test.mjs tests/raiox-pilot-analysis.test.mjs tests/label-meter-dsp.test.mjs tests/label-credits.test.mjs
+      - run: node --test tests/paid-private-pilot.test.mjs tests/subscription-sandbox-entry.test.mjs tests/raiox-pilot-analysis.test.mjs tests/label-meter-dsp.test.mjs tests/label-credits.test.mjs tests/label-followup.test.mjs
       - name: Confirm the active sandbox version and prepare its isolated schema
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -37,7 +37,7 @@ jobs:
           const worker='studiosb6l-artists-api-sandbox';
           const database='studiosb6l-artists-sandbox-db';
           const databaseId='54a94461-1d2e-4af5-91d0-4702b05aab69';
-          const expected='277852e2-bf96-440e-a98c-51fc60a1555f';
+          const expected='5de2f154-bd48-40a7-8a88-96d2630fbaea';
           const host='https://'+worker+'.studiosb6l.workers.dev';
           const base='https://api.cloudflare.com/client/v4/accounts/8ada1c4a636906c35b369d4d682f6d4e';
           const token=process.env.CLOUDFLARE_API_TOKEN;
@@ -161,7 +161,7 @@ jobs:
             cookie=login.headers.get('Set-Cookie')?.split(';')[0];
             assert.ok(cookie?.startsWith('__Host-b6l_session='));
             const get=path=>fetch(origin+path,{...transport,headers:{Cookie:cookie,'Sec-Fetch-Site':'same-origin'}});
-            const [portal,label,rx,before,lufs,credits]=await Promise.all(['/ensaio/','/ensaio/label/','/ensaio/raio-x/','/ensaio/api','/ensaio/label-meter-dsp.mjs','/ensaio/label-credits.mjs'].map(get));
+            const [portal,label,rx,before,lufs,credits,followup]=await Promise.all(['/ensaio/','/ensaio/label/','/ensaio/raio-x/','/ensaio/api','/ensaio/label-meter-dsp.mjs','/ensaio/label-credits.mjs','/ensaio/label-followup.mjs'].map(get));
             assert.equal(portal.status,200);
             assert.equal(label.status,200);
             assert.equal(rx.status,200);
@@ -172,6 +172,11 @@ jobs:
             assert.match(labelHtml,/<dialog[^>]+id="label-export-dialog"/);
             assert.match(labelHtml,/value="studio" disabled/);
             assert.match(labelHtml,/id="label-download-continue"/);
+            assert.match(labelHtml,/id="label-recorded-at"/);
+            assert.match(labelHtml,/id="label-camera-expand"/);
+            assert.match(labelHtml,/id="label-both"/);
+            assert.equal(followup.status,200);
+            assert.match(await followup.text(),/recordingBundle/);
             assert.match(await rx.text(),/id="rx-video-progress"/);
             assert.equal(credits.status,200);
             assert.match(await credits.text(),/embedWavCredits/);

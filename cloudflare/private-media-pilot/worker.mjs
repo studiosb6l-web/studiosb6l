@@ -14,6 +14,7 @@ const pages = new Map([
   ['/ensaio/label-pilot.css', '/label-pilot.css'],
   ['/ensaio/label-pilot.mjs', '/label-pilot.mjs'],
   ['/ensaio/label-meter-dsp.mjs', '/label-meter-dsp.mjs'],
+  ['/ensaio/label-followup.mjs', '/label-followup.mjs'],
   ['/ensaio/label-credits.mjs', '/label-credits.mjs'],
   ['/ensaio/raio-x/', '/raiox.html'],
   ['/ensaio/raiox-pilot.mjs', '/raiox-pilot.mjs'],
