@@ -16,7 +16,7 @@ test('annual business uses the approved annual amount and unsupported tiers fail
  assert.deepEqual(verifiedRecurringPrice(price,mapping),{plan:'PRO_BUSINESS',interval:'year',amount:14990});
  assert.equal(verifiedRecurringPrice({...price,unit_amount:9990},mapping),null);
  assert.equal(verifiedRecurringPrice({...price,unit_amount:17988},mapping),null);
- for(const plan of ['MASTER_PRO','PRO_PLUS','INSTITUTIONAL_PREMIUM'])assert.equal(verifiedRecurringPrice(price,{annual:{plan,interval:'year'}}),null);
+ for(const plan of ['PRO_PLUS','INSTITUTIONAL_PREMIUM'])assert.equal(verifiedRecurringPrice(price,{annual:{plan,interval:'year'}}),null);
 });
 
 test('rollout guide documents the standard PRO BUSINESS amount without confusing Intermediate',()=>{

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {firstSandboxSubscriptionProof as proof} from '../cloudflare/sandbox-subscription-proof.mjs';
 import {recurringEntitlement} from '../cloudflare/recurring-entitlement-policy.mjs';
 const now=Date.UTC(2026,11,3);
-function fixture(interval){
- const flow='b6l-subscription-sandbox',accountId='synthetic-testing-account', paid=interval==='year'?14990:1499;
+function fixture(interval,plan='PRO_BUSINESS'){
+ const flow='b6l-subscription-sandbox',accountId='synthetic-testing-account', monthly=plan==='MASTER_PRO'?999:1499,paid=interval==='year'?monthly*10:monthly;
  const price={id:'price_approved',currency:'eur',type:'recurring',unit_amount:paid,recurring:{interval,interval_count:1},active:true,livemode:false,billing_scheme:'per_unit'};
  const total=paid+200, paidUntil=now+86400000;
  const checkout={object:'checkout.session',id:'cs_test_fixture',livemode:false,mode:'subscription',status:'complete',payment_status:'paid',currency:'eur',client_reference_id:accountId,metadata:{flow},subscription:'sub_fixture',customer:'cus_fixture',invoice:'in_fixture',amount_subtotal:paid,amount_total:total};
@@ -13,7 +13,7 @@ function fixture(interval){
  const invoicePayments={has_more:false,data:[{object:'invoice_payment',livemode:false,status:'paid',currency:'eur',invoice:'in_fixture',amount_paid:total,payment:{type:'payment_intent',payment_intent:'pi_fixture'}}]};
  const paymentIntent={id:'pi_fixture',livemode:false,status:'succeeded',currency:'eur',customer:'cus_fixture',amount_received:total,latest_charge:'ch_fixture'};
  const charge={id:'ch_fixture',livemode:false,status:'succeeded',currency:'eur',payment_intent:'pi_fixture',paid:true,captured:true,amount_captured:total,refunded:false,amount_refunded:0,disputed:false};
- return {checkout,subscription,invoice,invoicePayments,paymentIntent,charge,accountId,admissionVerified:true,paidUntil,priceMap:{price_approved:{plan:'PRO_BUSINESS',interval}}};
+ return {checkout,subscription,invoice,invoicePayments,paymentIntent,charge,accountId,admissionVerified:true,paidUntil,priceMap:{price_approved:{plan,interval}}};
 }
 test('initial paid purchase for either approved interval produces a bounded sandbox entitlement',()=>{
  for(const interval of ['month','year']){
@@ -48,11 +48,11 @@ import {readFileSync} from 'node:fs';
 import {applyInitialSandboxWebhook,sandboxSubscriptionWebhook,SANDBOX_SUBSCRIPTION_WEBHOOK_PATH} from '../cloudflare/sandbox-subscription-webhook.mjs';
 import {loadPaidMembership} from '../cloudflare/paid-subscription-store.mjs';
 
-test('signed sandbox checkout evidence reaches the matching entitlement ledger, without trusting the event body',async()=>{
- const f=fixture('month'),sql=new DatabaseSync(':memory:');
+for(const plan of ['PRO_BUSINESS','MASTER_PRO'])test('signed sandbox checkout evidence reaches the matching '+plan+' entitlement ledger',async()=>{
+ const f=fixture('month',plan),sql=new DatabaseSync(':memory:');
  try{
   sql.exec("CREATE TABLE accounts(id TEXT PRIMARY KEY,verified INTEGER,disabled INTEGER); CREATE TABLE account_onboarding(account_id TEXT,email_verified_at INTEGER,paid_at INTEGER,revoked_at INTEGER); CREATE TABLE payhip_admission_payments(account_id TEXT,revoked_at INTEGER);");
-  sql.exec(readFileSync('cloudflare/paid-subscription-schema.sql','utf8'));
+  sql.exec(readFileSync('cloudflare/paid-subscription-schema.sql','utf8').replace("'PRO','PRO_BUSINESS'","'PRO','MASTER_PRO','PRO_BUSINESS'"));
   sql.prepare('INSERT INTO accounts VALUES(?,1,0)').run(f.accountId);
   sql.prepare('INSERT INTO account_onboarding VALUES(?,1,2,NULL)').run(f.accountId);
   sql.prepare('INSERT INTO payhip_admission_payments VALUES(?,NULL)').run(f.accountId);
@@ -60,10 +60,10 @@ test('signed sandbox checkout evidence reaches the matching entitlement ledger, 
    first:async()=>stmt.get(...args),
    run:async()=>({meta:{changes:Number(stmt.run(...args).changes)}})
   };}};}};
-  const secret='whsec_integration_fixture',product='b6l_business';
+  const secret='whsec_integration_fixture',product=plan==='MASTER_PRO'?'b6l_intermediate':'b6l_business';
   f.subscription.items.data[0].price.product={id:product,livemode:false,active:true};
   const env={SUBSCRIPTION_SANDBOX_ACCOUNT_ID:f.accountId,SUBSCRIPTION_SANDBOX_WEBHOOK_SECRET:secret,
-   SUBSCRIPTION_SANDBOX_PRODUCT:product,SUBSCRIPTION_SANDBOX_MONTH_PRICE:'price_approved',SUBSCRIPTION_SANDBOX_YEAR_PRICE:'price_year',
+   SUBSCRIPTION_SANDBOX_PRODUCT:product,SUBSCRIPTION_SANDBOX_PLAN:plan,SUBSCRIPTION_SANDBOX_MONTH_PRICE:'price_approved',SUBSCRIPTION_SANDBOX_YEAR_PRICE:'price_year',
    SUBSCRIPTION_SANDBOX_KEY:'rk_test_Fixture',SUBSCRIPTION_SANDBOX_ENABLED:'true',SUBSCRIPTION_SANDBOX_DB_VERIFIED:'true',DB};
   const sdk=new Stripe('sk_test_fixture');
   let reads=0;
@@ -93,7 +93,7 @@ test('signed sandbox checkout evidence reaches the matching entitlement ledger, 
   f.charge.amount_refunded=0;
   assert.equal(await membership(),null);
   assert.equal(await apply(),'applied');
-  assert.equal((await membership())?.plan,'PRO_BUSINESS');
+  assert.equal((await membership())?.plan,plan);
   assert.equal((await membership())?.paidUntil,f.paidUntil);
   assert.equal(await apply(),'unchanged');
   assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM paid_subscription_entitlements').get().n,1);
@@ -122,7 +122,7 @@ test('signed sandbox checkout evidence reaches the matching entitlement ledger, 
   assert.equal(await membership(),null);
   const completed=await route(request());
   assert.equal(completed.status,200);assert.deepEqual(await completed.json(),{received:true});
-  assert.equal((await membership())?.plan,'PRO_BUSINESS');
+  assert.equal((await membership())?.plan,plan);
   assert.equal((await route(request())).status,200);
   assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM paid_subscription_entitlements').get().n,1);
  }finally{sql.close();}

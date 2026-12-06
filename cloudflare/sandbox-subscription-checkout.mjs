@@ -5,6 +5,10 @@ export const SUBSCRIPTION_SANDBOX_ORIGIN='https://studiosb6l-artists-api-sandbox
 const response=(status,body)=>new Response(JSON.stringify(body),{status,headers:{
  'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'
 }});
+export function sandboxSubscriptionPlan(env) {
+ const plan=env.SUBSCRIPTION_SANDBOX_PLAN || 'PRO_BUSINESS';
+ return ['PRO_BUSINESS','MASTER_PRO'].includes(plan)?plan:null;
+}
 const unavailable=()=>response(503,{error:'Checkout de teste indisponível.'});
 
 async function admittedTestAccount(db,accountId){
@@ -35,6 +39,8 @@ export async function sandboxSubscriptionCheckout(request,env,deps){
  const interval=url.pathname==='/api/billing/stripe/sandbox-checkout/month'?'month':
   url.pathname==='/api/billing/stripe/sandbox-checkout/year'?'year':null;
  if(!interval)return response(404,{error:'Not found'});
+ const plan=sandboxSubscriptionPlan(env);
+ if(!plan)return unavailable();
  const priceId=interval==='month'?env.SUBSCRIPTION_SANDBOX_MONTH_PRICE:env.SUBSCRIPTION_SANDBOX_YEAR_PRICE;
  if(!/^price_[A-Za-z0-9]+$/.test(priceId||'')||!/^prod_[A-Za-z0-9]+$|^b6l_[a-z0-9_]+$/.test(env.SUBSCRIPTION_SANDBOX_PRODUCT||''))return unavailable();
  try{
@@ -45,7 +51,7 @@ export async function sandboxSubscriptionCheckout(request,env,deps){
      !await admittedTestAccount(env.DB,session.userId))return response(403,{error:'Acesso de teste não autorizado.'});
   const stripe=await (deps.makeStripe||makeStripe)(env.SUBSCRIPTION_SANDBOX_KEY);
   const price=await stripe.prices.retrieve(priceId,{expand:['product']});
-  const expected=verifiedRecurringPrice(price,{[priceId]:{plan:'PRO_BUSINESS',interval}});
+  const expected=verifiedRecurringPrice(price,{[priceId]:{plan,interval}});
   if(!expected||price.livemode!==false||price.billing_scheme!=='per_unit'||price.transform_quantity
     ||price.product?.id!==env.SUBSCRIPTION_SANDBOX_PRODUCT||price.product?.active!==true||price.product?.livemode!==false)return unavailable();
   const window=String(Math.floor(Date.now()/3600000));
@@ -57,7 +63,7 @@ export async function sandboxSubscriptionCheckout(request,env,deps){
    subscription_data:{metadata:{flow:'b6l-subscription-sandbox',account_id:session.userId}},
    success_url:SUBSCRIPTION_SANDBOX_ORIGIN+'/conta/',
    cancel_url:SUBSCRIPTION_SANDBOX_ORIGIN+'/conta/'
-  },{idempotencyKey:'b6l-sandbox-'+session.userId+'-'+interval+'-'+window});
+  },{idempotencyKey:'b6l-sandbox-'+session.userId+'-'+priceId+'-'+window});
   // A checkout link is not proof of payment. Never write an entitlement here.
   const link=new URL(created.url);
   if(created.livemode!==false||created.mode!=='subscription'||created.status!=='open'||created.payment_status!=='unpaid'

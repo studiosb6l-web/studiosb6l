@@ -1,4 +1,5 @@
 import {firstSandboxSubscriptionProof} from './sandbox-subscription-proof.mjs';
+import {sandboxSubscriptionPlan} from './sandbox-subscription-checkout.mjs';
 import {persistRecurringEntitlement} from './recurring-entitlement-reconcile.mjs';
 
 const sandboxOrigin='https://studiosb6l-artists-api-sandbox.studiosb6l.workers.dev';
@@ -8,6 +9,7 @@ const id=(value,prefix)=>typeof value==='string'&&value.startsWith(prefix)&&valu
 // this module. The caller must pass the Stripe SDK for the isolated test account
 // and the raw, bounded webhook body. Transient Stripe/D1 errors must be retried.
 export async function applyInitialSandboxWebhook({stripe,env,origin,rawBody,signature,now=Date.now()}){
+ const plan=env && sandboxSubscriptionPlan(env);
  const accountId=env?.SUBSCRIPTION_SANDBOX_ACCOUNT_ID;
  const secret=env?.SUBSCRIPTION_SANDBOX_WEBHOOK_SECRET;
  const product=env?.SUBSCRIPTION_SANDBOX_PRODUCT;
@@ -15,7 +17,7 @@ export async function applyInitialSandboxWebhook({stripe,env,origin,rawBody,sign
  if(origin!==sandboxOrigin||env?.STOP_SERVICE==='true'||env?.PREVIEW_ISOLATED==='true'||env?.SUBSCRIPTION_SANDBOX_ENABLED!=='true'||
     env?.SUBSCRIPTION_SANDBOX_DB_VERIFIED!=='true'||!env.DB||!stripe||
     !/^rk_test_[A-Za-z0-9]+$/.test(env.SUBSCRIPTION_SANDBOX_KEY||'')||
-    !/^[A-Za-z0-9_-]{16,80}$/.test(accountId||'')||!id(secret,'whsec_')||!(id(product,'prod_')||product==='b6l_business')||
+    !/^[A-Za-z0-9_-]{16,80}$/.test(accountId||'')||!id(secret,'whsec_')||!plan||!(id(product,'prod_')||product===(plan==='MASTER_PRO'?'b6l_intermediate':'b6l_business'))||
     !id(month,'price_')||!id(year,'price_')||month===year)return 'unavailable';
  if(typeof rawBody!=='string'||new TextEncoder().encode(rawBody).length>65536||
     typeof signature!=='string'||signature.length>4096||!Number.isSafeInteger(now))return 'invalid';
@@ -48,7 +50,7 @@ export async function applyInitialSandboxWebhook({stripe,env,origin,rawBody,sign
  const chargeId=id(paymentIntent?.latest_charge,'ch_');
  if(!chargeId)return 'ignored';
  const charge=await stripe.charges.retrieve(chargeId);
- const priceMap={[month]:{plan:'PRO_BUSINESS',interval:'month'},[year]:{plan:'PRO_BUSINESS',interval:'year'}};
+ const priceMap={[month]:{plan,interval:'month'},[year]:{plan,interval:'year'}};
  const proof=firstSandboxSubscriptionProof({checkout,subscription,invoice,invoicePayments,paymentIntent,charge,accountId,admissionVerified:true,priceMap},now);
  if(!proof||paymentIntent.id!==paymentId||charge.id!==chargeId)return 'ignored';
  return await persistRecurringEntitlement(env.DB,{...proof,observedAt},priceMap,now)?'applied':'unchanged';
