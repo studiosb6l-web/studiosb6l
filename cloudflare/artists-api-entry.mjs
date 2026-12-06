@@ -172,7 +172,7 @@ async function dispatch(request,env={},ctx){
   }
   if(path==='/health'&&request.method==='GET')return reply(200,{ok:true,service:'studiosb6l-artists-api'});
   if(path.startsWith('/api/auth/')){
-    if(!['/api/auth/login','/api/auth/logout','/api/auth/register','/api/auth/verify-email'].includes(path))return reply(404,{error:'Not found'});
+    if(!['/api/auth/login','/api/auth/logout','/api/auth/register','/api/auth/verify-email','/api/auth/resume-admission'].includes(path))return reply(404,{error:'Not found'});
     if(request.method==='OPTIONS'){
       if(!trustedAuthOrigin(origin))return reply(403,{error:'Forbidden'});
       return new Response(null,{status:204,headers:{...headers,'Access-Control-Allow-Origin':authResponseOrigin(request),'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type'}});
