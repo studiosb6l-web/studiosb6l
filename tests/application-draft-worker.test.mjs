@@ -89,3 +89,22 @@ test('Worker route blocks PRO, unavailable consent, unapproved destinations and 
   JSON.stringify({...f.posting,submitted:{acceptReplies:false}}),postingId);
  assert.equal((await f.call('business')).status,404);
 });
+
+test('Intermediate-only flag grants review and sending eligibility only to verified paid Intermediate',async t=>{
+ const f=await fixture(t);
+ const override={APPLICATION_DRAFTS_ENABLED:'false',APPLICATION_SEND_ENABLED:'false',
+  INTERMEDIATE_APPLICATIONS_ENABLED:'true',PRIVATE_INBOX_ENABLED:'true'};
+ assert.equal((await f.call('intermediate',{override})).status,403,'legacy alone must not grant access');
+ f.run('INSERT INTO account_onboarding (account_id,checkout_reference_hash,email_verified_at,paid_at) VALUES (?,?,?,?)',
+  'intermediate','b'.repeat(64),now-1000,now-1000);
+ f.run('INSERT INTO payhip_admission_payments VALUES (?,?,?,NULL)','synthetic-intermediate-admission','intermediate',now-1000);
+ f.run('INSERT INTO paid_subscription_entitlements VALUES (?,?,?,?,?,NULL)','intermediate','synthetic-intermediate-plan','MASTER_PRO',now-1000,deadline);
+ const draft=await f.call('intermediate',{override});
+ assert.equal(draft.status,200);
+ assert.match(await draft.text(),/Autorizar e enviar/);
+ assert.equal((await f.call('pro',{override})).status,403);
+ assert.equal((await f.call('business',{override})).status,403);
+ assert.equal((await f.call('business',{override,method:'POST',path:'/api/profiles/application-send'})).status,403);
+ f.run("UPDATE paid_subscription_entitlements SET revoked_at=? WHERE account_id='intermediate'",now);
+ assert.equal((await f.call('intermediate',{override})).status,403);
+});
