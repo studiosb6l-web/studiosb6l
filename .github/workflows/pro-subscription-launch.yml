@@ -69,13 +69,41 @@ jobs:
             'STRIPE_SUBSCRIPTIONS_LIVE_INTERMEDIATE_OFFER_ENABLED:false',
           ];
           const tag='pro-offer-'+process.env.GITHUB_SHA.slice(0,12);
-          const run=(args)=>execFileSync('npx',['--no-install','wrangler','versions',...args],{stdio:'inherit'});
-          run(['upload','--config','wrangler.toml','--name',worker,'--keep-vars','--strict','--tag',tag,
-            '--message','Enable the verified PRO offer alongside PRO Business',...vars.flatMap(value=>['--var',value])]);
+          async function readVersion(id) {
+            const response=await fetch('https://api.cloudflare.com/client/v4/accounts/'+previous.account+
+              '/workers/scripts/'+worker+'/versions/'+id,{
+                headers:{Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN},
+                redirect:'error',signal:AbortSignal.timeout(12000),
+              });
+            const payload=await response.json();
+            assert(response.ok&&payload.success===true,'Cannot read Worker version metadata');
+            return payload.result.resources;
+          }
+          const before=await readVersion(old.id);
+          const upload=execFileSync('npx',['--no-install','wrangler','versions','upload','--config','wrangler.toml',
+            '--name',worker,'--keep-vars','--tag',tag,'--message','Enable the verified PRO offer alongside PRO Business',
+            ...vars.flatMap(value=>['--var',value])],{encoding:'utf8',stdio:['ignore','pipe','pipe']});
+          const version=/Worker Version ID:\s+([0-9a-f-]{36})/.exec(upload)?.[1];
+          assert(version,'Wrangler did not return a staged version');
           const staged=await verifyCloudflareAccess();
           assert.deepEqual(staged.previousVersions,previous.previousVersions,'Production changed during staging');
-          const deploy=(ref)=>run(['deploy',ref+'@100','--config','wrangler.toml','--name',worker,'--yes']);
-          deploy(tag);
+          const after=await readVersion(version);
+          const bindings=new Map(after.bindings.map(binding=>[binding.name,binding]));
+          for(const binding of before.bindings) {
+            const candidate=bindings.get(binding.name);
+            assert.equal(candidate?.type,binding.type,'Existing binding changed: '+binding.name);
+            if(binding.type==='d1')assert.equal(candidate.id,binding.id);
+            if(binding.type==='plain_text')assert.equal(candidate.text,binding.text,'Existing variable changed: '+binding.name);
+          }
+          for(const variable of vars) {
+            const [name,value]=variable.split(':');
+            assert.equal(bindings.get(name)?.text,value,'New offer variable missing: '+name);
+          }
+          assert.deepEqual(after.script?.compatibility_flags,before.script?.compatibility_flags);
+          assert.equal(after.script?.compatibility_date,before.script?.compatibility_date);
+          const deploy=(ref)=>execFileSync('npx',['--no-install','wrangler','versions','deploy',ref+'@100',
+            '--config','wrangler.toml','--name',worker,'--yes'],{stdio:'inherit'});
+          deploy(version);
           try {
             for(let attempt=0;;attempt++) {
               try {
