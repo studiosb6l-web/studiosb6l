@@ -22,7 +22,7 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci --no-audit --no-fund
-      - run: node --test tests/paid-private-pilot.test.mjs tests/subscription-sandbox-entry.test.mjs
+      - run: node --test tests/paid-private-pilot.test.mjs tests/subscription-sandbox-entry.test.mjs tests/raiox-pilot-analysis.test.mjs
       - name: Confirm the active sandbox version and prepare its isolated schema
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -37,7 +37,7 @@ jobs:
           const worker='studiosb6l-artists-api-sandbox';
           const database='studiosb6l-artists-sandbox-db';
           const databaseId='54a94461-1d2e-4af5-91d0-4702b05aab69';
-          const expected='bc1947d8-cd62-4c4b-94f1-8acf94017e46';
+          const expected='fbee7bfd-b2a9-45e9-961d-646c7cc88ca1';
           const host='https://'+worker+'.studiosb6l.workers.dev';
           const base='https://api.cloudflare.com/client/v4/accounts/8ada1c4a636906c35b369d4d682f6d4e';
           const token=process.env.CLOUDFLARE_API_TOKEN;
@@ -102,14 +102,16 @@ jobs:
           const base='https://studiosb6l-artists-api-sandbox.studiosb6l.workers.dev';
           async function check() {
             const request=path=>fetch(base+path,{redirect:'error',signal:AbortSignal.timeout(10000)});
-            const [health,entry,panel,api]=await Promise.all(
-              ['/health','/ensaio/entrar/','/ensaio/','/ensaio/api'].map(request));
+            const [health,entry,panel,api,label,raiox]=await Promise.all(
+              ['/health','/ensaio/entrar/','/ensaio/','/ensaio/api','/ensaio/label/','/ensaio/raio-x/'].map(request));
             assert.deepEqual(await health.json(),
               {service:'studiosb6l-artists-api-sandbox',mode:'sandbox',checkoutEnabled:false,databaseBindings:true});
             assert.equal(entry.status,200);
             assert.match(await entry.text(),/Código de entrada/);
             assert.equal(panel.status,403);
             assert.equal(api.status,403);
+            assert.equal(label.status,403);
+            assert.equal(raiox.status,403);
           }
           for(let attempt=0;;attempt++){
             try{await check();break;}catch(error){

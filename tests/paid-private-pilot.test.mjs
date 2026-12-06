@@ -198,3 +198,18 @@ test('one-time staging code creates a secure session only for the allowlisted ac
     Cookie:cookie.split(';')[0],'Sec-Fetch-Site':'same-origin','CF-Connecting-IP':'192.0.2.1'}}),f.env);
   assert.deepEqual(await access.json(),{ok:true,remaining:10});
 });
+
+test('the same sandbox account reaches both private full pages; camera is limited to Label',async t=>{
+  const f=await setup(t);
+  const routes=['/ensaio/label/','/ensaio/raio-x/','/ensaio/label-pilot.mjs','/ensaio/raiox-pilot.mjs'];
+  const fetch=(path,id,opts)=>pilot.fetch(f.requ(id,path,opts),f.env);
+  for(const path of routes){
+    for(const id of [null,'other','pro','visitor']) assert.equal((await fetch(path,id)).status,403);
+    assert.equal((await fetch(path,'business',{origin:production})).status,404);
+    assert.equal((await fetch(path,'business')).status,200);
+  }
+  assert.equal((await fetch('/ensaio/label/','business')).headers.get('Permissions-Policy'),'microphone=(self), camera=(self)');
+  assert.equal((await fetch('/ensaio/raio-x/','business')).headers.get('Permissions-Policy'),'microphone=(), camera=()');
+  f.d.exec("UPDATE paid_subscription_entitlements SET revoked_at=1 WHERE account_id='business'");
+  for(const path of routes) assert.equal((await fetch(path,'business')).status,403);
+});

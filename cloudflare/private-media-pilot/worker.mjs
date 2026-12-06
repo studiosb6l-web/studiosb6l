@@ -11,6 +11,18 @@ const pages = new Map([
   ['/ensaio/charts.mjs', '/charts.mjs'],
   ['/ensaio/pilot.css', '/pilot.css'],
   ['/ensaio/local-video-renderer.mjs', '/local-video-renderer.mjs'],
+  ['/ensaio/label/', '/label.html'],
+  ['/ensaio/label-pilot.css', '/label-pilot.css'],
+  ['/ensaio/label-pilot.mjs', '/label-pilot.mjs'],
+  ['/ensaio/raio-x/', '/raiox.html'],
+  ['/ensaio/raiox-pilot.mjs', '/raiox-pilot.mjs'],
+  ['/ensaio/raiox-dsp.mjs', '/raiox-dsp.mjs'],
+  ['/ensaio/raiox-compose.mjs', '/raiox-compose.mjs'],
+  ['/ensaio/raiox-zoom.js', '/raiox-zoom.js'],
+  ['/ensaio/raiox-peak.js', '/raiox-peak.js'],
+  ['/ensaio/raiox-layout.css', '/raiox-layout.css'],
+
+
 ]);
 const entrance = '/ensaio/entrar/';
 const entranceAssets = new Map([
@@ -24,7 +36,7 @@ const headers = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'no-referrer',
   'Permissions-Policy': 'microphone=(self), camera=()',
-  'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; media-src blob:; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'",
+  'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'",
 };
 const reply = (status, data) => Response.json(data, {status, headers});
 
@@ -32,6 +44,10 @@ async function serveAsset(env, asset) {
   const response = await env.PILOT_ASSETS.fetch(new Request(PILOT_ORIGIN + asset));
   const resultHeaders = new Headers(response.headers);
   for (const [name, value] of Object.entries(headers)) resultHeaders.set(name, value);
+  if (asset === '/label.html')
+    resultHeaders.set('Permissions-Policy', 'microphone=(self), camera=(self)');
+  if (asset === '/raiox.html')
+    resultHeaders.set('Permissions-Policy', 'microphone=(), camera=()');
   return new Response(response.body, {status: response.status, headers: resultHeaders});
 }
 

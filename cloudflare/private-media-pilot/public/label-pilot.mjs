@@ -1,0 +1,382 @@
+const pt = new Map([["Records · Recording Studio","Records · Estúdio de Gravação"],["Label Studios B6L | Music for Film, Theatre and Stage","Label Studios B6L | Música para cinema, teatro e palco"],["Original music by BANDA 6 LATINOS for film and stage, with a recording studio console for vocals, instruments and video.","Música original da BANDA 6 LATINOS para cinema e palco, com uma consola de estúdio para voz, instrumentos e vídeo."],["STUDIOS B6L Label","Label Studios B6L"],["Navigation","Navegação"],["Home","Página principal"],["Control room","Sala de controlo"],["Vocals, instruments and video · No signal","Voz, instrumentos e vídeo · Sem sinal"],["Create an account","Criar conta"],["View plans","Ver planos"],["Equipment and connections","Equipamento e ligações"],["Recording and export: PRO Business.","Gravação e exportação: PRO Business."],["Explore the console and enlarge any graph.","Explora a consola e amplia qualquer gráfico."],["Move around the console","Navegar pela consola"],["Pan left","Deslocar para a esquerda"],["Pan right","Deslocar para a direita"],["Zoom out","Afastar"],["Zoom in","Aproximar"],["Fit to screen","Ajustar ao ecrã"],["On a phone, swipe sideways across the console. Use + and − to zoom, or tap ⤢ to enlarge a graph.","No telemóvel, desliza a consola para os lados. Usa + e − para ajustar o zoom ou toca em ⤢ para ampliar um gráfico."],["Studio console, scrollable","Consola do Estúdio, deslocável"],["Transport controls","Transporte"],["▶ Play","▶ Reproduzir"],["■ Stop","■ Parar"],["● Start recording","● Iniciar gravação"],["Time signature","Compasso"],["Beats in the bar","Tempos do compasso"],["Metronome","Metrónomo"],["3 · 2 · 1 · Now","3 · 2 · 1 · Agora"],["11 studio meters","11 medidores do Estúdio"],["Spectrum","Espectro"],["Enlarge spectrum","Ampliar Espectro"],["Stereo field","Campo estéreo"],["Enlarge stereo field","Ampliar Campo estéreo"],["L/R level","Nível L/R"],["Enlarge L/R level","Ampliar Nível L/R"],["True peak","Pico real"],["Enlarge true peak","Ampliar Pico real"],["Waveform","Forma de onda"],["Time","Tempo"],["Enlarge waveform","Ampliar Forma de onda"],["Loudness","Intensidade"],["Enlarge loudness","Ampliar Intensidade"],["Dynamics","Dinâmica"],["Enlarge dynamics","Ampliar Dinâmica"],["Correlation","Correlação"],["−1 to +1","−1 a +1"],["Enlarge correlation","Ampliar Correlação"],["Headroom","Margem"],["Enlarge headroom","Ampliar Margem"],["Clipping","Saturação"],["Peaks","Picos"],["Enlarge clipping","Ampliar Saturação"],["Balance","Balanço"],["Enlarge balance","Ampliar Balanço"],["Timeline","Linha do tempo"],["01 · Voice / choir","01 · Voz / coro"],["Vocal input · No signal","Entrada de voz · Sem sinal"],["02 · Instrumental","02 · Instrumental"],["Instrument input · No signal","Entrada de instrumento · Sem sinal"],["03 · Final mix","03 · Mistura final"],["Stereo output · No signal","Saída estéreo · Sem sinal"],["Camera preview","Pré-visualização da câmara"],["VIDEO","VÍDEO"],["Optional camera","Câmara opcional"],["Camera off","Câmara desligada"],["Left and right vertical meters with no signal","Medidores verticais esquerdo e direito sem sinal"],["Recording analysis","Análise da gravação"],["Analyze","Analisar"],["No recording to analyze. Observations about the vocals and instruments appear here, with a timestamp for each alert.","Sem gravação para analisar. Aqui aparecem as observações da voz e do instrumental, com o momento de cada alerta."],["Tuner","Afinador"],["Key","Tonalidade"],["Inputs and equipment","Entradas e equipamento"],["Microphone / interface","Microfone / interface"],["No input selected","Nenhuma entrada selecionada"],["Camera","Câmara"],["Off","Desligada"],["Mode","Modo"],["Record by track","Gravar por pistas"],["Record everyone together","Gravar todos juntos"],["Mixing console","Mesa de mistura"],["Vocals","Voz"],["Vocal gain","Ganho de Voz"],["Choir","Coro"],["Choir gain","Ganho de Coro"],["Instrument L gain","Ganho de Inst. L"],["Instrument R gain","Ganho de Inst. R"],["Mix","Mistura"],["Mix gain","Ganho de Mistura"],["Recording ISRC","ISRC da gravação"],["(optional)","(opcional)"],["Download without ISRC","Descarregar sem ISRC"],["I already have an ISRC","Já tenho ISRC"],["My ISRC","O meu ISRC"],["12 characters","12 caracteres"],["Request an ISRC from STUDIOSB6L","Pedir ISRC à STUDIOSB6L"],["Export recording","Exportar gravação"],["Download WAV","Descarregar WAV"],["Download video with sound","Descarregar vídeo com som"],["Graph","Gráfico"],["Close","Fechar"],["No signal","Sem sinal"],["Label catalogue","Catálogo da Label"],["Original BANDA 6 LATINOS works for film, theatre and stage. Explore the STUDIOSB6L catalogue and look inside the recordings with Raio-X.","Obras originais da BANDA 6 LATINOS para cinema, teatro e palco. Explora o catálogo da STUDIOSB6L e ouve as gravações por dentro, no Raio-X."],["View the recording studio","Ver o Estúdio de Gravação"],["Explore the music catalogue","Explorar o catálogo musical"],["Listen in Raio-X","Ouvir no Raio-X"],["Pause the moving lights","Pausar movimento das luzes"],["The studio in motion","O estúdio em movimento"],["Muted video of spotlights illuminating the piano","Vídeo sem som dos projetores a iluminar o piano"],["Open the video directly","Abrir o vídeo diretamente"],["How to capture better sound","Como captar melhor o som"],["You don't need a full studio to get started. Choose an input for what you want to record:","Não precisas de começar com um estúdio completo. Escolhe a entrada de acordo com o que vais gravar:"],["Voice or acoustic instrument:","Voz ou instrumento acústico:"],["connect a USB microphone to the computer. For an XLR microphone, use an audio interface. For vocals, a pop filter and a room with little reverberation help you capture cleaner sound.","liga um microfone USB ao computador. Para um microfone XLR, usa uma interface de áudio. Na voz, um filtro antissopro e uma sala com pouca reverberação ajudam a captar um som mais limpo."],["Electric guitar or bass:","Guitarra ou baixo elétrico:"],["connect to the","liga à entrada"],["input on your interface if the instrument has an output jack. To capture the amplifier's sound, use a microphone.","da interface, se o instrumento tiver saída própria. Para captar o som do amplificador, usa um microfone."],["Keyboard or digital piano:","Teclado ou piano digital:"],["connect the audio output to a line input on your interface. Use the left and right outputs to record in stereo. USB MIDI alone doesn't carry the sound of the keyboard.","liga a saída de áudio à entrada de linha da interface. Usa as duas saídas, esquerda e direita, se quiseres gravar em estéreo. USB-MIDI, por si só, não transporta o som do teclado."],["Band, choir or orchestra:","Banda, coro ou orquestra:"],["connect the mixing desk's stereo output to two line inputs on your interface to capture the ensemble as a single mix. Simultaneous recording to separate tracks requires a compatible multichannel interface.","liga a saída estéreo da mesa de som a duas entradas de linha da interface para captar o conjunto numa só mistura. A gravação simultânea em pistas separadas depende de uma interface multicanal e de compatibilidade confirmada."],["Camera and headphones:","Câmara e auscultadores:"],["connect a webcam to your computer via USB, or use the built-in camera. Plug your headphones into your computer or interface. A USB MIDI connection isn't a substitute for an audio input.","liga a webcam ao computador por USB, ou usa a integrada. Liga os auscultadores ao computador ou à interface. Uma ligação USB-MIDI não substitui uma entrada de áudio."],["Monitor with closed-back headphones. Play or sing the loudest section and set the gain so that peaks sit near −12 dBFS and never reach the red. To record vocals and an instrument on separate tracks at the same time, you need two independently recognized inputs.","Ouve com auscultadores fechados. Toca ou canta a parte mais forte e ajusta o ganho para o pico ficar perto de −12 dBFS, sem chegar ao vermelho. Para gravar voz e instrumento em pistas separadas ao mesmo tempo, precisas de duas entradas que o programa reconheça separadamente."],["Microphone and audio interface compatibility depends on your browser and connected devices.","A compatibilidade do microfone e da interface depende do navegador e dos dispositivos ligados."]]);
+const translateNode = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+for(let n=translateNode.nextNode();n;n=translateNode.nextNode()) {
+ const k=n.nodeValue.trim();
+ if(pt.has(k)) n.nodeValue=n.nodeValue.replace(k,pt.get(k));
+}
+for(const el of document.querySelectorAll('[aria-label],[title],[placeholder]')) {
+ for(const attr of ['aria-label','title','placeholder']) { const text=el.getAttribute(attr); if(pt.has(text)) el.setAttribute(attr,pt.get(text)); }
+}
+
+const el=id=>document.getElementById(id);
+const panel=document.querySelector('.control-room');
+const scroller=panel.querySelector('.ctrl-scroll');
+const board=panel.querySelector('.ctrl-board');
+const dialog=panel.querySelector('.ctrl-dialog');
+const status=el('label-status');
+const player=el('label-playback');
+const preview=el('label-preview');
+const cameraOff=el('label-camera-off');
+const mic=el('label-mic');
+const camera=el('label-camera');
+const record=el('label-record');
+const stop=el('label-stop');
+const play=el('label-play');
+const saveWav=el('label-wav');
+const saveVideo=el('label-video');
+const AudioCtx=globalThis.AudioContext||globalThis.webkitAudioContext;
+const formats={
+ audio:['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'],
+ video:['video/webm;codecs=vp8,opus','video/mp4','video/webm'],
+};
+const supported=(kind)=>formats[kind].find(type=>globalThis.MediaRecorder?.isTypeSupported?.(type));
+let remaining=null,busy=false,active=null,take=null,playerUrl,zoom=1,manual=false,opener,expanded,expandedKind;
+const available=()=>Number.isInteger(remaining)&&remaining>0;
+const say=message=>{status.textContent=message;};
+function display(){
+ record.disabled=busy||!!active||!available();
+ stop.disabled=!active;
+ play.disabled=!take?.audio||busy||!!active;
+ camera.disabled=mic.disabled=busy||!!active;
+ saveWav.disabled=!take?.audio||busy||!!active;
+ saveVideo.disabled=!take?.video||busy||!!active;
+}
+async function allow(operation){
+ const options=operation?{method:'POST',headers:{'X-Pilot-Action':'studio_finalize','X-Pilot-Operation':operation}}:{};
+ const response=await fetch('/ensaio/api',{...options,cache:'no-store',credentials:'same-origin'});
+ const data=await response.json();
+ if(!operation || data.ok) {
+  if(response.status===403)remaining=null;
+  else if(data.ok&&Number.isInteger(data.remaining)) remaining=data.remaining;
+ }
+ el('label-quota').textContent=remaining===null?'Acesso indisponível':remaining+' de 10 utilizações disponíveis';
+ if(!response.ok||data.ok!==true) {
+  if(response.status===403) {
+   remaining=null;
+   el('label-quota').textContent='Acesso indisponível';
+  }
+  throw new Error(data.reason==='quota_exhausted'?'As 10 utilizações deste mês foram usadas.':'Acesso indisponível. Volta a entrar no ensaio.');
+ }
+ if(!operation&&!available())throw new Error('As 10 utilizações deste mês foram usadas.');
+ return data;
+}
+function clearTake(){
+ player.pause();
+ if(playerUrl)URL.revokeObjectURL(playerUrl);
+ playerUrl=null;
+ player.removeAttribute('src');player.hidden=true;
+ take=null;
+}
+function showTake(){
+ playerUrl=URL.createObjectURL(take.audio);
+ player.src=playerUrl;player.hidden=false;
+}
+function download(blob,name){
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+
+function fit(){return Math.min(1,Math.max(.25,(scroller.clientWidth-1)/1160));}
+function layout(value,center=false) {
+ const x=(scroller.scrollLeft+scroller.clientWidth/2)/zoom;
+ zoom=Math.max(.25,Math.min(1.75,value));
+ board.style.setProperty('--console-zoom',String(zoom));
+ el('ctrl-zoom').textContent=Math.round(zoom*100)+'%';
+ scroller.scrollLeft=center?Math.max(0,x*zoom-scroller.clientWidth/2):0;
+}
+layout(Math.max(.76,fit()));
+if(globalThis.ResizeObserver)new ResizeObserver(()=>{if(!manual)layout(Math.max(.76,fit()));}).observe(scroller);
+panel.querySelectorAll('[data-pan]').forEach(x=>x.onclick=()=>scroller.scrollBy({left:Number(x.dataset.pan)*Math.max(140,scroller.clientWidth*.72)}));
+panel.querySelectorAll('[data-zoom]').forEach(x=>x.onclick=()=>{
+ manual=true;
+ const mode=x.dataset.zoom;
+ layout(mode==='fit'?fit():mode==='reset'?1:mode==='in'?zoom*1.18:zoom/1.18,mode==='in'||mode==='out');
+});
+
+const live=new Map([[0,'spectrum'],[2,'peak'],[3,'level'],[4,'wave'],[8,'headroom'],[9,'clip']]);
+const canvases=new Map();
+for(const [i,scope] of [...panel.querySelectorAll('.ctrl-scope')].entries()){
+ const old=scope.querySelector('svg,canvas');
+ old.hidden=true;old.setAttribute('hidden','');
+ const button=scope.querySelector('.ctrl-expand');
+ const kind=live.get(i);
+ if(kind) {
+  const visual=document.createElement('canvas');
+  visual.className='pilot-meter';visual.setAttribute('role','img');
+  visual.setAttribute('aria-label',scope.querySelector('b').textContent);
+  old.replaceWith(visual);canvases.set(kind,visual);
+ } else {
+  old.hidden=false;old.removeAttribute('hidden');
+  scope.querySelector('span').textContent='—';
+ }
+ button.onclick=()=>{
+  if(!dialog.showModal)return;
+  opener=button;
+  el('ctrl-dialog-title').textContent=scope.querySelector('b').textContent;
+  expandedKind=kind;
+  expanded=(kind?canvases.get(kind):old).cloneNode(true);
+  dialog.querySelector('div').replaceChildren(expanded);
+  dialog.querySelector('p').textContent=kind?(active?'Sinal da entrada':'Sem sinal'):'Medição não ativa neste ensaio.';
+  dialog.showModal();
+  if(kind)paint(expanded,kind,active?.values);
+ };
+}
+dialog.querySelector('button').onclick=()=>dialog.close();
+dialog.onclose=()=>{expanded=null;expandedKind=null;opener?.focus();};
+const colors={grid:'#35475e',signal:'#81dbbc',warm:'#edc987',hot:'#f86e70',base:'#080e1a'};
+function paint(canvas,kind,values){
+ const box=canvas.getBoundingClientRect();
+ const w=Math.round(box.width),h=Math.round(box.height);
+ if(!w||!h)return;
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+ const c=canvas.getContext('2d');if(!c)return;
+ c.fillStyle=colors.base;c.fillRect(0,0,w,h);
+ c.strokeStyle=colors.grid;c.beginPath();
+ for(let i=1;i<4;i++){c.moveTo(0,h*i/4);c.lineTo(w,h*i/4);}
+ for(let i=1;i<6;i++){c.moveTo(w*i/6,0);c.lineTo(w*i/6,h);}
+ c.stroke();
+ if(!values)return;
+ const {data,spectrum,peak,levels,maxPeak,over}=values;
+ c.fillStyle=colors.warm;c.strokeStyle=colors.signal;
+ if(kind==='wave'){
+  c.beginPath();
+  for(let i=0;i<w;i++){
+   const y=h/2-(data[Math.floor(i*data.length/w)]||0)*h*.47;
+   if(i)c.lineTo(i,y);else c.moveTo(i,y);
+  }
+  c.stroke();return;
+ }
+ if(kind==='spectrum'){
+  const n=48;
+  for(let i=0;i<n;i++){
+   const bin=Math.max(1,Math.round((spectrum.length-1)**(i/(n-1))));
+   const g=(spectrum[bin]||0)/255;
+   c.fillRect(i*w/n,h*(1-g),Math.max(1,w/n-1),h*g);
+  }
+  return;
+ }
+ if(kind==='level'||kind==='peak'){
+  const metrics=kind==='level'?levels:[peak,maxPeak];
+  metrics.forEach((v,i)=>{
+   const y=2+i*h*.5;
+   c.fillStyle=v>.95?colors.hot:colors.signal;
+   c.fillRect(1,y,Math.max(0,(1+db(v)/72)*(w-2)),h*.42);
+   c.font='11px system-ui';c.fillStyle='#fff';c.fillText(db(v).toFixed(1)+' dBFS',4,y+11);
+  });
+  return;
+ }
+ c.fillStyle=over?colors.hot:colors.signal;c.font='13px system-ui';
+ c.fillText(kind==='headroom'?(-db(peak)).toFixed(1)+' dB':over?'Pico a 0 dBFS':'Sem pico a 0 dBFS',5,17,w-10);
+}
+const db=v=>Math.max(-72,Math.min(0,20*Math.log10(v||1e-8)));
+const valuesOf=data=>{
+ let sum=0,peak=0;
+ for(const x of data){sum+=x*x;peak=Math.max(peak,Math.abs(x));}
+ return [Math.sqrt(sum/data.length),peak];
+};
+function loop(s){
+ if(active!==s)return;
+ s.frame=requestAnimationFrame(()=>loop(s));
+ if(!s.analyser)return;
+ s.analyser.getFloatTimeDomainData(s.values.data);
+ s.analyser.getByteFrequencyData(s.values.spectrum);
+ for(const [i,a] of s.channels.entries()){
+  a.getFloatTimeDomainData(s.channelBuffer);
+  const [r,p]=valuesOf(s.channelBuffer);
+  s.values.levels[i]=r;s.peaks[i]=p;
+ }
+ s.values.peak=Math.max(...s.peaks);
+ s.values.maxPeak=Math.max(s.values.peak,s.values.maxPeak);
+ if(s.values.peak>=.999&&!s.values.over&&s.started!==undefined&&s.firstClip===undefined)s.firstClip=(performance.now()-s.started)/1000;
+ s.values.over=s.values.peak>=.999;
+ const now=performance.now();
+ if(now-s.lastPaint<35)return;
+ s.lastPaint=now;
+ for(const [kind,c] of canvases)paint(c,kind,s.values);
+ if(expanded&&expandedKind)paint(expanded,expandedKind,s.values);
+ [...panel.querySelectorAll('.ctrl-vu > i')].forEach((meter,i)=>{
+  const fraction=Math.max(0,1+db(s.values.levels[i])/72);
+  meter.style.setProperty('--pilot-level',(fraction*100).toFixed(1)+'%');
+ });
+ if(s.started!==undefined){
+  const elapsed=(now-s.started)/1000;
+  el('label-time').textContent=clock(elapsed);
+  const line=panel.querySelector('.ctrl-track:last-child .ctrl-track-line');
+  line?.style.setProperty('--pilot-recorded',Math.min(100,elapsed/60*100).toFixed(1)+'%');
+ }
+}
+function clock(t){
+ const s=Math.floor(t);
+ return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')+'.'+String(Math.floor((t-s)*1000)).padStart(3,'0');
+}
+function startMeters(s){
+ if(!AudioCtx)return;
+ try{
+  s.ctx=new AudioCtx();void s.ctx.resume().catch(()=>{});
+  const src=s.ctx.createMediaStreamSource(s.stream);
+  s.analyser=s.ctx.createAnalyser();
+  s.analyser.fftSize=1024;
+  src.connect(s.analyser);
+  const silent=s.ctx.createGain();silent.gain.value=0;
+  silent.connect(s.ctx.destination);s.analyser.connect(silent);
+  const n=Math.max(1,Math.min(2,s.stream.getAudioTracks()[0]?.getSettings?.().channelCount||1));
+  const split=s.ctx.createChannelSplitter(n);src.connect(split);
+  s.channels=Array.from({length:2},(_,i)=>{
+   const a=s.ctx.createAnalyser();a.fftSize=1024;split.connect(a,Math.min(i,n-1));a.connect(silent);return a;
+  });
+  s.channelBuffer=new Float32Array(1024);
+  s.peaks=[0,0];
+  s.values={data:new Float32Array(1024),spectrum:new Uint8Array(512),levels:[0,0],maxPeak:0,peak:0,over:false};
+  s.lastPaint=0;loop(s);
+ }catch{/* Capture itself remains valid when live metering is not supported. */}
+}
+
+async function listMics(){
+ try {
+  const current=mic.value;
+  const devices=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==='audioinput'&&x.deviceId);
+  for(const old of [...mic.options].slice(1))old.remove();
+  for(const [i,device] of devices.entries()){
+   const option=new Option(device.label||'Entrada '+(i+1),device.deviceId);
+   mic.add(option);
+  }
+  if([...mic.options].some(x=>x.value===current))mic.value=current;
+ }catch{}
+}
+function recorderFor(stream,type){
+ const r=new MediaRecorder(stream,{mimeType:type});
+ const chunks=[];
+ const result=new Promise((resolve,reject)=>{
+  r.ondataavailable=event=>{if(event.data?.size)chunks.push(event.data);};
+  r.onerror=()=>reject(new Error('O navegador interrompeu a gravação.'));
+  r.onstop=()=>chunks.length?resolve(new Blob(chunks,{type:r.mimeType||type})):reject(new Error('A gravação ficou sem dados.'));
+ });
+ result.catch(()=>{});
+ return {r,result};
+}
+function clean(s){
+ clearTimeout(s.timer);cancelAnimationFrame(s.frame);
+ s.stream?.getTracks().forEach(x=>x.stop());
+ if(s.ctx?.state!=='closed')void s.ctx?.close().catch(()=>{});
+ preview.pause();preview.srcObject=null;preview.hidden=true;cameraOff.hidden=false;
+ if(active===s)active=null;
+ el('label-countdown').textContent='3 · 2 · 1 · Agora';
+ for(const [kind,c] of canvases)paint(c,kind,null);
+ if(expanded&&expandedKind)paint(expanded,expandedKind,null);
+ for(const meter of panel.querySelectorAll('.ctrl-vu > i'))meter.style.setProperty('--pilot-level','0%');
+}
+async function finish(){
+ const s=active;
+ if(!s||s.finishing)return;
+ s.finishing=true;busy=true;display();
+ try {
+  if(s.started===undefined) {
+   say('Gravação cancelada.');
+   return;
+  }
+  s.audio.r.stop();
+  if(s.video?.r.state==='recording')s.video.r.stop();
+  const audio=await s.audio.result;
+  let video=null;
+  try {video=s.video?await s.video.result:null;}catch{}
+  take={audio,video,operation:crypto.randomUUID()};
+  showTake();
+  const clip=s.firstClip;
+  el('label-analysis').textContent=Number.isFinite(clip)?'Pico junto a 0 dBFS aos '+clock(clip)+'; reduz o ganho se ouvires distorção.':'Não foi detetado um pico a 0 dBFS durante a medição disponível.';
+  say(s.video&&!video?'Áudio pronto. O navegador não conseguiu guardar o vídeo.':'Gravação pronta para ouvir e descarregar.');
+ }catch(error){say(error.message);}
+ finally{clean(s);busy=false;display();}
+}
+record.onclick=async()=>{
+ if(busy||active||!available())return;
+ busy=true;display();
+ const s={};
+ try{
+  const video=camera.checked;
+  const audioType=supported('audio'),videoType=video?supported('video'):null;
+  if(!navigator.mediaDevices?.getUserMedia||!audioType||(video&&!videoType))throw new Error('Este navegador não suporta o modo escolhido. Experimenta apenas áudio.');
+  await allow();
+  const inputs={echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:{ideal:2},...(mic.value?{deviceId:{exact:mic.value}}:{})};
+  s.stream=await navigator.mediaDevices.getUserMedia({audio:inputs,video:video?{width:{ideal:640},height:{ideal:480},frameRate:{ideal:24}}:false});
+  try {await allow();}catch(error){clean(s);throw error;}
+  clearTake();
+  active=s;
+  s.audio=recorderFor(new MediaStream(s.stream.getAudioTracks()),audioType);
+  s.video=video?recorderFor(s.stream,videoType):null;
+  void listMics();
+  if(video){
+   preview.srcObject=s.stream;preview.hidden=false;cameraOff.hidden=true;
+   void preview.play().catch(()=>{});
+  }
+  startMeters(s);
+  el('label-time').textContent='00:00.000';
+  busy=false;display();
+  for(const n of [3,2,1]){
+   if(active!==s||s.finishing)return;
+   el('label-countdown').textContent=String(n);
+   say('A gravação começa em '+n+'…');
+   await new Promise(resolve=>setTimeout(resolve,1000));
+  }
+  if(active!==s||s.finishing)return;
+  el('label-countdown').textContent='Agora';
+  s.audio.r.start(250);s.video?.r.start(250);
+  s.started=performance.now();
+  s.timer=setTimeout(()=>void finish(),360000);
+  say('A gravar localmente…');
+ }catch(error){
+  if(s.audio?.r.state==='recording')s.audio.r.stop();
+  if(s.video?.r.state==='recording')s.video.r.stop();
+  if(s.stream)clean(s);
+  say(error.name==='NotAllowedError'?'O microfone ou a câmara não teve autorização. Revê as permissões no navegador.':error.message);
+ }finally{busy=false;display();}
+};
+stop.onclick=()=>void finish();
+play.onclick=()=>{if(take?.audio)void player.play().catch(()=>say('Não foi possível reproduzir a gravação.'));};
+
+async function wavFromAudio(blob){
+ if(!AudioCtx)throw new Error('Este navegador não consegue preparar WAV.');
+ const context=new AudioCtx();
+ try {
+  const decoded=await context.decodeAudioData(await blob.arrayBuffer());
+  const channels=decoded.numberOfChannels,length=decoded.length*channels*2;
+  const bytes=new ArrayBuffer(44+length),out=new DataView(bytes);
+  const word=(offset,value)=>[...value].forEach((x,i)=>out.setUint8(offset+i,x.charCodeAt(0)));
+  word(0,'RIFF');out.setUint32(4,36+length,true);word(8,'WAVE');word(12,'fmt ');
+  out.setUint32(16,16,true);out.setUint16(20,1,true);out.setUint16(22,channels,true);
+  out.setUint32(24,decoded.sampleRate,true);out.setUint32(28,decoded.sampleRate*channels*2,true);
+  out.setUint16(32,channels*2,true);out.setUint16(34,16,true);
+  word(36,'data');out.setUint32(40,length,true);
+  const data=Array.from({length:channels},(_,i)=>decoded.getChannelData(i));
+  for(let n=0,pos=44;n<decoded.length;n++)for(const samples of data){
+   const value=Math.max(-1,Math.min(1,samples[n]));
+   out.setInt16(pos,value<0?value*32768:value*32767,true);pos+=2;
+  }
+  return new Blob([bytes],{type:'audio/wav'});
+ }finally{void context.close().catch(()=>{});}
+}
+async function save(kind){
+ if(busy||active||!take)return;
+ busy=true;display();
+ const s=take;
+ try{
+  const blob=kind==='video'?s.video:s.wav??(s.wav=await wavFromAudio(s.audio));
+  if(!blob?.size)throw new Error('A gravação não tem vídeo para descarregar.');
+  await allow(s.operation);
+  download(blob,'studiosb6l-label.'+(kind==='wav'?'wav':blob.type.includes('mp4')?'mp4':'webm'));
+  say(kind==='wav'?'WAV preparado a partir da gravação do navegador.':'Vídeo com som preparado para descarga.');
+ }catch(error){say(error.message);}
+ finally{busy=false;display();}
+}
+saveWav.onclick=()=>void save('wav');
+saveVideo.onclick=()=>void save('video');
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)void finish();});
+window.addEventListener('pagehide',()=>{
+ const s=active;
+ if(s){if(s.audio?.r.state==='recording')s.audio.r.stop();if(s.video?.r.state==='recording')s.video.r.stop();clean(s);}
+ clearTake();
+});
+for(const [kind,c] of canvases)paint(c,kind,null);
+display();
+allow().catch(error=>say(error.message)).finally(display);
