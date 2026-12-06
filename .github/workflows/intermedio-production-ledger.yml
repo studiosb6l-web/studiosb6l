@@ -1,0 +1,114 @@
+name: Prepare the production Intermedio ledger only
+on:
+  push:
+    branches: [work/intermedio-production-ledger]
+    paths: [.github/workflows/intermedio-production-ledger.yml]
+permissions:
+  contents: read
+concurrency:
+  group: studiosb6l-cloudflare-production
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.repository == 'studiosb6l-web/studiosb6l' && github.ref == 'refs/heads/work/intermedio-production-ledger'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - name: Apply only the reviewed transactional ledger migration
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: '8ada1c4a636906c35b369d4d682f6d4e'
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          import {createHash} from 'node:crypto';
+          import {readFileSync,readdirSync,writeFileSync} from 'node:fs';
+          const target='studiosb6l-artists-db';
+          const id='f53175d9-50a7-4b6a-a868-1b10c997efc8';
+          const worker='studiosb6l-artists-api';
+          const current='paid_subscription_entitlements';
+          const snapshot=current+'_before_intermedio';
+          const token=process.env.CLOUDFLARE_API_TOKEN;
+          assert(token,'D1 credential unavailable');
+          const origin='https://'+worker+'.studiosb6l.workers.dev';
+          const cf='https://api.cloudflare.com/client/v4/accounts/'+process.env.CLOUDFLARE_ACCOUNT_ID;
+          const db='/d1/database/'+id;
+          const opts={redirect:'error',signal:AbortSignal.timeout(18000)};
+          async function call(path,body) {
+            const r=await fetch(cf+path,{...opts,method:body?'POST':'GET',
+              headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+              body:body?JSON.stringify(body):undefined});
+            const j=await r.json();
+            assert(r.ok&&j.success===true,'Cloudflare preflight or verification failed: HTTP '+r.status);
+            return j.result;
+          }
+          async function q(sql,params=[]) {
+            const r=await call(db+'/query',{sql,params});
+            assert(r.length===1&&r[0].success===true,'D1 verification query failed');
+            return r[0].results;
+          }
+          async function sales() {
+            const settings=await call('/workers/scripts/'+worker+'/settings');
+            assert(settings.bindings?.some(x=>x.type==='d1'&&x.name==='DB'&&x.id===id),'Wrong production D1');
+            const flag=settings.bindings.find(x=>x.name==='STRIPE_SUBSCRIPTIONS_LIVE_INTERMEDIATE_OFFER_ENABLED');
+            assert(!flag||(flag.type==='plain_text'&&flag.text==='false'),'Intermedio must remain closed');
+          }
+          const directory='cloudflare/migrations/intermedio';
+          const file='0001_expand_paid_subscription_plans.sql';
+          assert.deepEqual(readdirSync(directory).filter(name=>name.endsWith('.sql')),[file]);
+          assert.equal(createHash('sha256').update(readFileSync(directory+'/'+file)).digest('hex'),
+            '779991128650f509bc2db415f8e41a56c88ad3f3904efe710e168af9b1af5da2');
+          const identity=await call(db);
+          assert.equal(identity.name,target);
+          assert.equal(identity.uuid,id);
+          await sales();
+          const definitions=await q("SELECT name,sql FROM sqlite_master WHERE type='table' AND name IN (?,?,?)",
+            [current,snapshot,'paid_subscription_revocations']);
+          const before=definitions.find(x=>x.name===current)?.sql;
+          assert(before&&definitions.some(x=>x.name==='paid_subscription_revocations'),'Missing subscription tables');
+          assert(!before.includes('MASTER_PRO')&&!definitions.some(x=>x.name===snapshot),'Unexpected or already changed schema');
+          assert.match(before,/CHECK\s*\(\s*plan\s+IN\s*\(\s*'PRO'\s*,\s*'PRO_BUSINESS'\s*\)/i);
+          const dependents=await q("SELECT name FROM sqlite_master WHERE name<>? AND sql IS NOT NULL AND (tbl_name=? OR lower(sql) LIKE ?)",
+            [current,current,'%'+current+'%']);
+          assert.equal(dependents.length,0,'Unexpected index, trigger, view or referencing table');
+          const [prodBefore]=await q("SELECT (SELECT COUNT(*) FROM paid_subscription_entitlements) AS entries");
+          assert(prodBefore.entries<=10000,'Ledger unexpectedly large; stop before changing it');
+          const cfg='.wrangler-intermedio-migration.toml';
+          writeFileSync(cfg,'name = "'+worker+'"\ncompatibility_date = "2026-12-01"\n\n[[d1_databases]]\nbinding = "DB"\ndatabase_name = "'+target+'"\ndatabase_id = "'+id+'"\nmigrations_dir = "'+directory+'"\nmigrations_table = "b6l_intermedio_schema_migrations"\n');
+          const wr=(args)=>execFileSync('npx',['--no-install','wrangler','d1',...args,'--config',cfg],{encoding:'utf8',stdio:['ignore','pipe','pipe']});
+          const bookmark=wr(['time-travel','info',target,'--json']);
+          assert.match(bookmark,/[0-9a-f]{8}-[0-9a-f]{8}-[0-9a-f]{8}/i,'No usable recovery bookmark');
+          console.log('Correct production database and a recovery bookmark verified; offer stays closed.');
+          const status=async(plan,interval)=>(await fetch(origin+'/api/billing/stripe/subscription/checkout',{
+            ...opts,method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},
+            body:JSON.stringify(plan?{plan,interval}:{interval})})).status;
+          const probe=async()=>Promise.all([status('PRO','month'),status(null,'month'),status('MASTER_PRO','month')]);
+          assert.deepEqual(await probe(),[401,401,400],'Unexpected public checkout routing before migration');
+          await sales();
+          wr(['migrations','apply',target,'--remote']);
+          const defs=await q("SELECT name,sql FROM sqlite_master WHERE type='table' AND name IN (?,?)",[current,snapshot]);
+          assert.match(defs.find(x=>x.name===current)?.sql??'',/'MASTER_PRO'/);
+          assert(defs.some(x=>x.name===snapshot),'Recovery snapshot not found');
+          const [counts]=await q(`SELECT (SELECT COUNT(*) FROM ${snapshot}) AS snapshot_count,
+            (SELECT COUNT(*) FROM ${current}) AS current_count,
+            (SELECT COUNT(*) FROM ${snapshot} s WHERE NOT EXISTS(
+             SELECT 1 FROM ${current} c WHERE c.account_id=s.account_id
+             AND c.provider_subscription_id=s.provider_subscription_id AND c.plan=s.plan
+             AND c.verified_at=s.verified_at AND c.paid_until=s.paid_until AND c.revoked_at IS s.revoked_at
+            )) AS unmatched`);
+          assert(counts.current_count===counts.snapshot_count&&counts.unmatched===0,
+            'Post-migration reconciliation requires review; do not activate');
+          await sales();
+          assert.deepEqual(await probe(),[401,401,400],'Public checkout routing changed unexpectedly; do not activate');
+          console.log('Reviewed schema applied and existing access reconciled. PRO and Business routing is unchanged; Intermedio remains closed. No charge attempted.');
+          JS
