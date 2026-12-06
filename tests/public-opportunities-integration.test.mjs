@@ -20,9 +20,9 @@ function harness(items,direct=[],now=Date.now()){
  const context=vm.createContext({document,AbortSignal,Date:class extends Date{static now(){return now;}},setTimeout:(fn,ms)=>{const id=++serial;pending.set(id,{fn,ms});return id;},clearTimeout:id=>pending.delete(id),MutationObserver:class{observe(){}},setInterval:(fn,ms)=>timers.push({fn,ms}),fetch:async path=>({ok:true,json:async()=>path.startsWith('https://')?{success:true,items:direct}:{enabled:true,items,opportunities:[]}})});return {context,body,timers,advance};
 }
 test('homepage hides invalid feed, and continues polling for future verified opportunities',async()=>{const h=harness([{...good,verified:false}]);await vm.runInContext(preview,h.context);assert.equal(h.body.children.length,0);assert.ok(h.timers.some(t=>t.ms===300000));});
-test('public alerts rotate, never exceed three cards and show real city with registration CTA',async()=>{const h=harness(Array.from({length:5},(_,i)=>({...good,id:'role-'+i,city:'Lisboa',title:'Músico '+i})));await vm.runInContext(preview,h.context);const panel=h.body.children[0],stack=panel.children[1];assert.equal(stack.children.length,0);assert.equal(h.advance(),1000);assert.equal(stack.children.length,1);assert.equal(h.advance(),3000);assert.equal(h.advance(),3000);assert.equal(stack.children.length,3);const first=stack.children[0].dataset.id;h.advance();assert.equal(h.advance(),250);assert.ok(!stack.children.some(c=>c.dataset.id===first));for(let i=0;i<12;i++){h.advance();assert.ok(stack.children.length<=3);assert.equal(new Set(stack.children.map(c=>c.dataset.id)).size,stack.children.length);}const card=stack.children[0];assert.ok(card.children.some(c=>c.textContent==='Lisboa · 🇵🇹 PT'));assert.ok(card.children.some(c=>c.tag==='a'&&/tipo=visitor/.test(c.href||'')));});
+test('public alerts rotate, never exceed three cards and show real city with PRO CTA',async()=>{const h=harness(Array.from({length:5},(_,i)=>({...good,id:'role-'+i,city:'Lisboa',title:'Músico '+i})));await vm.runInContext(preview,h.context);const panel=h.body.children[0],stack=panel.children[1];assert.equal(stack.children.length,0);assert.equal(h.advance(),1000);assert.equal(stack.children.length,1);assert.equal(h.advance(),3000);assert.equal(h.advance(),3000);assert.equal(stack.children.length,3);const first=stack.children[0].dataset.id;h.advance();assert.equal(h.advance(),250);assert.ok(!stack.children.some(c=>c.dataset.id===first));for(let i=0;i<12;i++){h.advance();assert.ok(stack.children.length<=3);assert.equal(new Set(stack.children.map(c=>c.dataset.id)).size,stack.children.length);}const card=stack.children[0];assert.ok(card.children.some(c=>c.textContent==='Lisboa · 🇵🇹 PT'));assert.ok(card.children.some(c=>c.tag==='a'&&/plan=PRO/.test(c.href||'')));});
 
-test('direct request alerts show role, actual offer, compensation and an internal detail link',async()=>{const row={...good,id:'direct:12345678-1234-4234-8234-123456789abc',role:'Tenor',title:'Procuro tenor para composição original',city:'Lisboa',paymentType:'unpaid'};const h=harness([],[row]);await vm.runInContext(preview,h.context);h.advance();const card=h.body.children[0].children[1].children[0];for(const text of ['Tenor',row.title,'Lisboa · 🇵🇹 PT','Colaboração gratuita'])assert.ok(card.children.some(c=>c.textContent===text));assert.ok(card.children.some(c=>c.tag==='a'&&c.href?.startsWith('/oportunidades/ver/?id=direct')));});
+test('direct request alerts show role, actual offer, compensation and the PRO CTA instead of a detail link',async()=>{const row={...good,id:'direct:12345678-1234-4234-8234-123456789abc',role:'Tenor',title:'Procuro tenor para composição original',city:'Lisboa',paymentType:'unpaid'};const h=harness([],[row]);await vm.runInContext(preview,h.context);h.advance();const card=h.body.children[0].children[1].children[0];for(const text of ['Tenor',row.title,'Lisboa · 🇵🇹 PT','Colaboração gratuita'])assert.ok(card.children.some(c=>c.textContent===text));assert.ok(card.children.some(c=>c.tag==='a'&&c.href?.startsWith('/conta/?plan=PRO')));});
 
 test('country rotation reaches every available country before the dominant source repeats, and exhausts offers before reuse',async()=>{
  const rows=Array.from({length:6},(_,i)=>({...good,id:'se-'+i,country:'Suécia',countryCode:'SE'}));
@@ -58,7 +58,7 @@ test('country flags keep readable names and do not invent flags for invalid regi
  assert.equal(ctx.countryLabel({country:'Local não confirmado',countryCode:'ZZ'}),'Local não confirmado');
  assert.equal(ctx.countryLabel({country:'Brasil',countryCode:'BR<script>'}),'Brasil');
 });
-test('verified international snapshot rotates all eight available countries and links to internal details',async()=>{
+test('verified international snapshot rotates all eight available countries and links only to PRO',async()=>{
  const feed=JSON.parse(readFileSync(new URL('../data/music-opportunities.json',import.meta.url),'utf8'));
  const h=harness(feed.items,[],Date.parse(feed.updatedAt));await vm.runInContext(preview,h.context);
  const stack=h.body.children[0].children[1],observed=new Set(),countries=[];
@@ -66,7 +66,7 @@ test('verified international snapshot rotates all eight available countries and 
   h.advance();for(const card of stack.children)if(!observed.has(card)){
    observed.add(card);const row=feed.items.find(r=>r.id===card.dataset.id);countries.push(row.countryCode);
    assert.ok(card.children.some(c=>c.textContent?.includes(row.country)));
-   if(row.id.startsWith('official-'))assert.ok(card.children.some(c=>c.tag==='a'&&c.href==='/oportunidades/ver/?id='+row.id));
+   assert.deepEqual(card.children.filter(c=>c.tag==='a').map(c=>c.href),['/conta/?plan=PRO&period=monthly&lang=pt#registration-panel']);
   }
  }
  assert.equal(new Set(countries).size,8);

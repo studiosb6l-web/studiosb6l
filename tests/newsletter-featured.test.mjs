@@ -31,7 +31,7 @@ test('the original signup appears once and the new panel is next to it, hidden u
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  assert.equal((html.match(/sibforms\.com\/v2\/serve/g)||[]).length,1);
  assert.match(html,/<div class="b6l-news-split">\s*<section id="newsletter-entry"[\s\S]*?<\/section>\s*<aside[^>]*data-featured-opportunities hidden/);
- assert.match(html,/src="\/assets\/newsletter-featured\.mjs"/);
+ assert.match(html,/src="\/assets\/newsletter-featured\.mjs\?v=20261206-pro-link"/);
  assert.match(html,/newsletter-featured\.css/);
 });
 
@@ -83,7 +83,8 @@ test('the newsletter window automatically advances every five seconds and ignore
  for(const expected of ['Warner','Hollywood','Disney','Warner','Hollywood','Disney']){
   callbacks.get(5000)();
   assert.equal(brand(),expected);
-  assert.match(elements.get('link').href,/^https:\/\/www\.studiosb6l\.com\/oportunidades\/ver\/\?id=official-/);
+  assert.equal(new URL(elements.get('link').href).pathname,'/conta/');
+  assert.equal(new URL(elements.get('link').href).searchParams.get('plan'),'PRO');
  }
  windowEvents.get('pointerenter')({pointerType:'mouse'});
  callbacks.get(5000)();
