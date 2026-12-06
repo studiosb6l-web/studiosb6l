@@ -1,6 +1,6 @@
 import {APPROVED_PLANS} from './approved-plan-catalog.mjs';
 // Only plans supported by the existing entitlement ledger may be reconciled.
-const amounts=Object.freeze(Object.fromEntries(['PRO','MASTER_PRO','PRO_BUSINESS'].map(plan=>[plan,Object.freeze({month:APPROVED_PLANS[plan].monthly,year:APPROVED_PLANS[plan].annual})])));
+const amounts=Object.freeze(Object.fromEntries(['PRO','MASTER_PRO','PRO_BUSINESS','INSTITUTIONAL_PREMIUM'].map(plan=>[plan,Object.freeze({month:APPROVED_PLANS[plan].monthly,year:APPROVED_PLANS[plan].annual})])));
 // Provider price must be retrieved through a trusted authenticated adapter.
 export function verifiedRecurringPrice(price,mapping){
  if(!price||!mapping||typeof price.id!=='string'||!Object.hasOwn(mapping,price.id))return null;

@@ -26,17 +26,19 @@ function configuration(env) {
     ['PRO_BUSINESS','','txcd_10103001'],
     ['PRO','PRO_','txcd_10103000'],
     ['MASTER_PRO','INTERMEDIATE_','txcd_10103000'],
+    ['INSTITUTIONAL_PREMIUM','INSTITUTIONAL_',env.STRIPE_SUBSCRIPTIONS_LIVE_INSTITUTIONAL_TAX_CODE],
   ]) {
     const prefix='STRIPE_SUBSCRIPTIONS_LIVE_'+suffix;
     const productId=stripeId(env[prefix+'PRODUCT'],'prod_');
     const month=stripeId(env[prefix+'MONTH_PRICE'],'price_');
     const year=stripeId(env[prefix+'YEAR_PRICE'],'price_');
-    if (!productId||!month||!year||month===year) {
+    if (!productId||!month||!year||month===year||!/^txcd_[0-9]{8}$/.test(taxCode||'')) {
       if (plan==='PRO_BUSINESS') return null;
       continue;
     }
     if (prices[month]||prices[year]) continue;
-    if (plan==='PRO_BUSINESS'||env[prefix+'OFFER_ENABLED']==='true')
+    if (plan==='PRO_BUSINESS'||(env[prefix+'OFFER_ENABLED']==='true'&&
+        (plan!=='INSTITUTIONAL_PREMIUM'||env.INSTITUTIONAL_PREMIUM_SERVICES_VERIFIED==='true')))
       offers[plan]={month,year};
     prices[month]={plan,interval:'month',productId,taxCode};
     prices[year]={plan,interval:'year',productId,taxCode};
@@ -50,17 +52,26 @@ export function subscriptionOffers(env) {
 }
 
 // Do not accept a new Intermédio payment while the deployed ledger would reject its plan.
-export async function intermediateLedgerReady(db) {
+async function subscriptionLedgerPlans(db) {
   try {
     const row=await db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name=?")
       .bind('paid_subscription_entitlements').first();
     const check=typeof row?.sql==='string'&&row.sql.match(/CHECK\s*\(\s*plan\s+IN\s*\(([^()]+)\)\s*\)/i);
-    if (!check) return false;
-    const plans=check[1].split(',').map(term=>term.trim()).sort();
-    return plans.join(',')==="'MASTER_PRO','PRO','PRO_BUSINESS'";
+    if (!check) return '';
+    return check[1].split(',').map(term=>term.trim()).sort().join(',');
   } catch {
-    return false;
+    return '';
   }
+}
+
+const intermediatePlans="'MASTER_PRO','PRO','PRO_BUSINESS'";
+const institutionalPlans="'INSTITUTIONAL_PREMIUM','MASTER_PRO','PRO','PRO_BUSINESS'";
+export async function intermediateLedgerReady(db) {
+  return [intermediatePlans,institutionalPlans].includes(await subscriptionLedgerPlans(db));
+}
+export const isInstitutionalAccount=session=>['company','venue'].includes(session?.role);
+export async function institutionalLedgerReady(db) {
+  return await subscriptionLedgerPlans(db)===institutionalPlans;
 }
 
 async function requestBody(request,limit) {
@@ -109,6 +120,10 @@ export async function managedSubscriptionApi(request,env={},deps={}) {
       if (limited) return response(limited,{success:false});
       const session=await (deps.resolveSession||resolveSession)(request,env);
       if (!authorize(session,'profile:edit')||session.role==='owner') return response(401,{success:false});
+      if (plan==='INSTITUTIONAL_PREMIUM') {
+        if (!isInstitutionalAccount(session)) return response(403,{success:false});
+        if (!await institutionalLedgerReady(env.DB)) return response(503,{success:false});
+      }
       if (plan==='MASTER_PRO'&&!await intermediateLedgerReady(env.DB)) return response(503,{success:false});
       if (!await canStartSubscription(env,session.userId)) return response(403,{success:false});
       const stripe=(deps.createStripe||createStripe)(config.key);

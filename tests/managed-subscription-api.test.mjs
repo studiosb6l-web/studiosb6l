@@ -5,6 +5,7 @@ import {DatabaseSync} from 'node:sqlite';
 import Stripe from 'stripe';
 import {ACCOUNT_ORIGIN} from '../cloudflare/auth-origins.mjs';
 import {MANAGED_SUBSCRIPTION_CHECKOUT,MANAGED_SUBSCRIPTION_WEBHOOK,managedSubscriptionApi} from '../cloudflare/managed-subscription-api.mjs';
+import {SUBSCRIPTION_ACCOUNT_PATH,subscriptionAccountApi} from '../cloudflare/subscription-account-api.mjs';
 import {loadPaidMembership} from '../cloudflare/paid-subscription-store.mjs';
 
 const timestamp=1796448000;
@@ -52,6 +53,8 @@ function fixture({oldLedger=false}={}) {
     price_month:[1499,'month',product],price_year:[14990,'year',product],
     price_pro_month:[499,'month',{...product,id:'prod_pro',tax_code:'txcd_10103000'}],
     price_pro_year:[4990,'year',{...product,id:'prod_pro',tax_code:'txcd_10103000'}],
+    price_institutional_month:[2990,'month',{...product,id:'prod_institutional',tax_code:'txcd_10103000'}],
+    price_institutional_year:[29900,'year',{...product,id:'prod_institutional',tax_code:'txcd_10103000'}],
     price_intermediate_month:[999,'month',{...product,id:'prod_intermediate',tax_code:'txcd_10103000'}],
     price_intermediate_year:[9990,'year',{...product,id:'prod_intermediate',tax_code:'txcd_10103000'}],
   };
@@ -86,11 +89,17 @@ function fixture({oldLedger=false}={}) {
       async retrieve(id){return [...attempts.values()].find(c=>c.id===id);}
     }},
     subscriptions:{retrieve:async id=>{assert.equal(id,subscription.id);return subscription;}},
-    invoices:{retrieve:async id=>{
-      if(refundInvoice?.id===id)return refundInvoice;
-      assert.equal(id,invoice.id);
-      return invoice;
-    }},
+    invoices:{
+      retrieve:async id=>{
+        if(refundInvoice?.id===id)return refundInvoice;
+        assert.equal(id,invoice.id);
+        return invoice;
+      },
+      list:async ({subscription:id})=>{
+        assert.equal(id,subscription.id);
+        return {data:[invoice]};
+      }
+    },
     invoicePayments:{list:async ({invoice:invoiceId,payment:filter})=>{
       if(filter){assert.equal(filter.payment_intent,payment.payment.payment_intent);}
       else assert.equal(invoiceId,payment.invoice);
@@ -118,6 +127,7 @@ function fixture({oldLedger=false}={}) {
       items:{has_more:false,data:[{id:'si_fixture',price,quantity:1,current_period_start:timestamp,current_period_end:until}]}};
     invoice={id:'in_fixture',object:'invoice',livemode:true,issuer:{type:'stripe'},status:'paid',currency:'eur',
       amount_paid:price.unit_amount,amount_remaining:0,billing_reason:'subscription_create',customer:'cus_fixture',
+      number:'TESTINV-0001',hosted_invoice_url:'https://invoice.stripe.com/i/fixture',
       parent:{type:'subscription_details',subscription_details:{subscription:subscription.id}}};
     payment={object:'invoice_payment',livemode:true,invoice:invoice.id,status:'paid',currency:'eur',amount_paid:price.unit_amount,
       payment:{type:'payment_intent',payment_intent:'pi_fixture'}};
@@ -140,7 +150,8 @@ function fixture({oldLedger=false}={}) {
     payment.invoice=invoice.id;
     return invoice;
   }
-  return {env,checkoutRequest,eventRequest,markPaid,renew,calls,sql,advance:seconds=>{now=seconds*1000;},
+  const accountRequest=()=>subscriptionAccountApi(new Request(ACCOUNT_ORIGIN+SUBSCRIPTION_ACCOUNT_PATH),env,deps);
+  return {env,checkoutRequest,eventRequest,accountRequest,markPaid,renew,calls,sql,advance:seconds=>{now=seconds*1000;},
     setSession:value=>{session=value;},getCheckout:()=>checkout,load:user=>loadPaidMembership(user,env,now)};
 }
 
@@ -306,4 +317,68 @@ test('Intermédio cannot start checkout on the old ledger; migration enables the
     assert.equal(result.paidUntil,annualEnd*1000);
     assert.equal(await f.load(b.userId),null);
   } finally {f.sql.close();}
+});
+
+test('Institutional Premium requires the approved service, tax configuration, an organization and the upgraded ledger',async()=>{
+ for(const [interval,expected,role] of [['month',2990,'company'],['year',29900,'venue']]){
+  const f=fixture();
+  try{
+   const prefix='STRIPE_SUBSCRIPTIONS_LIVE_INSTITUTIONAL_';
+   Object.assign(f.env,{
+    [prefix+'PRODUCT']:'prod_institutional',[prefix+'MONTH_PRICE']:'price_institutional_month',
+    [prefix+'YEAR_PRICE']:'price_institutional_year',[prefix+'OFFER_ENABLED']:'true',
+   });
+   const checkout=()=>f.checkoutRequest(interval,{body:JSON.stringify({interval,plan:'INSTITUTIONAL_PREMIUM'})});
+   assert.equal((await checkout()).status,400);
+   f.env[prefix+'TAX_CODE']='txcd_10103000';
+   assert.equal((await checkout()).status,400);
+   f.env.INSTITUTIONAL_PREMIUM_SERVICES_VERIFIED='true';
+   assert.equal((await checkout()).status,403);
+   f.sql.prepare('UPDATE accounts SET role=? WHERE id=?').run(role,account.userId);
+   const organization={...account,role};
+   f.setSession(organization);
+   assert.equal((await checkout()).status,503);
+   assert.equal(f.calls.checkout,0);
+   const migration=readFileSync(new URL('../cloudflare/migrations/institutional/0001_expand_institutional_subscription.sql',import.meta.url),'utf8');
+   f.sql.exec('BEGIN;'+migration+'COMMIT;');
+   assert.equal((await checkout()).status,200);
+   assert.equal(f.calls.terms[0].line_items[0].price,'price_institutional_'+interval);
+   const periodEnd=interval==='year'?timestamp+365*86400:end;
+   const paid=f.markPaid(periodEnd);
+   const completed=()=>f.eventRequest('checkout.session.completed',paid.checkout);
+   paid.checkout.payment_status='unpaid';
+   assert.equal((await f.eventRequest('checkout.session.async_payment_failed',paid.checkout)).status,200);
+   assert.equal((await completed()).status,200);
+   assert.equal(await f.load(account.userId),null);
+   assert.equal((await (await f.accountRequest()).json()).invoice,null);
+
+   paid.checkout.payment_status='paid';
+   assert.equal(paid.invoice.amount_paid,expected);
+   assert.equal((await completed()).status,200);
+   assert.equal((await completed()).status,200);
+   assert.equal(f.sql.prepare('SELECT COUNT(*) AS n FROM paid_subscription_entitlements').get().n,1);
+   assert.equal((await f.load(account.userId)).plan,'INSTITUTIONAL_PREMIUM');
+   assert.deepEqual((await (await f.accountRequest()).json()).invoice,{
+    number:paid.invoice.number,amountCents:expected,currency:'EUR',url:paid.invoice.hosted_invoice_url
+   });
+   f.setSession({...b,role});
+   const other=await (await f.accountRequest()).json();
+   assert.equal(other.membership,null);
+   assert.equal(other.invoice,null);
+   f.setSession(organization);
+
+   f.advance(periodEnd-1);
+   assert.equal((await f.load(account.userId)).plan,'INSTITUTIONAL_PREMIUM');
+   f.advance(periodEnd);
+   assert.equal(await f.load(account.userId),null);
+   f.advance(timestamp+1);
+   paid.charge.refunded=true;
+   paid.charge.amount_refunded=paid.charge.amount_captured;
+   assert.equal((await f.eventRequest('charge.refunded',paid.charge)).status,200);
+   assert.equal(await f.load(account.userId),null);
+   assert.equal((await completed()).status,200);
+   assert.equal(await f.load(account.userId),null);
+   assert.equal(f.sql.prepare('SELECT role FROM accounts WHERE id=?').get(account.userId).role,role);
+  }finally{f.sql.close();}
+ }
 });
