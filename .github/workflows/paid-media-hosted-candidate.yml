@@ -1,4 +1,4 @@
-name: Open the short paid-media Android trial on the isolated Worker
+name: Reopen and verify the Android trial on the isolated Worker
 on:
   push:
     branches: [dot/paid-media-hosted-candidate]
@@ -45,7 +45,7 @@ jobs:
                 const end=Number(env.STUDIO_CANDIDATE_END);
                 if (!env.DB || !env.SUBSCRIPTION_SANDBOX_DB || !env.PILOT_ASSETS ||
                     env.STOP_SERVICE!=='false' || env.PREVIEW_ISOLATED==='true' ||
-                    !Number.isSafeInteger(end) || end<=Date.now() || end>Date.now()+30*60000 ||
+                    !Number.isSafeInteger(end) || end<=Date.now() || end>Date.now()+65*60000 ||
                     !/^b6l-sandbox-fixture-0[1-3]$/.test(env.PRIVATE_MEDIA_PILOT_ACCOUNT_ID))
                   return new Response(null,{status:404,headers});
                 const db=env.SUBSCRIPTION_SANDBOX_DB;
@@ -141,8 +141,9 @@ jobs:
           const wrangler=(args)=>execFileSync('npx',['--no-install','wrangler',...args],{encoding:'utf8',stdio:['ignore','pipe','pipe'],timeout:120000});
           const options=['--config',cfg,'--name',worker];
           let out;
-          const expires=String(Date.now()+25*60_000);
-          const inviteHash='c513559b2d834516d9fa69af5a073133b0978a0a27aa317194a2e62111d94551';
+          const expires=String(Date.now()+60*60_000);
+          const inviteHash='f0b78608d19ee71cb1a0d2771d0d2b9d420551e6bb729e11147d947c199bc89f';
+          const previousHash='c513559b2d834516d9fa69af5a073133b0978a0a27aa317194a2e62111d94551';
           try{out=wrangler(['versions','upload',...options,'--keep-vars','--tag','paid-media-hosted-smoke','--var','STOP_SERVICE:false',
             '--var','SUBSCRIPTION_SANDBOX_ENABLED:false','--var','SUBSCRIPTION_SANDBOX_WEBHOOK_ENABLED:false',
             '--var','STUDIO_CANDIDATE_END:'+expires]);}catch(e){throw Error('Wrangler candidate upload failed: '+e.status);}
@@ -156,7 +157,7 @@ jobs:
           const state=()=>cloud(workerPath+'/deployments');
           assert.deepEqual((await state()).deployments[0].versions,active,'Sandbox changed during upload');
           const deploy=version=>wrangler(['versions','deploy',version+'@100',...options,'--yes']);
-          let hash,keep=false,inviteCreated=false;
+          let hash,proofHash,proofSessionHash,keep=false,inviteCreated=false;
           try {
             deploy(version);
             let accepted=false;
@@ -189,6 +190,20 @@ jobs:
                 assert.equal((await post.json()).reason,'invalid_operation_id');
               }
               console.log('Both hosted studios accepted a verified sandbox Business session; quota was not consumed.');
+              const [last]=await query('SELECT redeemed_at,expires_at FROM media_pilot_invites WHERE token_hash=? AND account_id=?',[previousHash,fixture]);
+              if(last)console.log('Previous code: '+(last.redeemed_at?'redeemed':'not redeemed')+(last.expires_at<Date.now()?', expired.':', still in window.'));
+              const proofCode=randomBytes(32).toString('base64url');
+              proofHash=createHash('sha256').update(proofCode).digest('hex');
+              await query('INSERT INTO media_pilot_invites(token_hash,account_id,expires_at) VALUES(?,?,?)',[proofHash,fixture,Date.now()+120000]);
+              const login=await fetch(origin+'/ensaio/entrar/',{method:'POST',
+                headers:{'Origin':origin,'Sec-Fetch-Site':'same-origin','Content-Type':'application/json'},
+                body:JSON.stringify({code:proofCode}),redirect:'error',signal:AbortSignal.timeout(10000)});
+              assert.equal(login.status,200,'Actual one-time code login rejected');
+              const proofCookie=/^(__Host-b6l_session=([A-Za-z0-9_-]{43}));/.exec(login.headers.get('set-cookie')||'');
+              assert(Boolean(proofCookie),'Actual login did not set a valid cookie');
+              proofSessionHash=createHash('sha256').update(proofCookie[2]).digest('hex');
+              for(const room of ['label','raio-x'])assert.equal((await fetchPath('/estudio/'+room+'/',{Cookie:proofCookie[1]})).status,200);
+              console.log('End-to-end one-time code login succeeded and both studios opened with its session.');
               const issued=await query('INSERT INTO media_pilot_invites(token_hash,account_id,expires_at) VALUES(?,?,?) RETURNING expires_at',
                 [inviteHash,fixture,Number(expires)]);
               assert.equal(issued[0]?.expires_at,Number(expires));
@@ -203,7 +218,8 @@ jobs:
                 console.log('Restored the original isolated Worker version.');
               }
             } finally {
-              if(hash)await query('DELETE FROM sessions WHERE token_hash=?',[hash]);
+              for(const key of [hash,proofSessionHash])if(key)await query('DELETE FROM sessions WHERE token_hash=?',[key]);
+              if(proofHash)await query('DELETE FROM media_pilot_invites WHERE token_hash=?',[proofHash]);
               if(!keep && inviteCreated)await query('DELETE FROM media_pilot_invites WHERE token_hash=?',[inviteHash]);
             }
           }
