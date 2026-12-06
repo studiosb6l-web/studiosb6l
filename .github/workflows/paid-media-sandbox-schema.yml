@@ -1,0 +1,90 @@
+name: Prepare the paid-media schema in the existing sandbox
+on:
+  push:
+    branches: [dot/paid-media-sandbox-schema]
+    paths: [.github/workflows/paid-media-sandbox-schema.yml]
+permissions:
+  contents: read
+concurrency: b6l-isolated-subscription-test
+jobs:
+  schema:
+    if: github.repository == 'studiosb6l-web/studiosb6l' && github.ref == 'refs/heads/dot/paid-media-sandbox-schema'
+    timeout-minutes: 8
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - name: Verify the isolated database and apply only the approved additive schema if needed
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: '8ada1c4a636906c35b369d4d682f6d4e'
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          git show HEAD^:cloudflare/studio-media/allowance.sql > approved-source.sql
+          cmp approved-source.sql cloudflare/studio-media/allowance.sql
+          test "$(git rev-parse HEAD^)" = f3aec8b3f12e8f508e79b4c51bc00faa3c9bf8e4
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          import {writeFileSync} from 'node:fs';
+          const id='54a94461-1d2e-4af5-91d0-4702b05aab69';
+          const database='studiosb6l-artists-sandbox-db';
+          const base='https://api.cloudflare.com/client/v4/accounts/'+process.env.CLOUDFLARE_ACCOUNT_ID;
+          assert(process.env.CLOUDFLARE_API_TOKEN,'Existing Cloudflare action token unavailable');
+          async function call(path,body) {
+            const response=await fetch(base+path,{method:body?'POST':'GET',headers:{
+              Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN,'Content-Type':'application/json'},
+              body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(15000),redirect:'error'});
+            const data=await response.json().catch(()=>null);
+            assert(response.ok&&data?.success===true,'Cloudflare request failed: HTTP '+response.status);
+            return data.result;
+          }
+          const target='/d1/database/'+id;
+          const [metadata,production]=await Promise.all([
+            call(target),call('/workers/scripts/studiosb6l-artists-api/settings')
+          ]);
+          assert.equal(metadata.name,database);
+          assert.equal(metadata.uuid,id);
+          assert(Array.isArray(production.bindings));
+          assert(!production.bindings.some(b=>b.type==='d1'&&[b.id,b.database_id].includes(id)),
+            'Refusing a database bound to the production Worker');
+          const expected={rx_export_quota:'table',media_use_receipts:'table',media_use_receipts_expiry:'index',media_use_receipts_count:'trigger'};
+          const expectedTables={rx_export_quota:['account_id','period_start','period_end','used'],media_use_receipts:['account_id','operation_id','period_start','period_end','action','format']};
+          async function query(sql) {
+            const [r]=await call(target+'/query',{sql});
+            assert(r?.success===true);
+            return r.results;
+          }
+          async function verify(partial) {
+            const rows=await query("SELECT name,type,sql FROM sqlite_master WHERE name IN ('rx_export_quota','media_use_receipts','media_use_receipts_expiry','media_use_receipts_count')");
+            for (const row of rows) {
+              assert.equal(row.type,expected[row.name]);
+              if (expectedTables[row.name]) {
+                const cols=await query("PRAGMA table_info("+row.name+")");
+                assert.deepEqual(cols.map(c=>c.name),expectedTables[row.name]);
+              }
+              if(row.type==='trigger') assert(/used\s*=\s*used\s*\+\s*1/i.test(row.sql),'Existing trigger differs; stop');
+            }
+            if (!partial) assert.equal(rows.length,Object.keys(expected).length);
+            return rows.length;
+          }
+          if (await verify(true)<Object.keys(expected).length) {
+            writeFileSync('wrangler.paid-media-sandbox-d1.toml',[
+              'name = "studiosb6l-artists-api-sandbox"',
+              'compatibility_date = "2026-11-19"',
+              '[[d1_databases]]',
+              'binding = "DB"',
+              'database_name = "'+database+'"',
+              'database_id = "'+id+'"'
+            ].join('\n'));
+            execFileSync('npx',['--no-install','wrangler','d1','execute','DB','--remote','--config','wrangler.paid-media-sandbox-d1.toml','--file','cloudflare/studio-media/allowance.sql','--yes'],{stdio:'pipe',timeout:90000});
+            console.log('Applied only the additive sandbox schema.');
+          } else console.log('Sandbox schema already present; no write needed.');
+          await verify(false);
+          console.log('Verified sandbox schema. No Worker deployment, no payments and no production changes.');
+          JS
