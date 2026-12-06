@@ -18,7 +18,7 @@ async function reserve(db,user,cap,kind='write'){
  const results=await db.batch([stmt('global:'+day,100),stmt('user:'+user+':'+kind+':'+day,cap)]);
  return results.every(r=>Number(r?.meta?.changes)===1);
 }
-export async function privateInboxApi(request,env={}){
+export async function privateInboxApi(request,env={},application=null){
  const reply=(status,data)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Access-Control-Allow-Origin':authResponseOrigin(request),'Access-Control-Allow-Credentials':'true','Vary':'Origin'}});
  if(env.PREVIEW_ISOLATED==='true'||env.STOP_SERVICE==='true'||env.PRIVATE_INBOX_ENABLED!=='true'||!env.DB)return reply(503,{error:'Mensagens em preparação.'});
  if(request.method==='OPTIONS')return trustedAuthOrigin(request.headers.get('Origin'))?new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':authResponseOrigin(request),'Access-Control-Allow-Credentials':'true','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type'}}):reply(403,{error:'Forbidden'});
@@ -52,6 +52,7 @@ export async function privateInboxApi(request,env={}){
    await db.prepare('INSERT INTO inbox_preferences VALUES(?,?) ON CONFLICT(account_id) DO UPDATE SET receive_messages=excluded.receive_messages').bind(user,data.receiveMessages?1:0).run();return reply(200,{success:true,receiveMessages:data.receiveMessages});
   }
   if(path==='/api/inbox/messages'){
+   if(application&&(application.opportunityId!==data.opportunityId||application.profileId!==data.toProfile))return reply(403,{error:'Destino inválido.'});
    if(!uuid(data.id)||!uuid(data.toProfile)||typeof data.body!=='string'||!data.body.trim()||data.body.length>3000)return reply(400,{error:'Indica o perfil e uma mensagem até 3000 caracteres.'});
    const prior=await db.prepare('SELECT sender_id,recipient_id,body FROM inbox_messages WHERE id=?').bind(data.id).first();
    if(prior){const target=await db.prepare('SELECT account_id FROM professional_profiles WHERE id=?').bind(data.toProfile).first();return prior.sender_id===user&&prior.recipient_id===target?.account_id&&prior.body===data.body.trim()?reply(200,{success:true,id:data.id}):reply(409,{error:'Identificador já utilizado.'});}
@@ -61,14 +62,23 @@ export async function privateInboxApi(request,env={}){
     if(typeof data.opportunityId!=='string'||!/^direct:[a-f0-9-]{36}$/i.test(data.opportunityId))return reply(400,{error:'Pedido inválido.'});
     const row=await db.prepare("SELECT data FROM verified_professional_opportunities WHERE id=? AND expires_at>?").bind(data.opportunityId,Date.now()).first();
     try{opportunity=JSON.parse(row?.data);}catch{}
-    if(opportunity?.direct!==true||opportunity.status!=='verified'||opportunity.sourceAuthorized!==true||opportunity.profileId!==data.toProfile)return reply(403,{error:'Este pedido já não aceita respostas.'});
+    if(opportunity?.direct!==true||opportunity.status!=='verified'||opportunity.sourceAuthorized!==true||opportunity.submitted?.acceptReplies!==true||opportunity.profileId!==data.toProfile)return reply(403,{error:'Este pedido já não aceita respostas.'});
    }
    const target=await db.prepare('SELECT account_id FROM professional_profiles WHERE id=? AND blocked=0').bind(data.toProfile).first();
-   if(!target||target.account_id===user)return reply(403,{error:'Não é possível enviar a este perfil.'});
+   if(!target||target.account_id===user||(application&&application.recipient!==target.account_id))return reply(403,{error:'Não é possível enviar a este perfil.'});
    if(!await reserve(db,user,cap,'send'))return reply(429,{error:'Limite diário de mensagens atingido.'});
-   const opportunityGuard=data.opportunityId===undefined?'':"AND EXISTS(SELECT 1 FROM verified_professional_opportunities o JOIN professional_publications pub ON pub.profile_id=json_extract(o.data,'$.profileId') AND pub.account_id=json_extract(o.data,'$.ownerAccountId') WHERE o.id=? AND o.expires_at>? AND json_extract(o.data,'$.status')='verified' AND json_extract(o.data,'$.sourceAuthorized')=1 AND json_extract(o.data,'$.profileId')=? AND json_extract(o.data,'$.ownerAccountId')=?)";
-   const r=await db.prepare(`INSERT INTO inbox_messages(id,sender_id,recipient_id,body,created_at) SELECT ?,?,?,?,? WHERE (SELECT COUNT(*) FROM inbox_messages)<10000 AND EXISTS(SELECT 1 FROM inbox_preferences WHERE account_id=? AND receive_messages=1) AND EXISTS(SELECT 1 FROM inbox_preferences WHERE account_id=? AND receive_messages=1) AND EXISTS(SELECT 1 FROM accounts WHERE id=? AND verified=1 AND disabled=0) AND EXISTS(SELECT 1 FROM professional_profiles WHERE id=? AND account_id=? AND blocked=0) ${opportunityGuard} AND NOT EXISTS(SELECT 1 FROM inbox_blocks WHERE (account_id=? AND blocked_id=?) OR (account_id=? AND blocked_id=?))`).bind(data.id,user,target.account_id,data.body.trim(),Date.now(),user,target.account_id,target.account_id,data.toProfile,target.account_id,...(data.opportunityId?[data.opportunityId,Date.now(),data.toProfile,target.account_id]:[]),user,target.account_id,target.account_id,user).run();
-   if(Number(r?.meta?.changes)!==1)return reply(403,{error:'Não é possível enviar a este perfil. Verifica as autorizações de mensagens.'});
+   const current=Date.now();
+   const approvedApplication=application?"AND EXISTS(SELECT 1 FROM professional_publications pub WHERE pub.profile_id=? AND pub.account_id=? AND pub.data=?) AND EXISTS(SELECT 1 FROM paid_subscription_entitlements s JOIN account_onboarding o ON o.account_id=s.account_id JOIN payhip_admission_payments p ON p.account_id=s.account_id WHERE s.account_id=? AND s.plan IN ('MASTER_PRO','PRO_BUSINESS') AND s.verified_at<=? AND s.paid_until>? AND s.revoked_at IS NULL AND o.email_verified_at IS NOT NULL AND o.paid_at IS NOT NULL AND o.revoked_at IS NULL AND p.revoked_at IS NULL)":"";
+   const opportunityGuard=data.opportunityId===undefined?'':"AND EXISTS(SELECT 1 FROM verified_professional_opportunities o JOIN professional_publications pub ON pub.profile_id=json_extract(o.data,'$.profileId') AND pub.account_id=json_extract(o.data,'$.ownerAccountId') WHERE o.id=? AND o.expires_at>? AND json_extract(o.data,'$.status')='verified' AND json_extract(o.data,'$.sourceAuthorized')=1 AND json_extract(o.data,'$.submitted.acceptReplies')=1 AND json_extract(o.data,'$.profileId')=? AND json_extract(o.data,'$.ownerAccountId')=?"+(application?' AND o.data=?':'')+")";
+   const r=await db.prepare(`INSERT INTO inbox_messages(id,sender_id,recipient_id,body,created_at) SELECT ?,?,?,?,? WHERE (SELECT COUNT(*) FROM inbox_messages)<10000 AND EXISTS(SELECT 1 FROM inbox_preferences WHERE account_id=? AND receive_messages=1) AND EXISTS(SELECT 1 FROM inbox_preferences WHERE account_id=? AND receive_messages=1) AND EXISTS(SELECT 1 FROM accounts WHERE id=? AND verified=1 AND disabled=0) AND EXISTS(SELECT 1 FROM professional_profiles WHERE id=? AND account_id=? AND blocked=0) ${opportunityGuard} ${approvedApplication} AND NOT EXISTS(SELECT 1 FROM inbox_blocks WHERE (account_id=? AND blocked_id=?) OR (account_id=? AND blocked_id=?)) ON CONFLICT(id) DO NOTHING`).bind(data.id,user,target.account_id,data.body.trim(),current,user,target.account_id,target.account_id,data.toProfile,target.account_id,
+    ...(data.opportunityId?[data.opportunityId,current,data.toProfile,target.account_id,...(application?[application.posting]:[])]:[]),
+    ...(application?[data.toProfile,target.account_id,application.organizer,user,current,current]:[]),
+    user,target.account_id,target.account_id,user).run();
+   if(Number(r?.meta?.changes)!==1){
+    const duplicate=await db.prepare('SELECT sender_id,recipient_id,body FROM inbox_messages WHERE id=?').bind(data.id).first();
+    if(duplicate)return duplicate.sender_id===user&&duplicate.recipient_id===target.account_id&&duplicate.body===data.body.trim()?reply(200,{success:true,id:data.id}):reply(409,{error:'Esta candidatura já foi enviada. Consulta as mensagens.'});
+    return reply(403,{error:'Não é possível enviar a este perfil. Verifica as autorizações de mensagens.'});
+   }
    return reply(201,{success:true,id:data.id,plan});
   }
   if(path==='/api/inbox/read'){
@@ -78,7 +88,7 @@ export async function privateInboxApi(request,env={}){
   }
   if(path==='/api/inbox/block'){
    if(!uuid(data.profileId)||typeof data.blocked!=='boolean')return reply(400,{error:'Perfil inválido.'});
-   const target=await db.prepare('SELECT account_id FROM professional_profiles WHERE id=?').bind(data.profileId).first();if(!target||target.account_id===user)return reply(404,{error:'Not found'});
+   const target=await db.prepare('SELECT account_id FROM professional_profiles WHERE id=?').bind(data.profileId).first();if(!target||target.account_id===user||(application&&application.recipient!==target.account_id))return reply(404,{error:'Not found'});
    if(!await reserve(db,user,100))return reply(429,{error:'Limite diário atingido.'});
    if(data.blocked)await db.prepare('INSERT INTO inbox_blocks VALUES(?,?) ON CONFLICT DO NOTHING').bind(user,target.account_id).run();
    else await db.prepare('DELETE FROM inbox_blocks WHERE account_id=? AND blocked_id=?').bind(user,target.account_id).run();return reply(200,{success:true});

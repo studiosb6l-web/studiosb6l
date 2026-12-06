@@ -9,6 +9,8 @@ import {validateProfile,publicProfile,SECTORS,SERVICES} from './professional-pro
 import {loadProfessionalMembership} from './professional-membership.mjs';
 import {loadPaidMembership} from './paid-subscription-store.mjs';
 import {applicationDraftPage,buildApplicationDraft,canPrepareApplication} from './application-draft.mjs';
+import {applicationInput,applicationMessage,applicationReviewMatches,canSendApplication,reviewSeal} from './application-send.mjs';
+import {privateInboxApi} from './private-inbox-api.mjs';
 import {effectivePlan} from './ambassador-session-policy.mjs';
 import {effectiveProfilePlan,rankProfessionalProfiles,countryKey} from './professional-profile-matching.mjs';
 const directId=value=>typeof value==='string'&&/^direct:[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(value);
@@ -105,6 +107,7 @@ async function allowedDraft(accountId,env,now){
  if(canPrepareApplication(effectiveProfilePlan(legacy,now),null))return true;
  return canPrepareApplication(null,await loadPaidMembership(accountId,env,now));
 }
+const applicationDestination=(db,id,now)=>db.prepare("SELECT o.data AS posting,pub.data AS organizer FROM verified_professional_opportunities o JOIN accounts a ON a.id=json_extract(o.data,'$.ownerAccountId') JOIN professional_profiles p ON p.id=json_extract(o.data,'$.profileId') JOIN professional_publications pub ON pub.profile_id=p.id WHERE o.id=? AND o.expires_at>? AND json_extract(o.data,'$.status')='verified' AND a.verified=1 AND a.disabled=0 AND p.blocked=0 AND p.account_id=a.id AND pub.account_id=a.id").bind(id,now).first();
 const validId=id=>typeof id==='string'&&/^[a-f0-9-]{36}$/i.test(id);
 function response(request,body,status=200,publicRead=false){return new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':publicRead&&status===200?'public, max-age=60':'no-store','X-Content-Type-Options':'nosniff','Access-Control-Allow-Origin':authResponseOrigin(request),'Vary':'Origin','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type'}});}
 async function input(request){if(!/^application\/json(?:\s*;|$)/i.test(request.headers.get('Content-Type')||''))return null;const reader=request.body?.getReader();if(!reader)return null;const chunks=[];let length=0;for(;;){const {value,done}=await reader.read();if(done)break;length+=value.byteLength;if(length>9000){await reader.cancel();return null;}chunks.push(value);}const bytes=new Uint8Array(length);let at=0;for(const v of chunks){bytes.set(v,at);at+=v.length;}try{return JSON.parse(new TextDecoder().decode(bytes));}catch{return null;}}
@@ -144,9 +147,45 @@ export async function professionalProfilesApi(request,env={},ctx){
    if(!await allowedDraft(session.userId,env,now))return reply({error:'A preparação de candidaturas não está disponível nesta conta.'},403);
    const own=await db.prepare("SELECT p.data FROM professional_profiles p JOIN accounts a ON a.id=p.account_id WHERE p.account_id=? AND p.blocked=0 AND a.verified=1 AND a.disabled=0").bind(session.userId).first();
    if(!own)return reply({error:'Completa primeiro o teu perfil profissional.'},404);
-   const row=await db.prepare("SELECT o.data AS posting,pub.data AS organizer FROM verified_professional_opportunities o JOIN accounts a ON a.id=json_extract(o.data,'$.ownerAccountId') JOIN professional_profiles p ON p.id=json_extract(o.data,'$.profileId') JOIN professional_publications pub ON pub.profile_id=p.id WHERE o.id=? AND o.expires_at>? AND json_extract(o.data,'$.status')='verified' AND a.verified=1 AND a.disabled=0 AND p.blocked=0 AND p.account_id=a.id AND pub.account_id=a.id").bind(id,now).first();
-   const draft=row&&buildApplicationDraft(JSON.parse(row.posting),validateProfile(JSON.parse(own.data)),{accountId:session.userId,recipient:JSON.parse(row.organizer)?.name,now});
-   return draft?applicationDraftPage(draft):reply({error:'Oportunidade indisponível.'},404);
+   const row=await applicationDestination(db,id,now);
+   const name=row&&JSON.parse(row.organizer)?.name;
+   const draft=row&&buildApplicationDraft(JSON.parse(row.posting),validateProfile(JSON.parse(own.data)),{accountId:session.userId,recipient:name,now});
+   if(!draft)return reply({error:'Oportunidade indisponível.'},404);
+   if(!await canSendApplication(session.userId,env,now))return applicationDraftPage(draft);
+   const expires=now+15*60*1000,seal=await reviewSeal(request,row.posting,name,expires);
+   return applicationDraftPage(draft,seal?{id,expires,seal}:null);
+  }
+  if(path==='/api/profiles/application-send'&&env.APPLICATION_SEND_ENABLED==='true'){
+   if(request.method!=='POST')return reply({error:'Método não permitido.'},405);
+   const now=Date.now();
+   if(!await allowedDraft(session.userId,env,now)||!await canSendApplication(session.userId,env,now))
+    return reply({error:'A candidatura não está disponível nesta conta.'},403);
+   const data=await applicationInput(request);
+   if(!data||!directId(data.id))return reply({error:'Revê o formulário e confirma o envio.'},400);
+   const expires=Number(data.expires);
+   if(expires<=now||expires>now+15*60*1000)return reply({error:'A revisão expirou. Abre a candidatura novamente.'},409);
+   const row=await applicationDestination(db,data.id,now);
+   if(!row)return reply({error:'A oportunidade expirou ou deixou de aceitar respostas.'},409);
+   const posting=JSON.parse(row.posting),recipientName=JSON.parse(row.organizer)?.name;
+   if(posting.id!==data.id||posting.direct!==true||posting.status!=='verified'||posting.sourceAuthorized!==true||
+       posting.public!==true||posting.submitted?.acceptReplies!==true||posting.ownerAccountId===session.userId||
+       typeof recipientName!=='string'||!recipientName.trim()||!validId(posting.profileId)||
+       !applicationReviewMatches(data.seal,await reviewSeal(request,row.posting,recipientName,expires)))
+    return reply({error:'A oportunidade ou o destinatário mudou. Revê a candidatura novamente.'},409);
+   const message=await applicationMessage(session.userId,posting,data);
+   const headers=new Headers(request.headers);
+   headers.set('Content-Type','application/json');headers.delete('Content-Length');
+   const receipt=await privateInboxApi(new Request(new URL('/api/inbox/messages',url),{
+    method:'POST',headers,body:JSON.stringify(message),
+   }),env,{posting:row.posting,organizer:row.organizer,recipient:posting.ownerAccountId,profileId:posting.profileId,opportunityId:posting.id});
+   const result=await receipt.json();
+   if(!receipt.ok||result.success!==true||result.id!==message.id)
+    return reply({error:result.error||'Não foi possível confirmar o envio.'},receipt.ok?503:receipt.status);
+   return new Response('<!doctype html><html lang="pt"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Candidatura enviada</title><h1>Candidatura enviada</h1><p>A mensagem foi entregue na caixa privada do organizador.</p><p><a href="/mensagens/">Ver mensagens</a></p><p><a href="/api/profiles/opportunities/page">Voltar às oportunidades</a></p></html>',{status:receipt.status,headers:{
+    'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff',
+    'Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow',
+    'Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+   }});
   }
   if(path==='/api/profiles/me'&&request.method==='GET'){
    const row=await db.prepare('SELECT id,data,revision,status,blocked FROM professional_profiles WHERE account_id=?').bind(session.userId).first();
