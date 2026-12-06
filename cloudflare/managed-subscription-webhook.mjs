@@ -10,14 +10,14 @@ async function grantInitialAccess(db,proof,row,observedAt) {
   // The attempt must still belong to the same account. A revocation marker is
   // terminal for this provider subscription, even if an old success replays.
   await db.prepare(`INSERT INTO paid_subscription_entitlements(account_id,provider_subscription_id,plan,verified_at,paid_until,revoked_at)
-    SELECT ?,?,'PRO_BUSINESS',?,?,NULL
+    SELECT ?,?,?,?,?,NULL
     WHERE EXISTS(SELECT 1 FROM stripe_subscription_checkouts c JOIN accounts a ON a.id=c.account_id
       JOIN account_onboarding o ON o.account_id=a.id JOIN payhip_admission_payments p ON p.account_id=a.id
       WHERE c.account_id=? AND c.attempt_id=? AND c.provider_subscription_id=?
         AND a.verified=1 AND a.disabled=0 AND o.email_verified_at IS NOT NULL AND o.paid_at IS NOT NULL AND o.revoked_at IS NULL AND p.revoked_at IS NULL)
     AND NOT EXISTS(SELECT 1 FROM paid_subscription_revocations WHERE provider_subscription_id=?)
     ON CONFLICT(account_id) DO NOTHING`)
-    .bind(row.account_id,proof.subscriptionId,observedAt,proof.paidUntil,row.account_id,row.attempt_id,proof.subscriptionId,proof.subscriptionId).run();
+    .bind(row.account_id,proof.subscriptionId,proof.plan,observedAt,proof.paidUntil,row.account_id,row.attempt_id,proof.subscriptionId,proof.subscriptionId).run();
 }
 
 async function applyFirstPayment(stripe,db,event,config,now) {
@@ -38,7 +38,7 @@ async function applyFirstPayment(stripe,db,event,config,now) {
   ]);
   if (subscription?.id!==subscriptionId||invoice?.id!==invoiceId||!reference(checkout.customer)||
       reference(checkout.customer)!==reference(subscription.customer)||
-      !sessionMatchesReservation(checkout,row,{...config,priceObjects:{[row.interval]:subscription.items?.data?.[0]?.price}})) return;
+      !sessionMatchesReservation(checkout,row,{...config,priceObject:subscription.items?.data?.[0]?.price})) return;
   const proof=await verifiedManagedInvoice(stripe,subscription,invoice,row,config,'subscription_create',now);
   if (!proof || proof.paidUntil<=event.created*1000) return;
   if (!await bindSubscriptionCheckout(db,row,checkoutId,subscriptionId)) throw new Error('Stripe subscription binding changed');
@@ -61,11 +61,11 @@ async function applyRenewal(stripe,db,event,config,now) {
   const observedAt=event.created*1000;
   if (!proof||proof.paidUntil<=observedAt) return;
   await db.prepare(`UPDATE paid_subscription_entitlements SET verified_at=?,paid_until=?
-    WHERE account_id=? AND provider_subscription_id=? AND plan='PRO_BUSINESS' AND revoked_at IS NULL AND verified_at<? AND paid_until<?
+    WHERE account_id=? AND provider_subscription_id=? AND plan=? AND revoked_at IS NULL AND verified_at<? AND paid_until<?
       AND NOT EXISTS(SELECT 1 FROM paid_subscription_revocations WHERE provider_subscription_id=?)
       AND EXISTS(SELECT 1 FROM accounts a JOIN account_onboarding o ON o.account_id=a.id JOIN payhip_admission_payments p ON p.account_id=a.id
         WHERE a.id=? AND a.verified=1 AND a.disabled=0 AND o.email_verified_at IS NOT NULL AND o.paid_at IS NOT NULL AND o.revoked_at IS NULL AND p.revoked_at IS NULL)`)
-    .bind(observedAt,proof.paidUntil,row.account_id,subscriptionId,observedAt,proof.paidUntil,subscriptionId,row.account_id).run();
+    .bind(observedAt,proof.paidUntil,row.account_id,subscriptionId,proof.plan,observedAt,proof.paidUntil,subscriptionId,row.account_id).run();
 }
 
 async function riskInvoice(stripe,event) {

@@ -17,20 +17,36 @@ const response=(status,body)=>Response.json(body,{status,headers:{
 function configuration(env) {
   const key=env.STRIPE_SUBSCRIPTIONS_LIVE_KEY;
   const secret=env.STRIPE_SUBSCRIPTIONS_LIVE_WEBHOOK_SECRET;
-  const month=stripeId(env.STRIPE_SUBSCRIPTIONS_LIVE_MONTH_PRICE,'price_');
-  const year=stripeId(env.STRIPE_SUBSCRIPTIONS_LIVE_YEAR_PRICE,'price_');
-  const productId=stripeId(env.STRIPE_SUBSCRIPTIONS_LIVE_PRODUCT,'prod_');
   if (!env.DB||env.STOP_SERVICE==='true'||env.PREVIEW_ISOLATED==='true'||
       env.STRIPE_SUBSCRIPTIONS_LIVE_WEBHOOK_ENABLED!=='true'||!/^rk_live_[A-Za-z0-9]+$/.test(key||'')||
-      !/^whsec_[A-Za-z0-9]+$/.test(secret||'')||!month||!year||month===year||!productId||
+      !/^whsec_[A-Za-z0-9]+$/.test(secret||'')||
       typeof env.STRIPE_SUBSCRIPTION_WEBHOOK_RATE_LIMIT?.limit!=='function') return null;
-  return {key,secret,productId,priceIds:{month,year},prices:{
-    [month]:{plan:'PRO_BUSINESS',interval:'month'},[year]:{plan:'PRO_BUSINESS',interval:'year'}
-  }};
+  const offers={}, prices={};
+  for (const [plan,suffix,taxCode] of [
+    ['PRO_BUSINESS','','txcd_10103001'],
+    ['PRO','PRO_','txcd_10103000'],
+    ['MASTER_PRO','INTERMEDIATE_','txcd_10103000'],
+  ]) {
+    const prefix='STRIPE_SUBSCRIPTIONS_LIVE_'+suffix;
+    const productId=stripeId(env[prefix+'PRODUCT'],'prod_');
+    const month=stripeId(env[prefix+'MONTH_PRICE'],'price_');
+    const year=stripeId(env[prefix+'YEAR_PRICE'],'price_');
+    if (!productId||!month||!year||month===year) {
+      if (plan==='PRO_BUSINESS') return null;
+      continue;
+    }
+    if (prices[month]||prices[year]) continue;
+    if (plan==='PRO_BUSINESS'||env[prefix+'OFFER_ENABLED']==='true')
+      offers[plan]={month,year};
+    prices[month]={plan,interval:'month',productId,taxCode};
+    prices[year]={plan,interval:'year',productId,taxCode};
+  }
+  return {key,secret,offers,prices};
 }
 
-export function subscriptionCheckoutEnabled(env) {
-  return env.STRIPE_SUBSCRIPTIONS_LIVE_CHECKOUT_ENABLED==='true'&&env.PAID_SUBSCRIPTIONS_VERIFIED==='true'&&!!configuration(env);
+export function subscriptionOffers(env) {
+  if (env.STRIPE_SUBSCRIPTIONS_LIVE_CHECKOUT_ENABLED!=='true'||env.PAID_SUBSCRIPTIONS_VERIFIED!=='true') return {};
+  return configuration(env)?.offers??{};
 }
 
 async function requestBody(request,limit) {
@@ -64,11 +80,16 @@ export async function managedSubscriptionApi(request,env={},deps={}) {
   if (!config) return response(503,{success:false});
   const now=(deps.now||Date.now)();
   if (checkout) {
-    if (!subscriptionCheckoutEnabled(env)) return response(503,{success:false});
+    const offers=subscriptionOffers(env);
+    if (!Object.keys(offers).length) return response(503,{success:false});
     if (request.headers.get('Origin')!==ACCOUNT_ORIGIN) return response(403,{success:false});
     let body;
     try{body=JSON.parse(await requestBody(request,1024));}catch{return response(400,{success:false});}
-    if (!body||Object.keys(body).length!==1||!MONTH_OR_YEAR.has(body.interval)) return response(400,{success:false});
+    if (!body||!MONTH_OR_YEAR.has(body.interval)||!Object.keys(body).every(field=>field==='interval'||field==='plan'))
+      return response(400,{success:false});
+    const plan=Object.hasOwn(body,'plan')?body.plan:'PRO_BUSINESS';
+    const priceId=typeof plan==='string'&&Object.hasOwn(offers,plan)?offers[plan][body.interval]:null;
+    if (!priceId) return response(400,{success:false});
     try {
       const limited=await (deps.checkAuthRate||checkAuthRate)(request,env);
       if (limited) return response(limited,{success:false});
@@ -76,7 +97,7 @@ export async function managedSubscriptionApi(request,env={},deps={}) {
       if (!authorize(session,'profile:edit')||session.role==='owner') return response(401,{success:false});
       if (!await canStartSubscription(env,session.userId)) return response(403,{success:false});
       const stripe=(deps.createStripe||createStripe)(config.key);
-      const result=await openManagedSubscriptionCheckout(stripe,env.DB,session.userId,body.interval,config,now);
+      const result=await openManagedSubscriptionCheckout(stripe,env.DB,session.userId,body.interval,priceId,config,now);
       return result.status===200?response(200,{success:true,checkoutUrl:result.checkoutUrl}):response(result.status,{success:false});
     } catch {return response(503,{success:false});}
   }

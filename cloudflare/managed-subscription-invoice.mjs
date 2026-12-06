@@ -11,7 +11,7 @@ export function subscriptionMatchesReservation(subscription,row,config,{allowArc
     subscription.items?.has_more===false && subscription.items.data?.length===1 && item.quantity===1 &&
     approved?.interval===row.interval && price.id===row.price_id && price.livemode===true &&
     price.billing_scheme==='per_unit' && !price.transform_quantity && price.tax_behavior==='inclusive' &&
-    reference(price.product)===config.productId;
+    reference(price.product)===config.prices[row.price_id]?.productId;
 }
 
 export async function verifiedManagedInvoice(stripe,subscription,invoice,row,config,reason,now) {
@@ -50,5 +50,5 @@ export async function verifiedManagedInvoice(stripe,subscription,invoice,row,con
       charge.disputed!==false) return null;
   const paidUntil=item.current_period_end*1000;
   if (!Number.isSafeInteger(item.current_period_end) || !Number.isSafeInteger(paidUntil) || paidUntil<=now) return null;
-  return {subscriptionId:subscription.id,accountId:row.account_id,status:'active',invoicePaid:true,admissionVerified:true,paidUntil,price:item.price};
+  return {subscriptionId:subscription.id,accountId:row.account_id,status:'active',invoicePaid:true,admissionVerified:true,paidUntil,plan:expected.plan,price:item.price};
 }
