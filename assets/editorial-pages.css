@@ -1,3 +1,4 @@
+@import url("/assets/internal-opera-backdrop.css");
 * { box-sizing: border-box; }
 :root { color-scheme: dark; --bg: #0b111b; --panel: #111e2d; --line: #776748; --gold: #e6c789; }
 body { margin: 0; background: var(--bg); color: #f5f1e8; font: 1rem/1.6 system-ui, sans-serif; }
