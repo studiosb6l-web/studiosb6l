@@ -57,7 +57,33 @@ jobs:
               supportsIntermediate: schema.results.some(row => /'MASTER_PRO'/.test(row.sql)),
             };
           }
-          const [live, test] = await Promise.all(workers.map((worker, index) => inspect(worker, databases[index])));
+          async function activeSandboxVersions() {
+            const worker = workers[1];
+            const basePath = '/workers/scripts/' + worker;
+            const deployments = await request(basePath + '/deployments');
+            const active = deployments.deployments[0].versions.filter(version => version.percentage > 0);
+            return Promise.all(active.map(async version => {
+              const details = await request(basePath + '/versions/' + version.version_id);
+              const bindings = new Map(details.resources.bindings.map(binding => [binding.name, binding]));
+              const value = name => bindings.get(name)?.text;
+              return {
+                traffic:version.percentage,
+                stopped:value('STOP_SERVICE') === 'true',
+                checkoutEnabled:value('SUBSCRIPTION_SANDBOX_ENABLED') === 'true',
+                acceptsTestNotifications:value('SUBSCRIPTION_SANDBOX_WEBHOOK_ENABLED') === 'true',
+                testDatabaseVerified:value('SUBSCRIPTION_SANDBOX_DB_VERIFIED') === 'true'
+              };
+            }));
+          }
+          const [live, test, activeVersions] = await Promise.all([
+            inspect(workers[0], databases[0]), inspect(workers[1], databases[1]), activeSandboxVersions()
+          ]);
+          const healthResponse = await fetch('https://studiosb6l-artists-api-sandbox.studiosb6l.workers.dev/health', {
+            redirect:'error', signal:AbortSignal.timeout(15000)
+          });
+          assert(healthResponse.ok);
+          const health = await healthResponse.json();
+          assert.equal(health.mode, 'sandbox');
           console.log(JSON.stringify({
             production: {
               schemaSupportsIntermedio:live.supportsIntermediate,
@@ -66,6 +92,8 @@ jobs:
               privateInboxEnabled:live.flag('PRIVATE_INBOX_ENABLED'),
             },
             sandbox: {
+              activeVersions,
+              checkoutEnabledOnPublicEndpoint:health.checkoutEnabled === true,
               separateDatabaseVerified:test.dedicatedDatabase,
               schemaSupportsIntermedio:test.supportsIntermediate,
               checkoutEnabled:test.flag('SUBSCRIPTION_SANDBOX_ENABLED') && !test.flag('STOP_SERVICE'),
