@@ -126,4 +126,4 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 
 // Generated artist pages share one background without changing their editorial content.
-(()=>{const href='/assets/internal-opera-backdrop.css';if(document.head&&!document.querySelector('link[href="'+href+'"]')){const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href=href;document.head.append(sheet)}})();
+(()=>{const href='/assets/internal-opera-backdrop.css?v=opera-20261206';if(document.head&&!document.querySelector('link[href^="/assets/internal-opera-backdrop.css"]')){const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href=href;document.head.append(sheet)}})();

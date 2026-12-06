@@ -1,31 +1,34 @@
-/* Same decorative photograph as the Raio-X catalogue. Leave its existing treatment alone. */
-body:not(.rx-opera-catalogue) {
+/* Shared background for public inner pages. The main page has its own film. */
+body:not(.b6l-cinematic-home) {
   isolation: isolate;
   min-block-size: 100vh;
 }
-body:not(.rx-opera-catalogue)::before {
+
+body:not(.b6l-cinematic-home)::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
   background:
-    linear-gradient(180deg, #06101e66 0%, #09182a82 54%, #071326a3 100%),
-    url("/assets/raiox-opera-house.webp") center center / cover no-repeat;
-}
-@media (max-width: 600px) {
-  body:not(.rx-opera-catalogue)::before { background-position: center, 26% center; }
-}
-@media (prefers-contrast: more) {
-  body:not(.rx-opera-catalogue)::before {
-    background-image: linear-gradient(#060e1dd9, #060e1ded), url("/assets/raiox-opera-house.webp");
-  }
-}
-@media (forced-colors: active), print {
-  body:not(.rx-opera-catalogue)::before { display: none; }
+    linear-gradient(180deg, #07101f72, #09132391 54%, #061020ad),
+    url("/assets/opera-theatre-grand-piano.webp") center / cover no-repeat;
 }
 
-/* Jet Set: warm theatre highlights; keep the existing photograph and contrast safeguards. */
-body:not(.rx-opera-catalogue):not(.b6l-cinematic-home)::before{background-image:linear-gradient(180deg,rgba(5,12,25,.32),rgba(9,18,32,.48) 52%,rgba(5,12,24,.66)),url("/assets/raiox-opera-house.webp");background-color:#0a1324}
-@media(prefers-contrast:more){body:not(.rx-opera-catalogue):not(.b6l-cinematic-home)::before{background-image:linear-gradient(#060e1dd9,#060e1ded),url("/assets/raiox-opera-house.webp")}}
-body.b6l-cinematic-home::before{display:none}
+@media (max-width: 760px) {
+  body:not(.b6l-cinematic-home)::before {
+    background-position: center, 72% center;
+  }
+}
+
+@media (prefers-contrast: more) {
+  body:not(.b6l-cinematic-home)::before {
+    background-image:
+      linear-gradient(#060e1dd9, #060e1ded),
+      url("/assets/opera-theatre-grand-piano.webp");
+  }
+}
+
+@media (forced-colors: active), print {
+  body:not(.b6l-cinematic-home)::before { display: none; }
+}
