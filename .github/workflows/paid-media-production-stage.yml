@@ -1,0 +1,90 @@
+name: Stage the approved PRO Business studios
+on:
+  push:
+    branches: [dot/paid-media-production-release]
+    paths: [.github/workflows/paid-media-production-stage.yml]
+permissions:
+  contents: read
+concurrency:
+  group: studiosb6l-cloudflare-production
+  cancel-in-progress: false
+jobs:
+  stage:
+    if: github.repository == 'studiosb6l-web/studiosb6l'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f3aec8b3f12e8f508e79b4c51bc00faa3c9bf8e4
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Confirm production identity and stage without switching traffic
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: '8ada1c4a636906c35b369d4d682f6d4e'
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          import {readFileSync} from 'node:fs';
+          import {verifyCloudflareAccess} from './scripts/cloudflare-api-access.mjs';
+          const name='studiosb6l-artists-api', db='f53175d9-50a7-4b6a-a868-1b10c997efc8';
+          const root='https://api.cloudflare.com/client/v4/accounts/'+process.env.CLOUDFLARE_ACCOUNT_ID;
+          const worker='/workers/scripts/'+name, path='/d1/database/'+db;
+          async function call(suffix,body) {
+            const response=await fetch(root+suffix,{redirect:'error',signal:AbortSignal.timeout(20000),method:body?'POST':'GET',headers:{Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+            const data=await response.json();
+            assert(response.ok && data.success===true,'Cloudflare HTTP '+response.status+' for '+suffix);
+            return data.result;
+          }
+          const previous=await verifyCloudflareAccess();
+          assert.equal(previous.worker,name);
+          assert.equal(previous.database,db);
+          assert.equal(previous.previousVersions.length,1);
+          assert.equal(previous.previousVersions[0].percentage,100);
+          const old=previous.previousVersions[0].id;
+          const before=await call(worker+'/versions/'+old);
+          const target=await call(path);
+          assert.equal(target.uuid,db);
+          assert.equal(target.name,'studiosb6l-artists-db');
+          const get=(res,key)=>res.resources.bindings.find(b=>b.name===key);
+          assert.equal(get(before,'DB')?.id,db);
+          assert(!before.resources.bindings.some(b=>b.type==='r2_bucket'),'R2 is bound; stop');
+          assert.equal(get(before,'PAID_SUBSCRIPTIONS_VERIFIED')?.text,'true');
+          assert.notEqual(get(before,'STOP_SERVICE')?.text,'true');
+          assert.notEqual(get(before,'PREVIEW_ISOLATED')?.text,'true');
+          const sql=(q)=>call(path+'/query',{sql:q});
+          const recovery=execFileSync('npx',['--no-install','wrangler','d1','time-travel','info','DB','--config','wrangler.toml','--json'],{encoding:'utf8',stdio:['ignore','pipe','pipe']});
+          assert(recovery.trim(),'D1 restore point not available');
+          console.log('Production baseline: '+old+'; tag: '+(before.annotations?.['workers/tag']??'none')+'; message: '+(before.annotations?.['workers/message']??'none'));
+          const ddl=readFileSync('cloudflare/studio-media/allowance.sql','utf8');
+          assert(!/\b(DROP|DELETE|ALTER|REPLACE)\b/i.test(ddl),'Expected additive schema');
+          execFileSync('npx',['--no-install','wrangler','d1','execute','DB','--remote','--config','wrangler.toml','--file','cloudflare/studio-media/allowance.sql','--json'],{encoding:'utf8',stdio:['ignore','pipe','pipe']});
+          const schema=await sql("SELECT name,type FROM sqlite_master WHERE name IN ('rx_export_quota','media_use_receipts','media_use_receipts_expiry','media_use_receipts_count')");
+          assert.equal(schema[0]?.results?.length,4);
+          const vars=['LABEL_RECORDING_ENABLED','RAIO_X_PERSONAL_ENABLED'];
+          const result=execFileSync('npx',['--no-install','wrangler','versions','upload','--config','wrangler.toml','--name',name,'--keep-vars','--tag','paid-media-f3aec8b3f12e','--message','Label and Raio-X approved on physical Android',...vars.flatMap(x=>['--var',x+':true'])],{encoding:'utf8',stdio:['ignore','pipe','pipe']});
+          const id=/Worker Version ID:\s+([0-9a-f-]{36})/.exec(result)?.[1];
+          assert(id,'No staged version returned');
+          const after=await call(worker+'/versions/'+id);
+          const expected=new Set([...before.resources.bindings.map(b=>b.name),...vars,'STUDIO_MEDIA_ASSETS']);
+          for(const binding of after.resources.bindings) assert(expected.has(binding.name),'Unexpected binding '+binding.name);
+          for(const b of before.resources.bindings) {
+            if(vars.includes(b.name))continue;
+            const candidate=get(after,b.name);
+            assert.equal(candidate?.type,b.type,'Binding type changed: '+b.name);
+            for(const key of ['id','text','namespace_id','simple','service','environment'])assert.deepEqual(candidate[key],b[key],'Binding changed: '+b.name+' '+key);
+          }
+          for(const v of vars)assert.equal(get(after,v)?.text,'true');
+          assert.equal(get(after,'STUDIO_MEDIA_ASSETS')?.type,'assets');
+          assert.deepEqual(after.resources.script?.compatibility_flags,before.resources.script?.compatibility_flags);
+          assert.equal(after.resources.script?.compatibility_date,before.resources.script?.compatibility_date);
+          const current=await verifyCloudflareAccess();
+          assert.deepEqual(current.previousVersions,previous.previousVersions,'Production changed while staging');
+          console.log('Verified staged version: '+id+'; no traffic changed. Only two tool flags and studio assets were added.');
+          JS
