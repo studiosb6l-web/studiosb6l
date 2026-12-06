@@ -32,27 +32,27 @@ test('existing portrait is crawlable and identity links do not confuse the band 
   assert.match(read('sitemap.xml'), /<loc>https:\/\/www\.studiosb6l\.com\/<\/loc><lastmod>\d{4}-\d{2}-\d{2}(?:T[^<]+)?<\/lastmod>/);
 });
 
+const translations = JSON.parse(html.match(/const b6lFounderBiography=(.+);\nfunction setLanguage/)[1]);
 test('only approved biography facts appear, and the public birthplace abbreviation is preserved', () => {
   const author = byId('founder');
   assert.equal(author.birthDate, '1974-12-20');
   assert.equal(author.nationality.name, 'Portugal');
   assert.equal(author.birthPlace.name, 'Alenquer, Portugal');
   assert.equal(author.homeLocation.name, 'Barcelona, Spain');
-  assert.match(html, /Olhal… \(Alenquer\), Portugal/);
-  assert.match(html, /datetime="1974-12-20">20 December 1974<\/time>/);
+  assert.match(translations.pt[0], /Olhal… \(Alenquer\), Portugal/);
+  assert.match(translations.pt[0], /20 de dezembro de 1974/);
 });
-
-test('the musical bio includes the ensemble without expanding its initials', () => {
-  assert.match(html, /id="b6l-founder-musical-path">[^<]*S\.F\.O\./);
-});
-
-test('the named music school matches the founder biography', () => {
-  assert.equal(byId('founder').alumniOf.name, 'Escola de Música de Alverca');
-  assert.match(html, /studied music at Escola de Música de Alverca and played with the S\.F\.O\./);
-});
-
-test('later training is summarized without claiming qualifications', () => {
-  assert.match(html, /courses and hands-on work in music production and audio engineering/);
-  const line = html.match(/id="b6l-founder-musical-path">([^<]+)<\/span>/)?.[1];
-  assert.ok(line && !/certif|degree/i.test(line));
+test('every page language shows the new biography and keeps the approved sequence', () => {
+  assert.deepEqual(Object.keys(translations).sort(), ['ar','de','en','es','fr','ja','pt','ru','uk','zh']);
+  for (const paragraphs of Object.values(translations)) {
+    assert.equal(paragraphs.length,4);
+    assert.ok(paragraphs[0].includes('Olhal…'));
+    assert.ok(paragraphs[1].indexOf('S.F.O.')>=0);
+    assert.ok(paragraphs[1].indexOf('Escola de Música de Alverca do Ribatejo')>paragraphs[1].indexOf('S.F.O.'));
+  }
+  assert.equal(byId('founder').alumniOf.name, 'Escola de Música de Alverca do Ribatejo');
+  assert.match(translations.pt[1], /^Deu os primeiros passos na música com o pai\./);
+  assert.match(translations.pt[3], /propriedade intelectual.*execução pública.*submetidas a festivais internacionais de cinema/);
+  assert.match(html, /b6lFounderBiography\[lang\]/);
+  assert.match(html, /id="b6l-founder-copy-3">Alongside composing/);
 });
