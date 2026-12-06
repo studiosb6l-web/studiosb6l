@@ -59,11 +59,26 @@ test('every page language shows the new biography and keeps the approved sequenc
 
 test('official portraits and reciprocal localized profiles use a single Person identity', () => {
   const en = read('benvindo-da-silva/index.html'), pt = read('pt/benvindo-da-silva/index.html');
-  for (const [page, route] of [[en,'benvindo-da-silva/'],[pt,'pt/benvindo-da-silva/']]) {
+  const routes = {'en':'benvindo-da-silva/','pt-PT':'pt/benvindo-da-silva/','es':'es/benvindo-da-silva/','fr':'fr/benvindo-da-silva/','x-default':'benvindo-da-silva/'};
+  const sitemap = read('sitemap.xml');
+  for (const [locale, route] of Object.entries(routes).filter(([l]) => l !== 'x-default')) {
+    const page = read(route+'index.html');
+    assert.match(page,new RegExp('<html lang="'+locale+'">'));
+    const row = sitemap.split('\n').find(line => line.includes('<loc>'+root+route+'</loc>'));
+    assert.ok(row);
+    for(const [language, sibling] of Object.entries(routes)){
+      const attributes = 'hreflang="'+language+'" href="'+root+sibling+'"';
+      assert.ok(page.includes('rel="alternate" '+attributes));
+      assert.ok(row.includes('rel="alternate" '+attributes));
+      if(locale!==language&&language!=='x-default'){
+        assert.ok(page.includes('href="/'+sibling+'" hreflang="'+language+'" lang="'+language+'"'));
+      }
+    }
     const json = JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
     assert.equal(json['@type'],'ProfilePage');
     assert.equal(json.mainEntity['@id'],byId('founder')['@id']);
     assert.equal(json.url,root+route);
+    assert.equal(json.inLanguage,locale);
     assert.ok(page.includes('rel="canonical" href="'+root+route+'"'));
     assert.ok(page.includes('hreflang="pt-PT" href="'+root+'pt/benvindo-da-silva/"'));
     assert.ok(page.includes('hreflang="en" href="'+root+'benvindo-da-silva/"'));
@@ -71,6 +86,9 @@ test('official portraits and reciprocal localized profiles use a single Person i
     assert.ok(read('sitemap.xml').includes('<loc>'+root+route+'</loc>'));
     assert.doesNotMatch(page,/noindex|\bArt[eé]s\b/iu);
   }
+  assert.match(read(routes.es+'index.html'),/se han presentado a festivales internacionales/);
+  assert.match(read(routes.fr+'index.html'),/ont été soumises à des festivals internationaux/);
+  assert.match(en,/Composer/);
   assert.match(pt,/Deu os primeiros passos na música com o pai/);
   assert.match(pt,/propriedade intelectual.*execução pública.*submetidas a festivais internacionais de cinema/);
   assert.match(html,/id="b6l-founder-profile-link" href="\/benvindo-da-silva\//);
