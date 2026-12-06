@@ -1,0 +1,3 @@
+# The authenticated Cloudflare Worker serves these assets only after checking membership.
+exclude:
+  - cloudflare/studio-media/client
