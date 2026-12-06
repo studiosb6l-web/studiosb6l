@@ -1,0 +1,95 @@
+name: Publish the approved PRO Business studios
+on:
+  push:
+    branches: [dot/paid-media-production-release]
+    paths: [.github/workflows/paid-media-production-publish.yml]
+permissions:
+  contents: read
+concurrency:
+  group: studiosb6l-cloudflare-production
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'studiosb6l-web/studiosb6l'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f3aec8b3f12e8f508e79b4c51bc00faa3c9bf8e4
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Promote verified version or roll back automatically
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: '8ada1c4a636906c35b369d4d682f6d4e'
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          import {verifyCloudflareAccess} from './scripts/cloudflare-api-access.mjs';
+          const name='studiosb6l-artists-api', origin='https://'+name+'.studiosb6l.workers.dev';
+          const old='f025a0f5-cf70-49cd-bfe2-003dcdcaa6dc', version='c85ec763-8d83-4a74-8085-9b064b95b025';
+          const active=async()=>{
+            const info=await verifyCloudflareAccess();
+            assert.equal(info.worker,name);
+            assert.equal(info.database,'f53175d9-50a7-4b6a-a868-1b10c997efc8');
+            assert.equal(info.previousVersions.length,1);
+            assert.equal(info.previousVersions[0].percentage,100);
+            return info.previousVersions[0].id;
+          };
+          const req=(path,init={})=>fetch(origin+path,{...init,redirect:'manual',signal:AbortSignal.timeout(10000)});
+          const json=async path=>{const r=await req(path);assert.equal(r.status,200,path);return r.json();};
+          const checkout=async plan=>(await req('/api/billing/stripe/subscription/checkout',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({plan,interval:'month'})})).status;
+          const billing=async()=>Promise.all(['PRO','PRO_BUSINESS','MASTER_PRO'].map(checkout));
+          const baseline=await billing();
+          assert.deepEqual(baseline.slice(0,2),[401,401]);
+          assert.equal((await json('/health')).service,name);
+          const auth=await json('/api/auth/status');
+          assert.equal(auth.registrationEnabled,true);
+          assert.equal(await active(),old,'Production version changed; no deployment attempted');
+          function deploy(id){
+            const args=['--no-install','wrangler','versions','deploy',id+'@100','--config','wrangler.toml','--name',name,'--yes'];
+            try {execFileSync('npx',args,{encoding:'utf8',stdio:['ignore','pipe','pipe'],timeout:100000});}
+            catch(err){throw Error('Cloudflare promotion failed: '+err.status);}
+          }
+          async function check() {
+            assert.equal(await active(),version);
+            assert.equal((await json('/health')).service,name);
+            assert.deepEqual(await json('/api/auth/status'),auth);
+            assert.deepEqual(await billing(),baseline,'Checkout state changed');
+            const lobby=await req('/estudio/');
+            assert.equal(lobby.status,200);
+            const html=await lobby.text();
+            for(const room of ['label','raio-x']){
+              assert(html.includes('href="/estudio/'+room+'/"'));
+              const privatePage=await req('/estudio/'+room+'/');
+              assert.equal(privatePage.status,401);
+              assert.match(await privatePage.text(),/conta profissional/);
+              const gate=await req('/estudio/'+room+'/acesso');
+              assert.equal(gate.status,401);
+              assert.equal((await gate.json()).reason,'sign_in_required');
+            }
+            for(const path of ['/label.html','/raiox.html','/label-pilot.mjs','/raiox-pilot.mjs'])assert.equal((await req(path)).status,404,'Asset exposed outside protected routes');
+            assert.equal((await req('/conta/')).status,200);
+          }
+          try {
+            deploy(version);
+            for(let attempt=0;;attempt++){
+              try {await check();break;}
+              catch(err){if(attempt===3)throw err;await new Promise(r=>setTimeout(r,2500));}
+            }
+          } catch (err) {
+            if(await active()===version) {
+              deploy(old);
+              assert.equal(await active(),old,'Rollback needs attention');
+              console.log('Restored the original Worker after verification failed.');
+            }
+            throw err;
+          }
+          console.log('PRO Business studios are active. Checkout states unchanged, private pages reject unsigned users. No account or payment created.');
+          JS
