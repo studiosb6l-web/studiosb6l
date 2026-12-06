@@ -1,0 +1,100 @@
+name: Launch PRO subscriptions
+on:
+  push:
+    branches: [work/pro-intermediate-billing]
+    paths: [.github/workflows/pro-subscription-launch.yml]
+permissions:
+  contents: read
+concurrency:
+  group: studiosb6l-cloudflare-production
+  cancel-in-progress: false
+
+jobs:
+  launch:
+    if: github.repository == 'studiosb6l-web/studiosb6l' && github.ref == 'refs/heads/work/pro-intermediate-billing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - name: Stage, activate and verify the PRO offer on production
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: '8ada1c4a636906c35b369d4d682f6d4e'
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          import {verifyCloudflareAccess} from './scripts/cloudflare-api-access.mjs';
+          import {STRIPE_SUBSCRIPTIONS} from './cloudflare/stripe-commercial-catalog.mjs';
+
+          const worker='studiosb6l-artists-api';
+          const origin='https://'+worker+'.studiosb6l.workers.dev';
+          const previous=await verifyCloudflareAccess();
+          assert.equal(previous.worker,worker);
+          assert.equal(previous.database,'f53175d9-50a7-4b6a-a868-1b10c997efc8');
+          assert(previous.productionRegistrationEnabled);
+          assert.equal(previous.previousVersions.length,1);
+          const old=previous.previousVersions[0];
+          assert.equal(old.percentage,100);
+          const request=(path,options={})=>fetch(origin+path,{
+            ...options,redirect:'error',signal:AbortSignal.timeout(12000),
+          });
+          const status=(plan,interval)=>request('/api/billing/stripe/subscription/checkout',{
+            method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},
+            body:JSON.stringify(plan?{plan,interval}:{interval}),
+          }).then(response=>response.status);
+          const ready=async()=>{
+            const r=await request('/api/auth/status');
+            assert(r.ok);
+            const auth=await r.json();
+            for(const flag of ['enabled','registrationEnabled','visitorRegistrationEnabled','profilesEnabled'])
+              assert.equal(auth[flag],true,'Unexpected platform setting: '+flag);
+          };
+          await ready();
+          assert.equal(await status(null,'month'),401,'Existing Business checkout is unavailable');
+          const pro=STRIPE_SUBSCRIPTIONS.PRO;
+          const vars=[
+            'STRIPE_SUBSCRIPTIONS_LIVE_PRO_PRODUCT:'+pro.product,
+            'STRIPE_SUBSCRIPTIONS_LIVE_PRO_MONTH_PRICE:'+pro.month,
+            'STRIPE_SUBSCRIPTIONS_LIVE_PRO_YEAR_PRICE:'+pro.year,
+            'STRIPE_SUBSCRIPTIONS_LIVE_PRO_OFFER_ENABLED:true',
+            'STRIPE_SUBSCRIPTIONS_LIVE_INTERMEDIATE_OFFER_ENABLED:false',
+          ];
+          const tag='pro-offer-'+process.env.GITHUB_SHA.slice(0,12);
+          const run=(args)=>execFileSync('npx',['--no-install','wrangler','versions',...args],{stdio:'inherit'});
+          run(['upload','--config','wrangler.toml','--name',worker,'--keep-vars','--strict','--tag',tag,
+            '--message','Enable the verified PRO offer alongside PRO Business',...vars.flatMap(value=>['--var',value])]);
+          const staged=await verifyCloudflareAccess();
+          assert.deepEqual(staged.previousVersions,previous.previousVersions,'Production changed during staging');
+          const deploy=(ref)=>run(['deploy',ref+'@100','--config','wrangler.toml','--name',worker,'--yes']);
+          deploy(tag);
+          try {
+            for(let attempt=0;;attempt++) {
+              try {
+                await ready();
+                const checks=await Promise.all([
+                  status('PRO','month'),status('PRO','year'),status(null,'month'),status('MASTER_PRO','month'),
+                  request('/conta/').then(r=>r.text()),
+                ]);
+                assert.deepEqual(checks.slice(0,4),[401,401,401,400]);
+                assert.match(checks[4],/Subscrição e faturação/);
+                break;
+              } catch(error) {
+                if(attempt===3)throw error;
+                await new Promise(resolve=>setTimeout(resolve,3000));
+              }
+            }
+          } catch(error) {
+            deploy(old.id);
+            throw error;
+          }
+          console.log('The PRO and Business offers accept authenticated requests. No payment or test account was created.');
+          JS

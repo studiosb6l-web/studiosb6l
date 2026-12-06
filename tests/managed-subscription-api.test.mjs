@@ -45,11 +45,17 @@ function fixture() {
     STRIPE_SUBSCRIPTIONS_LIVE_MONTH_PRICE:'price_month',STRIPE_SUBSCRIPTIONS_LIVE_YEAR_PRICE:'price_year',
     STRIPE_SUBSCRIPTION_WEBHOOK_RATE_LIMIT:{limit:async()=>({success:true})}};
   const product={id:'prod_fixture',livemode:true,active:true,tax_code:'txcd_10103001'};
-  const prices={month:1499,year:14990};
+  const prices={
+    price_month:[1499,'month',product],price_year:[14990,'year',product],
+    price_pro_month:[499,'month',{...product,id:'prod_pro',tax_code:'txcd_10103000'}],
+    price_pro_year:[4990,'year',{...product,id:'prod_pro',tax_code:'txcd_10103000'}],
+    price_intermediate_month:[999,'month',{...product,id:'prod_intermediate',tax_code:'txcd_10103000'}],
+    price_intermediate_year:[9990,'year',{...product,id:'prod_intermediate',tax_code:'txcd_10103000'}],
+  };
   function priceFor(id) {
-    const interval=id==='price_month'?'month':'year';
-    return {id,livemode:true,active:true,type:'recurring',currency:'eur',unit_amount:prices[interval],recurring:{interval,interval_count:1},
-      tax_behavior:'inclusive',billing_scheme:'per_unit',product};
+    const [amount,interval,selected]=prices[id];
+    return {id,livemode:true,active:true,type:'recurring',currency:'eur',unit_amount:amount,recurring:{interval,interval_count:1},
+      tax_behavior:'inclusive',billing_scheme:'per_unit',product:selected};
   }
   const sdk=new Stripe('sk_test_fixture');
   let now=timestamp*1000,session=account,checkout,subscription,invoice,payment,charge,intent,refundInvoice;
@@ -235,5 +241,40 @@ test('confirmed cancellation and full refund each revoke the paid membership',as
       assert.equal((await f.eventRequest('checkout.session.completed',checkout)).status,200);
       assert.equal(await f.load(account.userId),null);
     }finally{f.sql.close();}
+  }
+});
+
+
+test('each configured offer selects its own Stripe price and grants the correct plan',async()=>{
+  for(const [plan,prefix,product] of [
+    ['PRO','PRO_','pro'],['MASTER_PRO','INTERMEDIATE_','intermediate'],
+  ]) {
+    const f=fixture();
+    try {
+      const offer='STRIPE_SUBSCRIPTIONS_LIVE_'+prefix;
+      Object.assign(f.env,{
+        [offer+'PRODUCT']:'prod_'+product,
+        [offer+'MONTH_PRICE']:'price_'+product+'_month',
+        [offer+'YEAR_PRICE']:'price_'+product+'_year',
+      });
+      const checkout=()=>f.checkoutRequest('month',{body:JSON.stringify({interval:'month',plan})});
+      assert.equal((await checkout()).status,400);
+      f.env[offer+'OFFER_ENABLED']='true';
+      assert.equal((await checkout()).status,200);
+      assert.equal(f.calls.terms[0].line_items[0].price,'price_'+product+'_month');
+      assert.equal((await f.checkoutRequest('month')).status,409);
+      const paid=f.markPaid();
+      // Closed offers still reconcile already-open checkouts and subscriptions.
+      f.env[offer+'OFFER_ENABLED']='false';
+      assert.equal((await f.eventRequest('checkout.session.completed',paid.checkout)).status,200);
+      assert.equal((await f.load(account.userId)).plan,plan);
+      assert.equal(await f.load(b.userId),null);
+      assert.equal((await f.eventRequest('invoice.paid',f.renew())).status,200);
+      assert.equal((await f.load(account.userId)).paidUntil,(end+31*86400)*1000);
+      paid.charge.refunded=true;
+      paid.charge.amount_refunded=paid.charge.amount_captured;
+      assert.equal((await f.eventRequest('charge.refunded',paid.charge)).status,200);
+      assert.equal(await f.load(account.userId),null);
+    } finally {f.sql.close();}
   }
 });

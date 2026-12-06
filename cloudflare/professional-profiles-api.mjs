@@ -95,7 +95,7 @@ async function matchingPlan(accountId,env){
  const existing=await env.DB.prepare('SELECT plan,provider_reference,verified_at,expires_at,revoked_at FROM professional_entitlements WHERE account_id=?').bind(accountId).first();
  if(effectiveProfilePlan(existing)==='pro')return 'pro';
  const plan=effectivePlan(await loadProfessionalMembership(accountId,env));
- return plan==='PRO'||plan==='PRO_BUSINESS'?'pro':'free';
+ return plan==='PRO'||plan==='MASTER_PRO'||plan==='PRO_BUSINESS'?'pro':'free';
 }
 async function allowedDraft(accountId,env,now){
  if(env.APPLICATION_DRAFTS_ENABLED!=='true'||env.PROFESSIONAL_OPPORTUNITIES_ENABLED!=='true'||env.STOP_SERVICE==='true'||env.PREVIEW_ISOLATED==='true')return false;

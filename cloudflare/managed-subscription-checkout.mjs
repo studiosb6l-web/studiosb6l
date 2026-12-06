@@ -5,7 +5,7 @@ import {bindSubscriptionCheckout,clearExpiredCheckout,FLOW,reference,reserveSubs
 export const MONTH_OR_YEAR = new Set(['month','year']);
 
 export function sessionMatchesReservation(session,row,config) {
-  const expected=verifiedRecurringPrice(config.priceObjects[row.interval],config.prices);
+  const expected=verifiedRecurringPrice(config.priceObject,config.prices);
   return !!expected && session?.object==='checkout.session' && stripeId(session.id,'cs_live_') &&
     session.livemode===true && session.mode==='subscription' && session.managed_payments?.enabled===true &&
     session.currency==='eur' && session.amount_subtotal===expected.amount &&
@@ -14,22 +14,22 @@ export function sessionMatchesReservation(session,row,config) {
     session.metadata?.attempt_id===row.attempt_id && session.metadata?.price_id===row.price_id;
 }
 
-async function verifiedPrice(stripe,config,interval) {
-  const id=config.priceIds[interval];
+async function verifiedPrice(stripe,config,interval,id) {
+  const target=config.prices[id];
   const price=await stripe.prices.retrieve(id,{expand:['product']});
   const approved=verifiedRecurringPrice(price,config.prices);
   const product=price?.product;
   if (price?.id!==id || price.livemode!==true || price.tax_behavior!=='inclusive' ||
       price.billing_scheme!=='per_unit' || price.transform_quantity || approved?.interval!==interval ||
-      product?.id!==config.productId || product.livemode!==true || product.active!==true ||
-      reference(product.tax_code)!=='txcd_10103001') return null;
+      product?.id!==target?.productId || product.livemode!==true || product.active!==true ||
+      reference(product.tax_code)!==target?.taxCode) return null;
   return price;
 }
 
-export async function openManagedSubscriptionCheckout(stripe,db,accountId,interval,config,now) {
-  const price=await verifiedPrice(stripe,config,interval);
+export async function openManagedSubscriptionCheckout(stripe,db,accountId,interval,priceId,config,now) {
+  const price=await verifiedPrice(stripe,config,interval,priceId);
   if (!price) return {status:503};
-  config={...config,priceObjects:{[interval]:price}};
+  config={...config,priceObject:price};
   let reservation=await reserveSubscription(db,accountId,interval,price.id,now);
   if (!reservation || reservation.provider_subscription_id) return {status:409};
 
