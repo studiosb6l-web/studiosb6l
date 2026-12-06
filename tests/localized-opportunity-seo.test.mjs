@@ -16,12 +16,16 @@ test('all eleven landing pages reference the same ten actual alternatives, inclu
   assert.equal(alts.get('x-default'),host,page);
  }
 });
-test('opportunity search result has a specific title, indexable canonical and useful static copy',()=>{
- const html=read('oportunidades/index.html');
- assert.match(html,/<title>Audições e vagas em música e dança \| STUDIOSB6L<\/title>/);
- assert.match(html,/<h1>Audições, vagas e oportunidades em música e dança<\/h1>/);
- assert.match(html,/<link rel="canonical" href="https:\/\/www\.studiosb6l\.com\/oportunidades\/">/);
- assert.match(html,/<meta name="robots" content="index,follow">/);
- assert.match(html,/Usa os filtros de categoria e país/);
- assert.doesNotMatch(html,/<link[^>]+hreflang=/);
+test('opportunities use crawlable English default and a reciprocal Portuguese alternative',()=>{
+ const pages=[['en','oportunidades/index.html',host+'oportunidades/','Auditions, jobs and opportunities in music and dance'],['pt','oportunidades/pt/index.html',host+'oportunidades/pt/','Audições, vagas e oportunidades em música e dança']];
+ const sitemap=read('sitemap.xml');
+ for(const [lang,path,url,heading] of pages){
+  const html=read(path);
+  assert.ok(html.includes('<html lang="'+lang+'">'));
+  assert.ok(html.includes('<h1>'+heading+'</h1>'));
+  assert.ok(html.includes('<link rel="canonical" href="'+url+'">'));
+  assert.match(html,/<meta name="robots" content="index,follow">/);
+  assert.ok(sitemap.includes('<loc>'+url+'</loc>'));
+  for(const [code,,href] of [...pages,['x-default','',pages[0][2]]])assert.ok(html.includes('hreflang="'+code+'" href="'+href+'"'));
+ }
 });
