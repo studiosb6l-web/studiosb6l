@@ -37,7 +37,7 @@ jobs:
           const worker='studiosb6l-artists-api-sandbox';
           const database='studiosb6l-artists-sandbox-db';
           const databaseId='54a94461-1d2e-4af5-91d0-4702b05aab69';
-          const expected='6b80b435-0007-4eec-821c-cabc4a767329';
+          const expected='3a594672-2ebd-448c-8235-55079fea2284';
           const host='https://'+worker+'.studiosb6l.workers.dev';
           const base='https://api.cloudflare.com/client/v4/accounts/8ada1c4a636906c35b369d4d682f6d4e';
           const token=process.env.CLOUDFLARE_API_TOKEN;
@@ -166,8 +166,8 @@ jobs:
             assert.equal(label.status,200);
             assert.equal(rx.status,200);
             assert.doesNotMatch(await portal.text(),/id="track"|Guardar gravação/);
-            assert.match(await label.text(),/Sala de controlo|Control room/);
-            assert.match(await rx.text(),/id="rx-download-ready"/);
+            assert.match(await label.text(),/id="label-input-signal"/);
+            assert.match(await rx.text(),/id="rx-video-progress"/);
             assert.equal(before.status,200);
             assert.equal((await before.json()).ok,true);
             for (const action of ['rx','studio_finalize']) {

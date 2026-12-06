@@ -27,6 +27,7 @@ const saveVideo=el('label-video');
 const saveLinks={wav:el('label-wav-link'),video:el('label-video-link')};
 const mix=Object.fromEntries(['l','r','out'].map(k=>[k,el('label-mix-'+k)]));
 const recordTop=el('label-start-top'),stopTop=el('label-stop-top');
+const inputSignal=el('label-input-signal'),testInput=el('label-test-input');
 const AudioCtx=globalThis.AudioContext||globalThis.webkitAudioContext;
 const formats={
  audio:['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'],
@@ -36,11 +37,18 @@ const supported=(kind)=>formats[kind].find(type=>globalThis.MediaRecorder?.isTyp
 let remaining=null,busy=false,active=null,take=null,playerUrl,zoom=1,manual=false,opener,expanded,expandedKind;
 const available=()=>Number.isInteger(remaining)&&remaining>0;
 const say=message=>{status.textContent=message;};
+function signal(on,kind=''){
+ const text=on?'Entrada: sinal detetado'+kind:'Entrada: sem sinal'+kind;
+ if(inputSignal.textContent!==text)inputSignal.textContent=text;
+ inputSignal.dataset.signal=on?'on':'off';
+}
 function display(){
+ testInput.disabled=busy||!available()||!!(active&&!active.monitorOnly);
+ testInput.textContent=active?.monitorOnly?'Parar teste da entrada':'Testar entrada';
  recordTop.disabled=record.disabled=busy||!!active||!available();
  stopTop.disabled=stop.disabled=!active||busy;
  mix.r.disabled=active?.inputChannels!==2;
- el('label-mix-r-db').textContent=mix.r.disabled?'—':mix.r.value+' dB';
+ el('label-mix-r-db').textContent=mix.r.disabled?(active?'Mono':'Só estéreo'):mix.r.value+' dB';
  play.disabled=!take?.audio||busy||!!active;
  camera.disabled=mic.disabled=busy||!!active;
  saveWav.disabled=!take?.audio||busy||!!active;
@@ -99,7 +107,7 @@ function updateMix(){
   const dB=Number(input.value);
   const target=active?.mixNodes?.[k];
   if(target)target.gain.setTargetAtTime(dB<=-60?0:10**(dB/20),active.ctx.currentTime,.015);
-  el('label-mix-'+k+'-db').textContent=input.disabled?'—':dB<=-60?'Mudo':(dB>0?'+':'')+dB+' dB';
+  el('label-mix-'+k+'-db').textContent=input.disabled?(active?'Mono':'Só estéreo'):dB<=-60?'Mudo':(dB>0?'+':'')+dB+' dB';
  }
 }
 for(const input of Object.values(mix))input.oninput=updateMix;
@@ -125,7 +133,7 @@ panel.querySelectorAll('[data-zoom]').forEach(x=>x.onclick=()=>{
  layout(mode==='fit'?fit():mode==='reset'?1:mode==='in'?zoom*1.18:zoom/1.18,mode==='in'||mode==='out');
 });
 
-const live=new Map([[0,'spectrum'],[2,'peak'],[3,'level'],[4,'wave'],[8,'headroom'],[9,'clip']]);
+const live=new Map([[0,'spectrum'],[1,'field'],[2,'peak'],[3,'level'],[4,'wave'],[6,'dynamic'],[7,'corr'],[8,'headroom'],[9,'clip'],[10,'balance']]);
 const canvases=new Map();
 for(const [i,scope] of [...panel.querySelectorAll('.ctrl-scope')].entries()){
  const old=scope.querySelector('svg,canvas');
@@ -187,6 +195,26 @@ function paint(canvas,kind,values){
   }
   return;
  }
+ if(kind==='field'){
+  if(values.mono){c.fillStyle=colors.signal;c.fillText('Entrada mono',5,15);return;}
+  c.beginPath();
+  for(let i=0;i<values.left.length;i+=8){
+   const l=values.left[i],r=values.right[i],x=w/2+(l-r)*w*.23,y=h/2-(l+r)*h*.23;
+   c.moveTo(x,y);c.lineTo(x+1,y+1);
+  }
+  c.stroke();return;
+ }
+ if(kind==='corr'||kind==='balance'){
+  const value=kind==='corr'?values.corr:values.balance;
+  const x=w/2+(value??0)*(w*.46);
+  c.fillStyle=colors.warm;c.fillRect(x-2,h*.33,4,h*.3);
+  c.fillStyle=colors.signal;c.fillText(values.mono?'Mono':value===null?'Sem sinal':kind==='corr'?value.toFixed(2):Math.round(value*100)+'%',5,14);
+  return;
+ }
+ if(kind==='dynamic'){
+  c.beginPath();values.history.forEach((v,i)=>{const x=i*w/Math.max(1,values.history.length-1),y=3+(h-6)*(-v/72);if(i)c.lineTo(x,y);else c.moveTo(x,y);});
+  c.stroke();return;
+ }
  if(kind==='level'||kind==='peak'){
   const metrics=kind==='level'?levels:[peak,maxPeak];
   metrics.forEach((v,i)=>{
@@ -210,20 +238,30 @@ function loop(s){
  if(active!==s)return;
  s.frame=requestAnimationFrame(()=>loop(s));
  if(!s.analyser)return;
+ const now=performance.now();
+ if(now-s.lastPaint<35)return;
+ s.lastPaint=now;
+ let raw=0;for(const a of s.rawChannels){a.getFloatTimeDomainData(s.channelBuffer);raw=Math.max(raw,valuesOf(s.channelBuffer)[0]);}
+ if(raw>=.001)s.signalUntil=now+450;
+ const track=s.stream.getAudioTracks()[0];
+ signal(track?.readyState==='live' && !track.muted && now<s.signalUntil,s.inputChannels===2?' · estéreo':' · mono');
  s.analyser.getFloatTimeDomainData(s.values.data);
  s.analyser.getByteFrequencyData(s.values.spectrum);
  for(const [i,a] of s.channels.entries()){
-  a.getFloatTimeDomainData(s.channelBuffer);
-  const [r,p]=valuesOf(s.channelBuffer);
+  const buffer=i?s.values.right:s.values.left;
+  a.getFloatTimeDomainData(buffer);
+  const [r,p]=valuesOf(buffer);
   s.values.levels[i]=r;s.peaks[i]=p;
  }
  s.values.peak=Math.max(...s.peaks);
  s.values.maxPeak=Math.max(s.values.peak,s.values.maxPeak);
  if(s.values.peak>=.999&&!s.values.over&&s.started!==undefined&&s.firstClip===undefined)s.firstClip=(performance.now()-s.started)/1000;
  s.values.over=s.values.peak>=.999;
- const now=performance.now();
- if(now-s.lastPaint<35)return;
- s.lastPaint=now;
+ const [l,r]=s.values.levels;
+ s.values.balance=l+r>1e-5?(r-l)/(r+l):null;
+ let dot=0;for(let i=0;i<s.values.left.length;i++)dot+=s.values.left[i]*s.values.right[i];
+ s.values.corr=l*r>1e-10?Math.max(-1,Math.min(1,dot/(l*r*s.values.left.length))):null;
+ s.values.history.push(db(Math.sqrt((l*l+r*r)/2)));if(s.values.history.length>85)s.values.history.shift();
  for(const [kind,c] of canvases)paint(c,kind,s.values);
  if(expanded&&expandedKind)paint(expanded,expandedKind,s.values);
  [...panel.querySelectorAll('.ctrl-vu > i')].forEach((meter,i)=>{
@@ -252,6 +290,10 @@ function buildRecorderGraph(s){
  const l=ctx.createGain(),r=ctx.createGain(),out=ctx.createGain();
  s.mixNodes={l,r,out};
  source.connect(split);
+ s.rawChannels=Array.from({length:s.inputChannels},(_,i)=>{
+  const a=ctx.createAnalyser();a.fftSize=1024;split.connect(a,i);return a;
+ });
+ s.signalUntil=-Infinity;
  split.connect(l,0);l.connect(merge,0,0);
  if(s.inputChannels===2){split.connect(r,1);r.connect(merge,0,1);}
  else l.connect(merge,0,1);
@@ -269,7 +311,7 @@ function buildRecorderGraph(s){
  });
  s.channelBuffer=new Float32Array(1024);
  s.peaks=[0,0];
- s.values={data:new Float32Array(1024),spectrum:new Uint8Array(512),levels:[0,0],maxPeak:0,peak:0,over:false};
+ s.values={data:new Float32Array(1024),spectrum:new Uint8Array(512),levels:[0,0],left:new Float32Array(1024),right:new Float32Array(1024),history:[],mono:s.inputChannels===1,maxPeak:0,peak:0,over:false};
  s.lastPaint=0;
  display();updateMix();loop(s);
 }
@@ -313,6 +355,7 @@ function clean(s){
  if(s.ctx?.state!=='closed')void s.ctx?.close().catch(()=>{});
  preview.pause();preview.srcObject=null;preview.hidden=true;cameraOff.hidden=false;
  if(active===s)active=null;
+ signal(false);
  el('label-countdown').textContent='3 · 2 · 1 · Agora';
  for(const [kind,c] of canvases)paint(c,kind,null);
  if(expanded&&expandedKind)paint(expanded,expandedKind,null);
@@ -321,6 +364,7 @@ function clean(s){
 async function finish(){
  const s=active;
  if(!s||s.finishing)return;
+ if(s.monitorOnly){clean(s);display();say('Teste de entrada terminado.');return;}
  s.finishing=true;busy=true;display();
  try {
   if(s.started===undefined) {
@@ -340,6 +384,21 @@ async function finish(){
  }catch(error){say(error.message);}
  finally{clean(s);busy=false;display();}
 }
+const inputOptions=()=>({echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:{ideal:2},...(mic.value?{deviceId:{exact:mic.value}}:{})});
+testInput.onclick=async()=>{
+ if(active?.monitorOnly){await finish();return;}
+ if(active||busy||!available())return;
+ const s={monitorOnly:true};busy=true;display();
+ try {
+  if(!navigator.mediaDevices?.getUserMedia||!AudioCtx)throw new Error('Este navegador não permite testar a entrada.');
+  s.ctx=new AudioCtx();const resumed=s.ctx.resume();resumed.catch(()=>{});
+  s.stream=await navigator.mediaDevices.getUserMedia({audio:inputOptions(),video:false});await resumed;await allow();
+  active=s;buildRecorderGraph(s);void listMics();
+  s.timer=setTimeout(()=>void finish(),60000);
+  say('Teste de entrada ativo. Fala ou toca: a luz só fica verde se chegar som. Não está a gravar.');
+ }catch(error){clean(s);say(error.name==='NotAllowedError'?'Autoriza o microfone para testar a entrada.':error.message);}
+ finally{busy=false;display();}
+};
 async function start(){
  if(busy||active||!available())return;
  busy=true;display();
@@ -351,7 +410,7 @@ async function start(){
   // after a network request. Recheck access before starting capture.
   s.ctx=new AudioCtx();
   const resumed=s.ctx.resume();resumed.catch(()=>{});
-  const inputs={echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:{ideal:2},...(mic.value?{deviceId:{exact:mic.value}}:{})};
+  const inputs=inputOptions();
   say(video?'A ligar o microfone e a câmara…':'A ligar o microfone…');
   s.stream=await navigator.mediaDevices.getUserMedia({audio:inputs,video:video?{width:{ideal:640},height:{ideal:480},frameRate:{ideal:24}}:false});
   await resumed;

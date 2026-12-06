@@ -4,7 +4,8 @@ import {localVideoFormat,renderLocalRxVideo} from './local-video-renderer.mjs';
 
 const $=id=>document.getElementById(id);
 const choose=$('rx-choose'),fileInput=$('rx-file'),player=$('rx-playback'),exportButton=$('rx-export'),details=$('rx-details');
-const ready=$('rx-download-ready');
+const ready=$('rx-download-ready'),job=$('rx-video-job'),progress=$('rx-video-progress'),eta=$('rx-video-eta'),cancel=$('rx-video-cancel');
+let exporting=false;
 const status=$('rx-status'),quota=$('rx-quota'),position=$('rx-position'),signalState=$('rx-signal'),fileInfo=$('rx-file-info');
 const genre=$('rx-track-genre'), canvases=[...document.querySelectorAll('#work-analysis canvas')];
 const peakReading=document.querySelector('[data-peak-reading]');
@@ -116,6 +117,15 @@ exportButton.addEventListener('click',async()=>{
  busy=true;updateControls();player.pause();
  controller=new AbortController();
  const {audio,charts,operation}=selected;
+ exporting=true;player.inert=true;
+ const secs=Math.ceil(audio.buffer.duration);
+ let lastSecond=-1;
+ const setProgress=(time)=>{
+  const left=Math.max(0,Math.ceil(audio.buffer.duration-time));
+  if(left===lastSecond)return;lastSecond=left;
+  progress.value=Math.min(100,Math.floor(time/audio.buffer.duration*100));
+  eta.textContent=left?'Faltam cerca de '+duration(left)+' · '+progress.value+'%':'A finalizar o ficheiro…';
+ };
  try{
   if(!selected.video){
    await allowance();
@@ -123,17 +133,24 @@ exportButton.addEventListener('click',async()=>{
    const mobile=matchMedia('(pointer: coarse)').matches;
    const canvas=document.createElement('canvas');canvas.width=mobile?960:1280;canvas.height=mobile?540:720;
    const compositor=composeAnalysisVideoFrame({charts,duration:audio.buffer.duration});
-   status.textContent='A criar o vídeo com som. Mantém esta página aberta até terminar.';
-   selected.video=await renderLocalRxVideo({canvas,audioBuffer:audio.buffer,fps:mobile?18:24,draw:compositor,signal:controller.signal});
+   job.hidden=false;cancel.disabled=false;setProgress(0);
+   status.textContent='A exportação demora aproximadamente o tempo da faixa: '+duration(secs)+'. Mantém esta página aberta.';
+   selected.video=await renderLocalRxVideo({canvas,audioBuffer:audio.buffer,fps:mobile?18:24,draw:(time,target)=>{compositor(time,target);setProgress(time);},signal:controller.signal});
   }
+  cancel.disabled=true;
+  if(controller.signal.aborted)throw new DOMException('Cancelado','AbortError');
   await allowance('rx',operation);
   showVideoLink(selected.video);status.textContent='Vídeo completo pronto. Toca em «Guardar vídeo no dispositivo».';
  }catch(error){
   if(!allowed&&selected)selected.video=null;
-  status.textContent=error.message==='local_video_tab_hidden'?
+  status.textContent=error.name==='AbortError'?'Exportação cancelada. Nenhuma utilização foi debitada pela preparação cancelada.':error.message==='local_video_tab_hidden'?
    'O vídeo foi interrompido. Mantém este separador aberto e tenta outra vez.':
    error.message?.startsWith('local_')?'Não foi possível exportar vídeo neste navegador.':error.message||'Não foi possível descarregar.';
- }finally{busy=false;controller=null;updateControls();draw();}
+ }finally{exporting=false;player.inert=false;job.hidden=true;busy=false;controller=null;updateControls();draw();}
+});
+cancel.onclick=()=>controller?.abort();
+for(const link of document.querySelectorAll('.rx-own-nav a')) link.addEventListener('click',event=>{
+ if(!exporting)return;event.preventDefault();status.textContent='O vídeo está a ser preparado. Espera pelo fim ou toca em «Cancelar exportação» antes de sair.';
 });
 window.addEventListener('pagehide',event=>{
  if(event.persisted){controller?.abort();return;}

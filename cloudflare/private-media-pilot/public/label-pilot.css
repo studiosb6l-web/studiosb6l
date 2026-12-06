@@ -45,3 +45,10 @@
 .control-room .pilot-actions a[hidden]{display:none}
 .control-room .ctrl-mix :is(label,output){font-size:11px}
 .control-room .ctrl-mix input:enabled{accent-color:#eac67e;cursor:pointer}
+
+.control-room .pilot-signal{display:flex;align-items:center;gap:.45rem .8rem;flex-wrap:wrap;margin:.45rem 0}
+.control-room .pilot-signal button{min-height:44px}
+#label-input-signal{display:inline-flex;align-items:center;gap:.45rem;font-weight:650}
+#label-input-signal::before{content:'';width:.7rem;height:.7rem;border-radius:50%;background:#ff8286}
+#label-input-signal[data-signal="on"]::before{background:#70e1a3}
+.control-room .ctrl-scope-1 .pilot-meter{height:124px}

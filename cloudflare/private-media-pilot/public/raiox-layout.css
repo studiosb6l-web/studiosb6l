@@ -160,3 +160,5 @@ body.rx-work{margin:0;color:#f8eedc;background:#0b1525}.rx-work main{box-sizing:
 
 #rx-download-ready[hidden]{display:none}
 #rx-download-ready{display:inline-flex;margin:.35rem 0}
+
+#rx-video-job:not([hidden]){display:grid;gap:.3rem;margin:.5rem 0}#rx-video-job progress{width:min(100%,38rem);accent-color:#efc679}#rx-video-job button{justify-self:start}
