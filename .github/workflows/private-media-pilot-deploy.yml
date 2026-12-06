@@ -22,7 +22,7 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci --no-audit --no-fund
-      - run: node --test tests/paid-private-pilot.test.mjs tests/subscription-sandbox-entry.test.mjs tests/raiox-pilot-analysis.test.mjs
+      - run: node --test tests/paid-private-pilot.test.mjs tests/subscription-sandbox-entry.test.mjs tests/raiox-pilot-analysis.test.mjs tests/label-meter-dsp.test.mjs
       - name: Confirm the active sandbox version and prepare its isolated schema
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -37,7 +37,7 @@ jobs:
           const worker='studiosb6l-artists-api-sandbox';
           const database='studiosb6l-artists-sandbox-db';
           const databaseId='54a94461-1d2e-4af5-91d0-4702b05aab69';
-          const expected='3a594672-2ebd-448c-8235-55079fea2284';
+          const expected='80713758-687f-49a2-8ffb-ed6191cdb361';
           const host='https://'+worker+'.studiosb6l.workers.dev';
           const base='https://api.cloudflare.com/client/v4/accounts/8ada1c4a636906c35b369d4d682f6d4e';
           const token=process.env.CLOUDFLARE_API_TOKEN;
@@ -161,13 +161,15 @@ jobs:
             cookie=login.headers.get('Set-Cookie')?.split(';')[0];
             assert.ok(cookie?.startsWith('__Host-b6l_session='));
             const get=path=>fetch(origin+path,{...transport,headers:{Cookie:cookie,'Sec-Fetch-Site':'same-origin'}});
-            const [portal,label,rx,before]=await Promise.all(['/ensaio/','/ensaio/label/','/ensaio/raio-x/','/ensaio/api'].map(get));
+            const [portal,label,rx,before,lufs]=await Promise.all(['/ensaio/','/ensaio/label/','/ensaio/raio-x/','/ensaio/api','/ensaio/label-meter-dsp.mjs'].map(get));
             assert.equal(portal.status,200);
             assert.equal(label.status,200);
             assert.equal(rx.status,200);
             assert.doesNotMatch(await portal.text(),/id="track"|Guardar gravação/);
             assert.match(await label.text(),/id="label-input-signal"/);
             assert.match(await rx.text(),/id="rx-video-progress"/);
+            assert.equal(lufs.status,200);
+            assert.match(await lufs.text(),/momentaryLufs/);
             assert.equal(before.status,200);
             assert.equal((await before.json()).ok,true);
             for (const action of ['rx','studio_finalize']) {
