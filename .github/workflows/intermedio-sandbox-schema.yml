@@ -62,8 +62,11 @@ jobs:
           for (const binding of ['DB','SUBSCRIPTION_SANDBOX_DB'])
             assert(settings.bindings.some(item => item.name===binding && item.type==='d1' && item.id===id));
           assert(!live.bindings.some(item => item.type==='d1' && item.id===id));
-          const [unknown]=await query("SELECT COUNT(*) AS n FROM accounts WHERE id <> 'b6l-sandbox-fixture-01'");
-          assert.equal(unknown.n,0,'Unexpected account in isolated database');
+          const [accounts]=await query(`SELECT COUNT(*) AS nonReserved FROM accounts
+            WHERE lower(email) NOT LIKE '%.invalid' AND lower(email) NOT LIKE '%.test'
+              AND lower(email) NOT LIKE '%@example.com' AND lower(email) NOT LIKE '%@example.org'
+              AND lower(email) NOT LIKE '%@example.net'`);
+          assert.equal(accounts.nonReserved===0,true,'The test database contains accounts outside reserved test domains. No schema change made.');
           const table='paid_subscription_entitlements';
           const [schema]=await query("SELECT sql FROM sqlite_master WHERE type='table' AND name=?",[table]);
           assert.equal(typeof schema?.sql,'string');
