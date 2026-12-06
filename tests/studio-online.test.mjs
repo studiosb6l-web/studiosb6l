@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+test('home recording link keeps the ONLINE badge when language changes',()=>{
+ const html=read('index.html');
+ assert.match(html,/<a id="b6l-recording-studio" href="\/label\/"><span data-online-studio-label>Enter the studio<\/span> <strong class="b6l-online-badge">ONLINE<\/strong><\/a>/);
+ const source=html.match(/<script>(\(\(\)=>\{const t=\{pt:\['Carregar e analisar a minha música'[\s\S]*?)<\/script>/)?.[1];
+ assert.ok(source);
+ const node={};
+ const links=Object.fromEntries(['b6l-own-audio','b6l-recording-studio','b6l-studio-plan-note'].map(id=>[id,{}]));
+ let rerender;
+ const lang={lang:'en'};
+ runInNewContext(source,{document:{documentElement:lang,querySelector:()=>node,getElementById:id=>links[id]},MutationObserver:class{constructor(fn){rerender=fn;}observe(){}}});
+ assert.equal(node.textContent,'Enter the studio');
+ lang.lang='pt';rerender();
+ assert.equal(node.textContent,'Entrar no estúdio');
+ assert.equal(links['b6l-recording-studio'].href,'/label/?lang=pt');
+ assert.equal(links['b6l-own-audio'].href,'/raio-x/estudio/?lang=pt');
+ assert.equal(links['b6l-recording-studio'].textContent,undefined);
+});
+test('label preserves the masthead and studio link; motion is optional and plays only twice',()=>{
+ const label=read('label/index.html'),css=read('assets/studio-online.css');
+ assert.match(label,/<svg class="label-lockup"/);
+ assert.match(label,/<p class="studio-kicker">Records · Recording Studio <strong class="b6l-online-badge">ONLINE<\/strong>/);
+ assert.match(label,/Records · Estúdio de Gravação/);
+ assert.match(label,/href="https:\/\/studiosb6l-artists-api.studiosb6l.workers.dev\/estudio\/\?sala=label">Open recording studio/);
+ assert.match(css,/@media \(prefers-reduced-motion: no-preference\)/);
+ assert.match(css,/animation: b6l-online-glow 1.25s ease-in-out 2;/);
+ assert.doesNotMatch(css,/infinite|opacity/);
+});
