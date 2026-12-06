@@ -1,0 +1,135 @@
+import {ACCOUNT_ORIGIN, WEBSITE_ORIGIN} from '../auth-origins.mjs';
+import {authorize} from '../authorization-policy.mjs';
+import {checkAuthRate} from '../auth-readiness.mjs';
+import {loadPaidMembership} from '../paid-subscription-store.mjs';
+import {resolveSession} from '../session-guard.mjs';
+import {businessUses, reserveBusinessUse} from './allowance.mjs';
+
+const lobby = '/estudio/';
+const studios = {
+  label: {
+    flag:'LABEL_RECORDING_ENABLED', title:'Label · Estúdio de gravação', preview:'/label/',
+    action:'studio_finalize', page:'label.html', files:[
+      'label-pilot.css','label-pilot.mjs','label-followup.mjs','label-credits.mjs','label-meter-dsp.mjs',
+    ],
+  },
+  'raio-x': {
+    flag:'RAIO_X_PERSONAL_ENABLED', title:'Raio-X · A minha música', preview:'/raio-x/estudio/',
+    action:'rx', page:'raiox.html', files:[
+      'raiox-pilot.mjs','raiox-dsp.mjs','raiox-compose.mjs','raiox-layout.css',
+      'raiox-zoom.js','raiox-peak.js','local-video-renderer.mjs',
+    ],
+  },
+};
+const headers = {
+  'Cache-Control':'private, no-store',
+  'X-Robots-Tag':'noindex, nofollow',
+  'X-Content-Type-Options':'nosniff',
+  'Referrer-Policy':'no-referrer',
+  'Permissions-Policy':'microphone=(), camera=()',
+  'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'",
+};
+const json = (status,reason) => Response.json({ok:false,reason},{status,headers});
+const active = (env,studio) => env[studio.flag]==='true' &&
+  env.PAID_SUBSCRIPTIONS_VERIFIED==='true' && env.STOP_SERVICE!=='true' &&
+  env.PREVIEW_ISOLATED!=='true' && !!env.DB && !!env.STUDIO_MEDIA_ASSETS;
+const account = '<a href="/conta/">Entrar na minha conta</a>';
+const plans = `<a href="${WEBSITE_ORIGIN}/#b6l-membership-preview">Ver planos</a>`;
+const register = `<a href="${WEBSITE_ORIGIN}/conta/#registration-panel">Criar conta profissional</a>`;
+
+const navigationStyle = "body{margin:0;background:#081222;color:#faf3e6;font:1rem/1.6 system-ui}main{max-width:38rem;margin:auto;padding:2rem 1.25rem}h1{color:#f4cd82;font:2rem Georgia,serif}a{color:#ffe0a6;text-underline-offset:.2em}a:focus-visible{outline:2px solid #fff;outline-offset:3px}";
+const navigationHeaders = {
+  ...headers,
+  'Content-Type':'text/html; charset=utf-8',
+  'Content-Security-Policy':headers['Content-Security-Policy'].replace("style-src 'self'","style-src 'unsafe-inline'"),
+};
+
+function page(status,title,content) {
+  return new Response(`<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} | STUDIOSB6L</title><style>${navigationStyle}</style></head><body><main><h1>${title}</h1>${content}</main></body></html>`,{
+    status,headers:navigationHeaders,
+  });
+}
+
+async function emptyBody(request) {
+  const length = request.headers.get('Content-Length');
+  if (length !== null && length !== '0') return false;
+  if (!request.body) return true;
+  const reader = request.body.getReader();
+  try {
+    for (;;) {
+      const {done,value} = await reader.read();
+      if (done) return true;
+      if (value.byteLength) {
+        void reader.cancel().catch(()=>{});
+        return false;
+      }
+    }
+  } finally { reader.releaseLock(); }
+}
+
+export function studioAccountLinks(env) {
+  return Object.entries(studios).filter(([,studio])=>active(env,studio))
+    .map(([id,studio])=>`<p><a href="${lobby}${id}/">${studio.title}</a></p>`).join('');
+}
+
+export async function studioMedia(request,env) {
+  const url = new URL(request.url);
+  const path = url.pathname;
+  if (url.origin!==ACCOUNT_ORIGIN || request.headers.has('Authorization')) return json(404,'not_available');
+  const origin = request.headers.get('Origin');
+  if (origin && origin!==ACCOUNT_ORIGIN) return json(403,'origin_not_allowed');
+  if (path===lobby) {
+    if (request.method!=='GET') return json(405,'method_not_allowed');
+    const chosen = url.searchParams.get('sala');
+    const selected = Object.hasOwn(studios,chosen) ? [[chosen,studios[chosen]]] : Object.entries(studios);
+    const links = selected.map(([id,studio])=>active(env,studio)
+      ? `<p><a href="${lobby}${id}/">Abrir ${studio.title}</a></p>`
+      : `<p>${studio.title} está temporariamente indisponível. <a href="${WEBSITE_ORIGIN}${studio.preview}">Ver a página pública</a></p>`).join('');
+    return page(selected.some(([,studio])=>active(env,studio))?200:503,'Estúdios STUDIOSB6L',
+      links+`<p>${account} · ${register} · ${plans}</p>`);
+  }
+
+  const [,id,file] = /^\/estudio\/(label|raio-x)\/([^/]*)$/.exec(path)??[];
+  if (!id || url.search) return json(404,'not_available');
+  const studio = studios[id];
+  const api = file==='acesso';
+  if (!api && file && !studio.files.includes(file)) return json(404,'not_available');
+  if (request.method!=='GET' && !(api && request.method==='POST')) return json(405,'method_not_allowed');
+  if (request.method==='POST' && origin!==ACCOUNT_ORIGIN) return json(403,'origin_not_allowed');
+  if (!active(env,studio)) return json(503,'studio_unavailable');
+  try {
+    if (api || !file) {
+      const rate = await checkAuthRate(request,env,'studio');
+      if (rate) return json(rate,'try_later');
+    }
+    const session = await resolveSession(request,env);
+    if (!authorize(session,'profile:read') || ['owner','visitor'].includes(session.role)) {
+      return !file ? page(401,studio.title,`<p>Entra com a tua conta profissional.</p><p>${account} · ${register}</p>`)
+        : json(401,'sign_in_required');
+    }
+    const now = Date.now();
+    const membership = await loadPaidMembership(session.userId,env,now);
+    if (membership?.plan!=='PRO_BUSINESS') {
+      const otherPlan = ['PRO','MASTER_PRO'].includes(membership?.plan);
+      const message = otherPlan ? 'A regra de utilização do teu plano ainda está por definir.'
+        : 'É necessária a inscrição profissional paga e uma subscrição confirmada.';
+      return !file ? page(403,studio.title,`<p>${message}</p><p>${account} · ${plans}</p>`)
+        : json(403,otherPlan?'plan_allowance_pending':'paid_subscription_required');
+    }
+    if (api) {
+      if (request.method==='GET') return Response.json(await businessUses(env.DB,session.userId,now),{headers});
+      if (!await emptyBody(request)) return json(400,'invalid_operation');
+      const result = await reserveBusinessUse(env.DB,session.userId,studio.action,request.headers.get('X-Studio-Operation'),Date.now());
+      const status = {quota_exhausted:409,try_later:503,paid_subscription_required:403};
+      return Response.json(result,{status:result.ok?200:(status[result.reason]??400),headers});
+    }
+    const asset = await env.STUDIO_MEDIA_ASSETS.fetch(new Request(ACCOUNT_ORIGIN+'/'+(file||studio.page)));
+    const outgoing = new Headers(asset.headers);
+    if (file.endsWith('.mjs') || file.endsWith('.js')) outgoing.set('Content-Type','text/javascript; charset=utf-8');
+    for (const [name,value] of Object.entries(headers)) outgoing.set(name,value);
+    if (!file && id==='label') outgoing.set('Permissions-Policy','microphone=(self), camera=(self)');
+    return new Response(asset.body,{status:asset.status,headers:outgoing});
+  } catch {
+    return json(503,'try_later');
+  }
+}

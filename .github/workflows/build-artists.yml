@@ -48,6 +48,8 @@ jobs:
       - name: Recheck the exact deployment source
         run: python scripts/audit-editorial-readiness.py
       - uses: actions/configure-pages@v5
+      - name: Exclude authenticated studio clients from the static site
+        run: rm -r -- cloudflare/studio-media/client
       - uses: actions/upload-pages-artifact@v3
         with:
           path: '.'
