@@ -1,0 +1,85 @@
+name: Stage the Intermedio launch without opening checkout
+on:
+  push:
+    branches: [dot/intermedio-production-promote]
+    paths: [.github/workflows/intermedio-production-stage.yml]
+permissions:
+  contents: read
+concurrency:
+  group: studiosb6l-cloudflare-production
+  cancel-in-progress: false
+jobs:
+  stage:
+    if: github.repository == 'studiosb6l-web/studiosb6l'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1e1df6fdb48d0058ebfc46566fd61f0b78cdd085
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - name: Compare production bindings and retain existing deployment
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: '8ada1c4a636906c35b369d4d682f6d4e'
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          import {verifyCloudflareAccess} from './scripts/cloudflare-api-access.mjs';
+          import {STRIPE_SUBSCRIPTIONS} from './cloudflare/stripe-commercial-catalog.mjs';
+          const name='studiosb6l-artists-api', db='f53175d9-50a7-4b6a-a868-1b10c997efc8';
+          const root='https://api.cloudflare.com/client/v4/accounts/'+process.env.CLOUDFLARE_ACCOUNT_ID;
+          const worker='/workers/scripts/'+name;
+          async function call(suffix,body){
+            const r=await fetch(root+suffix,{redirect:'error',signal:AbortSignal.timeout(20000),method:body?'POST':'GET',headers:{Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+            const j=await r.json();assert(r.ok&&j.success===true,'Cloudflare preflight HTTP '+r.status);return j.result;
+          }
+          const previous=await verifyCloudflareAccess();
+          assert.equal(previous.worker,name);assert.equal(previous.database,db);
+          assert.equal(previous.previousVersions.length,1);assert.equal(previous.previousVersions[0].percentage,100);
+          const old=previous.previousVersions[0].id;
+          const before=(await call(worker+'/versions/'+old)).resources;
+          const get=(res,key)=>res.bindings.find(b=>b.name===key);
+          for(const [k,v] of [['PAID_SUBSCRIPTIONS_VERIFIED','true'],['STRIPE_SUBSCRIPTIONS_LIVE_CHECKOUT_ENABLED','true'],['STRIPE_SUBSCRIPTIONS_LIVE_WEBHOOK_ENABLED','true'],['STRIPE_SUBSCRIPTIONS_LIVE_PRO_OFFER_ENABLED','true'],['PROFESSIONAL_OPPORTUNITIES_ENABLED','true'],['PRIVATE_INBOX_ENABLED','true'],['LABEL_RECORDING_ENABLED','true'],['RAIO_X_PERSONAL_ENABLED','true']])assert.equal(get(before,k)?.text,v,k);
+          for(const k of ['STOP_SERVICE','APPLICATION_DRAFTS_ENABLED','APPLICATION_SEND_ENABLED','STRIPE_SUBSCRIPTIONS_LIVE_INTERMEDIATE_OFFER_ENABLED','INTERMEDIATE_APPLICATIONS_ENABLED'])assert.notEqual(get(before,k)?.text,'true',k);
+          assert(!before.bindings.some(b=>b.type==='r2_bucket'),'R2 unexpectedly bound');
+          const sql=(q)=>call('/d1/database/'+db+'/query',{sql:q});
+          const ledger=(await sql("SELECT sql FROM sqlite_master WHERE type='table' AND name='paid_subscription_entitlements'"))[0]?.results?.[0]?.sql;
+          assert.match(ledger??'',/CHECK\s*\(\s*plan\s+IN\s*\((?:[^)]*'MASTER_PRO'[^)]*)\)\s*\)/i);
+          const required=await sql("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('inbox_messages','inbox_usage','professional_publications','verified_professional_opportunities','stripe_subscription_checkouts')");
+          assert.equal(required[0]?.results?.length,5);
+          const now=new Date(),date=now.toISOString().slice(0,10);
+          const query='query Usage($accountTag: string, $start: string, $end: string, $day: Date!) { viewer { accounts(filter: {accountTag: $accountTag}) { workersInvocationsAdaptive(limit: 1, filter: {datetime_geq: $start, datetime_leq: $end}) { sum { requests } } d1AnalyticsAdaptiveGroups(limit: 1, filter: {date_geq: $day, date_leq: $day}) { sum { rowsRead rowsWritten } } } } }';
+          const result=await fetch('https://api.cloudflare.com/client/v4/graphql',{method:'POST',redirect:'error',signal:AbortSignal.timeout(15000),headers:{Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN,'Content-Type':'application/json'},body:JSON.stringify({query,variables:{accountTag:previous.account,start:date+'T00:00:00Z',end:now.toISOString(),day:date}})});
+          const usage=await result.json(), a=usage?.data?.viewer?.accounts?.[0];
+          assert(result.ok&&!usage.errors?.length&&a,'Quota not verified');
+          const total=(rows,key)=>{assert(Array.isArray(rows));return rows.reduce((sum,row)=>{assert(Number.isSafeInteger(row?.sum?.[key]));return sum+row.sum[key];},0);};
+          assert(total(a.workersInvocationsAdaptive,'requests')+1000<=70000);
+          assert(total(a.d1AnalyticsAdaptiveGroups,'rowsRead')+1000<=3500000);
+          assert(total(a.d1AnalyticsAdaptiveGroups,'rowsWritten')+1000<=70000);
+          const p=STRIPE_SUBSCRIPTIONS.MASTER_PRO;
+          const vars={STRIPE_SUBSCRIPTIONS_LIVE_INTERMEDIATE_PRODUCT:p.product,STRIPE_SUBSCRIPTIONS_LIVE_INTERMEDIATE_MONTH_PRICE:p.month,STRIPE_SUBSCRIPTIONS_LIVE_INTERMEDIATE_YEAR_PRICE:p.year,STRIPE_SUBSCRIPTIONS_LIVE_INTERMEDIATE_OFFER_ENABLED:'true',INTERMEDIATE_APPLICATIONS_ENABLED:'true'};
+          const out=execFileSync('npx',['--no-install','wrangler','versions','upload','--config','wrangler.toml','--name',name,'--keep-vars','--tag','intermedio-1e1df6fdb48d','--message','Intermedio confirmed catalog and scoped applications',...Object.entries(vars).flatMap(([k,v])=>['--var',k+':'+v])],{encoding:'utf8',stdio:['ignore','pipe','pipe']});
+          const id=/Worker Version ID:\s+([0-9a-f-]{36})/.exec(out)?.[1];assert(id,'Missing staged version');
+          const after=(await call(worker+'/versions/'+id)).resources;
+          const expected=new Set([...before.bindings.map(b=>b.name),...Object.keys(vars)]);
+          for(const b of after.bindings)assert(expected.has(b.name),'Unexpected binding '+b.name);
+          for(const b of before.bindings){
+            if(Object.hasOwn(vars,b.name))continue;
+            const candidate=get(after,b.name);
+            assert.equal(candidate?.type,b.type,'Binding type changed: '+b.name);
+            for(const k of ['id','text','namespace_id','simple','service','environment'])assert.deepEqual(candidate[k],b[k],'Binding changed: '+b.name+' '+k);
+          }
+          for(const [k,v] of Object.entries(vars))assert.equal(get(after,k)?.text,v,k);
+          assert.deepEqual(after.script?.compatibility_flags,before.script?.compatibility_flags);
+          assert.equal(after.script?.compatibility_date,before.script?.compatibility_date);
+          assert.deepEqual((await verifyCloudflareAccess()).previousVersions,previous.previousVersions);
+          console.log(JSON.stringify({retainedProductionVersion:old,intermediateCandidateVersion:id,checkoutStillClosed:true}));
+          JS
