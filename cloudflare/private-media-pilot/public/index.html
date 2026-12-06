@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>STUDIOSB6L | Ensaio PRO Business</title>
   <link rel="stylesheet" href="/ensaio/pilot.css">
-  <script type="module" src="/ensaio/pilot.mjs"></script>
+  <script type="module" src="/ensaio/portal.mjs"></script>
 </head>
 <body>
 <main>
@@ -21,32 +21,7 @@
       <a href="/ensaio/raio-x/">Abrir o Raio-X pessoal</a>
     </nav>
   </section>
-  <p>As ferramentas abaixo são o painel de ensaio simplificado.</p>
-  <section aria-labelledby="label-title">
-    <h2 id="label-title">Label</h2>
-    <fieldset id="label-controls" disabled>
-      <legend>Gravação por microfone</legend>
-      <button id="record">Gravar</button>
-      <button id="stop" disabled>Parar</button>
-      <button id="save" disabled>Guardar gravação</button>
-    </fieldset>
-    <p id="label-status" role="status"></p>
-    <audio id="recording" controls hidden></audio>
-  </section>
-  <section aria-labelledby="rx-title">
-    <h2 id="rx-title">Raio‑X</h2>
-    <fieldset id="rx-controls" disabled>
-      <legend>Análise e vídeo</legend>
-      <label for="track">Escolher MP3 ou WAV</label>
-      <input id="track" type="file" accept=".mp3,.wav,audio/mpeg,audio/wav">
-      <button id="export" disabled>Exportar vídeo com som</button>
-    </fieldset>
-    <p id="rx-status" role="status"></p>
-    <audio id="playback" controls hidden></audio>
-    <canvas id="charts" width="960" height="640" role="img"
-      aria-label="Forma de onda, nível RMS, espectro e balanço estéreo" hidden></canvas>
-    <p>Os ficheiros e as gravações são processados neste dispositivo.</p>
-  </section>
+  <p>O áudio e o vídeo são processados no teu dispositivo.</p>
 </main>
 </body>
 </html>

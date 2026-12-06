@@ -158,6 +158,20 @@ test('private browser routes allow one Business account and count each operation
   assert.equal((await fetch('/ensaio/','business',{origin:production})).status,404);
   assert.equal((await fetch(api,'business',{method:'POST',requestOrigin:production})).status,403);
   assert.equal((await fetch(api,'business',{method:'POST',body:{media:'invalid'}})).status,400);
+  assert.equal((await fetch('/ensaio/pilot.mjs')).status,404);
+  const postBody=async(body,length)=>{
+    const plain=f.requ('business',api,{method:'POST'});
+    const headers=new Headers(plain.headers);
+    if(length!==undefined)headers.set('Content-Length',length);
+    headers.set('X-Pilot-Action','rx');
+    headers.set('X-Pilot-Operation',crypto.randomUUID());
+    return pilot.fetch(new Request(plain,{headers,body,duplex:'half'}),f.env);
+  };
+  assert.equal((await postBody(new Uint8Array([0]))).status,400);
+  assert.equal((await postBody(new Uint8Array([0]),'0')).status,400);
+  assert.equal((await postBody(new Uint8Array(0),'0')).status,200);
+  assert.equal(f.used('business'),1);
+  f.d.exec('DELETE FROM media_use_receipts; DELETE FROM rx_export_quota');
   const operation=crypto.randomUUID();
   const first=await (await post('rx',operation)).json();
   assert.equal(first.remaining,9);
@@ -169,7 +183,7 @@ test('private browser routes allow one Business account and count each operation
   assert.equal((await (await fetch()).json()).remaining,0);
   f.d.exec("UPDATE paid_subscription_entitlements SET revoked_at=1 WHERE account_id='business'");
   assert.equal((await post('rx',operation)).status,403);
-  assert.equal((await fetch('/ensaio/pilot.mjs')).status,403);
+  assert.equal((await fetch('/ensaio/portal.mjs')).status,403);
 });
 
 

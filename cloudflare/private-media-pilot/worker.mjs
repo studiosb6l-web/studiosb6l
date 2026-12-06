@@ -7,8 +7,7 @@ import {reserveMediaUseOnce} from '../raio-x-export/retry-safe-allowance.mjs';
 export const PILOT_ORIGIN = 'https://studiosb6l-artists-api-sandbox.studiosb6l.workers.dev';
 const pages = new Map([
   ['/ensaio/', '/index.html'],
-  ['/ensaio/pilot.mjs', '/pilot.mjs'],
-  ['/ensaio/charts.mjs', '/charts.mjs'],
+  ['/ensaio/portal.mjs', '/portal.mjs'],
   ['/ensaio/pilot.css', '/pilot.css'],
   ['/ensaio/local-video-renderer.mjs', '/local-video-renderer.mjs'],
   ['/ensaio/label/', '/label.html'],
@@ -39,6 +38,25 @@ const headers = {
   'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'",
 };
 const reply = (status, data) => Response.json(data, {status, headers});
+
+// An empty HTTP POST can arrive as a zero-byte stream on the edge.
+// Validate that it contains no bytes, even when Content-Length is missing.
+async function emptyPost(request) {
+  const size = request.headers.get('Content-Length');
+  if (size !== null && size !== '0') return false;
+  if (!request.body) return true;
+  const reader = request.body.getReader();
+  try {
+    for (;;) {
+      const {done, value} = await reader.read();
+      if (done) return true;
+      if (value?.byteLength) {
+        void reader.cancel().catch(() => {});
+        return false;
+      }
+    }
+  } finally { reader.releaseLock(); }
+}
 
 async function serveAsset(env, asset) {
   const response = await env.PILOT_ASSETS.fetch(new Request(PILOT_ORIGIN + asset));
@@ -136,7 +154,7 @@ export default {
       }
       const action = request.headers.get('X-Pilot-Action');
       const operation = request.headers.get('X-Pilot-Operation');
-      if (request.body !== null || !['rx', 'studio_finalize'].includes(action))
+      if (!['rx', 'studio_finalize'].includes(action) || !await emptyPost(request))
         return reply(400, {error: 'invalid_operation'});
       // This sandbox counts an MP3 or WAV export as one Business use. The browser
       // processes the selected source. No source format is sent to the server.

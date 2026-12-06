@@ -34,3 +34,14 @@
 .control-room .ctrl-vu i{position:relative;background:#1a2938;overflow:hidden}
 .control-room .ctrl-vu i::after{content:'';position:absolute;inset:auto 0 0;height:var(--pilot-level,0%);background:linear-gradient(to top,#48b997 55%,#ecc270 83%,#ef7271)}
 .control-room .ctrl-track:last-child .ctrl-track-line{background:linear-gradient(to right,#c48d46 0 var(--pilot-recorded,0%),transparent var(--pilot-recorded,0%)),repeating-linear-gradient(to right,#101d30 0,#101d30 calc(25% - 1px),#576a83 calc(25% - 1px) 25%)}
+
+.control-room .pilot-top{padding:.75rem;margin:.5rem 0;border:1px solid var(--ctrl-line);border-radius:.5rem;background:var(--ctrl-panel)}
+.control-room .pilot-camera-choice{cursor:pointer;min-height:44px;align-items:flex-start;margin-bottom:.65rem}
+.control-room .pilot-camera-choice input{width:1.35rem;height:1.35rem;flex:none;accent-color:#eac67e}
+.control-room .pilot-camera-choice small{display:block;color:var(--ctrl-dim)}
+.control-room .pilot-actions{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.35rem}
+.control-room .pilot-actions button{min-height:44px}
+.control-room .pilot-actions a{padding:.5rem .3rem;color:var(--ctrl-gold)}
+.control-room .pilot-actions a[hidden]{display:none}
+.control-room .ctrl-mix :is(label,output){font-size:11px}
+.control-room .ctrl-mix input:enabled{accent-color:#eac67e;cursor:pointer}

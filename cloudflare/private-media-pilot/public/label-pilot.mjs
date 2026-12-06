@@ -24,6 +24,9 @@ const stop=el('label-stop');
 const play=el('label-play');
 const saveWav=el('label-wav');
 const saveVideo=el('label-video');
+const saveLinks={wav:el('label-wav-link'),video:el('label-video-link')};
+const mix=Object.fromEntries(['l','r','out'].map(k=>[k,el('label-mix-'+k)]));
+const recordTop=el('label-start-top'),stopTop=el('label-stop-top');
 const AudioCtx=globalThis.AudioContext||globalThis.webkitAudioContext;
 const formats={
  audio:['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'],
@@ -34,8 +37,10 @@ let remaining=null,busy=false,active=null,take=null,playerUrl,zoom=1,manual=fals
 const available=()=>Number.isInteger(remaining)&&remaining>0;
 const say=message=>{status.textContent=message;};
 function display(){
- record.disabled=busy||!!active||!available();
- stop.disabled=!active;
+ recordTop.disabled=record.disabled=busy||!!active||!available();
+ stopTop.disabled=stop.disabled=!active||busy;
+ mix.r.disabled=active?.inputChannels!==2;
+ el('label-mix-r-db').textContent=mix.r.disabled?'—':mix.r.value+' dB';
  play.disabled=!take?.audio||busy||!!active;
  camera.disabled=mic.disabled=busy||!!active;
  saveWav.disabled=!take?.audio||busy||!!active;
@@ -66,17 +71,42 @@ function clearTake(){
  playerUrl=null;
  player.removeAttribute('src');player.hidden=true;
  take=null;
+ for(const link of Object.values(saveLinks)){
+  const url=link.getAttribute('href');
+  if(url)URL.revokeObjectURL(url);
+  link.removeAttribute('href');
+  link.hidden=true;
+ }
 }
 function showTake(){
  playerUrl=URL.createObjectURL(take.audio);
  player.src=playerUrl;player.hidden=false;
 }
-function download(blob,name){
- const url=URL.createObjectURL(blob);
- const a=document.createElement('a');
- a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),60000);
+function download(kind,blob,name){
+ const link=saveLinks[kind];
+ // Keep a direct, user-tappable link for Android browsers that ignore a
+ // background click after the asynchronous reservation.
+ if(link.hidden){
+  link.href=URL.createObjectURL(blob);
+  link.download=name;
+  link.hidden=false;
+ }
+ link.click();
 }
+
+function updateMix(){
+ for(const [k,input] of Object.entries(mix)){
+  const dB=Number(input.value);
+  const target=active?.mixNodes?.[k];
+  if(target)target.gain.setTargetAtTime(dB<=-60?0:10**(dB/20),active.ctx.currentTime,.015);
+  el('label-mix-'+k+'-db').textContent=input.disabled?'—':dB<=-60?'Mudo':(dB>0?'+':'')+dB+' dB';
+ }
+}
+for(const input of Object.values(mix))input.oninput=updateMix;
+camera.onchange=()=>{
+ el('label-mode').textContent=camera.checked?'Marcado: grava vídeo e áudio na mesma toma.':'Desmarcado: grava só áudio (WAV).';
+ cameraOff.querySelector('strong').textContent=camera.checked?'A câmara abre ao iniciar':'Câmara desligada';
+};
 
 function fit(){return Math.min(1,Math.max(.25,(scroller.clientWidth-1)/1160));}
 function layout(value,center=false) {
@@ -211,26 +241,46 @@ function clock(t){
  const s=Math.floor(t);
  return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')+'.'+String(Math.floor((t-s)*1000)).padStart(3,'0');
 }
-function startMeters(s){
- if(!AudioCtx)return;
- try{
-  s.ctx=new AudioCtx();void s.ctx.resume().catch(()=>{});
-  const src=s.ctx.createMediaStreamSource(s.stream);
-  s.analyser=s.ctx.createAnalyser();
-  s.analyser.fftSize=1024;
-  src.connect(s.analyser);
-  const silent=s.ctx.createGain();silent.gain.value=0;
-  silent.connect(s.ctx.destination);s.analyser.connect(silent);
-  const n=Math.max(1,Math.min(2,s.stream.getAudioTracks()[0]?.getSettings?.().channelCount||1));
-  const split=s.ctx.createChannelSplitter(n);src.connect(split);
-  s.channels=Array.from({length:2},(_,i)=>{
-   const a=s.ctx.createAnalyser();a.fftSize=1024;split.connect(a,Math.min(i,n-1));a.connect(silent);return a;
-  });
-  s.channelBuffer=new Float32Array(1024);
-  s.peaks=[0,0];
-  s.values={data:new Float32Array(1024),spectrum:new Uint8Array(512),levels:[0,0],maxPeak:0,peak:0,over:false};
-  s.lastPaint=0;loop(s);
- }catch{/* Capture itself remains valid when live metering is not supported. */}
+function buildRecorderGraph(s){
+ const ctx=s.ctx;
+ const source=ctx.createMediaStreamSource(s.stream);
+ // WebAudio's splitter outputs silence for a channel that is absent.
+ // For a mono mic, explicitly send its only channel to both output sides.
+ s.inputChannels=source.mediaStream.getAudioTracks()[0]?.getSettings?.().channelCount>=2?2:1;
+ const split=ctx.createChannelSplitter(2);
+ const merge=ctx.createChannelMerger(2);
+ const l=ctx.createGain(),r=ctx.createGain(),out=ctx.createGain();
+ s.mixNodes={l,r,out};
+ source.connect(split);
+ split.connect(l,0);l.connect(merge,0,0);
+ if(s.inputChannels===2){split.connect(r,1);r.connect(merge,0,1);}
+ else l.connect(merge,0,1);
+ merge.connect(out);
+ const destination=ctx.createMediaStreamDestination();
+ out.connect(destination);
+ s.processed=destination.stream;
+ s.analyser=ctx.createAnalyser();
+ s.analyser.fftSize=1024;
+ out.connect(s.analyser);
+ const outputSplit=ctx.createChannelSplitter(2);
+ out.connect(outputSplit);
+ s.channels=Array.from({length:2},(_,i)=>{
+  const a=ctx.createAnalyser();a.fftSize=1024;outputSplit.connect(a,i);return a;
+ });
+ s.channelBuffer=new Float32Array(1024);
+ s.peaks=[0,0];
+ s.values={data:new Float32Array(1024),spectrum:new Uint8Array(512),levels:[0,0],maxPeak:0,peak:0,over:false};
+ s.lastPaint=0;
+ display();updateMix();loop(s);
+}
+
+function startRecorder(stream,kind){
+ let failure;
+ for(const type of formats[kind]){
+  if(!globalThis.MediaRecorder?.isTypeSupported?.(type))continue;
+  try{return recorderFor(stream,type);}catch(error){failure=error;}
+ }
+ throw failure||new Error('O navegador não consegue gravar no formato escolhido.');
 }
 
 async function listMics(){
@@ -259,6 +309,7 @@ function recorderFor(stream,type){
 function clean(s){
  clearTimeout(s.timer);cancelAnimationFrame(s.frame);
  s.stream?.getTracks().forEach(x=>x.stop());
+ s.processed?.getTracks().forEach(x=>x.stop());
  if(s.ctx?.state!=='closed')void s.ctx?.close().catch(()=>{});
  preview.pause();preview.srcObject=null;preview.hidden=true;cameraOff.hidden=false;
  if(active===s)active=null;
@@ -276,7 +327,7 @@ async function finish(){
    say('Gravação cancelada.');
    return;
   }
-  s.audio.r.stop();
+  if(s.audio.r.state!=='inactive')s.audio.r.stop();
   if(s.video?.r.state==='recording')s.video.r.stop();
   const audio=await s.audio.result;
   let video=null;
@@ -289,28 +340,32 @@ async function finish(){
  }catch(error){say(error.message);}
  finally{clean(s);busy=false;display();}
 }
-record.onclick=async()=>{
+async function start(){
  if(busy||active||!available())return;
  busy=true;display();
  const s={};
  try{
   const video=camera.checked;
-  const audioType=supported('audio'),videoType=video?supported('video'):null;
-  if(!navigator.mediaDevices?.getUserMedia||!audioType||(video&&!videoType))throw new Error('Este navegador não suporta o modo escolhido. Experimenta apenas áudio.');
-  await allow();
+  if(!navigator.mediaDevices?.getUserMedia||!AudioCtx||!supported('audio')||(video&&!supported('video')))throw new Error('Este navegador não suporta o modo escolhido. Experimenta apenas áudio.');
+  // Request permissions and activate WebAudio within the initial tap, not
+  // after a network request. Recheck access before starting capture.
+  s.ctx=new AudioCtx();
+  const resumed=s.ctx.resume();resumed.catch(()=>{});
   const inputs={echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:{ideal:2},...(mic.value?{deviceId:{exact:mic.value}}:{})};
+  say(video?'A ligar o microfone e a câmara…':'A ligar o microfone…');
   s.stream=await navigator.mediaDevices.getUserMedia({audio:inputs,video:video?{width:{ideal:640},height:{ideal:480},frameRate:{ideal:24}}:false});
-  try {await allow();}catch(error){clean(s);throw error;}
+  await resumed;
+  await allow();
   clearTake();
   active=s;
-  s.audio=recorderFor(new MediaStream(s.stream.getAudioTracks()),audioType);
-  s.video=video?recorderFor(s.stream,videoType):null;
+  buildRecorderGraph(s);
+  s.audio=startRecorder(s.processed,'audio');
+  if(video)s.video=startRecorder(new MediaStream([...s.processed.getAudioTracks(),...s.stream.getVideoTracks()]),'video');
   void listMics();
   if(video){
    preview.srcObject=s.stream;preview.hidden=false;cameraOff.hidden=true;
-   void preview.play().catch(()=>{});
+   preview.play().catch(()=>{});
   }
-  startMeters(s);
   el('label-time').textContent='00:00.000';
   busy=false;display();
   for(const n of [3,2,1]){
@@ -328,11 +383,12 @@ record.onclick=async()=>{
  }catch(error){
   if(s.audio?.r.state==='recording')s.audio.r.stop();
   if(s.video?.r.state==='recording')s.video.r.stop();
-  if(s.stream)clean(s);
+  if(s.ctx||s.stream)clean(s);
   say(error.name==='NotAllowedError'?'O microfone ou a câmara não teve autorização. Revê as permissões no navegador.':error.message);
  }finally{busy=false;display();}
-};
-stop.onclick=()=>void finish();
+}
+recordTop.onclick=record.onclick=()=>void start();
+stopTop.onclick=stop.onclick=()=>void finish();
 play.onclick=()=>{if(take?.audio)void player.play().catch(()=>say('Não foi possível reproduzir a gravação.'));};
 
 async function wavFromAudio(blob){
@@ -364,8 +420,8 @@ async function save(kind){
   const blob=kind==='video'?s.video:s.wav??(s.wav=await wavFromAudio(s.audio));
   if(!blob?.size)throw new Error('A gravação não tem vídeo para descarregar.');
   await allow(s.operation);
-  download(blob,'studiosb6l-label.'+(kind==='wav'?'wav':blob.type.includes('mp4')?'mp4':'webm'));
-  say(kind==='wav'?'WAV preparado a partir da gravação do navegador.':'Vídeo com som preparado para descarga.');
+  download(kind,blob,'studiosb6l-label.'+(kind==='wav'?'wav':blob.type.includes('mp4')?'mp4':'webm'));
+  say('Ficheiro pronto. Se a descarga não começar, toca no link «Guardar ficheiro».');
  }catch(error){say(error.message);}
  finally{busy=false;display();}
 }

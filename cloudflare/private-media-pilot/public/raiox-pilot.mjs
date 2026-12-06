@@ -4,6 +4,7 @@ import {localVideoFormat,renderLocalRxVideo} from './local-video-renderer.mjs';
 
 const $=id=>document.getElementById(id);
 const choose=$('rx-choose'),fileInput=$('rx-file'),player=$('rx-playback'),exportButton=$('rx-export'),details=$('rx-details');
+const ready=$('rx-download-ready');
 const status=$('rx-status'),quota=$('rx-quota'),position=$('rx-position'),signalState=$('rx-signal'),fileInfo=$('rx-file-info');
 const genre=$('rx-track-genre'), canvases=[...document.querySelectorAll('#work-analysis canvas')];
 const peakReading=document.querySelector('[data-peak-reading]');
@@ -17,11 +18,13 @@ const updateControls=()=>{
 async function allowance(action,operation){
  const response=await fetch('/ensaio/api',{method:action?'POST':'GET',headers:action?{'X-Pilot-Action':action,'X-Pilot-Operation':operation}:undefined,credentials:'same-origin',cache:'no-store'});
  const data=await response.json();
- if(response.status===403){allowed=false;remaining=0;quota.textContent='A sessão de ensaio expirou ou deixou de ter acesso.';updateControls();}
+ if(response.status===403){clearVideoLink();allowed=false;remaining=0;quota.textContent='A sessão de ensaio expirou ou deixou de ter acesso.';updateControls();}
  if(data.ok){allowed=true;remaining=data.remaining;quota.textContent=`${remaining} de 10 utilizações disponíveis no ensaio`;updateControls();}
  if(!response.ok||!data.ok)throw new Error(data.reason==='quota_exhausted'?
   'Já foram usadas as 10 utilizações deste mês.':
-  'Não foi possível confirmar o acesso ao ensaio. Se a sessão expirou, volta a entrar.');
+  response.status===403?'A sessão terminou ou perdeu acesso. Volta a entrar no ensaio.':
+  response.status>=500?'Não foi possível registar a utilização. A faixa fica no dispositivo; tenta novamente.':
+  'O servidor recusou o pedido de exportação. Nenhum ficheiro foi enviado.');
  return data;
 }
 const fileSummary=()=>{
@@ -64,13 +67,22 @@ for (const event of ['play','pause','timeupdate','seeked','ended'])player.addEve
 if(globalThis.ResizeObserver)new ResizeObserver(draw).observe($('work-analysis'));
 else window.addEventListener('resize',draw,{passive:true});
 function clearSource(){
+ clearVideoLink();
  player.pause();player.removeAttribute('src');player.load();player.hidden=true;
  if(source)URL.revokeObjectURL(source);source=null;selected=null;fileInfo.hidden=true;
 }
-function download(blob){
- const url=URL.createObjectURL(blob);
- const a=document.createElement('a');a.href=url;a.download='STUDIOSB6L-Raio-X.'+(blob.type.startsWith('video/mp4')?'mp4':'webm');
- document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+let videoUrl;
+function clearVideoLink(){
+ ready.hidden=true;ready.removeAttribute('href');
+ if(videoUrl)URL.revokeObjectURL(videoUrl);
+ videoUrl=null;
+}
+function showVideoLink(blob){
+ clearVideoLink();
+ videoUrl=URL.createObjectURL(blob);
+ ready.href=videoUrl;
+ ready.download='STUDIOSB6L-Raio-X.'+(blob.type.startsWith('video/mp4')?'mp4':'webm');
+ ready.hidden=false;
 }
 choose.addEventListener('click',()=>fileInput.click());
 details.addEventListener('click',()=>{fileInfo.hidden=!fileInfo.hidden;details.setAttribute('aria-expanded',String(!fileInfo.hidden));});
@@ -105,15 +117,17 @@ exportButton.addEventListener('click',async()=>{
  controller=new AbortController();
  const {audio,charts,operation}=selected;
  try{
-  await allowance('rx',operation);
   if(!selected.video){
-   const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;
+   await allowance();
+   if(remaining===0)throw new Error('Já foram usadas as 10 utilizações deste mês.');
+   const mobile=matchMedia('(pointer: coarse)').matches;
+   const canvas=document.createElement('canvas');canvas.width=mobile?960:1280;canvas.height=mobile?540:720;
    const compositor=composeAnalysisVideoFrame({charts,duration:audio.buffer.duration});
    status.textContent='A criar o vídeo com som. Mantém esta página aberta até terminar.';
-   selected.video=await renderLocalRxVideo({canvas,audioBuffer:audio.buffer,fps:24,draw:compositor,signal:controller.signal});
+   selected.video=await renderLocalRxVideo({canvas,audioBuffer:audio.buffer,fps:mobile?18:24,draw:compositor,signal:controller.signal});
   }
   await allowance('rx',operation);
-  download(selected.video);status.textContent='Vídeo completo criado no dispositivo.';
+  showVideoLink(selected.video);status.textContent='Vídeo completo pronto. Toca em «Guardar vídeo no dispositivo».';
  }catch(error){
   if(!allowed&&selected)selected.video=null;
   status.textContent=error.message==='local_video_tab_hidden'?
@@ -123,7 +137,7 @@ exportButton.addEventListener('click',async()=>{
 });
 window.addEventListener('pagehide',event=>{
  if(event.persisted){controller?.abort();return;}
- controller?.abort();cancelAnimationFrame(animation);if(source)URL.revokeObjectURL(source);
+ controller?.abort();clearVideoLink();cancelAnimationFrame(animation);if(source)URL.revokeObjectURL(source);
 });
 draw();allowance().then(()=>{
  status.textContent=remaining>0?'Escolhe um MP3 ou WAV. O áudio e o vídeo ficam no teu dispositivo.':'Já foram usadas as 10 utilizações deste mês.';

@@ -157,3 +157,6 @@ body.rx-work{margin:0;color:#f8eedc;background:#0b1525}.rx-work main{box-sizing:
 #work-analysis .rx-own-final-meters canvas.rx-idle-graph{height:clamp(58px,19vw,93px)}
 .rx-pilot-status{color:#f8eedc;min-height:1.4em;font-size:.95rem;margin:.5rem 0 0}
 .rx-own-player input[hidden],.rx-pilot-status[hidden]{display:none}
+
+#rx-download-ready[hidden]{display:none}
+#rx-download-ready{display:inline-flex;margin:.35rem 0}
