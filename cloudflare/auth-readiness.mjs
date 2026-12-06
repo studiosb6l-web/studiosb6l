@@ -11,9 +11,9 @@ export async function authReadiness(env){
   const enabled=env?.LOGIN_ENABLED==='true'&&!!env?.DB&&rateLimitBound&&passwordRuntimeSupported;
   return {enabled,rateLimitBound,passwordRuntimeSupported};
 }
-export async function checkAuthRate(request,env){
+export async function checkAuthRate(request,env,scope='auth'){
   if(typeof env?.AUTH_RATE_LIMIT?.limit!=='function')return 503;
   const ip=request.headers.get('CF-Connecting-IP');
   if(!ip)return 503;
-  try{return (await env.AUTH_RATE_LIMIT.limit({key:'auth:'+ip})).success?null:429;}catch{return 503;}
+  try{return (await env.AUTH_RATE_LIMIT.limit({key:scope+':'+ip})).success?null:429;}catch{return 503;}
 }
