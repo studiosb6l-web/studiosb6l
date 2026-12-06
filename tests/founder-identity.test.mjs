@@ -12,7 +12,7 @@ const byId = fragment => nodes.find(node => node['@id'] === root + '#' + fragmen
 test('one visible founder, organization and music group share stable references', () => {
   const author = byId('founder'), org = byId('organization'), group = byId('musicgroup');
   assert.equal(nodes.filter(n => n['@type'] === 'Person').length,1);
-  assert.equal(author.url, root + '#founder');
+  assert.equal(author.url, root + 'benvindo-da-silva/');
   assert.deepEqual(author.worksFor, {'@id':org['@id']});
   assert.deepEqual(org.founder, {'@id':author['@id']});
   assert.deepEqual(group.founder, group.member);
@@ -55,4 +55,23 @@ test('every page language shows the new biography and keeps the approved sequenc
   assert.match(translations.pt[3], /propriedade intelectual.*execução pública.*submetidas a festivais internacionais de cinema/);
   assert.match(html, /b6lFounderBiography\[lang\]/);
   assert.match(html, /id="b6l-founder-copy-3">Alongside composing/);
+});
+
+test('official portraits and reciprocal localized profiles use a single Person identity', () => {
+  const en = read('benvindo-da-silva/index.html'), pt = read('pt/benvindo-da-silva/index.html');
+  for (const [page, route] of [[en,'benvindo-da-silva/'],[pt,'pt/benvindo-da-silva/']]) {
+    const json = JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    assert.equal(json['@type'],'ProfilePage');
+    assert.equal(json.mainEntity['@id'],byId('founder')['@id']);
+    assert.equal(json.url,root+route);
+    assert.ok(page.includes('rel="canonical" href="'+root+route+'"'));
+    assert.ok(page.includes('hreflang="pt-PT" href="'+root+'pt/benvindo-da-silva/"'));
+    assert.ok(page.includes('hreflang="en" href="'+root+'benvindo-da-silva/"'));
+    assert.ok(page.includes('src="/assets/benvindo-da-silva-portrait.webp"'));
+    assert.ok(read('sitemap.xml').includes('<loc>'+root+route+'</loc>'));
+    assert.doesNotMatch(page,/noindex|\bArt[eé]s\b/iu);
+  }
+  assert.match(pt,/Deu os primeiros passos na música com o pai/);
+  assert.match(pt,/propriedade intelectual.*execução pública.*submetidas a festivais internacionais de cinema/);
+  assert.match(html,/id="b6l-founder-profile-link" href="\/benvindo-da-silva\//);
 });
