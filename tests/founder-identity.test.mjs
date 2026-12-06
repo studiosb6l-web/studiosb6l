@@ -31,3 +31,17 @@ test('existing portrait is crawlable and identity links do not confuse the band 
   assert.ok(!JSON.stringify(nodes).includes('https://soundcloud.com"'));
   assert.match(read('sitemap.xml'), /<loc>https:\/\/www\.studiosb6l\.com\/<\/loc><lastmod>\d{4}-\d{2}-\d{2}(?:T[^<]+)?<\/lastmod>/);
 });
+
+test('only approved biography facts appear, and the public birthplace abbreviation is preserved', () => {
+  const author = byId('founder');
+  assert.equal(author.birthDate, '1974-12-20');
+  assert.equal(author.nationality.name, 'Portugal');
+  assert.equal(author.birthPlace.name, 'Alenquer, Portugal');
+  assert.equal(author.homeLocation.name, 'Barcelona, Spain');
+  assert.match(html, /Olhal… \(Alenquer\), Portugal/);
+  assert.match(html, /datetime="1974-12-20">20 December 1974<\/time>/);
+});
+
+test('the musical bio includes the ensemble without expanding its initials', () => {
+  assert.match(html, /id="b6l-founder-musical-path">[^<]*S\.F\.O\./);
+});
