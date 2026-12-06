@@ -102,7 +102,12 @@ async function matchingPlan(accountId,env){
  return plan==='PRO'||plan==='PRO_BUSINESS'?'pro':'free';
 }
 async function allowedDraft(accountId,env,now){
- if(env.APPLICATION_DRAFTS_ENABLED!=='true'||env.PROFESSIONAL_OPPORTUNITIES_ENABLED!=='true'||env.STOP_SERVICE==='true'||env.PREVIEW_ISOLATED==='true')return false;
+ if(env.PROFESSIONAL_OPPORTUNITIES_ENABLED!=='true'||env.STOP_SERVICE==='true'||env.PREVIEW_ISOLATED==='true')return false;
+ if(env.APPLICATION_DRAFTS_ENABLED!=='true'){
+  if(env.INTERMEDIATE_APPLICATIONS_ENABLED!=='true')return false;
+  const membership=await loadPaidMembership(accountId,env,now);
+  return membership?.paymentVerified===true&&membership.plan==='MASTER_PRO';
+ }
  const legacy=await env.DB.prepare('SELECT plan,provider_reference,verified_at,expires_at,revoked_at FROM professional_entitlements WHERE account_id=?').bind(accountId).first();
  if(canPrepareApplication(effectiveProfilePlan(legacy,now),null))return true;
  return canPrepareApplication(null,await loadPaidMembership(accountId,env,now));
@@ -155,7 +160,7 @@ export async function professionalProfilesApi(request,env={},ctx){
    const expires=now+15*60*1000,seal=await reviewSeal(request,row.posting,name,expires);
    return applicationDraftPage(draft,seal?{id,expires,seal}:null);
   }
-  if(path==='/api/profiles/application-send'&&env.APPLICATION_SEND_ENABLED==='true'){
+  if(path==='/api/profiles/application-send'&&(env.APPLICATION_SEND_ENABLED==='true'||env.INTERMEDIATE_APPLICATIONS_ENABLED==='true')){
    if(request.method!=='POST')return reply({error:'Método não permitido.'},405);
    const now=Date.now();
    if(!await allowedDraft(session.userId,env,now)||!await canSendApplication(session.userId,env,now))
