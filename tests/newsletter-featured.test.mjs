@@ -30,8 +30,8 @@ test('expired, unverified, misleading hosts and malformed or duplicate IDs canno
 test('the original signup appears once and the new panel is next to it, hidden until verified data loads',()=>{
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  assert.equal((html.match(/sibforms\.com\/v2\/serve/g)||[]).length,1);
- assert.match(html,/<div class="b6l-news-split">\s*<section id="newsletter-entry"[\s\S]*?<\/section>\s*<aside[^>]*data-featured-opportunities hidden/);
- assert.match(html,/src="\/assets\/newsletter-featured\.mjs\?v=20261206-pro-link"/);
+ assert.match(html,/<div class="b6l-news-split">\s*<section id="newsletter-entry"[\s\S]*?<\/section>\s*<aside class="b6l-featured">\s*<section[^>]*data-featured-opportunities hidden/);
+ assert.match(html,/src="\/assets\/newsletter-featured\.mjs\?v=film-festivals-1"/);
  assert.match(html,/newsletter-featured\.css/);
 });
 
@@ -101,4 +101,14 @@ test('Universal, FOX and BBC get their own slot only with matching official prov
   {...base,id:'official-false-bbc',source:'BBC Studios',sourceUrl:'https://careers.bbc.co.uk.example.net/',city:'London',country:'Reino Unido',countryCode:'GB'}
  ),now);
  assert.deepEqual(buildFeaturedRotation(rows).map(x=>x.brand),['Universal','FOX','BBC']);
+});
+
+test('the public film highlight sits below the offers and exposes only the approved submission details',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ const block=html.match(/<section class="b6l-festivals"[\s\S]*?<\/section>/)?.[0];
+ assert.ok(block);
+ assert.equal((block.match(/<li>/g)||[]).length,4);
+ assert.match(html,/<\/nav>\s*<\/section>\s*<section class="b6l-festivals"/);
+ for(const label of ['Barcelona Indie Awards','Capri Special Contest','Bristol Independent Film Festival','Best Experimental Short'])assert.ok(block.includes(label),label);
+ assert.doesNotMatch(block,/official selection|award winner|tracking number|BIA14492|BIFF184|THBFF204891|receipt|[€$]/i);
 });
