@@ -33,6 +33,23 @@ export async function accountRegistration(request,env={}){
  if(!(await authReadiness(env)).enabled)return reply(503,{success:false,error:'Registration unavailable'});
  const input=await readJson(request);if(input.status)return reply(input.status,{success:false,error:'Invalid request'});
  const data=input.data,path=new URL(request.url).pathname;
+ if(path==='/api/auth/resume-admission'){
+  if(!registrationConfigured(env))return reply(503,{success:false,error:'Registration unavailable'});
+  const email=typeof data.email==='string'?data.email.trim().toLowerCase():'';
+  const password=data.password;
+  const rejected=()=>reply(401,{success:false,error:'Unable to resume admission'});
+  if(!/^[^\s@]{1,100}@[^\s@]{1,100}\.[^\s@]{2,50}$/.test(email)||email.length>254||typeof password!=='string'||password.length<12||password.length>128||new TextEncoder().encode(password).length>512||Object.keys(data).some(k=>!['email','password'].includes(k)))return rejected();
+  try{
+   const a=await env.DB.prepare("SELECT a.id,a.role,a.password_hash,a.verified,a.disabled,o.email_verified_at,o.paid_at,o.activated_at,o.revoked_at,EXISTS(SELECT 1 FROM payhip_admission_payments p WHERE p.account_id=a.id AND p.revoked_at IS NULL) AS payhip_paid FROM accounts a JOIN account_onboarding o ON a.id=o.account_id WHERE a.email=? LIMIT 1").bind(email).first();
+   const fallback=['scrypt','32768','8','3','0'.repeat(32),'0'.repeat(64)].join(String.fromCharCode(36));
+   const passwordOk=await verifyPassword(password,a?.password_hash||fallback);
+   if(!a||!passwordOk||!roles.has(a.role)||a.role==='visitor'||a.disabled!==0||a.revoked_at!==null||!a.email_verified_at)return rejected();
+   if(a.verified===1&&a.paid_at!==null&&a.activated_at!==null&&a.payhip_paid===1)return reply(200,{success:true,admissionActive:true});
+   if(a.verified!==0||a.paid_at!==null||a.activated_at!==null||a.payhip_paid!==0)return rejected();
+   const url=payhipCheckout(env);
+   return reply(200,{success:true,emailVerified:true,checkoutUrl:url.href,amount:299,currency:'eur',paymentProvider:'payhip',sameEmailRequired:true});
+  }catch{return reply(503,{success:false,error:'Registration unavailable'});}
+ }
  if(path==='/api/auth/verify-email'){
   if(typeof data.token!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(data.token))return reply(400,{success:false,error:'Invalid verification'});
   try{

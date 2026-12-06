@@ -55,14 +55,34 @@ async function submitRegistration(){
  catch(error){status.textContent=error.message;}
  finally{byId('register-password').value='';button.disabled=false;}
 }
+function validatedCheckout(d){
+  const url=new URL(d.checkoutUrl);
+  if(url.protocol!=='https:'||url.hostname!=='payhip.com'||!/^\/b\/[A-Za-z0-9]+$/.test(url.pathname)||url.search||url.hash||url.username||url.password||d.amount!==299||d.currency!=='eur')throw Error('Não foi possível validar a ligação de pagamento.');
+  return url;
+}
+const resume=byId('resume-admission'),resumeCheckout=byId('resume-checkout'),resumeLogin=byId('resume-login');
+resume?.addEventListener('click',async ()=>{
+ const email=byId('register-email'),password=byId('register-password'),status=byId('registration-status'),result=byId('resume-result');
+ result.hidden=true; resumeCheckout.hidden=true;resumeCheckout.removeAttribute('href');resumeLogin.hidden=true;
+ if(!email.reportValidity()||!password.reportValidity())return;
+ resume.disabled=true;status.textContent='A procurar a tua inscrição…';
+ try{
+  const d=await call('/api/auth/resume-admission',{email:email.value.trim(),password:password.value});
+  if(d.admissionActive===true){
+   result.hidden=false;resumeLogin.hidden=false;status.textContent='A tua inscrição já está ativa. Não voltes a pagar.';return;
+  }
+  resumeCheckout.href=validatedCheckout(d).href;resumeCheckout.hidden=false;result.hidden=false;
+  status.textContent='Email confirmado. Usa o mesmo email na Payhip. Se já pagaste, não repitas o pagamento: contacta o apoio.';
+ }catch(error){status.textContent=error.status===401?'Não foi possível retomar. Verifica os dados. Se ainda não confirmaste o email, pede uma nova confirmação.':error.message;}
+ finally{password.value='';resume.disabled=false;}
+});
 byId('verify-email').addEventListener('click',async e=>{
  const button=e.target,status=byId('verification-status');button.disabled=true;
  try{
   if(!/^[A-Za-z0-9_-]{43}$/.test(token)){const error=Error('Ligação inválida ou expirada. Pede uma nova confirmação.');error.status=400;throw error;}
   const d=await call('/api/auth/verify-email',{token});
   if(d.visitorActive===true&&d.amount===0&&d.checkoutUrl===undefined){status.textContent='Email confirmado. A tua conta VISITOR gratuita está ativa. Podes entrar no portal de acesso.';byId('visitor-login').hidden=false;byId('admission-checkout').hidden=true;byId('after-checkout').hidden=true;token='';button.hidden=true;return;}
-  const url=new URL(d.checkoutUrl);
-  if(url.protocol!=='https:'||url.hostname!=='payhip.com'||!/^\/b\/[A-Za-z0-9]+$/.test(url.pathname)||url.search||url.hash||url.username||url.password||d.amount!==299||d.currency!=='eur')throw Error('Não foi possível validar a ligação de pagamento.');
+  const url=validatedCheckout(d);
   byId('admission-checkout').href=url.href;byId('admission-checkout').hidden=false;byId('after-checkout').hidden=false;const back=byId('account-return');if(back&&Object.hasOwn(areaRoles,requestedArea))back.href='https://studiosb6l-artists-api.studiosb6l.workers.dev/conta/?area='+requestedArea;
   status.textContent='Email confirmado. Continua para o Payhip e paga uma única vez, com o mesmo email da conta. O acesso ficará disponível após confirmação do pagamento.';token='';button.hidden=true;
  }catch(error){
