@@ -2,7 +2,7 @@ import {SECTORS} from './professional-profile-schema.mjs';
 const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const directId=value=>typeof value==='string'&&/^direct:[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(value);
 export const canPrepareApplication=(legacyLevel,paidMembership)=>legacyLevel==='master_pro'||
- (paidMembership?.paymentVerified===true&&paidMembership.plan==='PRO_BUSINESS');
+ (paidMembership?.paymentVerified===true&&['MASTER_PRO','PRO_BUSINESS'].includes(paidMembership.plan));
 
 export function buildApplicationDraft(posting,profile,{accountId,recipient,now=Date.now()}={}){
  if(!posting||!profile||!accountId||!directId(posting.id)||posting.ownerAccountId===accountId||
