@@ -4,9 +4,12 @@ import {loadPaidMembership} from './paid-subscription-store.mjs';
 const utf8=new TextEncoder();
 const hex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
 export const canSendApplication=async(accountId,env,now)=>{
- if(env.APPLICATION_SEND_ENABLED!=='true'||env.PRIVATE_INBOX_ENABLED!=='true')return false;
+ const general=env.APPLICATION_SEND_ENABLED==='true';
+ const intermediate=env.INTERMEDIATE_APPLICATIONS_ENABLED==='true';
+ if((!general&&!intermediate)||env.PRIVATE_INBOX_ENABLED!=='true')return false;
  const membership=await loadPaidMembership(accountId,env,now);
- return membership?.paymentVerified===true&&['MASTER_PRO','PRO_BUSINESS'].includes(membership.plan);
+ return membership?.paymentVerified===true&&
+  ((membership.plan==='MASTER_PRO'&&(general||intermediate))||(membership.plan==='PRO_BUSINESS'&&general));
 };
 export async function reviewSeal(request,postingData,recipientName,deadlineMs){
  const secret=requestSessionToken(request);
