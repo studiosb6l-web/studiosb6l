@@ -124,3 +124,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+
+// Generated artist pages share one background without changing their editorial content.
+(()=>{const href='/assets/internal-opera-backdrop.css';if(document.head&&!document.querySelector('link[href="'+href+'"]')){const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href=href;document.head.append(sheet)}})();

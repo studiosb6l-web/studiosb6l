@@ -1,0 +1,26 @@
+/* Same decorative photograph as the Raio-X catalogue. Leave its existing treatment alone. */
+body:not(.rx-opera-catalogue) {
+  isolation: isolate;
+  min-block-size: 100vh;
+}
+body:not(.rx-opera-catalogue)::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, #06101e66 0%, #09182a82 54%, #071326a3 100%),
+    url("/assets/raiox-opera-house.webp") center center / cover no-repeat;
+}
+@media (max-width: 600px) {
+  body:not(.rx-opera-catalogue)::before { background-position: center, 26% center; }
+}
+@media (prefers-contrast: more) {
+  body:not(.rx-opera-catalogue)::before {
+    background-image: linear-gradient(#060e1dd9, #060e1ded), url("/assets/raiox-opera-house.webp");
+  }
+}
+@media (forced-colors: active), print {
+  body:not(.rx-opera-catalogue)::before { display: none; }
+}
