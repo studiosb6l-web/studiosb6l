@@ -66,3 +66,35 @@ test('the private account adds the same-origin billing panel only when enabled',
   assert(nonce);
   assert(enabled.headers.get('Content-Security-Policy').includes("'nonce-"+nonce+"'"));
 });
+
+test('the account panel hides Intermédio without a ready ledger and preserves the other offers',async()=>{
+  const sql=new DatabaseSync(':memory:');
+  try {
+    sql.exec(`CREATE TABLE accounts(id TEXT PRIMARY KEY,role TEXT,verified INTEGER,disabled INTEGER);
+      CREATE TABLE account_onboarding(account_id TEXT,email_verified_at INTEGER,paid_at INTEGER,revoked_at INTEGER);
+      CREATE TABLE payhip_admission_payments(account_id TEXT,revoked_at INTEGER);
+      INSERT INTO accounts VALUES('fixture-account','artist',1,0);
+      INSERT INTO account_onboarding VALUES('fixture-account',1,2,NULL);
+      INSERT INTO payhip_admission_payments VALUES('fixture-account',NULL);`);
+    sql.exec(readFileSync('cloudflare/paid-subscription-schema.sql','utf8')
+      .replace("'PRO','MASTER_PRO','PRO_BUSINESS'","'PRO','PRO_BUSINESS'"));
+    const DB={prepare(query){return {bind(...params){return {first:async()=>sql.prepare(query).get(...params)}}}}};
+    const env={DB,PAID_SUBSCRIPTIONS_VERIFIED:'true',STRIPE_SUBSCRIPTIONS_LIVE_KEY:'rk_live_Fixture',
+      STRIPE_SUBSCRIPTIONS_LIVE_WEBHOOK_ENABLED:'true',STRIPE_SUBSCRIPTIONS_LIVE_CHECKOUT_ENABLED:'true',
+      STRIPE_SUBSCRIPTIONS_LIVE_WEBHOOK_SECRET:'whsec_fixture',STRIPE_SUBSCRIPTIONS_LIVE_PRODUCT:'prod_fixture',
+      STRIPE_SUBSCRIPTIONS_LIVE_MONTH_PRICE:'price_month',STRIPE_SUBSCRIPTIONS_LIVE_YEAR_PRICE:'price_year',
+      STRIPE_SUBSCRIPTIONS_LIVE_PRO_PRODUCT:'prod_pro',STRIPE_SUBSCRIPTIONS_LIVE_PRO_MONTH_PRICE:'price_pro_month',
+      STRIPE_SUBSCRIPTIONS_LIVE_PRO_YEAR_PRICE:'price_pro_year',STRIPE_SUBSCRIPTIONS_LIVE_PRO_OFFER_ENABLED:'true',
+      STRIPE_SUBSCRIPTIONS_LIVE_INTERMEDIATE_PRODUCT:'prod_mid',STRIPE_SUBSCRIPTIONS_LIVE_INTERMEDIATE_MONTH_PRICE:'price_mid_month',
+      STRIPE_SUBSCRIPTIONS_LIVE_INTERMEDIATE_YEAR_PRICE:'price_mid_year',STRIPE_SUBSCRIPTIONS_LIVE_INTERMEDIATE_OFFER_ENABLED:'true',
+      STRIPE_SUBSCRIPTION_WEBHOOK_RATE_LIMIT:{limit:async()=>({success:true})}};
+    const deps={resolveSession:async()=>account,checkAuthRate:async()=>null,createStripe:()=>{throw new Error('Stripe must not be used');}};
+    const run=async()=>await (await subscriptionAccountApi(request,env,deps)).json();
+    assert.deepEqual((await run()).offers,{PRO:{month:499,year:4990},PRO_BUSINESS:{month:1499,year:14990}});
+    const migration=readFileSync('cloudflare/migrations/intermedio/0001_expand_paid_subscription_plans.sql','utf8');
+    sql.exec('BEGIN;'+migration+'COMMIT;');
+    assert.deepEqual((await run()).offers.MASTER_PRO,{month:999,year:9990});
+    env.STRIPE_SUBSCRIPTIONS_LIVE_INTERMEDIATE_OFFER_ENABLED='false';
+    assert.equal((await run()).offers.MASTER_PRO,undefined);
+  } finally {sql.close();}
+});

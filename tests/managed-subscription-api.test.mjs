@@ -13,7 +13,7 @@ const b={...account,userId:'fixture-account-B'};
 const end=timestamp+31*86400;
 const expired=timestamp+46*60;
 
-function fixture() {
+function fixture({oldLedger=false}={}) {
   const sql=new DatabaseSync(':memory:');
   sql.exec(`PRAGMA foreign_keys=ON;
     CREATE TABLE accounts(id TEXT PRIMARY KEY,role TEXT,verified INTEGER,disabled INTEGER);
@@ -22,8 +22,11 @@ function fixture() {
     INSERT INTO accounts VALUES('fixture-account-A','artist',1,0),('fixture-account-B','artist',1,0);
     INSERT INTO account_onboarding VALUES('fixture-account-A',1,2,NULL),('fixture-account-B',1,2,NULL);
     INSERT INTO payhip_admission_payments VALUES('fixture-account-A',NULL),('fixture-account-B',NULL);`);
-  for (const name of ['paid-subscription-schema.sql','stripe-subscription-checkout-schema.sql'])
-    sql.exec(readFileSync(new URL('../cloudflare/'+name,import.meta.url),'utf8'));
+  for (const name of ['paid-subscription-schema.sql','stripe-subscription-checkout-schema.sql']) {
+    const schema=readFileSync(new URL('../cloudflare/'+name,import.meta.url),'utf8');
+    sql.exec(oldLedger&&name==='paid-subscription-schema.sql'
+      ? schema.replace("'PRO','MASTER_PRO','PRO_BUSINESS'","'PRO','PRO_BUSINESS'") : schema);
+  }
   const DB={
     prepare(query){return {bind(...params){
       const statement=sql.prepare(query);
@@ -277,4 +280,30 @@ test('each configured offer selects its own Stripe price and grants the correct 
       assert.equal(await f.load(account.userId),null);
     } finally {f.sql.close();}
   }
+});
+
+test('Intermédio cannot start checkout on the old ledger; migration enables the annual invoice and grant',async()=>{
+  const f=fixture({oldLedger:true});
+  try {
+    const prefix='STRIPE_SUBSCRIPTIONS_LIVE_INTERMEDIATE_';
+    Object.assign(f.env,{
+      [prefix+'PRODUCT']:'prod_intermediate',[prefix+'MONTH_PRICE']:'price_intermediate_month',
+      [prefix+'YEAR_PRICE']:'price_intermediate_year',[prefix+'OFFER_ENABLED']:'true',
+    });
+    const checkout=()=>f.checkoutRequest('year',{body:JSON.stringify({interval:'year',plan:'MASTER_PRO'})});
+    assert.equal((await checkout()).status,503);
+    assert.equal(f.calls.checkout,0);
+    const migration=readFileSync(new URL('../cloudflare/migrations/intermedio/0001_expand_paid_subscription_plans.sql',import.meta.url),'utf8');
+    f.sql.exec('BEGIN;'+migration+'COMMIT;');
+    assert.equal((await checkout()).status,200);
+    assert.equal(f.calls.terms[0].line_items[0].price,'price_intermediate_year');
+    const annualEnd=timestamp+365*86400;
+    const paid=f.markPaid(annualEnd);
+    assert.equal(paid.invoice.amount_paid,9990);
+    assert.equal((await f.eventRequest('checkout.session.completed',paid.checkout)).status,200);
+    const result=await f.load(account.userId);
+    assert.equal(result.plan,'MASTER_PRO');
+    assert.equal(result.paidUntil,annualEnd*1000);
+    assert.equal(await f.load(b.userId),null);
+  } finally {f.sql.close();}
 });

@@ -49,6 +49,20 @@ export function subscriptionOffers(env) {
   return configuration(env)?.offers??{};
 }
 
+// Do not accept a new Intermédio payment while the deployed ledger would reject its plan.
+export async function intermediateLedgerReady(db) {
+  try {
+    const row=await db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name=?")
+      .bind('paid_subscription_entitlements').first();
+    const check=typeof row?.sql==='string'&&row.sql.match(/CHECK\s*\(\s*plan\s+IN\s*\(([^()]+)\)\s*\)/i);
+    if (!check) return false;
+    const plans=check[1].split(',').map(term=>term.trim()).sort();
+    return plans.join(',')==="'MASTER_PRO','PRO','PRO_BUSINESS'";
+  } catch {
+    return false;
+  }
+}
+
 async function requestBody(request,limit) {
   const length=request.headers.get('Content-Length');
   if ((length!==null&&(!/^\d+$/.test(length)||Number(length)>limit))||!request.body) throw new Error('Invalid length');
@@ -95,6 +109,7 @@ export async function managedSubscriptionApi(request,env={},deps={}) {
       if (limited) return response(limited,{success:false});
       const session=await (deps.resolveSession||resolveSession)(request,env);
       if (!authorize(session,'profile:edit')||session.role==='owner') return response(401,{success:false});
+      if (plan==='MASTER_PRO'&&!await intermediateLedgerReady(env.DB)) return response(503,{success:false});
       if (!await canStartSubscription(env,session.userId)) return response(403,{success:false});
       const stripe=(deps.createStripe||createStripe)(config.key);
       const result=await openManagedSubscriptionCheckout(stripe,env.DB,session.userId,body.interval,priceId,config,now);
