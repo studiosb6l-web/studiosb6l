@@ -1,6 +1,7 @@
 import {privateInboxApi} from './private-inbox-api.mjs';
 import {musicStoreQuoteApi} from './music-store-quote.mjs';
 import {stripeMusicApi} from './stripe-music-api.mjs';
+import {studioMedia} from './studio-media/routes.mjs';
 import {subscriptionAccountApi,SUBSCRIPTION_ACCOUNT_PATH} from './subscription-account-api.mjs';
 import {managedSubscriptionApi,MANAGED_SUBSCRIPTION_CHECKOUT,MANAGED_SUBSCRIPTION_WEBHOOK} from './managed-subscription-api.mjs';
 import {privateInboxPortal} from './private-inbox-portal.mjs';
@@ -121,6 +122,7 @@ async function dispatch(request,env={},ctx){
     response.headers.set('Vary','Origin');
     return response;
   }
+  if(path.startsWith('/estudio/'))return studioMedia(request,env);
   // Fail closed until trusted paid membership and provider availability adapters are wired.
   if(path==='/api/transmissions/status')return transmissionStatusApi(request,env);
   if(path.startsWith('/api/ambassador/'))return ambassadorApi(request,env);

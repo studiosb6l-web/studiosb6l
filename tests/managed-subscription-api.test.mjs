@@ -6,6 +6,8 @@ import Stripe from 'stripe';
 import {ACCOUNT_ORIGIN} from '../cloudflare/auth-origins.mjs';
 import {MANAGED_SUBSCRIPTION_CHECKOUT,MANAGED_SUBSCRIPTION_WEBHOOK,managedSubscriptionApi} from '../cloudflare/managed-subscription-api.mjs';
 import {loadPaidMembership} from '../cloudflare/paid-subscription-store.mjs';
+import worker from '../cloudflare/artists-api-entry.mjs';
+import {createSessionToken, SESSION_COOKIE} from '../cloudflare/session-tokens.mjs';
 
 const timestamp=1796448000;
 const account={userId:'fixture-account-A',role:'artist',verified:true,expiresAt:Date.now()+60000};
@@ -32,12 +34,14 @@ function fixture({oldLedger=false}={}) {
       const statement=sql.prepare(query);
       return {
         first:async()=>statement.get(...params),
-        run:async()=>({meta:{changes:Number(statement.run(...params).changes)}})
+        run:async()=>({meta:{changes:Number(statement.run(...params).changes)}}),
+        batchResult:()=>({success:true,results:statement.columns().length
+          ? statement.all(...params) : (statement.run(...params),[])})
       };
     }};},
     async batch(statements){
       sql.exec('BEGIN');
-      try{const results=[];for(const stmt of statements)results.push(await stmt.run());sql.exec('COMMIT');return results;}
+      try{const results=statements.map(stmt=>stmt.batchResult());sql.exec('COMMIT');return results;}
       catch(error){sql.exec('ROLLBACK');throw error;}
     }
   };
@@ -306,4 +310,86 @@ test('Intermédio cannot start checkout on the old ledger; migration enables the
     assert.equal(result.paidUntil,annualEnd*1000);
     assert.equal(await f.load(b.userId),null);
   } finally {f.sql.close();}
+});
+
+
+test('both studios use the normal paid account, share the Business limit and block after revocation',async(t)=>{
+  const f=fixture();
+  t.after(()=>f.sql.close());
+  t.mock.method(Date,'now',()=>timestamp*1000);
+  for(const name of ['migrations/001_sessions.sql','studio-media/allowance.sql']){
+    f.sql.exec(readFileSync(new URL('../cloudflare/'+name,import.meta.url),'utf8'));
+  }
+  async function cookieFor(user){
+    const {token,hash}=await createSessionToken();
+    f.sql.prepare(`INSERT INTO sessions(token_hash,user_id,role,verified,mfa_verified,disabled,expires_at)
+      VALUES (?,?,'artist',1,0,0,?)`).run(hash,user.userId,end*1000);
+    return SESSION_COOKIE+'='+token;
+  }
+  const cookieA=await cookieFor(account),cookieB=await cookieFor(b);
+  Object.assign(f.env,{
+    LABEL_RECORDING_ENABLED:'true',RAIO_X_PERSONAL_ENABLED:'true',
+    AUTH_RATE_LIMIT:{limit:async()=>({success:true})},
+    STUDIO_MEDIA_ASSETS:{fetch:async(request)=>{
+      const filename=new URL(request.url).pathname;
+      return new Response(readFileSync(new URL('../cloudflare/studio-media/client'+filename,import.meta.url)));
+    }},
+  });
+  const call=(room,{cookie=cookieA,operation,leaf='acesso',origin=ACCOUNT_ORIGIN}={})=>{
+    const headers={'CF-Connecting-IP':'203.0.113.1'};
+    if(cookie)headers.Cookie=cookie;
+    if(operation)Object.assign(headers,{Origin:origin,'X-Studio-Operation':operation});
+    return worker.fetch(new Request(ACCOUNT_ORIGIN+'/estudio/'+room+'/'+leaf,{
+      method:operation?'POST':'GET',headers,
+    }),f.env);
+  };
+  assert.equal((await call('label',{cookie:'',leaf:''})).status,401);
+  assert.equal((await call('raio-x',{leaf:'raiox-pilot.mjs'})).status,403);
+  const labelAttempt=crypto.randomUUID();
+  assert.equal((await call('label',{operation:labelAttempt})).status,403);
+
+  assert.equal((await f.checkoutRequest('month')).status,200);
+  const {checkout,charge}=f.markPaid();
+  assert.equal((await f.eventRequest('checkout.session.completed',checkout)).status,200);
+
+  for(const room of ['label','raio-x']){
+    assert.equal((await call(room,{cookie:cookieB})).status,403);
+    const page=await call(room,{leaf:''});
+    assert.equal(page.status,200);
+    assert.equal(page.headers.get('Cache-Control'),'private, no-store');
+    assert.match(await page.text(),/STUDIOSB6L/);
+    assert.equal((await (await call(room)).json()).remaining,10);
+  }
+  assert.equal((await call('label',{operation:labelAttempt,origin:'https://www.studiosb6l.com'})).status,403);
+  assert.equal((await (await call('label',{operation:labelAttempt})).json()).remaining,9);
+  assert.equal((await (await call('label',{operation:labelAttempt})).json()).remaining,9);
+  assert.equal((await (await call('raio-x',{operation:labelAttempt})).json()).reason,'operation_mismatch');
+
+  const results=await Promise.all(Array.from({length:10},(_,i)=>
+    call(i%2?'label':'raio-x',{operation:crypto.randomUUID()})));
+  assert.equal(results.filter(r=>r.status===200).length,9);
+  assert.equal(results.filter(r=>r.status===409).length,1);
+  assert.equal((await (await call('label',{operation:labelAttempt})).json()).remaining,0);
+  assert.equal((await (await call('raio-x')).json()).remaining,0);
+  const next=Date.UTC(new Date(timestamp*1000).getUTCFullYear(),new Date(timestamp*1000).getUTCMonth()+1,1);
+  Date.now.mock.mockImplementation(()=>next);
+  assert.equal((await (await call('raio-x')).json()).remaining,10);
+  Date.now.mock.mockImplementation(()=>timestamp*1000);
+  charge.disputed=true;
+  assert.equal((await f.eventRequest('charge.dispute.created',{object:'dispute',charge:charge.id})).status,200);
+  for(const room of ['label','raio-x']){
+    assert.equal((await call(room)).status,403);
+    assert.equal((await call(room,{operation:labelAttempt})).status,403);
+  }
+  assert.equal(f.sql.prepare('SELECT used FROM rx_export_quota').get().used,10);
+
+  for(const plan of ['PRO','MASTER_PRO']){
+    f.sql.prepare('UPDATE paid_subscription_entitlements SET revoked_at=NULL,plan=? WHERE account_id=?')
+      .run(plan,account.userId);
+    assert.equal((await (await call('label')).json()).reason,'plan_allowance_pending');
+  }
+  f.sql.exec("UPDATE paid_subscription_entitlements SET plan='PRO_BUSINESS'; UPDATE payhip_admission_payments SET revoked_at=1");
+  assert.equal((await call('raio-x')).status,403);
+  f.env.RAIO_X_PERSONAL_ENABLED='false';
+  assert.equal((await call('raio-x')).status,503);
 });
