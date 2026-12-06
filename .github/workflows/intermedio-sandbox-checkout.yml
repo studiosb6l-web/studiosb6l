@@ -146,14 +146,21 @@ jobs:
               assert(response.ok,'Intermédio '+interval+' test checkout returned HTTP '+response.status);
               assert(data?.test===true && data.subtotalCents===expected,'Wrong Intermédio test checkout amount');
               const url=new URL(data.checkoutUrl);
-              assert(url.origin==='https://checkout.stripe.com' && url.pathname.startsWith('/c/pay/cs_test_'));
+              assert(url.origin==='https://checkout.stripe.com' && /^\/(?:c|g)\/pay\/cs_test_[A-Za-z0-9_]+$/.test(url.pathname) && !url.search && !url.username && !url.password);
               console.log('Intermédio '+interval+' opened a Stripe test checkout for '+expected+' cents.');
             }
             console.log('Isolated Worker version: '+version);
-          } catch(error) {
-            if(deployed)deploy(old);
-            throw error;
           } finally {
-            await query('DELETE FROM sessions WHERE token_hash=?',[hash]);
+            try {
+              if(deployed) {
+                const state=await cloudflare(workerPath+'/deployments');
+                if(state.deployments?.[0]?.versions?.[0]?.version_id===version) {
+                  deploy(old);
+                  console.log('Restored the original isolated Worker after the checkout-opening smoke test.');
+                }
+              }
+            } finally {
+              await query('DELETE FROM sessions WHERE token_hash=?',[hash]);
+            }
           }
           JS

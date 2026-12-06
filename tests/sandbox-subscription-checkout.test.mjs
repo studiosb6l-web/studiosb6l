@@ -90,3 +90,12 @@ for(const [interval,expected] of [['month',999],['year',9990]])test('Intermédio
  assert.equal(result.status,200);
  assert.equal((await result.json()).subtotalCents,expected);
 });
+
+test('accepts the newer official test checkout path and rejects non-test sessions',async()=>{
+ const f=fixture();
+ f.flags.url='https://checkout.stripe.com/g/pay/cs_test_fixture#fixture';
+ const result=await run(f.request(),f.env,f.deps);
+ assert.equal(result.status,200);
+ f.flags.url='https://checkout.stripe.com/g/pay/cs_live_fixture';
+ assert.equal((await run(f.request(),f.env,f.deps)).status,503);
+});
