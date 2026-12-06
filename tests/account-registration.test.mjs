@@ -121,3 +121,36 @@ test('visitor migration preserves accounts, sessions and referencing records wit
  sql.prepare('INSERT INTO accounts VALUES(?,?,?,?,?,?,?)').run('visitor','visitor@invalid.example','visitor','hash',0,0,now);
  assert.throws(()=>sql.prepare('INSERT INTO accounts VALUES(?,?,?,?,?,?,?)').run('hacker','hacker@invalid.example','admin','hash',0,0,now));
 });
+
+test('founder issues two separate invites; only each verified recipient gets a free ambassador account',async()=>{
+ const {env,sql,emails}=setup();
+ try{
+ env.AMBASSADOR_ENABLED='true';
+ for(const file of ['010_ambassador_sessions.sql','011_ambassador_write_budget.sql'])sql.exec(readFileSync('cloudflare/migrations/'+file,'utf8'));
+ const now=Date.now(),ownerSession='w'.repeat(43),origin='https://studiosb6l-artists-api.studiosb6l.workers.dev';
+ sql.prepare('INSERT INTO accounts VALUES(?,?,?,?,?,?,?)').run('founder','owner@invalid.example','owner','fixture',1,0,now);
+ sql.prepare('INSERT INTO sessions VALUES(?,?,?,?,?,?,?)').run(createHash('sha256').update(ownerSession).digest('hex'),'founder','owner',1,1,0,now+60000);
+ const issue=async(email,sector)=>{
+  const response=await router.fetch(new Request(origin+'/api/ambassador/admin/issue',{method:'POST',headers:{Origin:origin,Cookie:'__Host-b6l_session='+ownerSession,'Content-Type':'application/json','CF-Connecting-IP':'192.0.2.1'},body:JSON.stringify({email,sectors:[sector]})}),env);
+  assert.equal(response.status,201);
+  return new URLSearchParams(new URL((await response.json()).url).hash.slice(1)).get('invite');
+ };
+ const second='second@invalid.example',firstToken=await issue(payload.email,'teacher'),secondToken=await issue(second,'teacher');
+ assert.match(firstToken,/^[a-f0-9]{64}$/);assert.match(secondToken,/^[a-f0-9]{64}$/);assert.notEqual(firstToken,secondToken);
+ assert.equal((await router.fetch(req({...payload,email:second,inviteToken:firstToken}),env)).status,202);
+ assert.equal(emails.length,0);
+ for(const [email,inviteToken] of [[payload.email,firstToken],[second,secondToken]]){
+  assert.equal((await router.fetch(req({...payload,email,inviteToken}),env)).status,202);
+  const message=emails.at(-1),fragment=new URLSearchParams(new URL(message.verificationUrl).hash.slice(1));
+  assert.equal(fragment.get('invite'),inviteToken);
+  const confirmed=await router.fetch(req({token:fragment.get('verify'),inviteToken},'/api/auth/verify-email'),env),result=await confirmed.json();
+  assert.equal(confirmed.status,200);assert.equal(result.ambassadorActive,true);assert.equal(result.amount,0);assert.equal(result.checkoutUrl,undefined);
+  const logged=await router.fetch(req({email,password:payload.password},'/api/auth/login'),env);
+  assert.equal(logged.status,200);
+ }
+ assert.equal(emails.length,2);
+ assert.equal(sql.prepare('SELECT COUNT(*) n FROM ambassador_grants WHERE revoked_at IS NULL').get().n,2);
+ assert.equal(sql.prepare('SELECT COUNT(*) n FROM account_onboarding WHERE paid_at IS NOT NULL').get().n,0);
+ assert.equal(sql.prepare('SELECT COUNT(*) n FROM payhip_admission_payments').get().n,0);
+ }finally{sql.close();}
+});
