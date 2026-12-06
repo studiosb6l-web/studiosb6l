@@ -52,6 +52,8 @@ function fixture({oldLedger=false}={}) {
     price_month:[1499,'month',product],price_year:[14990,'year',product],
     price_pro_month:[499,'month',{...product,id:'prod_pro',tax_code:'txcd_10103000'}],
     price_pro_year:[4990,'year',{...product,id:'prod_pro',tax_code:'txcd_10103000'}],
+    price_institutional_month:[2990,'month',{...product,id:'prod_institutional',tax_code:'txcd_10103000'}],
+    price_institutional_year:[29900,'year',{...product,id:'prod_institutional',tax_code:'txcd_10103000'}],
     price_intermediate_month:[999,'month',{...product,id:'prod_intermediate',tax_code:'txcd_10103000'}],
     price_intermediate_year:[9990,'year',{...product,id:'prod_intermediate',tax_code:'txcd_10103000'}],
   };
@@ -306,4 +308,36 @@ test('Intermédio cannot start checkout on the old ledger; migration enables the
     assert.equal(result.paidUntil,annualEnd*1000);
     assert.equal(await f.load(b.userId),null);
   } finally {f.sql.close();}
+});
+
+test('Institutional Premium requires the approved service, tax configuration, an organization and the upgraded ledger',async()=>{
+ for(const [interval,expected] of [['month',2990],['year',29900]]){
+  const f=fixture();
+  try{
+   const prefix='STRIPE_SUBSCRIPTIONS_LIVE_INSTITUTIONAL_';
+   Object.assign(f.env,{
+    [prefix+'PRODUCT']:'prod_institutional',[prefix+'MONTH_PRICE']:'price_institutional_month',
+    [prefix+'YEAR_PRICE']:'price_institutional_year',[prefix+'OFFER_ENABLED']:'true',
+   });
+   const checkout=()=>f.checkoutRequest(interval,{body:JSON.stringify({interval,plan:'INSTITUTIONAL_PREMIUM'})});
+   assert.equal((await checkout()).status,400);
+   f.env[prefix+'TAX_CODE']='txcd_10103000';
+   assert.equal((await checkout()).status,400);
+   f.env.INSTITUTIONAL_PREMIUM_SERVICES_VERIFIED='true';
+   assert.equal((await checkout()).status,403);
+   f.sql.prepare('UPDATE accounts SET role=? WHERE id=?').run('company',account.userId);
+   f.setSession({...account,role:'company'});
+   assert.equal((await checkout()).status,503);
+   assert.equal(f.calls.checkout,0);
+   const migration=readFileSync(new URL('../cloudflare/migrations/institutional/0001_expand_institutional_subscription.sql',import.meta.url),'utf8');
+   f.sql.exec('BEGIN;'+migration+'COMMIT;');
+   assert.equal((await checkout()).status,200);
+   assert.equal(f.calls.terms[0].line_items[0].price,'price_institutional_'+interval);
+   const paid=f.markPaid(interval==='year'?timestamp+365*86400:end);
+   assert.equal(paid.invoice.amount_paid,expected);
+   assert.equal((await f.eventRequest('checkout.session.completed',paid.checkout)).status,200);
+   assert.equal((await f.load(account.userId)).plan,'INSTITUTIONAL_PREMIUM');
+   assert.equal(await f.load(b.userId),null);
+  }finally{f.sql.close();}
+ }
 });

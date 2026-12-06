@@ -1,7 +1,7 @@
 export function mountSubscriptionAccount(root) {
   const date = new Intl.DateTimeFormat('pt-PT',{dateStyle:'long',timeZone:'Europe/Madrid'});
   const euros = new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'});
-  const plans = {PRO:'PRO',MASTER_PRO:'Intermédio',PRO_BUSINESS:'PRO Business'};
+  const plans = {PRO:'PRO',MASTER_PRO:'Intermédio',PRO_BUSINESS:'PRO Business',INSTITUTIONAL_PREMIUM:'Institucional Premium'};
   const append = (message) => {
     const row = document.createElement('p');
     row.textContent = message;
