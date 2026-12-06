@@ -81,3 +81,53 @@ test('request portal is authenticated, has matching CSP and no mailto publicatio
 });
 
 test('disabled or unpublished advertisers disappear from public and personalized discovery',async()=>{const {env,sql}=fixture(),id=await create(env);await review(env,id);for(const statement of ["UPDATE accounts SET disabled=1 WHERE id='a'","DELETE FROM professional_publications WHERE account_id='a'"]){sql.exec(statement);assert.equal((await(await call(env,'requests/public',null)).json()).items.length,0);assert.equal((await(await call(env,'opportunities','b')).json()).items.length,0);sql.prepare("INSERT INTO inbox_preferences VALUES('b',1) ON CONFLICT DO NOTHING").run();const target=sql.prepare("SELECT id FROM professional_profiles WHERE account_id='a'").get();assert.equal((await worker.fetch(req('/api/inbox/messages','b',{id:crypto.randomUUID(),toProfile:target.id,opportunityId:id,body:'Resposta ao pedido profissional.'}),env)).status,403);sql.exec("UPDATE accounts SET disabled=0 WHERE id='a'");}});
+
+test('paid application sends after explicit review, then deduplicates and reaches only the approved inbox',async t=>{
+ const {env,sql,profiles}=fixture();t.after(()=>sql.close());
+ for(const file of ['migrations/003_account_onboarding','migrations/006_payhip_admission','paid-subscription-schema'])
+  sql.exec(readFileSync('cloudflare/'+file+'.sql','utf8'));
+ const now=Date.now();
+ for(const user of ['b','c']){
+  sql.prepare('INSERT INTO account_onboarding (account_id,checkout_reference_hash,email_verified_at,paid_at) VALUES (?,?,?,?)').run(user,user.repeat(64),now-1000,now-1000);
+  sql.prepare('INSERT INTO payhip_admission_payments VALUES (?,?,?,NULL)').run('admission-'+user,user,now-1000);
+  sql.prepare('INSERT INTO paid_subscription_entitlements VALUES (?,?,?,?,?,NULL)').run(user,'subscription-'+user,user==='b'?'MASTER_PRO':'PRO',now-1000,now+3e6);
+  sql.prepare('INSERT INTO inbox_preferences VALUES (?,1)').run(user);
+ }
+ Object.assign(env,{APPLICATION_DRAFTS_ENABLED:'true',APPLICATION_SEND_ENABLED:'true',PAID_SUBSCRIPTIONS_VERIFIED:'true'});
+ const id=await create(env);await review(env,id);
+ const draft=async(user,override={})=>worker.fetch(req('/api/profiles/application-draft?id='+encodeURIComponent(id),user),{...env,...override});
+ assert.equal((await draft('c')).status,403);
+ assert.doesNotMatch(await(await draft('b',{APPLICATION_SEND_ENABLED:'false'})).text(),/Autorizar e enviar/);
+ const page=await draft('b');
+ assert.equal(page.status,200);assert.match(page.headers.get('Content-Security-Policy'),/form-action 'self'/);
+ const body=await page.text();assert.match(body,/Autorizar e enviar/);
+ const fields=Object.fromEntries([...body.matchAll(/type="hidden" name="([^"]*)" value="([^"]*)"/g)].map(([,k,v])=>[k,v]));
+ const data={...fields,id,confirm:'yes',name:'Artista de Ensaio',experience:'Prática em áudio.',message:'Quero apresentar a minha candidatura.'};
+ const send=(change={},user='b',settings={},source=origin)=>worker.fetch(
+  new Request(origin+'/api/profiles/application-send',{method:'POST',
+   headers:{Origin:source,'CF-Connecting-IP':'192.0.2.1',Cookie:'__Host-b6l_session='+token(user)},
+   body:new URLSearchParams({...data,...change})}),{...env,...settings});
+ assert.equal((await send({confirm:'no'})).status,400);
+ assert.equal((await send({toProfile:profiles.c})).status,400);
+ assert.equal((await send({seal:'0'.repeat(64)})).status,409);
+ assert.equal((await send({},'c')).status,403);
+ assert.equal((await send({},'b',{},'https://unknown.example')).status,403);
+ const previous=sql.prepare('SELECT data FROM verified_professional_opportunities WHERE id=?').get(id).data;
+ sql.prepare('UPDATE verified_professional_opportunities SET data=? WHERE id=?').run(JSON.stringify({...JSON.parse(previous),title:'Outro pedido profissional'}),id);
+ assert.equal((await send()).status,409);
+ sql.prepare('UPDATE verified_professional_opportunities SET data=? WHERE id=?').run(previous,id);
+ sql.prepare('INSERT INTO inbox_blocks VALUES(?,?)').run('a','b');
+ assert.equal((await send()).status,403);
+ sql.prepare('DELETE FROM inbox_blocks').run();
+ sql.prepare("UPDATE paid_subscription_entitlements SET revoked_at=? WHERE account_id='b'").run(now);
+ assert.equal((await send()).status,403);
+ sql.prepare("UPDATE paid_subscription_entitlements SET revoked_at=NULL WHERE account_id='b'").run();
+ assert.equal(sql.prepare('SELECT COUNT(*) n FROM inbox_messages').get().n,0);
+ const receipt=await send();assert.equal(receipt.status,201,await receipt.clone().text());assert.match(await receipt.text(),/Candidatura enviada/);
+ assert.equal((await send()).status,200);
+ assert.equal((await send({message:'Texto novo.'})).status,409);
+ const delivered=await(await worker.fetch(req('/api/inbox/messages','a'),env)).json();
+ assert.equal(delivered.messages.length,1);assert.equal(delivered.unread,1);
+ assert.match(delivered.messages[0].body,/Artista de Ensaio.*Prática em áudio.*Quero apresentar/s);
+ assert.equal((await(await worker.fetch(req('/api/inbox/messages','c'),env)).json()).messages.length,0);
+});
