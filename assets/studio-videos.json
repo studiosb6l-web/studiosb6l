@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-06T16:14:55.085687+00:00",
+  "updated": "2026-12-06T17:09:21.388708+00:00",
   "channels": {
     "disney": [
       {
@@ -101,6 +101,22 @@
     ],
     "warner": [
       {
+        "youtubeId": "bWsfm-myzro",
+        "title": "Showing love to the fans. Experience Dune: Part Three only in theaters and IMAX December 18.",
+        "source": "Warner Bros.",
+        "published": "2026-12-06T17:00:34Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=bWsfm-myzro"
+      },
+      {
+        "youtubeId": "WU7HcOS-QEE",
+        "title": "Closer than ever. Get tickets now for Dune: Part Three only in theaters and IMAX December 18.",
+        "source": "Warner Bros.",
+        "published": "2026-12-06T16:51:38Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=WU7HcOS-QEE"
+      },
+      {
         "youtubeId": "_gW30rLUSS8",
         "title": "A generation-defining event. Experience Dune: Part Three only in theaters and IMAX December 18.",
         "source": "Warner Bros.",
@@ -179,22 +195,6 @@
         "published": "2026-12-04T15:00:16Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=sjLK-uc_axg"
-      },
-      {
-        "youtubeId": "2UrDRQaknhg",
-        "title": "Written in sand.",
-        "source": "Warner Bros.",
-        "published": "2026-12-04T01:21:24Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=2UrDRQaknhg"
-      },
-      {
-        "youtubeId": "VT3T_4XzUCg",
-        "title": "Director/Producer Alejandro G. Iñárritu on Cinematographer Emmanuel “Chivo” Lubezki and VistaVision ",
-        "source": "Warner Bros.",
-        "published": "2026-12-03T22:14:22Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=VT3T_4XzUCg"
       }
     ]
   }
