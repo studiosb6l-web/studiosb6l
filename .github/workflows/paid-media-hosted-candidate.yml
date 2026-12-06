@@ -1,4 +1,4 @@
-name: Exercise the paid-media candidate on the existing isolated Worker
+name: Open the short paid-media Android trial on the isolated Worker
 on:
   push:
     branches: [dot/paid-media-hosted-candidate]
@@ -141,7 +141,8 @@ jobs:
           const wrangler=(args)=>execFileSync('npx',['--no-install','wrangler',...args],{encoding:'utf8',stdio:['ignore','pipe','pipe'],timeout:120000});
           const options=['--config',cfg,'--name',worker];
           let out;
-          const expires=String(Date.now()+20*60_000);
+          const expires=String(Date.now()+25*60_000);
+          const inviteHash='c513559b2d834516d9fa69af5a073133b0978a0a27aa317194a2e62111d94551';
           try{out=wrangler(['versions','upload',...options,'--keep-vars','--tag','paid-media-hosted-smoke','--var','STOP_SERVICE:false',
             '--var','SUBSCRIPTION_SANDBOX_ENABLED:false','--var','SUBSCRIPTION_SANDBOX_WEBHOOK_ENABLED:false',
             '--var','STUDIO_CANDIDATE_END:'+expires]);}catch(e){throw Error('Wrangler candidate upload failed: '+e.status);}
@@ -155,7 +156,7 @@ jobs:
           const state=()=>cloud(workerPath+'/deployments');
           assert.deepEqual((await state()).deployments[0].versions,active,'Sandbox changed during upload');
           const deploy=version=>wrangler(['versions','deploy',version+'@100',...options,'--yes']);
-          let hash;
+          let hash,keep=false,inviteCreated=false;
           try {
             deploy(version);
             let accepted=false;
@@ -170,7 +171,7 @@ jobs:
             console.log('New hosted routes load; signed-out access is denied; original pilot preserved.');
             const now=Date.now();
             const [verified]=await query("SELECT 1 AS ok FROM paid_subscription_entitlements s JOIN accounts a ON a.id=s.account_id JOIN account_onboarding o ON o.account_id=a.id JOIN payhip_admission_payments p ON p.account_id=a.id WHERE a.id=? AND s.plan='PRO_BUSINESS' AND a.verified=1 AND a.disabled=0 AND o.email_verified_at IS NOT NULL AND o.paid_at IS NOT NULL AND o.revoked_at IS NULL AND p.revoked_at IS NULL AND s.revoked_at IS NULL AND s.verified_at<=? AND s.paid_until>?",[fixture,now,now]);
-            if(verified?.ok!==1)console.log('No active verified Business test fixture. A fresh test payment is required before authenticated Android acceptance.');
+            if(verified?.ok!==1)throw Error('No active verified Business test fixture; private access was not opened');
             else {
               const token=randomBytes(32).toString('base64url');
               hash=createHash('sha256').update(token).digest('hex');
@@ -188,13 +189,22 @@ jobs:
                 assert.equal((await post.json()).reason,'invalid_operation_id');
               }
               console.log('Both hosted studios accepted a verified sandbox Business session; quota was not consumed.');
+              const issued=await query('INSERT INTO media_pilot_invites(token_hash,account_id,expires_at) VALUES(?,?,?) RETURNING expires_at',
+                [inviteHash,fixture,Number(expires)]);
+              assert.equal(issued[0]?.expires_at,Number(expires));
+              inviteCreated=true;
+              keep=true;
+              console.log('Private Android trial actively awaiting one-time access; closes at '+new Date(Number(expires)).toISOString());
             }
           } finally {
             try {
-              if((await state()).deployments?.[0]?.versions?.[0]?.version_id===version){
+              if(!keep && (await state()).deployments?.[0]?.versions?.[0]?.version_id===version){
                 deploy(old);
                 console.log('Restored the original isolated Worker version.');
               }
-            } finally {if(hash)await query('DELETE FROM sessions WHERE token_hash=?',[hash]);}
+            } finally {
+              if(hash)await query('DELETE FROM sessions WHERE token_hash=?',[hash]);
+              if(!keep && inviteCreated)await query('DELETE FROM media_pilot_invites WHERE token_hash=?',[inviteHash]);
+            }
           }
           JS
