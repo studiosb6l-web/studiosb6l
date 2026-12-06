@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar | STUDIOSB6L Ensaio PRO Business</title>
+  <link rel="stylesheet" href="/ensaio/pilot.css">
+  <script type="module" src="/ensaio/login.mjs"></script>
+</head>
+<body>
+<main>
+  <h1>Ensaio PRO Business</h1>
+  <section>
+    <h2>Entrar com a conta de ensaio</h2>
+    <form method="post">
+      <label for="code">Código de entrada</label>
+      <input id="code" name="code" type="password" autocomplete="one-time-code" maxlength="43" required>
+      <button id="submit" disabled>Entrar</button>
+    </form>
+    <p id="status" role="status"></p>
+  </section>
+</main>
+</body>
+</html>

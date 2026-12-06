@@ -1,4 +1,5 @@
 import app from './artists-api-entry.mjs';
+import mediaPilot from './private-media-pilot/worker.mjs';
 import {sandboxCheckoutReturn,sandboxSubscriptionAccount,SANDBOX_BILLING_PAGE} from './sandbox-subscription-account.mjs';
 
 const sandboxHost = 'studiosb6l-artists-api-sandbox.studiosb6l.workers.dev';
@@ -31,6 +32,18 @@ export default {
     const url = new URL(request.url);
     const headers = { 'Cache-Control': 'no-store' };
     if (url.origin !== 'https://'+sandboxHost) return new Response(null, {status:404,headers});
+    if (url.pathname.startsWith('/ensaio/') && env.PRIVATE_MEDIA_PILOT_ENABLED === 'true') {
+      return mediaPilot.fetch(request, {
+        ...env,
+        DB: env.SUBSCRIPTION_SANDBOX_DB,
+        STOP_SERVICE: 'false',
+        LABEL_RECORDING_GATE_ENABLED: 'true',
+        LABEL_RECORDING_STAGING_ONLY: 'true',
+        RX_PRIVATE_PILOT_ONLY: 'true',
+        PAID_SUBSCRIPTIONS_VERIFIED: 'true',
+        AMBASSADOR_ENABLED: 'true',
+      });
+    }
     if (request.method === 'GET' && url.pathname === '/health') {
       return Response.json({service:'studiosb6l-artists-api-sandbox',mode:'sandbox',checkoutEnabled:isCheckoutTestWindowOpen(env)&&env.SUBSCRIPTION_SANDBOX_WEBHOOK_ONLY!=='true',databaseBindings:!!env.DB&&!!env.SUBSCRIPTION_SANDBOX_DB},{headers});
     }

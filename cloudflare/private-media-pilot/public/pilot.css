@@ -1,0 +1,13 @@
+:root { color-scheme: dark; font: 1rem/1.5 system-ui, sans-serif; background: #101725; color: #f7eedf; }
+body { margin: 0; }
+main { width: min(94%, 54rem); margin: 2rem auto; }
+header p:first-child { color: #edbe78; letter-spacing: .12em; }
+h1, h2 { line-height: 1.15; }
+section { margin-block: 1rem; padding: 1rem; border: 1px solid #53627a; border-radius: .65rem; background: #192437; }
+fieldset { min-width: 0; border: 0; padding: 0; }
+legend { margin-bottom: .6rem; }
+label, input { display: block; max-width: 100%; }
+button, input::file-selector-button { font: inherit; min-height: 44px; margin: .25rem .25rem .25rem 0; border-radius: .35rem; padding: .3rem .6rem; }
+button:enabled { color: #151a25; background: #edbe78; }
+audio, canvas { width: 100%; margin-top: .6rem; }
+[hidden] { display: none; }
