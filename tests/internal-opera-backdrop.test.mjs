@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 const root=new URL('../',import.meta.url);
 const read=p=>readFileSync(new URL(p,root),'utf8');
-const direct=s=>/href="\/assets\/internal-opera-backdrop\.css"/.test(s);
+const direct=s=>/href="\/assets\/internal-opera-backdrop\.css(?:\?[^"]*)?"/.test(s);
 const editor=s=>/href="\/?assets\/editorial-pages\.css/.test(s);
 const artist=s=>/src="\/assets\/artist-profile-language\.js"/.test(s);
-const home=/^(?:index|en|pt|es|fr|de|ja|zh|ar|ru|uk)\.html$/;
+const home=/^index\.html$/;
 const files=(dir='',result=[])=>{
  for(const x of readdirSync(new URL(dir?dir+'/':'.',root),{withFileTypes:true})){
   if(x.name.startsWith('.')||['node_modules','cloudflare','tests','_site'].includes(x.name))continue;
@@ -16,17 +16,21 @@ const files=(dir='',result=[])=>{
  }
  return result;
 };
-test('public inner HTML receives the shared opera photograph while every home variant is unchanged',()=>{
+test('public inner HTML receives the shared opera photograph while the main page retains its film',()=>{
  const asset=read('assets/internal-opera-backdrop.css');
- assert.match(asset,/\/assets\/raiox-opera-house\.webp/);
+ assert.match(asset,/\/assets\/opera-theatre-grand-piano\.webp/);
  assert.match(asset,/forced-colors: active/);
  assert.match(asset,/pointer-events: none/);
- assert.match(read('assets/editorial-pages.css'),/^@import url\("\/assets\/internal-opera-backdrop.css"\)/);
+ assert.match(read('assets/editorial-pages.css'),/^@import url\("\/assets\/internal-opera-backdrop.css(?:\?[^"]*)?"\)/);
  assert.match(read('assets/artist-profile-language.js'),/\/assets\/internal-opera-backdrop\.css/);
  let count=0;
  for(const p of files()){
   const source=read(p);
-  if(home.test(p)){assert.ok(!direct(source)&&!editor(source)&&!artist(source),p);continue;}
+  if(home.test(p)){
+   assert.ok(!direct(source)&&!editor(source)&&!artist(source),p);
+   assert.match(source, /<video id="b6l-background-film"/);
+   continue;
+  }
   if(/^google[0-9a-f]+\.html$/.test(p)||/<meta\b[^>]*http-equiv=["']?refresh/i.test(source))continue;
   assert.ok(direct(source)||editor(source)||artist(source),p);count++;
  }
