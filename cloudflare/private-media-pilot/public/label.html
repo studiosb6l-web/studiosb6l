@@ -6,8 +6,32 @@
   <label class="pilot-camera-choice"><input id="label-camera" type="checkbox"> <span><strong>Gravar vídeo com som</strong><small id="label-mode">Desmarcado: grava só áudio (WAV).</small></span></label>
   <div class="pilot-signal"><span id="label-input-signal" role="status" data-signal="off">Entrada: sem sinal</span><button id="label-test-input" type="button" disabled>Testar entrada</button></div><div class="pilot-actions"><button id="label-start-top" type="button" class="ctrl-rec" disabled>● Iniciar gravação</button><button id="label-stop-top" type="button" disabled>■ Parar gravação</button></div>
   <p id="label-status" role="status">Escolhe se queres vídeo antes de gravar.</p>
-  <div class="pilot-actions"><button id="label-wav" type="button" disabled>Descarregar WAV</button><button id="label-video" type="button" disabled>Descarregar vídeo com som</button></div>
-  <div class="pilot-actions"><a id="label-wav-link" hidden>Guardar ficheiro WAV</a><a id="label-video-link" hidden>Guardar ficheiro de vídeo</a></div>
+  <div class="pilot-actions"><button id="label-open-export" type="button" disabled>Exportar gravação</button></div><audio id="label-playback" controls hidden aria-label="Ouvir a gravação"></audio>
+<dialog class="pilot-export" id="label-export-dialog" aria-labelledby="label-export-heading">
+<div class="pilot-export-body"><header><button id="label-back" type="button">← Voltar à Label</button><h2 id="label-export-heading">Exportar gravação</h2></header>
+<section class="pilot-credits" id="label-credits" aria-labelledby="label-credit-heading"><h3 id="label-credit-heading">Créditos da gravação <small>(opcional)</small></h3>
+<p>Preenche só o que quiseres. Os créditos ficam no WAV e podes guardar uma ficha de texto para acompanhar o vídeo.</p>
+<div class="pilot-credits-fields">
+<label>Título da gravação <input id="label-credit-title" maxlength="120" autocomplete="off"></label>
+<label>Artista / banda <input id="label-credit-artist" maxlength="120" autocomplete="off"></label>
+<label>Local de captação <input id="label-credit-location" maxlength="120" autocomplete="off"></label>
+<label>Notas / outros créditos <textarea id="label-credit-notes" maxlength="1000" rows="2"></textarea></label>
+</div>
+<p class="pilot-credits-studio">Gravado em: <strong>STUDIOS B6L</strong></p>
+<div id="label-credit-rows"></div>
+<button id="label-credit-add" type="button">+ Adicionar pessoa ou instrumento</button>
+</section>
+<fieldset id="label-isrc-options" class="pilot-isrc"><legend>ISRC da gravação <small>(opcional)</small></legend>
+<label><input type="radio" name="label-isrc-choice" value="skip" checked> Descarregar sem ISRC</label>
+<label><input type="radio" name="label-isrc-choice" value="own"> Já tenho ISRC</label>
+<label id="label-isrc-field" hidden>O meu ISRC <input id="label-isrc-code" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="12 caracteres"></label>
+<label><input type="radio" name="label-isrc-choice" value="studio" disabled> Pedir ISRC à STUDIOS B6L</label>
+</fieldset><fieldset id="label-export-formats" class="pilot-isrc"><legend>Formato da descarga</legend>
+<label><input id="label-wav" type="radio" name="label-export-format" value="wav" checked> WAV · áudio</label>
+<label><input id="label-video" type="radio" name="label-export-format" value="video" disabled> Vídeo com som</label>
+</fieldset><p role="status" id="label-export-status"></p>
+<div class="pilot-actions"><button id="label-download-continue" type="button" disabled>Seguir com a descarga</button><button id="label-credit-export" type="button" disabled>Descarregar ficha de créditos</button></div>
+  <div class="pilot-actions"><a id="label-wav-link" hidden>Guardar ficheiro WAV</a><a id="label-video-link" hidden>Guardar ficheiro de vídeo</a></div></div></dialog>
 </section>
 <div class="ctrl-nav" role="group" aria-label="Move around the console"><button type="button" data-pan="-1" aria-label="Pan left">←</button><button type="button" data-pan="1" aria-label="Pan right">→</button><button type="button" data-zoom="out" aria-label="Zoom out">−</button><output id="ctrl-zoom">100%</output><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="fit">Fit to screen</button><button type="button" data-zoom="reset">100%</button></div>
 <p class="ctrl-hint" id="ctrl-hint">On a phone, swipe sideways across the console. Use + and − to zoom, or tap ⤢ to enlarge a graph.</p>
@@ -23,7 +47,7 @@
 <label>Entrada R<input id="label-mix-r" type="range" min="-60" max="6" value="0" aria-label="Ganho da entrada direita" disabled><output id="label-mix-r-db" for="label-mix-r">—</output></label>
 <label>Saída da mistura<input id="label-mix-out" type="range" min="-60" max="6" value="0" aria-label="Ganho de saída da mistura"><output id="label-mix-out-db" for="label-mix-out">0 dB</output></label>
 </fieldset></aside></div>
-<div class="ctrl-export"><fieldset disabled class="studio-isrc"><legend>Recording ISRC <small>(optional)</small></legend><label><input type="radio" name="studio-isrc-mode" checked> Download without ISRC</label><label><input type="radio" name="studio-isrc-mode"> I already have an ISRC</label><label class="studio-isrc-code">My ISRC <input type="text" maxlength="15" autocomplete="off" placeholder="12 characters"></label><label><input type="radio" name="studio-isrc-mode"> Request an ISRC from STUDIOSB6L</label></fieldset><fieldset><legend>Exportar gravação</legend><p>A primeira descarga conta uma utilização; WAV e vídeo da mesma gravação não contam duas.</p><p>Os botões de descarga estão no topo, junto ao botão de gravar.</p><audio id="label-playback" controls hidden></audio></fieldset></div>
+
 </div></div>
 <dialog class="ctrl-dialog" aria-labelledby="ctrl-dialog-title"><header><h3 id="ctrl-dialog-title">Graph</h3><button type="button" autofocus>Close</button></header><div></div><p>No signal</p></dialog>
 </section><section id="captacao" aria-labelledby="captacao-titulo">
