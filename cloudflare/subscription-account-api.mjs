@@ -4,7 +4,7 @@ import {checkAuthRate} from './auth-readiness.mjs';
 import {authorize} from './authorization-policy.mjs';
 import {loadPaidMembership} from './paid-subscription-store.mjs';
 import {APPROVED_PLANS} from './approved-plan-catalog.mjs';
-import {subscriptionOffers} from './managed-subscription-api.mjs';
+import {intermediateLedgerReady,subscriptionOffers} from './managed-subscription-api.mjs';
 import {canStartSubscription} from './managed-subscription-records.mjs';
 import {resolveSession} from './session-guard.mjs';
 
@@ -68,6 +68,7 @@ export async function subscriptionAccountApi(request, env={}, deps={}) {
     const id = record?.provider_subscription_id;
     if (!providerId(id,'sub_')) {
       const available=Object.keys(subscriptionOffers(env));
+      if (available.includes('MASTER_PRO')&&!await intermediateLedgerReady(env.DB)) available.splice(available.indexOf('MASTER_PRO'),1);
       const offers=available.length&&await canStartSubscription(env,session.userId)
         ? Object.fromEntries(available.map(plan=>[plan,{month:APPROVED_PLANS[plan].monthly,year:APPROVED_PLANS[plan].annual}]))
         : null;
