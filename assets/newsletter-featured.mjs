@@ -7,11 +7,11 @@ const ROTATION_INTERVAL_MS=5000;
 const order=['Disney','Warner','Hollywood','Universal','FOX','BBC'];
 const hollywood=new Set(['hollywood','west hollywood','north hollywood','los angeles','burbank']);
 const labels={
- en:['Featured opportunities','See opportunity','Previous','Next','Pause','Resume','Apply by'],
- pt:['Oportunidades em destaque','Ver oportunidade','Anterior','Seguinte','Pausar','Retomar','Prazo'],
- es:['Oportunidades destacadas','Ver oportunidad','Anterior','Siguiente','Pausar','Reanudar','Plazo'],
- fr:['Opportunités à la une','Voir l’offre','Précédente','Suivante','Pause','Reprendre','Date limite'],
- de:['Ausgewählte Angebote','Angebot ansehen','Zurück','Weiter','Pausieren','Fortsetzen','Frist']
+ en:['Featured opportunities','For more information about this listing, subscribe to PRO.','Previous','Next','Pause','Resume','Apply by'],
+ pt:['Oportunidades em destaque','Para mais informações sobre este anúncio, subscreva o plano PRO.','Anterior','Seguinte','Pausar','Retomar','Prazo'],
+ es:['Oportunidades destacadas','Para más información sobre este anuncio, suscríbete al plan PRO.','Anterior','Siguiente','Pausar','Reanudar','Plazo'],
+ fr:['Opportunités à la une','Pour en savoir plus sur cette annonce, abonnez-vous au forfait PRO.','Précédente','Suivante','Pause','Reprendre','Date limite'],
+ de:['Ausgewählte Angebote','Abonnieren Sie den PRO-Tarif, um mehr über dieses Angebot zu erfahren.','Zurück','Weiter','Pausieren','Fortsetzen','Frist']
 };
 const display=value=>typeof value==='string'?value.trim().slice(0,190):'';
 
@@ -63,8 +63,8 @@ function start(root){
   where.textContent=[item.city,item.country].join(' · ');
   deadline.textContent=t[6]+': '+(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(item.deadline)?item.deadline.split('-').reverse().join('/'):'');
   deadline.hidden=!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(item.deadline);
-  const target=new URL('/oportunidades/ver/',location.origin);
-  target.searchParams.set('id',item.id);
+  const target=new URL('/conta/?plan=PRO&period=monthly#registration-panel',location.origin);
+  target.searchParams.set('lang',Object.hasOwn(labels,lang)?lang:'en');
   link.href=target.href;link.textContent=t[1];
   controls.hidden=chosen.length<2;previous.textContent=t[2];next.textContent=t[3];pause.textContent=t[stopped?5:4];
  }
