@@ -59,7 +59,7 @@ function start(root){
   const t=Object.hasOwn(labels,lang)?labels[lang]:labels.en;
   root.hidden=!item;
   if(!item)return;
-  heading.textContent=t[0];brand.textContent=item.brand;title.textContent=item.title;
+  heading.textContent=t[0];brand.textContent=item.brand;title.textContent=globalThis.b6lOpportunityTitle?.(item,lang)??item.title;
   where.textContent=[item.city,item.country].join(' · ');
   deadline.textContent=t[6]+': '+(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(item.deadline)?item.deadline.split('-').reverse().join('/'):'');
   deadline.hidden=!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(item.deadline);
