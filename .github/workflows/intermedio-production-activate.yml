@@ -1,0 +1,105 @@
+name: Open only the verified Intermedio offer
+on:
+  push:
+    branches: [dot/intermedio-production-promote]
+    paths: [.github/workflows/intermedio-production-activate.yml]
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+concurrency:
+  group: studiosb6l-cloudflare-production
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'studiosb6l-web/studiosb6l'
+    runs-on: ubuntu-latest
+    timeout-minutes: 17
+    steps:
+      - name: Require all exact release checks before changing traffic
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const origin='https://api.github.com/repos/studiosb6l-web/studiosb6l';
+          const head='1e1df6fdb48d0058ebfc46566fd61f0b78cdd085';
+          async function get(path){
+            const r=await fetch(origin+path,{redirect:'error',headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github+json'},signal:AbortSignal.timeout(15000)});
+            assert(r.ok,'GitHub release check HTTP '+r.status);
+            return r.json();
+          }
+          for(let attempt=0;;attempt++){
+            const pr=await get('/pulls/244');
+            assert.equal(pr.head.sha,head,'Review candidate changed');
+            assert(pr.state==='open'||pr.merged===true,'Release PR closed without merging');
+            const runs=await Promise.all([47682011460,47682011501,47682011430,47682011425].map(id=>get('/actions/runs/'+id)));
+            for(const r of runs)if(r.status==='completed')assert.equal(r.conclusion,'success','Required check failed: '+r.name);
+            if(runs.every(r=>r.status==='completed'))break;
+            if(attempt===25)throw Error('Required CodeQL check did not finish in the promotion window');
+            await new Promise(resolve=>setTimeout(resolve,24000));
+          }
+          console.log('The four pinned release checks passed.');
+          JS
+      - uses: actions/checkout@v4
+        with:
+          ref: 1e1df6fdb48d0058ebfc46566fd61f0b78cdd085
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Activate guarded checkout and confirm no other offer changes
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: '8ada1c4a636906c35b369d4d682f6d4e'
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          import {verifyCloudflareAccess} from './scripts/cloudflare-api-access.mjs';
+          const name='studiosb6l-artists-api', origin='https://'+name+'.studiosb6l.workers.dev';
+          const old='957a4fa8-4a8d-499c-95de-862318ba18ae', next='ac175aec-220a-4399-a729-28124725830b';
+          const active=async()=>{
+            const info=await verifyCloudflareAccess();
+            assert.equal(info.worker,name);
+            assert.equal(info.database,'f53175d9-50a7-4b6a-a868-1b10c997efc8');
+            assert.equal(info.previousVersions.length,1);
+            assert.equal(info.previousVersions[0].percentage,100);
+            return info.previousVersions[0].id;
+          };
+          const req=(path,init={})=>fetch(origin+path,{...init,redirect:'manual',signal:AbortSignal.timeout(12000)});
+          const json=async path=>{const r=await req(path);assert.equal(r.status,200,path);return r.json();};
+          const checkout=async(plan,interval)=>(await req('/api/billing/stripe/subscription/checkout',{
+            method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({plan,interval}),
+          })).status;
+          const all=async(interval)=>Promise.all(['PRO','PRO_BUSINESS','MASTER_PRO','INSTITUTIONAL_PREMIUM'].map(plan=>checkout(plan,interval)));
+          const baseline=await all('month');assert.deepEqual(baseline,[401,401,400,400]);
+          assert.equal((await json('/health')).service,name);
+          const auth=await json('/api/auth/status');
+          assert.equal(auth.registrationEnabled,true);
+          assert.equal(await active(),old,'Production version moved since staging');
+          const deploy=id=>execFileSync('npx',['--no-install','wrangler','versions','deploy',id+'@100','--config','wrangler.toml','--name',name,'--yes'],{encoding:'utf8',stdio:['ignore','pipe','pipe'],timeout:95000});
+          async function check() {
+            assert.equal(await active(),next);
+            assert.equal((await json('/health')).service,name);
+            assert.deepEqual(await json('/api/auth/status'),auth);
+            assert.deepEqual(await all('month'),[401,401,401,400]);
+            assert.equal(await checkout('MASTER_PRO','year'),401);
+            const form=await req('/conta/');assert.equal(form.status,200);
+            assert.match(await form.text(),/Subscrição e faturação/);
+            const lobby=await req('/estudio/');assert.equal(lobby.status,200);
+            const body=await lobby.text();assert(body.includes('/estudio/label/')&&body.includes('/estudio/raio-x/'));
+          }
+          try {
+            deploy(next);
+            for(let attempt=0;;attempt++){
+              try {await check();break;}catch(err){if(attempt===2)throw err;await new Promise(r=>setTimeout(r,err.actual===429?65000:3500));}
+            }
+          } catch(error) {
+            if(await active()===next){deploy(old);assert.equal(await active(),old);console.log('Previous Worker restored.');}
+            throw error;
+          }
+          console.log('Intermedio monthly and annual offers entered the authenticated checkout path. PRO and Business unchanged, Institutional closed, anonymous use blocked. No charges or accounts created.');
+          JS
