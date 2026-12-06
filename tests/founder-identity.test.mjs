@@ -45,3 +45,8 @@ test('only approved biography facts appear, and the public birthplace abbreviati
 test('the musical bio includes the ensemble without expanding its initials', () => {
   assert.match(html, /id="b6l-founder-musical-path">[^<]*S\.F\.O\./);
 });
+
+test('the named music school matches the founder biography', () => {
+  assert.equal(byId('founder').alumniOf.name, 'Escola de Música de Alverca');
+  assert.match(html, /studied music at Escola de Música de Alverca and played with the S\.F\.O\./);
+});
