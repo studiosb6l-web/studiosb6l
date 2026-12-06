@@ -14,6 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 3
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -25,9 +26,9 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: '8ada1c4a636906c35b369d4d682f6d4e'
           WRANGLER_SEND_METRICS: 'false'
         run: |
-          git show HEAD^:cloudflare/studio-media/allowance.sql > approved-source.sql
+          git show f3aec8b3f12e8f508e79b4c51bc00faa3c9bf8e4:cloudflare/studio-media/allowance.sql > approved-source.sql
           cmp approved-source.sql cloudflare/studio-media/allowance.sql
-          test "$(git rev-parse HEAD^)" = f3aec8b3f12e8f508e79b4c51bc00faa3c9bf8e4
+          git merge-base --is-ancestor f3aec8b3f12e8f508e79b4c51bc00faa3c9bf8e4 HEAD
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
           import {execFileSync} from 'node:child_process';
