@@ -15,7 +15,18 @@
     ru: ['Пропустить', 'Включить звук', 'Выключить звук'],
     uk: ['Пропустити', 'Увімкнути звук', 'Вимкнути звук']
   };
-  const slogan = 'Embark on a journey through the world of music.';
+  const captions = {
+    en: 'Embark on a journey through the world of music.',
+    pt: 'Embarque nesta viagem pelo mundo da música.',
+    es: 'Embárcate en un viaje por el mundo de la música.',
+    fr: 'Embarquez pour un voyage dans le monde de la musique.',
+    de: 'Begib dich auf eine Reise durch die Welt der Musik.',
+    ar: 'انطلق في رحلة عبر عالم الموسيقى.',
+    ja: '音楽の世界をめぐる旅へ。',
+    zh: '开启探索音乐世界的旅程。',
+    ru: 'Отправьтесь в путешествие по миру музыки.',
+    uk: 'Вирушайте в подорож світом музики.'
+  };
   const locale = () => (document.documentElement.lang || 'en').toLowerCase().split('-')[0];
   const labels = () => languages[locale()] || languages.en;
   const clamp = (x) => Math.max(0, Math.min(1, x));
@@ -42,16 +53,13 @@
     const crest = makeImage('crest', 'crest.webp');
     const caption = document.createElement('span');
     caption.className = 'b6l-arrival-line';
-    caption.lang = 'en';
-    caption.dir = 'ltr';
-    caption.textContent = slogan;
     visual.append(plane, cloudA, cloudB, crest, caption);
     const controls = document.createElement('div');
     controls.className = 'b6l-arrival-controls';
     const skip = document.createElement('button');
     const sound = document.createElement('button');
     skip.type = sound.type = 'button';
-    const labelOn = () => { const [skipText, on, off] = labels(); skip.textContent = skipText; sound.textContent = audible ? off : on; };
+    const labelOn = () => { const [skipText, on, off] = labels(); skip.textContent = skipText; sound.textContent = audible ? off : on; caption.textContent = captions[locale()] || captions.en; };
     let audible = false, audio, timer, request, start;
     let ended = false, hasStartedAudio = false;
     const cleanup = () => {
