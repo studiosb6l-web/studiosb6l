@@ -7,10 +7,12 @@ test('streaming links are direct and scoped to verified shop tracks', () => {
   const html = page('music-store.html');
   const js = html.match(/function validSpotifyTrackId[\s\S]*?(?=\nfor \(const track of tracks\))/)[0];
   const tracks = JSON.parse(html.match(/const tracks = (\[.*?\]);\s*const copy/s)[1]);
-  const result = runInNewContext(js + '\nJSON.stringify([verifiedStreamingTracks, streamingDestinations({id:"GZDO4",spotifyId:"4dzJt3a2TIlcoZKhnzgX5E"}),streamingDestinations({id:"TV0KW"})])');
-  const [verified, links, unmatched] = JSON.parse(result);
+  const result = runInNewContext(js + '\nJSON.stringify([verifiedStreamingTracks, verifiedTidalTracks, streamingDestinations({id:"GZDO4",spotifyId:"4dzJt3a2TIlcoZKhnzgX5E"}),streamingDestinations({id:"TV0KW"})])');
+  const [verified, tidal, links, unmatched] = JSON.parse(result);
   assert.ok(Object.keys(verified).every(id => tracks.some(t => t.id === id)));
-  assert.deepEqual(links, [['Amazon Music','https://music.amazon.com/tracks/B0HK2N5NP3'],['YouTube Music','https://music.youtube.com/watch?v=Cwife9n3aW4'],['YouTube','https://www.youtube.com/watch?v=Cwife9n3aW4']]);
+  assert.ok(Object.keys(tidal).every(id => Object.hasOwn(verified, id)));
+  assert.ok(Object.values(tidal).every(id => /^[0-9]{6,12}$/.test(id)));
+  assert.deepEqual(links, [['Amazon Music','https://music.amazon.com/tracks/B0HK2N5NP3'],['YouTube Music','https://music.youtube.com/watch?v=Cwife9n3aW4'],['YouTube','https://www.youtube.com/watch?v=Cwife9n3aW4'],['TIDAL','https://listen.tidal.com/track/561707210']]);
   assert.deepEqual(unmatched, []);
 });
 test('Magic World album destinations appear alongside its original player', () => {
