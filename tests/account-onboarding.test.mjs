@@ -53,9 +53,9 @@ test('changing category after entering through an actor link submits the selecte
 
 test('paid-entry dialog transparently presents a one-off fee without creating a checkout',()=>{
  const dialog=html.match(/<dialog id="admission-dialog"[^>]*>[\s\S]*?<\/dialog>/)?.[0];
- assert.ok(dialog);assert.match(dialog,/2,99 €.*Pagamento único, sem renovação/);
- assert.match(dialog,/Primeiro confirmas o email; só depois podes pagar/);
- assert.match(dialog,/Continuar como VISITOR gratuito/);
+ assert.ok(dialog);assert.match(dialog,/€2\.99.*One-time payment, no renewal/);
+ assert.match(dialog,/Confirm your email before paying/);
+ assert.match(dialog,/Continue as a free VISITOR/);
  assert.doesNotMatch(dialog,/href=|payhip|type="submit"/i);
 });
 test('back and free alternative do not send registration or payment, and free submit skips the dialog',async()=>{
@@ -94,4 +94,42 @@ test('resume reopens the verified checkout but never asks an active account to p
  bad=true;await click();assert.equal(p.node('resume-checkout').href,undefined);assert.equal(p.node('resume-result').hidden,true);
  active=true;await click();assert.equal(p.node('resume-login').hidden,false);assert.equal(p.node('resume-checkout').hidden,true);
  assert.match(p.node('registration-status').textContent,/Não voltes a pagar/);
+});
+
+test('account locale defaults to English and persists manual Portuguese and English choices',()=>{
+ const script=html.match(/<script id="account-i18n">([\s\S]*?)<\/script>/)[1];
+ assert.match(html,/<html lang="en">/);
+ function boot(search='',saved=null){
+  const values=new Map(saved?[['b6l-language-manual',saved]]:[]), handlers={};
+  const localeSwitch={addEventListener:(event,fn)=>{handlers[event]=fn;}};
+  const plan={hidden:true}, summary={};
+  const label={nodeValue:'Account access',parentElement:{closest:()=>false}};
+  const document={documentElement:{},title:'Sign in and register | STUDIOSB6L',body:{},
+   getElementById:id=>({'account-language':localeSwitch,'selected-membership':plan,'selected-membership-summary':summary})[id],
+   querySelector:()=>null, createTreeWalker:()=>{let done=false;return{nextNode:()=>{if(done)return null;done=true;return label;}};}};
+  const location=new URL('https://www.studiosb6l.com/conta/'+search);
+  const localStorage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};
+  const history={state:null,replaceState:(_state,_title,url)=>{location.href=url;}};
+  const window={};
+  vm.runInNewContext(script,{document,NodeFilter:{SHOW_TEXT:4},location,localStorage,history,window,URL,URLSearchParams});
+  return {document,location,values,summary,label,window,select(language){localeSwitch.value=language;handlers.change();}};
+ }
+ const page=boot('?plan=MASTER_PRO&period=monthly#registration-panel');
+ assert.equal(page.document.documentElement.lang,'en');
+ assert.match(page.summary.textContent,/INTERMEDIATE.*month/);
+ page.select('pt');
+ assert.equal(page.document.documentElement.lang,'pt');
+ assert.equal(page.document.title,'Entrar e Registar | STUDIOSB6L');
+ assert.equal(page.window.b6lAccountText('A enviar confirmação…'),'A enviar confirmação…');
+ assert.match(page.summary.textContent,/INTERMÉDIO.*mês/);
+ assert.equal(page.label.nodeValue,'Acesso à conta');
+ assert.equal(page.location.hash,'#registration-panel');
+ assert.equal(page.location.searchParams.get('plan'),'MASTER_PRO');
+ assert.equal(page.values.get('b6l-language-manual'),'pt');
+ assert.equal(boot('',page.values.get('b6l-language-manual')).document.documentElement.lang,'pt');
+ page.select('en');
+ assert.notEqual(page.window.b6lAccountText('A enviar confirmação…'),'A enviar confirmação…');
+ assert.equal(page.values.get('b6l-language-manual'),'en');
+ assert.equal(boot('?lang=en','pt').document.documentElement.lang,'en');
+ assert.equal(boot('', 'ja').document.documentElement.lang,'en');
 });
