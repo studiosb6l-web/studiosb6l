@@ -1,7 +1,15 @@
 {
-  "updated": "2026-12-07T18:28:37.287072+00:00",
+  "updated": "2026-12-07T20:00:06.774176+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "-V_IF8Ljls4",
+        "title": "Hans Betrayal | Frozen | Official Clip",
+        "source": "Disney",
+        "published": "2026-12-07T19:30:16Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=-V_IF8Ljls4"
+      },
       {
         "youtubeId": "mbkjiQ4JYnw",
         "title": "The Simpsons will Return to Theaters | September 2027",
@@ -89,14 +97,6 @@
         "published": "2026-12-04T17:30:19Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=eGPQP-Er0NU"
-      },
-      {
-        "youtubeId": "o5q0v00w7d0",
-        "title": "Alanis Morissette \"Christmas on the Dancefloor\" | The Wonderful World of Disney: Holiday Spectacular",
-        "source": "Disney",
-        "published": "2026-12-03T22:00:14Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=o5q0v00w7d0"
       }
     ],
     "warner": [
