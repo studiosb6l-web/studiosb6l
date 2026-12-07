@@ -22,3 +22,21 @@ test('paid membership requires admission, verified subscription and no revocatio
  assert.equal(await load(),null);
  }finally{sql.close();}
 });
+
+
+test('the Intermédio migration preserves live plans and revocations',()=>{
+ const sql=new DatabaseSync(':memory:');
+ try {
+  sql.exec("PRAGMA foreign_keys=ON; CREATE TABLE accounts(id TEXT PRIMARY KEY); INSERT INTO accounts VALUES('pro'),('business'),('intermedio')");
+  const schema=readFileSync(new URL('../cloudflare/paid-subscription-schema.sql',import.meta.url),'utf8');
+  sql.exec(schema.replace("'PRO','MASTER_PRO','PRO_BUSINESS'","'PRO','PRO_BUSINESS'"));
+  sql.exec("INSERT INTO paid_subscription_entitlements VALUES ('pro','sub_pro','PRO',1,5,NULL),('business','sub_business','PRO_BUSINESS',2,6,3)");
+  const old=sql.prepare('SELECT * FROM paid_subscription_entitlements ORDER BY account_id').all();
+  const migration=readFileSync(new URL('../cloudflare/migrations/intermedio/0001_expand_paid_subscription_plans.sql',import.meta.url),'utf8');
+  sql.exec('BEGIN;'+migration+'COMMIT;');
+  assert.deepEqual(sql.prepare('SELECT * FROM paid_subscription_entitlements ORDER BY account_id').all(),old);
+  assert.deepEqual(sql.prepare('SELECT * FROM paid_subscription_entitlements_before_intermedio ORDER BY account_id').all(),old);
+  sql.exec("INSERT INTO paid_subscription_entitlements VALUES ('intermedio','sub_mid','MASTER_PRO',1,5,NULL)");
+  assert.throws(()=>sql.exec("UPDATE paid_subscription_entitlements SET plan='VISITOR' WHERE account_id='intermedio'"),/CHECK constraint/);
+ }finally{sql.close();}
+});

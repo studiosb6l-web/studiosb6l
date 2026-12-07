@@ -7,7 +7,7 @@ const source=readFileSync(new URL('../assets/account-onboarding.js',import.meta.
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 async function page({hash='',search='',areas=[],reply=()=>Response.json({success:true,registrationEnabled:true})}={}){
  const nodes=new Map(),calls=[],historyCalls=[];
- function node(id){if(!nodes.has(id))nodes.set(id,{id,hidden:['registration-panel','verification-panel','verification-recovery','admission-checkout','after-checkout','retry-registration'].includes(id),disabled:false,value:'',checked:false,textContent:'',events:{},open:false,showModal(){this.open=true;},close(){this.open=false;},reportValidity(){return true;},focus(){this.focused=true;},addEventListener(event,fn){this.events[event]=fn;},querySelector(){return node(id+'-button');}});return nodes.get(id);}
+ function node(id){if(!nodes.has(id))nodes.set(id,{id,hidden:['registration-panel','verification-panel','verification-recovery','admission-checkout','after-checkout','retry-registration'].includes(id),disabled:false,value:'',checked:false,textContent:'',events:{},open:false,showModal(){this.open=true;},close(){this.open=false;},removeAttribute(name){delete this[name];},reportValidity(){return true;},focus(){this.focused=true;},addEventListener(event,fn){this.events[event]=fn;},querySelector(){return node(id+'-button');}});return nodes.get(id);}
  const context={window:{addEventListener(){}},document:{getElementById:node},location:{hash,pathname:'/conta/',search},history:{replaceState(...args){historyCalls.push(args);}},URL,URLSearchParams,fetch:async(url,options)=>{calls.push({path:new URL(url).pathname,options});return reply(new URL(url).pathname,options);}};
  if(areas.length){const role=node('register-role');role.options=areas.map(([area,value])=>({dataset:{area},value,selected:false}));Object.defineProperty(role,'selectedOptions',{get:()=>role.options.filter(o=>o.selected)});}
  vm.runInNewContext(source,context);await flush();
@@ -77,4 +77,21 @@ test('free alternative is not offered if visitor registration is unavailable',as
  assert.equal(p.node('admission-visitor').hidden,true);
  await p.click('admission-visitor');assert.equal(p.node('register-role').value,'artist');
  assert.equal(p.calls.length,1);
+});
+
+test('resume reopens the verified checkout but never asks an active account to pay twice',async()=>{
+ let active=false, bad=false;
+ const p=await page({reply:(path,opts)=>{
+  if(path==='/api/auth/status')return Response.json({success:true,registrationEnabled:true});
+  assert.equal(path,'/api/auth/resume-admission');
+  assert.deepEqual(Object.keys(JSON.parse(opts.body)).sort(),['email','password']);
+  if(active)return Response.json({success:true,admissionActive:true});
+  return Response.json({success:true,checkoutUrl:bad?'https://example.com/b/fixture':'https://payhip.com/b/fixture',amount:299,currency:'eur'});
+ }});
+ p.node('register-email').value='fixture@invalid.example';
+ const click=async()=>{p.node('register-password').value='Sample password for test';await p.click('resume-admission');assert.equal(p.node('register-password').value,'');};
+ await click();assert.equal(p.node('resume-checkout').href,'https://payhip.com/b/fixture');assert.equal(p.node('resume-login').hidden,true);
+ bad=true;await click();assert.equal(p.node('resume-checkout').href,undefined);assert.equal(p.node('resume-result').hidden,true);
+ active=true;await click();assert.equal(p.node('resume-login').hidden,false);assert.equal(p.node('resume-checkout').hidden,true);
+ assert.match(p.node('registration-status').textContent,/Não voltes a pagar/);
 });

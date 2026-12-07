@@ -121,3 +121,25 @@ test('visitor migration preserves accounts, sessions and referencing records wit
  sql.prepare('INSERT INTO accounts VALUES(?,?,?,?,?,?,?)').run('visitor','visitor@invalid.example','visitor','hash',0,0,now);
  assert.throws(()=>sql.prepare('INSERT INTO accounts VALUES(?,?,?,?,?,?,?)').run('hacker','hacker@invalid.example','admin','hash',0,0,now));
 });
+
+test('confirmed professional can resume after closing the confirmation page, without payment or another email',async()=>{
+ const{env,sql,emails}=setup();await router.fetch(req(),env);const token=emails[0].verificationUrl.split('#verify=')[1];
+ const credentials={email:payload.email,password:payload.password};
+ const resume=(data=credentials,origin)=>router.fetch(req(data,'/api/auth/resume-admission',origin),env);
+ assert.equal((await resume()).status,401);
+ await router.fetch(req({token},'/api/auth/verify-email'),env);
+ assert.equal((await router.fetch(req({token},'/api/auth/verify-email'),env)).status,400);
+ for(const d of [{...credentials,password:'Not the correct password'},{...credentials,email:'another@invalid.example'},{...credentials,role:'owner'}]){
+  const r=await resume(d);assert.equal(r.status,401);assert.doesNotMatch(await r.text(),/checkoutUrl/);
+ }
+ assert.equal((await resume(credentials,'https://evil.test')).status,403);
+ const r=await resume();assert.equal(r.status,200);assert.equal(r.headers.get('Set-Cookie'),null);
+ assert.equal((await r.json()).checkoutUrl,'https://payhip.com/b/fixture');assert.equal(emails.length,1);
+ assert.equal(sql.prepare('SELECT verified FROM accounts').get().verified,0);
+ assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM payhip_admission_payments').get().n,0);
+ const notice={id:'resume_test_payment',type:'paid',email:payload.email,currency:'EUR',price:299,items:[{product_key:'fixture',quantity:'1'}],signature:createHash('sha256').update(env.PAYHIP_WEBHOOK_API_KEY).digest('hex')};
+ assert.equal((await router.fetch(req(notice,'/api/billing/payhip/webhook'),env)).status,200);
+ const done=await resume();assert.equal(done.status,200);const body=await done.json();assert.equal(body.admissionActive,true);assert.equal(body.checkoutUrl,undefined);
+ sql.exec('UPDATE account_onboarding SET revoked_at=1');
+ assert.equal((await resume()).status,401);
+});

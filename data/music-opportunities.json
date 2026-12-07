@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "updatedAt": "2026-12-05T20:02:00.000Z",
+  "updatedAt": "2026-12-07T08:08:49.627Z",
   "collection": "verified_mixed_snapshot",
   "items": [
     {
@@ -268,28 +268,6 @@
       "expiresAt": "2026-12-31T00:00:00.000Z",
       "verified": true,
       "verifiedAt": "2026-12-02T18:11:59.605Z",
-      "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
-    },
-    {
-      "id": "official-fr-opera-paris-solo-singers-2027",
-      "title": "Residência de cantores solistas — Academia da Ópera de Paris",
-      "role": "Cantores solistas de ópera",
-      "country": "França",
-      "countryCode": "FR",
-      "city": "Paris",
-      "languages": [
-        "fr"
-      ],
-      "category": "audicao",
-      "source": "Opéra national de Paris",
-      "sourceUrl": "https://www.operadeparis.fr/en/artists/contests-and-auditions/academy/singers",
-      "description": "Residência remunerada para cantores em início de carreira operática, com início em setembro de 2027. A seleção em Paris inclui audições em fevereiro; o repertório deve incluir uma ária em francês. Inscrições até 3 de janeiro de 2027.",
-      "deadlineDate": "2027-01-03",
-      "expiresAt": "2027-01-02T23:00:00Z",
-      "url": "/oportunidades/ver/?id=official-fr-opera-paris-solo-singers-2027",
-      "verified": true,
-      "verifiedAt": "2026-12-04T08:11:00.664Z",
       "verificationMethod": "editorial_primary_source",
       "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
     },

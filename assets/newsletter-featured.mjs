@@ -7,11 +7,11 @@ const ROTATION_INTERVAL_MS=5000;
 const order=['Disney','Warner','Hollywood','Universal','FOX','BBC'];
 const hollywood=new Set(['hollywood','west hollywood','north hollywood','los angeles','burbank']);
 const labels={
- en:['Featured opportunities','See opportunity','Previous','Next','Pause','Resume','Apply by'],
- pt:['Oportunidades em destaque','Ver oportunidade','Anterior','Seguinte','Pausar','Retomar','Prazo'],
- es:['Oportunidades destacadas','Ver oportunidad','Anterior','Siguiente','Pausar','Reanudar','Plazo'],
- fr:['Opportunités à la une','Voir l’offre','Précédente','Suivante','Pause','Reprendre','Date limite'],
- de:['Ausgewählte Angebote','Angebot ansehen','Zurück','Weiter','Pausieren','Fortsetzen','Frist']
+ en:['Featured opportunities','For more information about this listing, subscribe to PRO.','Previous','Next','Pause','Resume','Apply by'],
+ pt:['Oportunidades em destaque','Para mais informações sobre este anúncio, subscreva o plano PRO.','Anterior','Seguinte','Pausar','Retomar','Prazo'],
+ es:['Oportunidades destacadas','Para más información sobre este anuncio, suscríbete al plan PRO.','Anterior','Siguiente','Pausar','Reanudar','Plazo'],
+ fr:['Opportunités à la une','Pour en savoir plus sur cette annonce, abonnez-vous au forfait PRO.','Précédente','Suivante','Pause','Reprendre','Date limite'],
+ de:['Ausgewählte Angebote','Abonnieren Sie den PRO-Tarif, um mehr über dieses Angebot zu erfahren.','Zurück','Weiter','Pausieren','Fortsetzen','Frist']
 };
 const display=value=>typeof value==='string'?value.trim().slice(0,190):'';
 
@@ -59,12 +59,12 @@ function start(root){
   const t=Object.hasOwn(labels,lang)?labels[lang]:labels.en;
   root.hidden=!item;
   if(!item)return;
-  heading.textContent=t[0];brand.textContent=item.brand;title.textContent=item.title;
+  heading.textContent=t[0];brand.textContent=item.brand;title.textContent=globalThis.b6lOpportunityTitle?.(item,lang)??item.title;
   where.textContent=[item.city,item.country].join(' · ');
   deadline.textContent=t[6]+': '+(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(item.deadline)?item.deadline.split('-').reverse().join('/'):'');
   deadline.hidden=!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(item.deadline);
-  const target=new URL('/oportunidades/ver/',location.origin);
-  target.searchParams.set('id',item.id);
+  const target=new URL('/conta/?plan=PRO&period=monthly#registration-panel',location.origin);
+  target.searchParams.set('lang',Object.hasOwn(labels,lang)?lang:'en');
   link.href=target.href;link.textContent=t[1];
   controls.hidden=chosen.length<2;previous.textContent=t[2];next.textContent=t[3];pause.textContent=t[stopped?5:4];
  }
@@ -93,4 +93,19 @@ function start(root){
 if(typeof document!=='undefined'){
  const root=document.querySelector('[data-featured-opportunities]');
  if(root)start(root);
+}
+
+// The festival record remains visible even if the live opportunities feed is empty.
+if(typeof document!=='undefined'){
+ const festivals=document.getElementById?.('film-festival-submissions');
+ if(festivals){
+  const copy={en:['Film festival submissions','Submitted for consideration'],pt:['Submissões a festivais de cinema','Submetidas para avaliação'],es:['Candidaturas a festivales de cine','Presentadas para evaluación'],fr:['Candidatures à des festivals de cinéma','Soumises pour examen'],de:['Einreichungen bei Filmfestivals','Zur Prüfung eingereicht']};
+  const heading=festivals.querySelector('h2'),status=festivals.querySelector('[data-film-submission-status]');
+  const render=()=>{
+   const lang=(document.documentElement.lang||'en').split('-')[0];
+   [heading.textContent,status.textContent]=Object.hasOwn(copy,lang)?copy[lang]:copy.en;
+  };
+  render();
+  new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ }
 }

@@ -4,7 +4,7 @@ export const STRIPE_ACCOUNT='acct_1UcPqrJ6rjBN2Wsr';
 const entry=(product,month,year)=>Object.freeze({product,month,year});
 export const STRIPE_SUBSCRIPTIONS=Object.freeze({
  PRO:entry('prod_VjLFvK32cjjnEq','price_1UhsZHJ6rjBN2WsrKQAx7UyB','price_1Uhu7RJ6rjBN2WsryvsYHCj0'),
- MASTER_PRO:entry('prod_VjMr245nfP0mhr','price_1Uhu7VJ6rjBN2Wsr02VW5MVh','price_1Uhu9GJ6rjBN2Wsrxanh6V8p'),
+ MASTER_PRO:entry('prod_studiosb6l_intermedio_v1','price_1UjVDfJ6rjBN2WsrQUWhO3oY','price_1UjVDlJ6rjBN2Wsr8feVLfxx'),
  PRO_BUSINESS:entry('prod_VjMrN3bcBfhPfC','price_1Uhu7XJ6rjBN2WsrRxz220El','price_1Uhu9HJ6rjBN2WsrcFA1uVSE'),
  INSTITUTIONAL_PREMIUM:entry('prod_VjMrkQxMBPXAN5','price_1Uhu7ZJ6rjBN2Wsri3BrblZb','price_1Uhu9JJ6rjBN2WsrwrSi25Tf')
 });

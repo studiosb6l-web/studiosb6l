@@ -14,6 +14,8 @@ test('PRO stays self-service while verified higher plans can prepare a draft',()
  for(const level of ['pro','free','PRO_BUSINESS','owner'])assert.equal(canPrepareApplication(level,null),false);
  assert.equal(canPrepareApplication('master_pro',null),true);
  assert.equal(canPrepareApplication(null,{plan:'PRO_BUSINESS',paymentVerified:true}),true);
+ assert.equal(canPrepareApplication(null,{plan:'MASTER_PRO',paymentVerified:true}),true);
+ assert.equal(canPrepareApplication(null,{plan:'MASTER_PRO',paymentVerified:false}),false);
  assert.equal(canPrepareApplication(null,{plan:'PRO_BUSINESS',paymentVerified:false}),false);
  assert.equal(canPrepareApplication(null,{plan:'PRO',paymentVerified:true}),false);
 });

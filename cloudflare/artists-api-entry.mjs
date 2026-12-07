@@ -1,6 +1,7 @@
 import {privateInboxApi} from './private-inbox-api.mjs';
 import {musicStoreQuoteApi} from './music-store-quote.mjs';
 import {stripeMusicApi} from './stripe-music-api.mjs';
+import {studioMedia} from './studio-media/routes.mjs';
 import {subscriptionAccountApi,SUBSCRIPTION_ACCOUNT_PATH} from './subscription-account-api.mjs';
 import {managedSubscriptionApi,MANAGED_SUBSCRIPTION_CHECKOUT,MANAGED_SUBSCRIPTION_WEBHOOK} from './managed-subscription-api.mjs';
 import {privateInboxPortal} from './private-inbox-portal.mjs';
@@ -121,6 +122,7 @@ async function dispatch(request,env={},ctx){
     response.headers.set('Vary','Origin');
     return response;
   }
+  if(path.startsWith('/estudio/'))return studioMedia(request,env);
   // Fail closed until trusted paid membership and provider availability adapters are wired.
   if(path==='/api/transmissions/status')return transmissionStatusApi(request,env);
   if(path.startsWith('/api/ambassador/'))return ambassadorApi(request,env);
@@ -172,7 +174,7 @@ async function dispatch(request,env={},ctx){
   }
   if(path==='/health'&&request.method==='GET')return reply(200,{ok:true,service:'studiosb6l-artists-api'});
   if(path.startsWith('/api/auth/')){
-    if(!['/api/auth/login','/api/auth/logout','/api/auth/register','/api/auth/verify-email'].includes(path))return reply(404,{error:'Not found'});
+    if(!['/api/auth/login','/api/auth/logout','/api/auth/register','/api/auth/verify-email','/api/auth/resume-admission'].includes(path))return reply(404,{error:'Not found'});
     if(request.method==='OPTIONS'){
       if(!trustedAuthOrigin(origin))return reply(403,{error:'Forbidden'});
       return new Response(null,{status:204,headers:{...headers,'Access-Control-Allow-Origin':authResponseOrigin(request),'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type'}});

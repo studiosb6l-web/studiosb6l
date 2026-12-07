@@ -1,0 +1,34 @@
+/* Shared background for public inner pages. The main page has its own film. */
+body:not(.b6l-cinematic-home) {
+  isolation: isolate;
+  min-block-size: 100vh;
+}
+
+body:not(.b6l-cinematic-home)::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, #07101f72, #09132391 54%, #061020ad),
+    url("/assets/opera-theatre-grand-piano.webp") center / cover no-repeat;
+}
+
+@media (max-width: 760px) {
+  body:not(.b6l-cinematic-home)::before {
+    background-position: center, 72% center;
+  }
+}
+
+@media (prefers-contrast: more) {
+  body:not(.b6l-cinematic-home)::before {
+    background-image:
+      linear-gradient(#060e1dd9, #060e1ded),
+      url("/assets/opera-theatre-grand-piano.webp");
+  }
+}
+
+@media (forced-colors: active), print {
+  body:not(.b6l-cinematic-home)::before { display: none; }
+}

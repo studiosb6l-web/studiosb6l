@@ -14,6 +14,8 @@ for(const p of ['index.html','catalogue.html']) test(p+' presents current sign-u
  assert.match(page, /id="professional-access-note">Cria uma conta VISITOR gratuita/);
  assert.match(page, /data-nosnippet id="b6l-membership-preview"/);
  assert.match(page,/pending checkout validation/);
+ assert.doesNotMatch(page,/INSTITUTIONAL PREMIUM|INSTITUCIONAL PREMIUM|358[.,]80/i);
+ assert.match(page,/PRO BUSINESS/);
  assert.doesNotMatch(page,/Direct file uploads remain in preparation|Les comptes privés et les téléchargements directs sont en cours de développement/);
 });
 for(const p of ['promotores','empresas']) test(p+' has account access and a separate proposal route',()=>{
@@ -21,4 +23,10 @@ for(const p of ['promotores','empresas']) test(p+' has account access and a sepa
  assert.match(page,/href="\/conta\/\?area=(promoter|company)#registration-panel"/);
  assert.match(page,/class="note" data-nosnippet>O formulário prepara uma proposta por email/);
  assert.doesNotMatch(page,/EM CONSTRUÇÃO — AGUARDE/);
+});
+
+test('account onboarding no longer offers the paused Institutional Premium selection',()=>{
+ const page=read('conta/index.html');
+ assert.doesNotMatch(page,/INSTITUTIONAL_PREMIUM/);
+ assert.match(page,/PRO_BUSINESS/);
 });
