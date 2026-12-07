@@ -1,16 +1,23 @@
-/* One silent scene layer for the home page; the piano and cards stay in front. */
+/* The seats seen from the stage stay still behind the homepage cards. */
 body.b6l-cinematic-home{isolation:isolate;background-color:#081421}
-.b6l-film-backdrop{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:#081421}
-.b6l-film-backdrop video{display:block;width:100%;height:100%;object-fit:cover;filter:brightness(1.19) sepia(.18) saturate(1.12);opacity:0;transition:opacity .5s ease}
-.b6l-film-backdrop::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0a17264d,#11192138 58%,#15202b4d)}
-.b6l-film-playing .b6l-film-backdrop video{opacity:1}
-body.b6l-cinematic-home.b6l-film-playing main > #b6l-find{background:linear-gradient(135deg,#102139b8,#0b1425b8)}
-body.b6l-cinematic-home.b6l-film-playing .b6l-opportunity-hub{background:linear-gradient(145deg,#14213378,#08142490 75%)}
-.b6l-film-toggle{float:right;position:relative;max-width:100%;margin:0 0 .45rem .75rem;min-height:44px;padding:.4rem .8rem;border:1px solid #d8b875;border-radius:.5rem;background:#0b1524;color:#ffe0a2;font:600 .85rem/1.3 system-ui;cursor:pointer}
-.b6l-film-toggle[hidden]{display:none}
-.b6l-film-toggle:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.b6l-theatre-backdrop{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:#081421}
+.b6l-theatre-backdrop::before{
+  content:"";position:absolute;inset:0;
+  background:url("/assets/raiox-opera-house.webp") center 66% / cover no-repeat;
+  filter:brightness(1.19);
+}
+.b6l-theatre-backdrop::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,#07182748,#0a192864 58%,#0714228a)
+}
+body.b6l-cinematic-home main > #b6l-find{background:linear-gradient(135deg,#102139d9,#0b1425df)}
+body.b6l-cinematic-home .b6l-opportunity-hub{background:linear-gradient(145deg,#142133d6,#081424dc 75%)}
 .b6l-film-credits{margin:0 auto 1rem;max-width:65ch;font-size:.85rem;line-height:1.55}
 .b6l-film-credits a{color:#ffe0a2}
 .b6l-film-credits div{margin-top:.45rem}
-@media (max-width:560px){.b6l-film-toggle{float:none;margin:0 0 .6rem}}
-@media (prefers-reduced-motion:reduce){.b6l-film-backdrop video{transition:none}}
+@media (prefers-contrast:more){
+  .b6l-theatre-backdrop::after{background:#071422d6}
+  body.b6l-cinematic-home main > #b6l-find,
+  body.b6l-cinematic-home .b6l-opportunity-hub{background:#0b1524}
+}
+@media (forced-colors:active),print{.b6l-theatre-backdrop{display:none}}
