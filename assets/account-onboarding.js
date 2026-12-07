@@ -1,6 +1,7 @@
 (()=>{'use strict';
 const api='https://studiosb6l-artists-api.studiosb6l.workers.dev';
 const byId=id=>document.getElementById(id);
+const tr=text=>window.b6lAccountText?.(text)??text;
 const areaRoles={conductor:'artist',dancer:'artist',choreographer:'artist',dance_school:'company',director:'producer',actor:'artist',orchestra:'artist',musician:'artist',singer:'artist',band:'artist',composer:'artist',producer:'producer',audio_engineer:'producer',mastering:'producer',teacher:'artist',school:'company',conservatory:'company',student:'student',promoter:'promoter',venue:'venue',company:'company'};
 const accountQuery=new URLSearchParams(location.search);
 const requestedVisitor=accountQuery.get('tipo')==='visitor'||accountQuery.get('plan')==='visitor';
@@ -14,13 +15,13 @@ if(token){history.replaceState(null,'',location.pathname+location.search);byId('
 async function call(path,payload){
  const r=await fetch(api+path,{method:payload?'POST':'GET',mode:'cors',credentials:'omit',cache:'no-store',headers:payload?{'Content-Type':'application/json'}:{},body:payload?JSON.stringify(payload):undefined});
  const d=await r.json().catch(()=>null);
- if(!r.ok||d?.success!==true){const error=Error(r.status===429?'Aguarda um minuto antes de tentar novamente.':r.status===400?'Verifica os dados introduzidos e tenta novamente.':'Serviço temporariamente indisponível. Tenta novamente mais tarde.');error.status=r.status;throw error;}
+ if(!r.ok||d?.success!==true){const error=Error(r.status===429?tr('Aguarda um minuto antes de tentar novamente.'):r.status===400?tr('Verifica os dados introduzidos e tenta novamente.'):tr('Serviço temporariamente indisponível. Tenta novamente mais tarde.'));error.status=r.status;throw error;}
  return d;
 }
 async function readiness(){
- const retry=byId('retry-registration'),status=byId('registration-readiness');retry.disabled=true;status.textContent='A verificar a disponibilidade das inscrições…';
- try{const d=await call('/api/auth/status');const visitorOption=[...(byId('register-role').options||[])].find(o=>o.value==='visitor');if(visitorOption){visitorOption.disabled=d.visitorRegistrationEnabled!==true;visitorOption.hidden=visitorOption.disabled;}if(requestedVisitor&&d.visitorRegistrationEnabled!==true)throw Error('VISITOR indisponível');const enabled=d.registrationEnabled===true||d.visitorRegistrationEnabled===true;byId('registration-panel').hidden=!enabled||!!token;status.textContent=enabled?'Inscrições disponíveis. VISITOR gratuito quando indicado; contas profissionais com entrada única de 2,99 €.':'Novas inscrições temporariamente indisponíveis. Se já tens conta, usa o portal de acesso acima.';retry.hidden=enabled;}
- catch{byId('registration-panel').hidden=true;status.textContent='Não foi possível verificar a disponibilidade. Tenta novamente ou contacta o apoio.';retry.hidden=false;}
+ const retry=byId('retry-registration'),status=byId('registration-readiness');retry.disabled=true;status.textContent=tr('A verificar a disponibilidade das inscrições…');
+ try{const d=await call('/api/auth/status');const visitorOption=[...(byId('register-role').options||[])].find(o=>o.value==='visitor');if(visitorOption){visitorOption.disabled=d.visitorRegistrationEnabled!==true;visitorOption.hidden=visitorOption.disabled;}if(requestedVisitor&&d.visitorRegistrationEnabled!==true)throw Error('VISITOR indisponível');const enabled=d.registrationEnabled===true||d.visitorRegistrationEnabled===true;byId('registration-panel').hidden=!enabled||!!token;status.textContent=enabled?tr('Inscrições disponíveis. VISITOR gratuito quando indicado; contas profissionais com entrada única de 2,99 €.'):tr('Novas inscrições temporariamente indisponíveis. Se já tens conta, usa o portal de acesso acima.');retry.hidden=enabled;}
+ catch{byId('registration-panel').hidden=true;status.textContent=tr('Não foi possível verificar a disponibilidade. Tenta novamente ou contacta o apoio.');retry.hidden=false;}
  finally{retry.disabled=false;}
 }
 // Availability controls the form; only the server may enable or activate an account.
@@ -50,14 +51,14 @@ registrationForm.addEventListener('submit',async e=>{
 async function submitRegistration(){
  const button=registrationForm.querySelector('button'),status=byId('registration-status');
  if(button.disabled)return;
- button.disabled=true;status.textContent='A enviar confirmação…';
- try{const d=await call('/api/auth/register',{email:byId('register-email').value.trim(),password:byId('register-password').value,role:byId('register-role').value,area:byId('register-role').selectedOptions?.[0]?.dataset.area||(Object.hasOwn(areaRoles,requestedArea)?requestedArea:undefined),acceptTerms:byId('register-consent').checked});status.textContent=d.message||'Consulta o teu email para continuar. Verifica também a pasta de spam.';}
+ button.disabled=true;status.textContent=tr('A enviar confirmação…');
+ try{const d=await call('/api/auth/register',{email:byId('register-email').value.trim(),password:byId('register-password').value,role:byId('register-role').value,area:byId('register-role').selectedOptions?.[0]?.dataset.area||(Object.hasOwn(areaRoles,requestedArea)?requestedArea:undefined),acceptTerms:byId('register-consent').checked});status.textContent=(document.documentElement?.lang!=='en'&&d.message)||tr('Consulta o teu email para continuar. Verifica também a pasta de spam.');}
  catch(error){status.textContent=error.message;}
  finally{byId('register-password').value='';button.disabled=false;}
 }
 function validatedCheckout(d){
   const url=new URL(d.checkoutUrl);
-  if(url.protocol!=='https:'||url.hostname!=='payhip.com'||!/^\/b\/[A-Za-z0-9]+$/.test(url.pathname)||url.search||url.hash||url.username||url.password||d.amount!==299||d.currency!=='eur')throw Error('Não foi possível validar a ligação de pagamento.');
+  if(url.protocol!=='https:'||url.hostname!=='payhip.com'||!/^\/b\/[A-Za-z0-9]+$/.test(url.pathname)||url.search||url.hash||url.username||url.password||d.amount!==299||d.currency!=='eur')throw Error(tr('Não foi possível validar a ligação de pagamento.'));
   return url;
 }
 const resume=byId('resume-admission'),resumeCheckout=byId('resume-checkout'),resumeLogin=byId('resume-login');
@@ -65,28 +66,28 @@ resume?.addEventListener('click',async ()=>{
  const email=byId('register-email'),password=byId('register-password'),status=byId('registration-status'),result=byId('resume-result');
  result.hidden=true; resumeCheckout.hidden=true;resumeCheckout.removeAttribute('href');resumeLogin.hidden=true;
  if(!email.reportValidity()||!password.reportValidity())return;
- resume.disabled=true;status.textContent='A procurar a tua inscrição…';
+ resume.disabled=true;status.textContent=tr('A procurar a tua inscrição…');
  try{
   const d=await call('/api/auth/resume-admission',{email:email.value.trim(),password:password.value});
   if(d.admissionActive===true){
-   result.hidden=false;resumeLogin.hidden=false;status.textContent='A tua inscrição já está ativa. Não voltes a pagar.';return;
+   result.hidden=false;resumeLogin.hidden=false;status.textContent=tr('A tua inscrição já está ativa. Não voltes a pagar.');return;
   }
   resumeCheckout.href=validatedCheckout(d).href;resumeCheckout.hidden=false;result.hidden=false;
-  status.textContent='Email confirmado. Usa o mesmo email na Payhip. Se já pagaste, não repitas o pagamento: contacta o apoio.';
- }catch(error){status.textContent=error.status===401?'Não foi possível retomar. Verifica os dados. Se ainda não confirmaste o email, pede uma nova confirmação.':error.message;}
+  status.textContent=tr('Email confirmado. Usa o mesmo email na Payhip. Se já pagaste, não repitas o pagamento: contacta o apoio.');
+ }catch(error){status.textContent=error.status===401?tr('Não foi possível retomar. Verifica os dados. Se ainda não confirmaste o email, pede uma nova confirmação.'):error.message;}
  finally{password.value='';resume.disabled=false;}
 });
 byId('verify-email').addEventListener('click',async e=>{
  const button=e.target,status=byId('verification-status');button.disabled=true;
  try{
-  if(!/^[A-Za-z0-9_-]{43}$/.test(token)){const error=Error('Ligação inválida ou expirada. Pede uma nova confirmação.');error.status=400;throw error;}
+  if(!/^[A-Za-z0-9_-]{43}$/.test(token)){const error=Error(tr('Ligação inválida ou expirada. Pede uma nova confirmação.'));error.status=400;throw error;}
   const d=await call('/api/auth/verify-email',{token});
-  if(d.visitorActive===true&&d.amount===0&&d.checkoutUrl===undefined){status.textContent='Email confirmado. A tua conta VISITOR gratuita está ativa. Podes entrar no portal de acesso.';byId('visitor-login').hidden=false;byId('admission-checkout').hidden=true;byId('after-checkout').hidden=true;token='';button.hidden=true;return;}
+  if(d.visitorActive===true&&d.amount===0&&d.checkoutUrl===undefined){status.textContent=tr('Email confirmado. A tua conta VISITOR gratuita está ativa. Podes entrar no portal de acesso.');byId('visitor-login').hidden=false;byId('admission-checkout').hidden=true;byId('after-checkout').hidden=true;token='';button.hidden=true;return;}
   const url=validatedCheckout(d);
   byId('admission-checkout').href=url.href;byId('admission-checkout').hidden=false;byId('after-checkout').hidden=false;const back=byId('account-return');if(back&&Object.hasOwn(areaRoles,requestedArea))back.href='https://studiosb6l-artists-api.studiosb6l.workers.dev/conta/?area='+requestedArea;
-  status.textContent='Email confirmado. Continua para o Payhip e paga uma única vez, com o mesmo email da conta. O acesso ficará disponível após confirmação do pagamento.';token='';button.hidden=true;
+  status.textContent=tr('Email confirmado. Continua para o Payhip e paga uma única vez, com o mesmo email da conta. O acesso ficará disponível após confirmação do pagamento.');token='';button.hidden=true;
  }catch(error){
-  status.textContent=error.status===400?'Esta ligação é inválida, expirou ou já foi utilizada. Pede uma nova confirmação no registo.':error.message;
+  status.textContent=error.status===400?tr('Esta ligação é inválida, expirou ou já foi utilizada. Pede uma nova confirmação no registo.'):error.message;
   byId('verification-recovery').hidden=false;button.disabled=false;
  }
 });
