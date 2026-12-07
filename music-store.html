@@ -72,6 +72,9 @@ p{margin:8px 0;color:var(--muted)}
 #instrumentos p{margin-block:7px 16px}
 .instrument-categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:9px;margin:0;padding:0;list-style:none}
 .instrument-categories li{display:flex;align-items:center;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-inline-start-color:var(--gold);border-radius:6px;background:#0e1929;color:var(--text);font-size:.92rem;font-weight:650}
+.track-platforms{display:flex;flex-wrap:wrap;gap:7px;margin-block-start:8px;justify-content:flex-end}
+.track-platforms .btn{font-size:.875rem}
+@media(max-width:600px){.track-platforms{justify-content:flex-start}}
 .track:target{outline:2px solid var(--gold);outline-offset:-2px}
 </style><link rel="stylesheet" href="assets/concerts.css?v=d02c3b5"><link rel="stylesheet" href="assets/beethoven-opening.css?v=beethoven-playlist-1"><script defer src="https://w.soundcloud.com/player/api.js"></script><script defer src="assets/beethoven-opening.js?v=beethoven-autoplay-4"></script><meta property="og:image" content="https://www.studiosb6l.com/assets/brand/studiosb6l-share.png"><meta name="twitter:image" content="https://www.studiosb6l.com/assets/brand/studiosb6l-share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/png"><link rel="apple-touch-icon" href="/assets/brand/studiosb6l-icon-192.png"><link rel="stylesheet" href="/assets/brand/official-brand.css?v=opera-20261206"><link rel="icon" type="image/svg+xml" href="/b6l-icon.svg?v=20261126"></head><body>
 <header class="header"><a class="brand official-brand-link" data-home href="pt.html"><img class="official-brand-badge" src="/assets/brand/studiosb6l-logo-navy.png" alt="" width="58" height="58"><span class="official-brand-signature" lang="en" dir="ltr"><span class="official-brand-wordmark">STUDIOSB6L</span><span class="official-brand-subtitle">International Music Platform</span></span></a><select id="language" aria-label="Idioma"><option value="pt" lang="pt">Português</option><option value="en" lang="en">English</option><option value="es" lang="es">Español</option><option value="fr" lang="fr">Français</option><option value="de" lang="de">Deutsch</option><option value="ja" lang="ja">日本語</option><option value="zh" lang="zh">简体中文</option><option value="ar" lang="ar">العربية</option></select></header>
@@ -2356,6 +2359,22 @@ const spotifyListenCopy = {
 function validSpotifyTrackId(value) {
   return typeof value === 'string' && /^[A-Za-z0-9]{22}$/.test(value) ? value : '';
 }
+const verifiedStreamingTracks = {"AGTlV":["https://music.amazon.es/tracks/B0H9DKRCP2","TdutIghtglQ"],"kKBzO":["https://music.amazon.com/tracks/B0HK37XSTC","H3DngYk5e6o"],"l04u6":["https://music.amazon.com/tracks/B0HK2VVKWX","cE77klwFOz0"],"0cDbe":["https://music.amazon.com/tracks/B0HK3839LL","sol4la6OFGc"],"6PQ9S":["https://music.amazon.com/tracks/B0HK36R9WC","tFYiae_0uoQ"],"2Ubrv":["https://music.amazon.com/tracks/B0HK35TP32","AdXUMZ4QPsI"],"q2b50":["https://music.amazon.com/tracks/B0HK36XZRB","H-m0ZqT5FJo"],"RgwFS":["https://music.amazon.com/tracks/B0HHG9RZLJ","ywurmpvztTk"],"PvbKI":["https://music.amazon.com/tracks/B0HHGH3PCD","EcimaK6Ux04"],"di4vs":["https://music.amazon.com/tracks/B0HHG64DKQ","3GC9ct93ZTE"],"0wOVl":["https://music.amazon.com/tracks/B0HDTP1HHB","sqHdqOKXADg"],"ktle6":["https://music.amazon.com/tracks/B0HDV2KMZ7","EECRxUPfQvg"],"6VofG":["https://music.amazon.com/tracks/B0H9P6BWX8","eRLsw3LWdUo"],"GZDO4":["https://music.amazon.com/tracks/B0HK2N5NP3","Cwife9n3aW4"],"Ricbm":["https://music.amazon.com/tracks/B0HK6W1V84","YEcZAJSYvdQ"],"8lf1J":["https://music.amazon.com/tracks/B0HK2PRBKX","2RvsZw2YxFo"],"uHcFO":["https://music.amazon.com/tracks/B0HK2QLFNZ","oFMZfkJezoE"],"wPcxd":["https://music.amazon.com/tracks/B0HCX13M3H","UHuz749FRKA"],"8oZ0A":["https://music.amazon.com/tracks/B0HDYHQPPC","lGusqSDx5gY"],"VOWai":["","e2FF4_gRhP8"],"Ldi3j":["https://music.amazon.com/tracks/B0HK6PPQS2","qbWzkS5edWk"],"gNeJ6":["https://music.amazon.com/tracks/B0HHG5MMQP","C9e6WvoNGX4"],"uA9T8":["https://music.amazon.com/tracks/B0HHG52N45","u1-9RNmIq3w"],"4PUcr":["https://music.amazon.com/tracks/B0HHG6V7B8","C7ocSvKtVKU"],"bPqWJ":["https://music.amazon.es/tracks/B0H9D7M39M","ltujc_pm9lY"],"4dtBi":["https://music.amazon.es/tracks/B0H9DCTKDY","fg7cGwbvtSI"],"oHLnf":["https://music.amazon.es/tracks/B0H9DJMVZJ","q83xuu7DVSc"],"T3z2s":["https://music.amazon.es/tracks/B0H9DFCRZC","GG8X74x7tuQ"],"r468c":["https://music.amazon.com/tracks/B0HK2MN42D","HDibMl-NqXM"],"PO7S2":["https://music.amazon.com/tracks/B0HK6Q2M4R","Da8lxhO-YYI"],"vkCwm":["https://music.amazon.com/tracks/B0HHG1BX2Y","TZVX95C3rts"],"8PXqS":["https://music.amazon.com/tracks/B0HHG5JJXK","c8TipupkFPQ"],"8FqL1":["https://music.amazon.com/tracks/B0HHG11S7P","Owx1HagIZxQ"],"tY3Og":["https://music.amazon.com/tracks/B0HDTSJJKT","oYffvi-3ULw"],"RAoIu":["https://music.amazon.com/tracks/B0HDTVJDDM","yKAM7sLf6Hs"],"JPnMc":["https://music.amazon.es/tracks/B0H9DMW71J","h6znqEiWnVU"],"I36ne":["","YrmLF5sNAbc"],"jrX4T":["https://music.amazon.es/tracks/B0H9DBK4HJ","9yK_3yegovg"],"UfZ9P":["https://music.amazon.es/tracks/B0H9DDBHJY","cFV7Px2z5Bc"],"rP53Q":["https://music.amazon.es/tracks/B0H9DFL2GD","RyZ9t8PREh4"],"ZX3Hq":["https://music.amazon.es/tracks/B0H9DGQFJG","a7doiXx8miE"],"VZRqw":["https://music.amazon.com/tracks/B0HHGJH735","GCauJSmCs5U"],"WoR9u":["https://music.amazon.com/tracks/B0HHG7ZT4Q","48cugHkKjME"]};
+const verifiedAdditionalSpotify = {"gNeJ6":"03EKoFdadg5ezXkfN0jJTg","uA9T8":"4QX5WI8JtNDKBmXg2L0vjt","4PUcr":"7hZYt5xYyAzNUWJDmBvhAk","vkCwm":"0jO4AofDha08qjPJlLgMFW","8PXqS":"3mEln7siNgaH3IHjZDfFLV","8FqL1":"0Dq2A8HTWdgeH9RFcBBO7P","WoR9u":"4VbBwzxaKXuwJDbyBQyI6w","VZRqw":"7rSBDIFTeQHOw2XR0BII2R"};
+function streamingDestinations(track) {
+  const match = verifiedStreamingTracks[track.id];
+  if (!match) return [];
+  const [amazon, video] = match;
+  const items = [];
+  const spotifyId = validSpotifyTrackId(verifiedAdditionalSpotify[track.id]);
+  if (spotifyId && !validSpotifyTrackId(track.spotifyId)) items.push(['Spotify', 'https://open.spotify.com/track/' + spotifyId]);
+  if (/^https:\/\/music\.amazon\.(?:com|es)\/tracks\/[A-Z0-9]{10}$/.test(amazon)) items.push(['Amazon Music', amazon]);
+  if (/^[A-Za-z0-9_-]{11}$/.test(video)) {
+    items.push(['YouTube Music', 'https://music.youtube.com/watch?v=' + video]);
+    items.push(['YouTube', 'https://www.youtube.com/watch?v=' + video]);
+  }
+  return items;
+}
 for (const track of tracks) {
   const item = makeElement('li','track');
   item.id = 'track-' + track.id;
@@ -2395,6 +2414,19 @@ for (const track of tracks) {
   actions.append(price,listen,add);
   row.append(cover,meta,actions);
   item.append(row);
+  const destinations = streamingDestinations(track);
+  if (destinations.length) {
+    const platforms = makeElement('div','track-platforms');
+    for (const [service, url] of destinations) {
+      const link = makeElement('a','btn',service);
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.setAttribute('aria-label',service + ' · ' + track.title);
+      platforms.append(link);
+    }
+    item.append(platforms);
+  }
   list.append(item);
   rows.set(track.id,{item,price,listen,add});
 }
