@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "updatedAt": "2026-12-07T08:08:49.627Z",
+  "updatedAt": "2026-12-07T16:17:11.200Z",
   "collection": "verified_mixed_snapshot",
   "items": [
     {
@@ -13,7 +13,6 @@
       ],
       "category": "contratacao",
       "source": "Arbetsförmedlingen JobSearch",
-      "sourceUrl": "https://arbetsformedlingen.se/platsbanken/annonser/31630562",
       "url": "/oportunidades/ver/?id=jobtech-31630562",
       "description": "Scenkonst Öst AB · Norrköping · Suécia. Consulta as condições e a candidatura no anúncio oficial. Título preservado no idioma original.",
       "expiresAt": "2026-12-28T00:00:00.000Z",
@@ -21,7 +20,8 @@
       "verified": true,
       "verifiedAt": "2026-12-02T12:41:08.935Z",
       "city": "Norrköping",
-      "role": "Trompista — orquestra sinfónica"
+      "role": "Trompista — orquestra sinfónica",
+      "sourceOrigin": "https://arbetsformedlingen.se"
     },
     {
       "id": "jobtech-31677948",
@@ -33,7 +33,6 @@
       ],
       "category": "contratacao",
       "source": "Arbetsförmedlingen JobSearch",
-      "sourceUrl": "https://arbetsformedlingen.se/platsbanken/annonser/31677948",
       "url": "/oportunidades/ver/?id=jobtech-31677948",
       "description": "Stift Värmlandsoperan · Karlstad · Suécia. Consulta as condições e a candidatura no anúncio oficial. Título preservado no idioma original.",
       "expiresAt": "2027-02-14T00:00:00.000Z",
@@ -41,7 +40,8 @@
       "verified": true,
       "verifiedAt": "2026-12-02T12:41:08.935Z",
       "city": "Karlstad",
-      "role": "Violinista — chefe de naipe de segundos violinos"
+      "role": "Violinista — chefe de naipe de segundos violinos",
+      "sourceOrigin": "https://arbetsformedlingen.se"
     },
     {
       "id": "jobtech-31691953",
@@ -53,7 +53,6 @@
       ],
       "category": "contratacao",
       "source": "Arbetsförmedlingen JobSearch",
-      "sourceUrl": "https://arbetsformedlingen.se/platsbanken/annonser/31691953",
       "url": "/oportunidades/ver/?id=jobtech-31691953",
       "description": "Malmö Live Konserthus AB · Malmö · Suécia. Consulta as condições e a candidatura no anúncio oficial. Título preservado no idioma original.",
       "expiresAt": "2027-01-07T00:00:00.000Z",
@@ -61,7 +60,8 @@
       "verified": true,
       "verifiedAt": "2026-12-02T12:41:08.935Z",
       "city": "Malmö",
-      "role": "Violetista — orquestra sinfónica"
+      "role": "Violetista — orquestra sinfónica",
+      "sourceOrigin": "https://arbetsformedlingen.se"
     },
     {
       "id": "jobtech-31704619",
@@ -73,7 +73,6 @@
       ],
       "category": "contratacao",
       "source": "Arbetsförmedlingen JobSearch",
-      "sourceUrl": "https://arbetsformedlingen.se/platsbanken/annonser/31704619",
       "url": "/oportunidades/ver/?id=jobtech-31704619",
       "description": "Scenkonst Öst AB · Norrköping · Suécia. Consulta as condições e a candidatura no anúncio oficial. Título preservado no idioma original.",
       "expiresAt": "2027-01-28T00:00:00.000Z",
@@ -81,7 +80,8 @@
       "verified": true,
       "verifiedAt": "2026-12-02T12:41:08.935Z",
       "city": "Norrköping",
-      "role": "Violinista — chefe de naipe de segundos violinos"
+      "role": "Violinista — chefe de naipe de segundos violinos",
+      "sourceOrigin": "https://arbetsformedlingen.se"
     },
     {
       "id": "jobtech-31752462",
@@ -93,7 +93,6 @@
       ],
       "category": "contratacao",
       "source": "Arbetsförmedlingen JobSearch",
-      "sourceUrl": "https://arbetsformedlingen.se/platsbanken/annonser/31752462",
       "url": "/oportunidades/ver/?id=jobtech-31752462",
       "description": "MEDELPADS NORRA PASTORAT · Timrå · Suécia. Consulta as condições e a candidatura no anúncio oficial. Título preservado no idioma original.",
       "expiresAt": "2026-12-13T00:00:00.000Z",
@@ -101,7 +100,8 @@
       "verified": true,
       "verifiedAt": "2026-12-02T12:41:08.935Z",
       "city": "Timrå",
-      "role": "Músico de igreja"
+      "role": "Músico de igreja",
+      "sourceOrigin": "https://arbetsformedlingen.se"
     },
     {
       "id": "jobtech-31752505",
@@ -113,7 +113,6 @@
       ],
       "category": "contratacao",
       "source": "Arbetsförmedlingen JobSearch",
-      "sourceUrl": "https://arbetsformedlingen.se/platsbanken/annonser/31752505",
       "url": "/oportunidades/ver/?id=jobtech-31752505",
       "description": "MEDELPADS NORRA PASTORAT · Sundsvall · Suécia. Consulta as condições e a candidatura no anúncio oficial. Título preservado no idioma original.",
       "expiresAt": "2026-12-13T00:00:00.000Z",
@@ -121,7 +120,8 @@
       "verified": true,
       "verifiedAt": "2026-12-02T12:41:08.935Z",
       "city": "Sundsvall",
-      "role": "Músico de igreja"
+      "role": "Músico de igreja",
+      "sourceOrigin": "https://arbetsformedlingen.se"
     },
     {
       "id": "jobtech-31768705",
@@ -133,7 +133,6 @@
       ],
       "category": "contratacao",
       "source": "Arbetsförmedlingen JobSearch",
-      "sourceUrl": "https://arbetsformedlingen.se/platsbanken/annonser/31768705",
       "url": "/oportunidades/ver/?id=jobtech-31768705",
       "description": "Stockholms Konserthusstiftelse · Stockholm · Suécia. Consulta as condições e a candidatura no anúncio oficial. Título preservado no idioma original.",
       "expiresAt": "2027-01-24T00:00:00.000Z",
@@ -141,7 +140,8 @@
       "verified": true,
       "verifiedAt": "2026-12-02T12:41:08.935Z",
       "city": "Stockholm",
-      "role": "Contrabaixista — orquestra filarmónica"
+      "role": "Contrabaixista — orquestra filarmónica",
+      "sourceOrigin": "https://arbetsformedlingen.se"
     },
     {
       "id": "jobtech-31777238",
@@ -153,7 +153,6 @@
       ],
       "category": "contratacao",
       "source": "Arbetsförmedlingen JobSearch",
-      "sourceUrl": "https://arbetsformedlingen.se/platsbanken/annonser/31777238",
       "url": "/oportunidades/ver/?id=jobtech-31777238",
       "description": "Scenkonst Öst AB · Norrköping · Suécia. Consulta as condições e a candidatura no anúncio oficial. Título preservado no idioma original.",
       "expiresAt": "2027-02-19T00:00:00.000Z",
@@ -161,7 +160,8 @@
       "verified": true,
       "verifiedAt": "2026-12-02T12:41:08.935Z",
       "city": "Norrköping",
-      "role": "Clarinetista — orquestra sinfónica"
+      "role": "Clarinetista — orquestra sinfónica",
+      "sourceOrigin": "https://arbetsformedlingen.se"
     },
     {
       "id": "jobtech-31782568",
@@ -173,7 +173,6 @@
       ],
       "category": "contratacao",
       "source": "Arbetsförmedlingen JobSearch",
-      "sourceUrl": "https://arbetsformedlingen.se/platsbanken/annonser/31782568",
       "url": "/oportunidades/ver/?id=jobtech-31782568",
       "description": "Falu Pastorat · Falun · Suécia. Consulta as condições e a candidatura no anúncio oficial. Título preservado no idioma original.",
       "expiresAt": "2026-12-31T00:00:00.000Z",
@@ -181,29 +180,8 @@
       "verified": true,
       "verifiedAt": "2026-12-02T12:41:08.935Z",
       "city": "Falun",
-      "role": "Músico de igreja"
-    },
-    {
-      "id": "official-au-waso-associate-principal-trumpet-2026",
-      "title": "Trompete principal associado — West Australian Symphony Orchestra",
-      "role": "Trompetista",
-      "country": "Austrália",
-      "countryCode": "AU",
-      "city": "Perth",
-      "languages": [
-        "en"
-      ],
-      "category": "audicao",
-      "source": "West Australian Symphony Orchestra",
-      "sourceUrl": "https://www.waso.com.au/about/work-with-us/associate-principal-trumpet",
-      "description": "Seleção em Perth, com audição presencial ou gravada. Aberta a cidadãos e residentes permanentes da Austrália e a cidadãos da Nova Zelândia. A orquestra indica 7 de dezembro de 2026, sem divulgar uma hora de fecho no anúncio; envia a candidatura com antecedência.",
-      "deadlineDate": "2026-12-07",
-      "expiresAt": "2026-12-07T16:00:00.000Z",
-      "url": "/oportunidades/ver/?id=official-au-waso-associate-principal-trumpet-2026",
-      "verified": true,
-      "verifiedAt": "2026-12-05T20:02:00.000Z",
-      "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
+      "role": "Músico de igreja",
+      "sourceOrigin": "https://arbetsformedlingen.se"
     },
     {
       "id": "official-au-waso-tutti-viola-2026",
@@ -217,7 +195,6 @@
       ],
       "category": "audicao",
       "source": "West Australian Symphony Orchestra",
-      "sourceUrl": "https://www.waso.com.au/about/work-with-us/tutti-viola-max-term-contract",
       "url": "/oportunidades/ver/?id=official-au-waso-tutti-viola-2026",
       "description": "Manifestação de interesse para contrato de duração determinada. Candidaturas até 11 de dezembro de 2026. Apenas cidadãos ou residentes permanentes australianos e cidadãos neozelandeses, conforme a fonte.",
       "deadlineDate": "2026-12-11",
@@ -225,7 +202,8 @@
       "verified": true,
       "verifiedAt": "2026-12-02T18:11:59.605Z",
       "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
+      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted",
+      "sourceOrigin": "https://www.waso.com.au"
     },
     {
       "id": "official-br-spcd-dancers-2027",
@@ -239,7 +217,6 @@
       ],
       "category": "danca",
       "source": "São Paulo Companhia de Dança",
-      "sourceUrl": "https://spcd.com.br/es/events/inscricoes-para-audicoes-2026-2027/",
       "url": "/oportunidades/ver/?id=official-br-spcd-dancers-2027",
       "description": "Seleção para o elenco fixo. Exige idade superior a 18 anos e DRT emitido. Inscrições até 7 de dezembro de 2026 às 17h, hora de São Paulo; aula online e etapa presencial em janeiro.",
       "deadlineDate": "2026-12-07",
@@ -247,7 +224,8 @@
       "verified": true,
       "verifiedAt": "2026-12-05T20:02:00.000Z",
       "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
+      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted",
+      "sourceOrigin": "https://spcd.com.br"
     },
     {
       "id": "official-fr-opera-paris-chorus-2027",
@@ -261,7 +239,6 @@
       ],
       "category": "audicao",
       "source": "Opéra national de Paris",
-      "sourceUrl": "https://www.operadeparis.fr/artistes/concours-et-auditions/academie",
       "url": "/oportunidades/ver/?id=official-fr-opera-paris-chorus-2027",
       "description": "Residência de coro com contrato de profissionalização. Requer disponibilidade a tempo inteiro e formação ou recomendação adequada. Candidaturas até 31 de dezembro; audições em fevereiro de 2027.",
       "deadlineDate": "2026-12-31",
@@ -269,7 +246,8 @@
       "verified": true,
       "verifiedAt": "2026-12-02T18:11:59.605Z",
       "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
+      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted",
+      "sourceOrigin": "https://www.operadeparis.fr"
     },
     {
       "id": "official-gb-bbc-studios-57024",
@@ -283,7 +261,6 @@
       ],
       "category": "contratacao",
       "source": "BBC Studios",
-      "sourceUrl": "https://careers.bbc.co.uk/",
       "description": "Contrato a prazo na equipa de desenvolvimento de séries de comédia e ficção.",
       "deadlineDate": "2026-12-13",
       "expiresAt": "2026-12-13T00:00:00Z",
@@ -291,7 +268,8 @@
       "verified": true,
       "verifiedAt": "2026-12-03T19:56:42.969350Z",
       "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
+      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted",
+      "sourceOrigin": "https://careers.bbc.co.uk"
     },
     {
       "id": "official-gb-liverpool-associate-leader-2027",
@@ -305,7 +283,6 @@
       ],
       "category": "contratacao",
       "source": "Royal Liverpool Philharmonic",
-      "sourceUrl": "https://www.liverpoolphil.com/jobs/associate-leader-first-violin-sitting-no2-50-job-share/",
       "url": "/oportunidades/ver/?id=official-gb-liverpool-associate-leader-2027",
       "description": "Posto permanente a tempo parcial na Royal Liverpool Philharmonic Orchestra. Candidaturas até 12 de janeiro de 2027. Exige aptidões orquestrais, de música de câmara e de solista.",
       "deadlineDate": "2027-01-12",
@@ -313,7 +290,8 @@
       "verified": true,
       "verifiedAt": "2026-12-02T18:11:59.605Z",
       "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
+      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted",
+      "sourceOrigin": "https://www.liverpoolphil.com"
     },
     {
       "id": "official-hk-phil-share-stage-2027",
@@ -328,7 +306,6 @@
       ],
       "category": "ensino",
       "source": "Hong Kong Philharmonic Orchestra",
-      "sourceUrl": "https://www.hkphil.org/explore/jockey-club-tutti-programme/share-the-stage-with-the-hk-phil-2026-27-event-details-and-audition-excerpts",
       "url": "/oportunidades/ver/?id=official-hk-phil-share-stage-2027",
       "description": "Programa educativo de participação com a orquestra, com candidatura antes de 21 de dezembro de 2026. Ensaios e apresentação em janeiro e fevereiro de 2027. Não é uma oferta de emprego.",
       "deadlineDate": "2026-12-21",
@@ -336,7 +313,8 @@
       "verified": true,
       "verifiedAt": "2026-12-02T18:11:59.605Z",
       "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
+      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted",
+      "sourceOrigin": "https://www.hkphil.org"
     },
     {
       "id": "official-jp-tokyo-ballet-new-members-2027",
@@ -350,7 +328,6 @@
       ],
       "category": "danca",
       "source": "Tokyo Ballet",
-      "sourceUrl": "https://thetokyoballet.com/audition/",
       "description": "Seleção para o elenco de 2027, com pré-seleção por candidatura e audição presencial em Tóquio. Candidaturas até 1 de fevereiro, às 18h do Japão. O organizador exige comunicação em japonês para candidatos estrangeiros e indica uma taxa de 10 000 ienes apenas para quem passar à fase presencial.",
       "deadlineDate": "2027-02-01",
       "expiresAt": "2027-02-01T09:00:00Z",
@@ -358,7 +335,8 @@
       "verified": true,
       "verifiedAt": "2026-12-03T17:20:44.437Z",
       "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
+      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted",
+      "sourceOrigin": "https://thetokyoballet.com"
     },
     {
       "id": "official-nl-nedpho-high-horn-2027",
@@ -373,7 +351,6 @@
       ],
       "category": "audicao",
       "source": "Netherlands Philharmonic & Netherlands Chamber Orchestra",
-      "sourceUrl": "https://orkest.nl/en/vacancies/vacancy-high-horn-tutti-80/",
       "url": "/oportunidades/ver/?id=official-nl-nedpho-high-horn-2027",
       "description": "Vaga de trompa a 80%; audição em 15 de janeiro de 2027. Elegibilidade limitada a cidadãos dos países indicados ou titulares de autorização de residência e trabalho adequada. A candidatura exige vídeo.",
       "deadlineDate": "2026-12-13",
@@ -381,7 +358,8 @@
       "verified": true,
       "verifiedAt": "2026-12-02T18:11:59.605Z",
       "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
+      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted",
+      "sourceOrigin": "https://orkest.nl"
     },
     {
       "id": "official-us-civic-chicago-2027",
@@ -395,7 +373,6 @@
       ],
       "category": "audicao",
       "source": "Chicago Symphony Orchestra Association",
-      "sourceUrl": "https://chicagosymphony.org/education-community/musician-training/civic-orchestra-of-chicago/civic-auditions/",
       "url": "/oportunidades/ver/?id=official-us-civic-chicago-2027",
       "description": "Audições para o programa de formação 2027/28. Prazo indicado: 14 de fevereiro de 2027. A fonte indica taxa de candidatura de 85 ou 110 dólares, conforme a data, e requisitos de autorização de trabalho.",
       "deadlineDate": "2027-02-14",
@@ -403,7 +380,8 @@
       "verified": true,
       "verifiedAt": "2026-12-02T18:11:59.605Z",
       "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
+      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted",
+      "sourceOrigin": "https://chicagosymphony.org"
     },
     {
       "id": "official-us-disney-live-17148",
@@ -417,7 +395,6 @@
       ],
       "category": "audicao",
       "source": "Disney Live Entertainment — Disney Auditions",
-      "sourceUrl": "https://www.disneycareers.com/en/auditions",
       "description": "Candidatura inicial online para um espetáculo do Walt Disney World, na Florida. O anúncio oficial é o n.º 17148. Prazo: 11 de dezembro, às 23h30 de Nova Iorque. Exige idade mínima de 18 anos, autorização de trabalho nos EUA e disponibilidade para eventual segunda fase presencial em Orlando.",
       "deadlineDate": "2026-12-11",
       "expiresAt": "2026-12-12T04:30:00Z",
@@ -425,7 +402,8 @@
       "verified": true,
       "verifiedAt": "2026-12-03T17:20:44.437Z",
       "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
+      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted",
+      "sourceOrigin": "https://www.disneycareers.com"
     },
     {
       "id": "official-us-fox-entertainment-r50033967",
@@ -439,7 +417,6 @@
       ],
       "category": "contratacao",
       "source": "FOX Entertainment",
-      "sourceUrl": "https://www.foxcareers.com/Search/AllPositions",
       "description": "Programa presencial para estudantes, com áreas como produção, casting e música. Não é uma audição para um papel.",
       "deadlineDate": "2027-01-10",
       "expiresAt": "2027-01-10T08:00:00Z",
@@ -447,7 +424,8 @@
       "verified": true,
       "verifiedAt": "2026-12-03T19:56:42.969350Z",
       "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
+      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted",
+      "sourceOrigin": "https://www.foxcareers.com"
     },
     {
       "id": "official-us-los-angeles-cultural-grant-panel-2026",
@@ -461,7 +439,6 @@
       ],
       "category": "contratacao",
       "source": "City of Los Angeles Department of Cultural Affairs",
-      "sourceUrl": "https://culture.lacity.gov/calls",
       "description": "Convocatória municipal remunerada para profissionais com experiência no setor cultural. Trata-se de avaliar candidaturas a apoios às artes, não de um casting.",
       "deadlineDate": "2026-12-31",
       "expiresAt": "2027-01-01T07:59:00Z",
@@ -469,7 +446,8 @@
       "verified": true,
       "verifiedAt": "2026-12-03T19:54:17.889566Z",
       "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
+      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted",
+      "sourceOrigin": "https://culture.lacity.gov"
     },
     {
       "id": "official-us-universal-hollywood-163605409",
@@ -483,7 +461,6 @@
       ],
       "category": "contratacao",
       "source": "Universal Studios Hollywood",
-      "sourceUrl": "https://jobs.universalparks.com/universal-studios-hollywood/",
       "description": "Estágio remunerado de verão para apoiar o desenvolvimento audiovisual de experiências de entretenimento.",
       "deadlineDate": "2026-12-18",
       "expiresAt": "2026-12-19T07:55:00Z",
@@ -491,7 +468,8 @@
       "verified": true,
       "verifiedAt": "2026-12-03T19:56:42.969350Z",
       "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
+      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted",
+      "sourceOrigin": "https://jobs.universalparks.com"
     },
     {
       "id": "official-pt-festival-opera-obidos-auditions-2027",
@@ -506,7 +484,6 @@
       ],
       "category": "audicao",
       "source": "Festival de Ópera de Óbidos",
-      "sourceUrl": "https://festivaloperaobidos.pt/audicoes/",
       "description": "Seleção de cantores para futuras edições do festival. Audições no Porto a 4 e 5 de janeiro de 2027, após pré-seleção. A organização indica taxa de inscrição de 40 € e prazo até às 23h59 de 13 de dezembro, hora de Portugal continental.",
       "deadlineDate": "2026-12-13",
       "expiresAt": "2026-12-13T23:59:00Z",
@@ -514,7 +491,8 @@
       "verified": true,
       "verifiedAt": "2026-12-05T20:02:00.000Z",
       "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
+      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted",
+      "sourceOrigin": "https://festivaloperaobidos.pt"
     },
     {
       "id": "official-es-ballet-barcelona-auditions-2027",
@@ -529,7 +507,6 @@
       ],
       "category": "danca",
       "source": "Ballet de Barcelona",
-      "sourceUrl": "https://www.balletdebarcelona.com/es/auditions",
       "description": "Audições por convite para os programas Junior e de Verão, com possibilidade de lugar de aprendiz e, para candidatos elegíveis, de contrato no corpo de baile masculino. A inscrição não garante convite nem contrato. Prazo até 31 de janeiro de 2027.",
       "deadlineDate": "2027-01-31",
       "expiresAt": "2027-01-31T23:00:00Z",
@@ -537,7 +514,8 @@
       "verified": true,
       "verifiedAt": "2026-12-05T20:02:00.000Z",
       "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
+      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted",
+      "sourceOrigin": "https://www.balletdebarcelona.com"
     },
     {
       "id": "official-fr-opera-lyon-ballet-auditions-2027",
@@ -552,7 +530,6 @@
       ],
       "category": "danca",
       "source": "Opéra National de Lyon",
-      "sourceUrl": "https://www.opera-lyon-auditions.com/",
       "description": "Seleção de bailarinos experientes para a companhia permanente. Audição presencial a 6 de fevereiro de 2027 em Lyon. A Ópera indica candidaturas até à meia-noite de 13 de dezembro, hora de França.",
       "deadlineDate": "2026-12-13",
       "expiresAt": "2026-12-13T23:00:00Z",
@@ -560,7 +537,8 @@
       "verified": true,
       "verifiedAt": "2026-12-05T20:02:00.000Z",
       "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
+      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted",
+      "sourceOrigin": "https://www.opera-lyon-auditions.com"
     },
     {
       "id": "official-it-teatro-scala-principal-trumpet-2027",
@@ -575,7 +553,6 @@
       ],
       "category": "audicao",
       "source": "Teatro alla Scala",
-      "sourceUrl": "https://www.teatroallascala.org/en/the-theater/work-with-us/orchestra-auditions.html",
       "description": "Concurso internacional para um lugar permanente de trompete principal, com funções de tutti, corneta e instrumentos especiais. Candidaturas até 21 de março de 2027; condições no aviso oficial.",
       "deadlineDate": "2027-03-21",
       "expiresAt": "2027-03-21T23:00:00Z",
@@ -583,7 +560,8 @@
       "verified": true,
       "verifiedAt": "2026-12-05T20:02:00.000Z",
       "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
+      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted",
+      "sourceOrigin": "https://www.teatroallascala.org"
     },
     {
       "id": "official-de-tanz-giessen-dancers-2027",
@@ -598,7 +576,6 @@
       ],
       "category": "danca",
       "source": "Stadttheater Gießen",
-      "sourceUrl": "https://stadttheater-giessen.de/de/audition/",
       "description": "Contrato a tempo inteiro, por dois anos, a partir de agosto de 2027. Procura profissionais com pelo menos três anos de experiência, base de ballet e inglês; audições por convite a 29 e 30 de janeiro. Candidaturas até 15 de dezembro de 2026.",
       "deadlineDate": "2026-12-15",
       "expiresAt": "2026-12-15T23:00:00Z",
@@ -606,7 +583,8 @@
       "verified": true,
       "verifiedAt": "2026-12-05T20:02:00.000Z",
       "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
+      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted",
+      "sourceOrigin": "https://stadttheater-giessen.de"
     },
     {
       "id": "official-gb-northern-ballet-dancers-2027",
@@ -620,7 +598,6 @@
       ],
       "category": "danca",
       "source": "Northern Ballet",
-      "sourceUrl": "https://www.northernballet.com/vacancy/2026/dancers",
       "description": "Seleção de bailarinos para a companhia, com candidatura online que inclui currículo, fotografias de dança e vídeo. Prazo: 22 de dezembro de 2026 às 13h, hora do Reino Unido.",
       "deadlineDate": "2026-12-22",
       "expiresAt": "2026-12-22T13:00:00Z",
@@ -628,7 +605,207 @@
       "verified": true,
       "verifiedAt": "2026-12-05T20:02:00.000Z",
       "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
+      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted",
+      "sourceOrigin": "https://www.northernballet.com"
+    },
+    {
+      "id": "official-lisboa-garagem",
+      "title": "Técnico de som e palco — Teatro da Garagem",
+      "country": "Portugal",
+      "countryCode": "PT",
+      "languages": [
+        "pt"
+      ],
+      "category": "contratacao",
+      "source": "Teatro da Garagem",
+      "url": "/oportunidades/ver/?id=official-lisboa-garagem",
+      "description": "Contrato de um ano. Experiência em som ao vivo e carta B.",
+      "expiresAt": "2026-12-16T00:00:00.000Z",
+      "deadlineDate": "2026-12-15",
+      "verified": true,
+      "verifiedAt": "2026-12-07T15:44:38.150Z",
+      "city": "Lisboa",
+      "role": "Técnico de som e palco",
+      "verificationMethod": "editorial_primary_source",
+      "sourceLicense": "Factual summary of a public source; no materials copied.",
+      "sourceOrigin": "https://www.coffeepaste.com"
+    },
+    {
+      "id": "official-lisboa-miso-camara",
+      "title": "Temporada de Música de Câmara Jovem",
+      "country": "Portugal",
+      "countryCode": "PT",
+      "languages": [
+        "pt"
+      ],
+      "category": "atuacao",
+      "source": "Miso Music Portugal",
+      "url": "/oportunidades/ver/?id=official-lisboa-miso-camara",
+      "description": "Grupos de câmara com músicos até 25 anos. Concertos remunerados para os selecionados.",
+      "expiresAt": "2027-02-01T00:00:00.000Z",
+      "deadlineDate": "2027-01-31",
+      "verified": true,
+      "verifiedAt": "2026-12-07T15:44:38.150Z",
+      "city": "Lisboa",
+      "role": "Temporada de Música de Câmara Jovem",
+      "verificationMethod": "editorial_primary_source",
+      "sourceLicense": "Factual summary of a public source; no materials copied.",
+      "sourceOrigin": "https://www.misomusic.me"
+    },
+    {
+      "id": "official-porto-futures-fotografia",
+      "title": "FUTURES 2027 — fotografia emergente",
+      "country": "Portugal",
+      "countryCode": "PT",
+      "languages": [
+        "pt"
+      ],
+      "category": "concurso",
+      "source": "Bienal Fotografia do Porto",
+      "url": "/oportunidades/ver/?id=official-porto-futures-fotografia",
+      "description": "Cinco lugares para fotógrafos emergentes residentes em Portugal. Ver condições de participação.",
+      "expiresAt": "2026-12-30T23:59:00.000Z",
+      "deadlineDate": "2026-12-30",
+      "verified": true,
+      "verifiedAt": "2026-12-07T15:44:38.150Z",
+      "city": "Porto",
+      "role": "FUTURES 2027",
+      "verificationMethod": "editorial_primary_source",
+      "sourceLicense": "Factual summary of a public source; no materials copied.",
+      "sourceOrigin": "https://opencalls.bienalfotografiaporto.pt"
+    },
+    {
+      "id": "official-madrid-orcam-2027",
+      "title": "Audições da Jovem Orquestra de Madrid",
+      "country": "Espanha",
+      "countryCode": "ES",
+      "languages": [
+        "es"
+      ],
+      "category": "audicao",
+      "source": "Fundación ORCAM",
+      "url": "/oportunidades/ver/?id=official-madrid-orcam-2027",
+      "description": "Bolsa de instrumentistas menores de 25 anos. Audições presenciais; não é uma vaga permanente.",
+      "expiresAt": "2027-01-10T22:59:00.000Z",
+      "deadlineDate": "2027-01-10",
+      "verified": true,
+      "verifiedAt": "2026-12-07T15:44:38.150Z",
+      "city": "Madrid",
+      "role": "Audições da Jovem Orquestra de Madrid",
+      "verificationMethod": "editorial_primary_source",
+      "sourceLicense": "Factual summary of a public source; no materials copied.",
+      "sourceOrigin": "https://fundacionorcam.org"
+    },
+    {
+      "id": "official-barcelona-jobe-2027",
+      "title": "Audições de música barroca — JOBE",
+      "country": "Espanha",
+      "countryCode": "ES",
+      "languages": [
+        "es"
+      ],
+      "category": "audicao",
+      "source": "Jeune Orchestre Baroque Européen",
+      "url": "/oportunidades/ver/?id=official-barcelona-jobe-2027",
+      "description": "Audições para canto e instrumentos barrocos. Taxa de candidatura de 20 €.",
+      "expiresAt": "2026-12-13T23:00:00.000Z",
+      "deadlineDate": "2026-12-13",
+      "verified": true,
+      "verifiedAt": "2026-12-07T15:44:38.150Z",
+      "city": "Barcelona",
+      "role": "Audições de música barroca",
+      "verificationMethod": "editorial_primary_source",
+      "sourceLicense": "Factual summary of a public source; no materials copied.",
+      "sourceOrigin": "https://www.jobe.info"
+    },
+    {
+      "id": "official-londres-rcm-deputy",
+      "title": "Professores substitutos — Royal College of Music",
+      "country": "Reino Unido",
+      "countryCode": "GB",
+      "languages": [
+        "en"
+      ],
+      "category": "ensino",
+      "source": "Royal College of Music",
+      "url": "/oportunidades/ver/?id=official-londres-rcm-deputy",
+      "description": "Formação musical, composição e Dalcroze, £45,30/h. Autorização de trabalho no Reino Unido.",
+      "expiresAt": "2026-12-11T09:00:00.000Z",
+      "deadlineDate": "2026-12-11",
+      "verified": true,
+      "verifiedAt": "2026-12-07T15:44:38.150Z",
+      "city": "Londres",
+      "role": "Professores substitutos",
+      "verificationMethod": "editorial_primary_source",
+      "sourceLicense": "Factual summary of a public source; no materials copied.",
+      "sourceOrigin": "https://www.rcm.ac.uk"
+    },
+    {
+      "id": "official-sjc-coro-bolsas",
+      "title": "Bolsas do Coro Sinfónico de São José dos Campos",
+      "country": "Brasil",
+      "countryCode": "BR",
+      "languages": [
+        "pt"
+      ],
+      "category": "bolsa",
+      "source": "Prefeitura de São José dos Campos",
+      "url": "/oportunidades/ver/?id=official-sjc-coro-bolsas",
+      "description": "68 bolsas de canto coral para vários níveis, conforme o edital.",
+      "expiresAt": "2027-01-15T20:00:00.000Z",
+      "deadlineDate": "2027-01-15",
+      "verified": true,
+      "verifiedAt": "2026-12-07T15:44:38.150Z",
+      "city": "São José dos Campos",
+      "role": "Bolsas do Coro Sinfónico de São José dos Campos",
+      "verificationMethod": "editorial_primary_source",
+      "sourceLicense": "Factual summary of a public source; no materials copied.",
+      "sourceOrigin": "https://sjc.sp.gov.br"
+    },
+    {
+      "id": "official-rockford-percussao",
+      "title": "Percussão de secção — Rockford Symphony",
+      "country": "Estados Unidos",
+      "countryCode": "US",
+      "languages": [
+        "en"
+      ],
+      "category": "audicao",
+      "source": "Rockford Symphony Orchestra",
+      "url": "/oportunidades/ver/?id=official-rockford-percussao",
+      "description": "Vaga de percussão. É necessária autorização para trabalhar nos Estados Unidos.",
+      "expiresAt": "2027-01-21T06:00:00.000Z",
+      "deadlineDate": "2027-01-20",
+      "verified": true,
+      "verifiedAt": "2026-12-07T15:44:38.150Z",
+      "city": "Rockford",
+      "role": "Percussão de secção",
+      "verificationMethod": "editorial_primary_source",
+      "sourceLicense": "Factual summary of a public source; no materials copied.",
+      "sourceOrigin": "https://www.rockfordsymphony.com"
+    },
+    {
+      "id": "official-calgary-violoncelo",
+      "title": "Violoncelo de secção — Calgary Philharmonic",
+      "country": "Canadá",
+      "countryCode": "CA",
+      "languages": [
+        "en"
+      ],
+      "category": "audicao",
+      "source": "Calgary Philharmonic",
+      "url": "/oportunidades/ver/?id=official-calgary-violoncelo",
+      "description": "Vaga de violoncelo. Cidadania, residência permanente ou autorização de trabalho no Canadá.",
+      "expiresAt": "2026-12-16T06:00:00.000Z",
+      "deadlineDate": "2026-12-15",
+      "verified": true,
+      "verifiedAt": "2026-12-07T15:44:38.150Z",
+      "city": "Calgary",
+      "role": "Violoncelo de secção",
+      "verificationMethod": "editorial_primary_source",
+      "sourceLicense": "Factual summary of a public source; no materials copied.",
+      "sourceOrigin": "https://calgaryphil.com"
     }
-  ]
+  ],
+  "protectedLinks": true
 }

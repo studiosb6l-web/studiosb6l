@@ -241,5 +241,77 @@
     "activationRequirements": [
       "No automated collection without source policy review and a verified bounded free request budget"
     ]
+  },
+  {
+    "name": "Teatro da Garagem",
+    "country": "PT",
+    "origin": "https://www.coffeepaste.com",
+    "authorized": true,
+    "enabled": false,
+    "authorizationBasis": "Owner-approved manual factual listing; no automated collection or third-party outreach."
+  },
+  {
+    "name": "Miso Music Portugal",
+    "country": "PT",
+    "origin": "https://www.misomusic.me",
+    "authorized": true,
+    "enabled": false,
+    "authorizationBasis": "Owner-approved manual factual listing; no automated collection or third-party outreach."
+  },
+  {
+    "name": "Bienal Fotografia do Porto",
+    "country": "PT",
+    "origin": "https://opencalls.bienalfotografiaporto.pt",
+    "authorized": true,
+    "enabled": false,
+    "authorizationBasis": "Owner-approved manual factual listing; no automated collection or third-party outreach."
+  },
+  {
+    "name": "Fundación ORCAM",
+    "country": "ES",
+    "origin": "https://fundacionorcam.org",
+    "authorized": true,
+    "enabled": false,
+    "authorizationBasis": "Owner-approved manual factual listing; no automated collection or third-party outreach."
+  },
+  {
+    "name": "Jeune Orchestre Baroque Européen",
+    "country": "ES",
+    "origin": "https://www.jobe.info",
+    "authorized": true,
+    "enabled": false,
+    "authorizationBasis": "Owner-approved manual factual listing; no automated collection or third-party outreach."
+  },
+  {
+    "name": "Royal College of Music",
+    "country": "GB",
+    "origin": "https://www.rcm.ac.uk",
+    "authorized": true,
+    "enabled": false,
+    "authorizationBasis": "Owner-approved manual factual listing; no automated collection or third-party outreach."
+  },
+  {
+    "name": "Prefeitura de São José dos Campos",
+    "country": "BR",
+    "origin": "https://sjc.sp.gov.br",
+    "authorized": true,
+    "enabled": false,
+    "authorizationBasis": "Owner-approved manual factual listing; no automated collection or third-party outreach."
+  },
+  {
+    "name": "Rockford Symphony Orchestra",
+    "country": "US",
+    "origin": "https://www.rockfordsymphony.com",
+    "authorized": true,
+    "enabled": false,
+    "authorizationBasis": "Owner-approved manual factual listing; no automated collection or third-party outreach."
+  },
+  {
+    "name": "Calgary Philharmonic",
+    "country": "CA",
+    "origin": "https://calgaryphil.com",
+    "authorized": true,
+    "enabled": false,
+    "authorizationBasis": "Owner-approved manual factual listing; no automated collection or third-party outreach."
   }
 ]

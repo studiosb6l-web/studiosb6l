@@ -7,9 +7,9 @@ const ROTATION_INTERVAL_MS=5000;
 const order=['Disney','Warner','Hollywood','Universal','FOX','BBC'];
 const hollywood=new Set(['hollywood','west hollywood','north hollywood','los angeles','burbank']);
 const labels={
- en:['Featured opportunities','For more information about this listing, subscribe to PRO.','Previous','Next','Pause','Resume','Apply by'],
- pt:['Oportunidades em destaque','Para mais informações sobre este anúncio, subscreva o plano PRO.','Anterior','Seguinte','Pausar','Retomar','Prazo'],
- es:['Oportunidades destacadas','Para más información sobre este anuncio, suscríbete al plan PRO.','Anterior','Siguiente','Pausar','Reanudar','Plazo'],
+ en:['Featured opportunities','To apply for this and other opportunities, subscribe to PRO.','Previous','Next','Pause','Resume','Apply by'],
+ pt:['Oportunidades em destaque','Para concorrer a esta e a outras oportunidades, subscreva o plano PRO.','Anterior','Seguinte','Pausar','Retomar','Prazo'],
+ es:['Oportunidades destacadas','Para postularte a esta y otras oportunidades, suscríbete al plan PRO.','Anterior','Siguiente','Pausar','Reanudar','Plazo'],
  fr:['Opportunités à la une','Pour en savoir plus sur cette annonce, abonnez-vous au forfait PRO.','Précédente','Suivante','Pause','Reprendre','Date limite'],
  de:['Ausgewählte Angebote','Abonnieren Sie den PRO-Tarif, um mehr über dieses Angebot zu erfahren.','Zurück','Weiter','Pausieren','Fortsetzen','Frist']
 };
@@ -22,8 +22,8 @@ export function selectFeatured(feed,now=Date.now()){
   if(item?.verified!==true||typeof item.id!=='string'||!/^official-[a-z0-9-]{5,100}$/.test(item.id)||seen.has(item.id)||!(Date.parse(item.expiresAt)>now))continue;
   const title=display(item.title),source=display(item.source),city=display(item.city),country=display(item.country);
   if(!title||!source||!city||!country)continue;
-  let url;try{url=new URL(item.sourceUrl);}catch{continue;}
-  if(url.protocol!=='https:'||url.port||url.username||url.password)continue;
+  let url;try{url=new URL(item.sourceOrigin||item.sourceUrl);}catch{continue;}
+  if((item.sourceOrigin&&item.sourceOrigin!==url.origin)||url.protocol!=='https:'||url.port||url.username||url.password)continue;
   let brand='';
   if(disney.has(url.hostname)&&/\bdisney\b/i.test(source))brand='Disney';
   else if(warner.has(url.hostname)&&/\bwarner\b/i.test(source))brand='Warner';

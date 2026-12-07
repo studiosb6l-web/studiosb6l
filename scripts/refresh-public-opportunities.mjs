@@ -35,6 +35,7 @@ export function refreshPublicFeed({feed,sources,jobtech,editorial=[],now=Date.no
   items=items.filter(x=>x.source!==JOBTECH).concat([...fresh.values()],complete?[]:[...old.values()].filter(x=>!fresh.has(x.id)));
  }
  const byId=new Map(items.map(x=>[x.id,x]));
+ const approvedLinkIds=new Set(feed.items.filter(r=>!r.sourceUrl&&r.sourceOrigin).map(r=>r.id));
  for(const row of editorial){
   if(!row||!/^official-[a-z0-9-]{5,100}$/.test(row.id)||row.url!=='/oportunidades/ver/?id='+row.id||
    row.verificationMethod!=='editorial_primary_source'||row.source===JOBTECH||
@@ -44,7 +45,8 @@ export function refreshPublicFeed({feed,sources,jobtech,editorial=[],now=Date.no
   if(!byId.has(row.id))byId.set(row.id,row);
  }
  const oldById=new Map(feed.items.map(x=>[x.id,x]));
- const ordered=[...byId.values()].sort((a,b)=>a.id.localeCompare(b.id,'en'));
+ const writable=feed.protectedLinks===true?feed.items.filter(r=>approvedLinkIds.has(r.id)&&byId.has(r.id)&&Date.parse(r.expiresAt)>now):[...byId.values()];
+ const ordered=writable.sort((a,b)=>a.id.localeCompare(b.id,'en'));
  const oldOrdered=[...oldById.values()].sort((a,b)=>a.id.localeCompare(b.id,'en'));
  const changed=JSON.stringify(ordered)!==JSON.stringify(oldOrdered)||ordered.length!==feed.items.length;
  const next=changed?{...feed,enabled:ordered.length>0,updatedAt:new Date(now).toISOString(),collection:'verified_mixed_snapshot',items:ordered}:feed;
