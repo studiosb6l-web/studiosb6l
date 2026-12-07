@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "updatedAt": "2026-12-07T15:44:38.150Z",
+  "updatedAt": "2026-12-07T16:17:11.200Z",
   "collection": "verified_mixed_snapshot",
   "items": [
     {
@@ -182,28 +182,6 @@
       "city": "Falun",
       "role": "Músico de igreja",
       "sourceOrigin": "https://arbetsformedlingen.se"
-    },
-    {
-      "id": "official-au-waso-associate-principal-trumpet-2026",
-      "title": "Trompete principal associado — West Australian Symphony Orchestra",
-      "role": "Trompetista",
-      "country": "Austrália",
-      "countryCode": "AU",
-      "city": "Perth",
-      "languages": [
-        "en"
-      ],
-      "category": "audicao",
-      "source": "West Australian Symphony Orchestra",
-      "description": "Seleção em Perth, com audição presencial ou gravada. Aberta a cidadãos e residentes permanentes da Austrália e a cidadãos da Nova Zelândia. A orquestra indica 7 de dezembro de 2026, sem divulgar uma hora de fecho no anúncio; envia a candidatura com antecedência.",
-      "deadlineDate": "2026-12-07",
-      "expiresAt": "2026-12-07T16:00:00.000Z",
-      "url": "/oportunidades/ver/?id=official-au-waso-associate-principal-trumpet-2026",
-      "verified": true,
-      "verifiedAt": "2026-12-05T20:02:00.000Z",
-      "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted",
-      "sourceOrigin": "https://www.waso.com.au"
     },
     {
       "id": "official-au-waso-tutti-viola-2026",

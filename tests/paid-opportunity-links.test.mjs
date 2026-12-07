@@ -15,9 +15,9 @@ function setup(session,membership,row={source_url:'https://example.test/actual-o
  return {env:{DB,OPPORTUNITY_LINKS_ENABLED:'true'},deps:{resolveSession:async()=>session,loadPaidMembership:async()=>membership},hits:()=>hits,bindings:()=>bindings};
 }
 test('only an active professional membership can receive the actual link',async()=>{
- for(const [session,membership,status] of [[null,null,303],[{...account,role:'visitor'},good('PRO'),403],[account,null,403],[account,good('INSTITUTIONAL_PREMIUM'),403],[account,{...good('PRO'),paidUntil:Date.now()-1},403],[account,{...good('PRO'),paymentVerified:false},403]]){
+ for(const [session,membership,status] of [[null,null,401],[{...account,role:'visitor'},good('PRO'),403],[account,null,403],[account,good('INSTITUTIONAL_PREMIUM'),403],[account,{...good('PRO'),paidUntil:Date.now()-1},403],[account,{...good('PRO'),paymentVerified:false},403]]){
    const f=setup(session,membership);const r=await paidOpportunityLink(request(),f.env,f.deps);
-   assert.equal(r.status,status);assert.equal(r.headers.get('Location'),session?null:ACCOUNT_ORIGIN+'/conta/');assert.equal(f.hits(),0);
+   assert.equal(r.status,status);assert.equal(r.headers.get('Location'),null);assert.equal(f.hits(),0);
  }
  for(const plan of ['PRO','MASTER_PRO','PRO_BUSINESS']){
    const f=setup(account,good(plan));const r=await paidOpportunityLink(request(),f.env,f.deps);
@@ -42,4 +42,15 @@ test('public feed contains no direct application URLs and automatic updates cann
  const raw={...source,id:'official-unseeded-job',url:'/oportunidades/ver/?id=official-unseeded-job',sourceUrl:source.sourceOrigin+'/hidden-application',verifiedAt:feed.updatedAt};
  assert.throws(()=>validateFeed({...feed,items:[raw]},sources,now),/private destination/);
  assert.equal(refreshPublicFeed({feed,sources,editorial:[raw],now}).feed.items.some(i=>i.id===raw.id),false);
+});
+
+test('cross-site arrival preserves the ID without reading the session or disclosing the destination',async()=>{
+ const f=setup(account,good('PRO'));
+ const cross=new Request(request().url,{headers:{'Sec-Fetch-Site':'cross-site'}});
+ const start=await paidOpportunityLink(cross,f.env,{...f.deps,resolveSession(){assert.fail('Cross-site bridge must not attempt access');}});
+ assert.equal(start.status,200); assert.equal(start.headers.get('Location'),null); assert.equal(f.hits(),0);
+ const markup=await start.text(); assert.match(markup,/href="\/oportunidades\/link\/\?id=official-test-job"/);
+ assert.doesNotMatch(markup,/actual-opening/);
+ const login=await paidOpportunityLink(request(),f.env,{...f.deps,resolveSession:async()=>null});
+ assert.equal(login.status,401); assert.match(await login.text(),/href="\/conta\/"/);
 });

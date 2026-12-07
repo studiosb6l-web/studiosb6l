@@ -7,9 +7,9 @@ const ROTATION_INTERVAL_MS=5000;
 const order=['Disney','Warner','Hollywood','Universal','FOX','BBC'];
 const hollywood=new Set(['hollywood','west hollywood','north hollywood','los angeles','burbank']);
 const labels={
- en:['Featured opportunities','For more information about this listing, subscribe to PRO.','Previous','Next','Pause','Resume','Apply by'],
- pt:['Oportunidades em destaque','Para mais informações sobre este anúncio, subscreva o plano PRO.','Anterior','Seguinte','Pausar','Retomar','Prazo'],
- es:['Oportunidades destacadas','Para más información sobre este anuncio, suscríbete al plan PRO.','Anterior','Siguiente','Pausar','Reanudar','Plazo'],
+ en:['Featured opportunities','To apply for this and other opportunities, subscribe to PRO.','Previous','Next','Pause','Resume','Apply by'],
+ pt:['Oportunidades em destaque','Para concorrer a esta e a outras oportunidades, subscreva o plano PRO.','Anterior','Seguinte','Pausar','Retomar','Prazo'],
+ es:['Oportunidades destacadas','Para postularte a esta y otras oportunidades, suscríbete al plan PRO.','Anterior','Siguiente','Pausar','Reanudar','Plazo'],
  fr:['Opportunités à la une','Pour en savoir plus sur cette annonce, abonnez-vous au forfait PRO.','Précédente','Suivante','Pause','Reprendre','Date limite'],
  de:['Ausgewählte Angebote','Abonnieren Sie den PRO-Tarif, um mehr über dieses Angebot zu erfahren.','Zurück','Weiter','Pausieren','Fortsetzen','Frist']
 };
