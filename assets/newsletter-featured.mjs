@@ -22,8 +22,8 @@ export function selectFeatured(feed,now=Date.now()){
   if(item?.verified!==true||typeof item.id!=='string'||!/^official-[a-z0-9-]{5,100}$/.test(item.id)||seen.has(item.id)||!(Date.parse(item.expiresAt)>now))continue;
   const title=display(item.title),source=display(item.source),city=display(item.city),country=display(item.country);
   if(!title||!source||!city||!country)continue;
-  let url;try{url=new URL(item.sourceUrl);}catch{continue;}
-  if(url.protocol!=='https:'||url.port||url.username||url.password)continue;
+  let url;try{url=new URL(item.sourceOrigin||item.sourceUrl);}catch{continue;}
+  if((item.sourceOrigin&&item.sourceOrigin!==url.origin)||url.protocol!=='https:'||url.port||url.username||url.password)continue;
   let brand='';
   if(disney.has(url.hostname)&&/\bdisney\b/i.test(source))brand='Disney';
   else if(warner.has(url.hostname)&&/\bwarner\b/i.test(source))brand='Warner';

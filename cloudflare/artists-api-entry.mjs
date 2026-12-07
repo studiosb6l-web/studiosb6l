@@ -1,3 +1,4 @@
+import {PAID_OPPORTUNITY_PATH,paidOpportunityLink} from './paid-opportunity-links.mjs';
 import {privateInboxApi} from './private-inbox-api.mjs';
 import {musicStoreQuoteApi} from './music-store-quote.mjs';
 import {stripeMusicApi} from './stripe-music-api.mjs';
@@ -136,6 +137,7 @@ async function dispatch(request,env={},ctx){
     }
     return ambassadorPortal({admin});
   }
+  if(path===PAID_OPPORTUNITY_PATH)return paidOpportunityLink(request,env);
   if(path==='/api/hive/opportunities')return privateOpportunityApi(request,env);
   if(path.startsWith('/api/interests/')||path==='/interests/')return interestsApi(request,env);
   if(path.startsWith('/api/inbox/'))return privateInboxApi(request,env);
