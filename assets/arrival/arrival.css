@@ -10,4 +10,4 @@
 @media (prefers-reduced-motion:reduce), print {#b6l-arrival {display:none!important}}
 #b6l-arrival .b6l-arrival-line {position:absolute;inset-inline-start:50%;top:0;transform:translate(-50%,-50%);box-sizing:border-box;width:max-content;max-width:min(91vw,600px);padding:8px 14px;border:1px solid #b9925665;border-radius:20px;background:#101624e8;color:#fff0cd;text-align:center;font:600 clamp(.79rem,2.9vw,.94rem)/1.28 system-ui,sans-serif;opacity:0}
 [dir="rtl"] #b6l-arrival .b6l-arrival-line {inset-inline-start:auto;left:50%}
-#b6l-arrival .b6l-arrival-line {font-family:Georgia,serif;font-size:clamp(.88rem,3.55vw,1.15rem);font-weight:700;letter-spacing:.015em;color:#ffe7a7;background:#101624c9;border-color:#b9925680;box-shadow:0 6px 12px #07080d66;text-shadow:0 1px #a76f35,0 2px #80502a,0 3px #4f2e16,0 5px 8px #000b}
+#b6l-arrival .b6l-arrival-line {font-family:Georgia,serif;font-size:clamp(1.13rem,5.1vw,1.57rem);line-height:1.16;text-wrap:balance;font-weight:700;letter-spacing:.015em;color:#ffe7a7;background:#101624c9;border-color:#b9925680;box-shadow:0 6px 12px #07080d66;text-shadow:0 1px #a76f35,0 2px #80502a,0 3px #4f2e16,0 5px 8px #000b}

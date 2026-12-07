@@ -15,18 +15,7 @@
     ru: ['Пропустить', 'Включить звук', 'Выключить звук'],
     uk: ['Пропустити', 'Увімкнути звук', 'Вимкнути звук']
   };
-  const captions = {
-    en: 'Embark on a journey through the world of music.',
-    pt: 'Embarque nesta viagem pelo mundo da música.',
-    es: 'Embárcate en un viaje por el mundo de la música.',
-    fr: 'Embarquez pour un voyage dans le monde de la musique.',
-    de: 'Begib dich auf eine Reise durch die Welt der Musik.',
-    ar: 'انطلق في رحلة عبر عالم الموسيقى.',
-    ja: '音楽の世界をめぐる旅へ。',
-    zh: '开启探索音乐世界的旅程。',
-    ru: 'Отправьтесь в путешествие по миру музыки.',
-    uk: 'Вирушайте в подорож світом музики.'
-  };
+  const slogan = 'Embark on a journey through the world of music.';
   const locale = () => (document.documentElement.lang || 'en').toLowerCase().split('-')[0];
   const labels = () => languages[locale()] || languages.en;
   const clamp = (x) => Math.max(0, Math.min(1, x));
@@ -47,19 +36,22 @@
       img.src = base + url;
       return img;
     };
-    const plane = makeImage('plane', 'aircraft.webp');
+    const plane = makeImage('plane', 'aircraft.webp?v=2');
     const cloudA = makeImage('cloud', 'cloud.webp');
     const cloudB = makeImage('cloud', 'cloud.webp');
     const crest = makeImage('crest', 'crest.webp');
     const caption = document.createElement('span');
     caption.className = 'b6l-arrival-line';
+    caption.lang = 'en';
+    caption.dir = 'ltr';
+    caption.textContent = slogan;
     visual.append(plane, cloudA, cloudB, crest, caption);
     const controls = document.createElement('div');
     controls.className = 'b6l-arrival-controls';
     const skip = document.createElement('button');
     const sound = document.createElement('button');
     skip.type = sound.type = 'button';
-    const labelOn = () => { const [skipText, on, off] = labels(); skip.textContent = skipText; sound.textContent = audible ? off : on; caption.textContent = captions[locale()] || captions.en; };
+    const labelOn = () => { const [skipText, on, off] = labels(); skip.textContent = skipText; sound.textContent = audible ? off : on; };
     let audible = false, audio, timer, request, start;
     let ended = false, hasStartedAudio = false;
     let lastLayout = -Infinity, clearBottom = Infinity;
@@ -88,7 +80,7 @@
       if (!audio) {
         audio = new Audio();
         audio.preload = 'none';
-        audio.src = base + 'theatrical-vicious-circle-intro.mp3';
+        audio.src = base + 'theatrical-vicious-circle-intro.mp3?v=2';
         const align = () => {
           if (start != null && !ended && Number.isFinite(audio.duration)) {
             const elapsed = (performance.now() - start) / 1000;
@@ -145,14 +137,14 @@
       const rest = ease((t-7.75)/1.2);
       const landing = Math.min(h*.496, Math.max(90, available*.62));
       const crestWidth = Math.min(490, Math.max(250, root.clientWidth*.73));
-      const crestSpace = Math.max(.22, Math.min(1, (available-landing-49)/(crestWidth*.49)));
+      const crestSpace = Math.max(.22, Math.min(1, (available-landing-68)/(crestWidth*.49)));
       place(crest,-11*Math.sin(fall*Math.PI),h*.111+(landing-h*.111)*fall**1.77-2*surge,
         (.080+.255*fall**2+.675*surge-.075*rest)*crestSpace,
         46*Math.sin(fall*Math.PI*2)*(1-.32*fall)+8*(surge-rest),
         17*Math.sin(fall*Math.PI*2.35)*(1-fall));
       const fade = 1-ease((t-10.56)/.42);
       opacity(crest,ease((t-3.55)/.18)*fade);
-      caption.style.top = Math.min(available-27, landing+crestWidth*.46*crestSpace+18)+'px';
+      caption.style.top = Math.min(available-36, landing+crestWidth*.46*crestSpace+27)+'px';
       const sloganIn = ease((t-7.18)/.38);
       caption.style.transform = 'translate(-50%,-50%) perspective(570px) translateZ('+ (-116*(1-sloganIn)) +'px) rotateX('+ (15*(1-sloganIn)) +'deg)';
       opacity(caption,sloganIn*fade);
