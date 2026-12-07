@@ -62,6 +62,7 @@
     const labelOn = () => { const [skipText, on, off] = labels(); skip.textContent = skipText; sound.textContent = audible ? off : on; caption.textContent = captions[locale()] || captions.en; };
     let audible = false, audio, timer, request, start;
     let ended = false, hasStartedAudio = false;
+    let lastLayout = -Infinity, clearBottom = Infinity;
     const cleanup = () => {
       if (ended) return;
       ended = true;
@@ -124,6 +125,12 @@
       const t = (stamp - start)/1000;
       if (t >= duration/1000) {cleanup(); return;}
       const h = Math.min(root.clientHeight || innerHeight, 1000);
+      if (stamp-lastLayout > 240) {
+        const consent = document.getElementById('b6l-consent-panel');
+        clearBottom = consent ? consent.getBoundingClientRect().top : Infinity;
+        lastLayout = stamp;
+      }
+      const available = Math.min(h, clearBottom);
       const up = ease((t-2.53)/1.6), progress = clamp(t/3.89);
       place(plane, 8*Math.sin(Math.PI*progress), h*.275 - (h*.265+115)*up, .065+.15*progress+.84*progress**2.25, 0, -3+3*ease(t/2.5));
       opacity(plane, ease((t-.35)/.78)*(1-ease((t-4.1)/.2)));
@@ -136,13 +143,16 @@
       opacity(cloudB,.95*mist);
       const fall = clamp((t-3.54)/2.06), surge = ease((t-5.6)/1.49);
       const rest = ease((t-7.75)/1.2);
-      place(crest,-11*Math.sin(fall*Math.PI),h*(.111+.385*fall**1.77)-2*surge,
-        .080+.255*fall**2+.675*surge-.075*rest,
+      const landing = Math.min(h*.496, Math.max(90, available*.62));
+      const crestWidth = Math.min(490, Math.max(250, root.clientWidth*.73));
+      const crestSpace = Math.max(.22, Math.min(1, (available-landing-49)/(crestWidth*.49)));
+      place(crest,-11*Math.sin(fall*Math.PI),h*.111+(landing-h*.111)*fall**1.77-2*surge,
+        (.080+.255*fall**2+.675*surge-.075*rest)*crestSpace,
         46*Math.sin(fall*Math.PI*2)*(1-.32*fall)+8*(surge-rest),
         17*Math.sin(fall*Math.PI*2.35)*(1-fall));
       const fade = 1-ease((t-10.56)/.42);
       opacity(crest,ease((t-3.55)/.18)*fade);
-      caption.style.top = Math.min(h-.06*h, h*.49+Math.min(root.clientWidth*.35, 241)+15)+'px';
+      caption.style.top = Math.min(available-27, landing+crestWidth*.46*crestSpace+18)+'px';
       const sloganIn = ease((t-7.18)/.38);
       caption.style.transform = 'translate(-50%,-50%) perspective(570px) translateZ('+ (-116*(1-sloganIn)) +'px) rotateX('+ (15*(1-sloganIn)) +'deg)';
       opacity(caption,sloganIn*fade);
