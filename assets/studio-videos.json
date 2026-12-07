@@ -1,7 +1,15 @@
 {
-  "updated": "2026-12-07T16:25:49.135147+00:00",
+  "updated": "2026-12-07T17:28:51.113911+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "mbkjiQ4JYnw",
+        "title": "The Simpsons will Return to Theaters | September 2027",
+        "source": "Disney",
+        "published": "2026-12-07T17:00:28Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=mbkjiQ4JYnw"
+      },
       {
         "youtubeId": "E_CRTsLYifA",
         "title": "Maleficent's Iconic Laugh now in Storyboards 😈🐦‍⬛",
@@ -89,17 +97,17 @@
         "published": "2026-12-03T22:00:14Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=o5q0v00w7d0"
-      },
-      {
-        "youtubeId": "04Eeq9Y5ovA",
-        "title": "One unforgettable day on the ice, and memories that will last forever. ⛸️❄️ #MakeTheHolidaysMagic",
-        "source": "Disney",
-        "published": "2026-12-03T20:00:33Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=04Eeq9Y5ovA"
       }
     ],
     "warner": [
+      {
+        "youtubeId": "7-H5jiGZeTM",
+        "title": "Godzilla x Kong: Supernova | Teaser Trailer Countdown",
+        "source": "Warner Bros.",
+        "published": "2026-12-07T15:04:05Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=7-H5jiGZeTM"
+      },
       {
         "youtubeId": "bWsfm-myzro",
         "title": "Showing love to the fans. Experience Dune: Part Three only in theaters and IMAX December 18.",
@@ -187,14 +195,6 @@
         "published": "2026-12-04T19:00:10Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=q_aXplzFm2E"
-      },
-      {
-        "youtubeId": "sjLK-uc_axg",
-        "title": "Panic Carefully | Official Teaser Trailer",
-        "source": "Warner Bros.",
-        "published": "2026-12-04T15:00:16Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=sjLK-uc_axg"
       }
     ]
   }
