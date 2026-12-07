@@ -18,7 +18,7 @@ const files=(dir='',result=[])=>{
 };
 test('public inner HTML receives the shared opera photograph and the main page uses a separate still theatre backdrop',()=>{
  const asset=read('assets/internal-opera-backdrop.css');
- assert.match(asset,/\/assets\/opera-theatre-grand-piano\.webp/);
+ assert.match(asset,/\/assets\/raiox-opera-house\.webp/);
  assert.match(asset,/forced-colors: active/);
  assert.match(asset,/pointer-events: none/);
  assert.match(read('assets/editorial-pages.css'),/^@import url\("\/assets\/internal-opera-backdrop.css(?:\?[^"]*)?"\)/);

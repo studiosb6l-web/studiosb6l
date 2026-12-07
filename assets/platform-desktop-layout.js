@@ -1,0 +1,12 @@
+/* Match the live homepage layout on mobile devices. No gesture interception. */
+(() => {
+  const size = Math.min(window.screen.width, window.screen.height);
+  const nav = window.navigator;
+  const mobileDevice = /\b(?:Android|iPhone|iPad|iPod)\b/i.test(nav.userAgent) ||
+    (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
+  const narrowTouch = size > 0 && size <= 600 && window.matchMedia('(pointer: coarse)').matches;
+  if ((!mobileDevice && !narrowTouch) || new URLSearchParams(window.location.search).get('view') === 'mobile') return;
+  document.querySelector('meta[name="viewport"]').content = 'width=1440';
+  document.documentElement.setAttribute('data-b6l-phone-desktop-view', '');
+  if (size > 600) document.documentElement.setAttribute('data-b6l-wide-tablet', '');
+})();
