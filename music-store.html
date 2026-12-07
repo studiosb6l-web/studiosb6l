@@ -76,6 +76,9 @@ p{margin:8px 0;color:var(--muted)}
 .track-platforms .btn{font-size:.875rem}
 @media(max-width:600px){.track-platforms{justify-content:flex-start}}
 .track:target{outline:2px solid var(--gold);outline-offset:-2px}
+.music-store-entry-notice{margin:24px 0;padding:clamp(14px,3vw,24px);background:#152237;border:1px solid #d9b97880;border-inline-start:4px solid #d9b978;border-radius:10px}
+.music-store-entry-notice h2{color:#f3d996;margin:0 0 6px;font-size:clamp(1.05rem,3vw,1.52rem);font-weight:750}
+.music-store-entry-notice p{margin:0;color:#e5e9f0}
 </style><link rel="stylesheet" href="assets/concerts.css?v=d02c3b5"><link rel="stylesheet" href="assets/beethoven-opening.css?v=beethoven-playlist-1"><script defer src="https://w.soundcloud.com/player/api.js"></script><script defer src="assets/beethoven-opening.js?v=beethoven-autoplay-4"></script><meta property="og:image" content="https://www.studiosb6l.com/assets/brand/studiosb6l-share.png"><meta name="twitter:image" content="https://www.studiosb6l.com/assets/brand/studiosb6l-share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/png"><link rel="apple-touch-icon" href="/assets/brand/studiosb6l-icon-192.png"><link rel="stylesheet" href="/assets/brand/official-brand.css?v=opera-20261206"><link rel="icon" type="image/svg+xml" href="/b6l-icon.svg?v=20261126"></head><body>
 <header class="header"><a class="brand official-brand-link" data-home href="pt.html"><img class="official-brand-badge" src="/assets/brand/studiosb6l-logo-navy.png" alt="" width="58" height="58"><span class="official-brand-signature" lang="en" dir="ltr"><span class="official-brand-wordmark">STUDIOSB6L</span><span class="official-brand-subtitle">International Music Platform</span></span></a><select id="language" aria-label="Idioma"><option value="pt" lang="pt">Português</option><option value="en" lang="en">English</option><option value="es" lang="es">Español</option><option value="fr" lang="fr">Français</option><option value="de" lang="de">Deutsch</option><option value="ja" lang="ja">日本語</option><option value="zh" lang="zh">简体中文</option><option value="ar" lang="ar">العربية</option></select></header>
 <main>
@@ -101,6 +104,10 @@ p{margin:8px 0;color:var(--muted)}
 <li><a href="/instrumentos/#estudio" hreflang="pt" data-instrument="6">Estúdio e som</a></li>
 </ul>
 </section>
+<aside id="music-store-entry-notice" class="music-store-entry-notice" aria-labelledby="music-store-entry-title">
+<h2 id="music-store-entry-title" data-label="storeEntryTitle">Buy music without a subscription</h2>
+<p data-label="storeEntryText">No professional registration fee is needed to shop. Pay only for the music you choose.</p>
+</aside>
 <section aria-labelledby="track-heading">
 <div class="catalog-head"><h2 id="track-heading" data-label="tracks"></h2><input id="search" type="search" autocomplete="off"></div>
 <p class="offer" data-label="promo"></p>
@@ -2020,7 +2027,9 @@ const copy = {
     "deliveryText": "Escolha um método de pagamento disponível na Payhip. Os ficheiros WAV ficam disponíveis para descarregar após a confirmação do pagamento.",
     "back": "Voltar ao site oficial",
     "promo": "10% de desconto a partir de 11 faixas.",
-    "promoCode": "Introduza este código no Payhip para aplicar o desconto."
+    "promoCode": "Introduza este código no Payhip para aplicar o desconto.",
+    "storeEntryTitle": "Compra música sem subscrição",
+    "storeEntryText": "Não precisas de pagar a taxa de adesão profissional para comprar na loja. Pagas só a música que escolheres."
   },
   "en": {
     "title": "Official Music Store",
@@ -2048,7 +2057,9 @@ const copy = {
     "deliveryText": "Choose an available payment method on Payhip. WAV downloads are available after payment confirmation.",
     "back": "Back to official website",
     "promo": "Get 10% off when you choose 11 or more tracks.",
-    "promoCode": "Enter this code at Payhip checkout to apply the discount."
+    "promoCode": "Enter this code at Payhip checkout to apply the discount.",
+    "storeEntryTitle": "Buy music without a subscription",
+    "storeEntryText": "No professional registration fee is needed to shop. Pay only for the music you choose."
   },
   "es": {
     "title": "Tienda oficial de música",
@@ -2076,7 +2087,9 @@ const copy = {
     "deliveryText": "Elige un método de pago disponible en Payhip. Descarga los archivos WAV después de confirmar el pago.",
     "back": "Volver al sitio oficial",
     "promo": "10 % de descuento a partir de 11 canciones.",
-    "promoCode": "Introduce este código al pagar en Payhip para aplicar el descuento."
+    "promoCode": "Introduce este código al pagar en Payhip para aplicar el descuento.",
+    "storeEntryTitle": "Compra música sin suscripción",
+    "storeEntryText": "No necesitas pagar la cuota de alta profesional para comprar en la tienda. Paga solo por la música que elijas."
   },
   "fr": {
     "title": "Boutique musicale officielle",
@@ -2104,7 +2117,9 @@ const copy = {
     "deliveryText": "Choisissez un moyen de paiement disponible sur Payhip. Téléchargez les fichiers WAV après confirmation du paiement.",
     "back": "Retour au site officiel",
     "promo": "10 % de réduction dès 11 titres.",
-    "promoCode": "Saisissez ce code lors du paiement sur Payhip pour appliquer la réduction."
+    "promoCode": "Saisissez ce code lors du paiement sur Payhip pour appliquer la réduction.",
+    "storeEntryTitle": "Achetez de la musique sans abonnement",
+    "storeEntryText": "Aucun droit d’inscription professionnelle pour acheter dans la boutique. Ne payez que la musique de votre choix."
   },
   "de": {
     "title": "Offizieller Musikshop",
@@ -2132,7 +2147,9 @@ const copy = {
     "deliveryText": "Wählen Sie eine verfügbare Zahlungsmethode bei Payhip. Nach Zahlungsbestätigung stehen die WAV-Dateien zum Download bereit.",
     "back": "Zur offiziellen Website",
     "promo": "10 % Rabatt ab 11 Titeln.",
-    "promoCode": "Geben Sie diesen Code beim Bezahlen über Payhip ein."
+    "promoCode": "Geben Sie diesen Code beim Bezahlen über Payhip ein.",
+    "storeEntryTitle": "Musik ohne Abo kaufen",
+    "storeEntryText": "Für den Einkauf fällt keine Gebühr für eine professionelle Registrierung an. Du zahlst nur für die Musik, die du auswählst."
   },
   "ja": {
     "title": "公式ミュージックストア",
@@ -2160,7 +2177,9 @@ const copy = {
     "deliveryText": "Payhipで利用可能なお支払い方法を選択できます。お支払いの確認後にWAVファイルをダウンロードできます。",
     "back": "公式サイトに戻る",
     "promo": "11曲以上のご購入で10%割引。",
-    "promoCode": "Payhipのお支払い画面でこのコードを入力してください。"
+    "promoCode": "Payhipのお支払い画面でこのコードを入力してください。",
+    "storeEntryTitle": "サブスクリプションなしで音楽を購入",
+    "storeEntryText": "ストアで購入する際にプロ登録料はかかりません。お選びの楽曲の代金のみをお支払いください。"
   },
   "zh": {
     "title": "官方音乐商店",
@@ -2188,7 +2207,9 @@ const copy = {
     "deliveryText": "请在Payhip选择可用的付款方式。付款确认后即可下载 WAV 文件。",
     "back": "返回官方网站",
     "promo": "购买 11 首或以上曲目可享九折优惠。",
-    "promoCode": "在 Payhip 结账时输入此优惠码。"
+    "promoCode": "在 Payhip 结账时输入此优惠码。",
+    "storeEntryTitle": "无需订阅即可购买音乐",
+    "storeEntryText": "在商店购买音乐无需支付专业账户注册费。只需支付所选音乐的费用。"
   },
   "ar": {
     "title": "متجر الموسيقى الرسمي",
@@ -2216,7 +2237,9 @@ const copy = {
     "deliveryText": "اختر طريقة دفع متاحة عبر Payhip. يمكنك تنزيل ملفات WAV بعد تأكيد الدفع.",
     "back": "العودة إلى الموقع الرسمي",
     "promo": "خصم ١٠٪ عند شراء ١١ مقطعًا أو أكثر.",
-    "promoCode": "أدخل هذا الرمز عند الدفع عبر Payhip لتطبيق الخصم."
+    "promoCode": "أدخل هذا الرمز عند الدفع عبر Payhip لتطبيق الخصم.",
+    "storeEntryTitle": "اشترِ الموسيقى من دون اشتراك",
+    "storeEntryText": "لا يلزم دفع رسوم التسجيل المهني للشراء من المتجر. ادفع ثمن الموسيقى التي تختارها فقط."
   }
 };
 const trackPrice = 299;
@@ -2497,7 +2520,7 @@ select.addEventListener('change', () => {
 const requested = new URLSearchParams(location.search).get('lang');
 let preferred;
 try { preferred = localStorage.getItem('b6l-language'); } catch {}
-renderLanguage(requested || preferred || 'pt');
+renderLanguage(requested || preferred || 'en');
 if (location.hash.startsWith('#track-')) {
   const targetTrack = byId(location.hash.slice(1));
   if (targetTrack) requestAnimationFrame(() => targetTrack.scrollIntoView({block:'center'}));
