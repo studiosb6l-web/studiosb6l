@@ -15,18 +15,7 @@
     ru: ['Пропустить', 'Включить звук', 'Выключить звук'],
     uk: ['Пропустити', 'Увімкнути звук', 'Вимкнути звук']
   };
-  const captions = {
-    en: 'Embark on a journey through the world of music.',
-    pt: 'Embarque nesta viagem pelo mundo da música.',
-    es: 'Embárcate en un viaje por el mundo de la música.',
-    fr: 'Embarquez pour un voyage dans le monde de la musique.',
-    de: 'Begib dich auf eine Reise durch die Welt der Musik.',
-    ar: 'انطلق في رحلة عبر عالم الموسيقى.',
-    ja: '音楽の世界をめぐる旅へ。',
-    zh: '开启探索音乐世界的旅程。',
-    ru: 'Отправьтесь в путешествие по миру музыки.',
-    uk: 'Вирушайте в подорож світом музики.'
-  };
+  const slogan = 'Embark on a journey through the world of music.';
   const locale = () => (document.documentElement.lang || 'en').toLowerCase().split('-')[0];
   const labels = () => languages[locale()] || languages.en;
   const clamp = (x) => Math.max(0, Math.min(1, x));
@@ -53,13 +42,16 @@
     const crest = makeImage('crest', 'crest.webp');
     const caption = document.createElement('span');
     caption.className = 'b6l-arrival-line';
+    caption.lang = 'en';
+    caption.dir = 'ltr';
+    caption.textContent = slogan;
     visual.append(plane, cloudA, cloudB, crest, caption);
     const controls = document.createElement('div');
     controls.className = 'b6l-arrival-controls';
     const skip = document.createElement('button');
     const sound = document.createElement('button');
     skip.type = sound.type = 'button';
-    const labelOn = () => { const [skipText, on, off] = labels(); skip.textContent = skipText; sound.textContent = audible ? off : on; caption.textContent = captions[locale()] || captions.en; };
+    const labelOn = () => { const [skipText, on, off] = labels(); skip.textContent = skipText; sound.textContent = audible ? off : on; };
     let audible = false, audio, timer, request, start;
     let ended = false, hasStartedAudio = false;
     const cleanup = () => {
@@ -140,9 +132,12 @@
         .080+.255*fall**2+.675*surge-.075*rest,
         46*Math.sin(fall*Math.PI*2)*(1-.32*fall)+8*(surge-rest),
         17*Math.sin(fall*Math.PI*2.35)*(1-fall));
-      opacity(crest,ease((t-3.55)/.18)*(1-ease((t-9.08)/1.67)));
+      const fade = 1-ease((t-10.56)/.42);
+      opacity(crest,ease((t-3.55)/.18)*fade);
       caption.style.top = Math.min(h-.06*h, h*.49+Math.min(root.clientWidth*.35, 241)+15)+'px';
-      opacity(caption,ease((t-7.05)/.60)*(1-ease((t-9.08)/1.57)));
+      const sloganIn = ease((t-7.18)/.38);
+      caption.style.transform = 'translate(-50%,-50%) perspective(570px) translateZ('+ (-116*(1-sloganIn)) +'px) rotateX('+ (15*(1-sloganIn)) +'deg)';
+      opacity(caption,sloganIn*fade);
       request = requestAnimationFrame(frame);
     }
     const ready = (img) => img.decode ? img.decode() : new Promise((ok, no) => {
