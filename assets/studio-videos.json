@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07T17:28:51.113911+00:00",
+  "updated": "2026-12-07T18:28:37.287072+00:00",
   "channels": {
     "disney": [
       {
@@ -101,6 +101,22 @@
     ],
     "warner": [
       {
+        "youtubeId": "UT8VnsyIzTI",
+        "title": "The evolution of Paul Atreides.",
+        "source": "Warner Bros.",
+        "published": "2026-12-07T18:26:35Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=UT8VnsyIzTI"
+      },
+      {
+        "youtubeId": "OHL_fhyJGQk",
+        "title": "\"Godzilla x Kong: Supernova | Teaser Trailer Tomorrow \"",
+        "source": "Warner Bros.",
+        "published": "2026-12-07T18:00:20Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=OHL_fhyJGQk"
+      },
+      {
         "youtubeId": "7-H5jiGZeTM",
         "title": "Godzilla x Kong: Supernova | Teaser Trailer Countdown",
         "source": "Warner Bros.",
@@ -179,22 +195,6 @@
         "published": "2026-12-04T20:05:24Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=G69CTw5Jhgs"
-      },
-      {
-        "youtubeId": "AQS0mPlPqWE",
-        "title": "The world has lost its mind. #PanicCarefullyWatch the teaser trailer now.",
-        "source": "Warner Bros.",
-        "published": "2026-12-04T20:00:34Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=AQS0mPlPqWE"
-      },
-      {
-        "youtubeId": "q_aXplzFm2E",
-        "title": "Something is wrong. #RemainMovie is in theaters February 5.",
-        "source": "Warner Bros.",
-        "published": "2026-12-04T19:00:10Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=q_aXplzFm2E"
       }
     ]
   }
