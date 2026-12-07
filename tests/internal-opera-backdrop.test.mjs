@@ -16,7 +16,7 @@ const files=(dir='',result=[])=>{
  }
  return result;
 };
-test('public inner HTML receives the shared opera photograph while the main page retains its film',()=>{
+test('public inner HTML receives the shared opera photograph and the main page uses a separate still theatre backdrop',()=>{
  const asset=read('assets/internal-opera-backdrop.css');
  assert.match(asset,/\/assets\/opera-theatre-grand-piano\.webp/);
  assert.match(asset,/forced-colors: active/);
@@ -28,7 +28,8 @@ test('public inner HTML receives the shared opera photograph while the main page
   const source=read(p);
   if(home.test(p)){
    assert.ok(!direct(source)&&!editor(source)&&!artist(source),p);
-   assert.match(source, /<video id="b6l-background-film"/);
+   assert.match(source, /class="b6l-theatre-backdrop"/);
+   assert.match(source, /arrival\/door\.js/);
    continue;
   }
   if(/^google[0-9a-f]+\.html$/.test(p)||/<meta\b[^>]*http-equiv=["']?refresh/i.test(source))continue;
