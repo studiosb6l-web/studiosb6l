@@ -1,0 +1,13 @@
+#b6l-arrival {position:fixed;inset:0;pointer-events:none;z-index:975;overflow:hidden;overflow:clip;isolation:isolate;color:#fff4d8}
+#b6l-arrival .b6l-arrival-visual {position:absolute;inset:0;pointer-events:none}
+#b6l-arrival img {display:block;position:absolute;max-width:none;transform-origin:center;pointer-events:none;user-select:none;opacity:0}
+#b6l-arrival .b6l-arrival-plane {width:clamp(300px,125vw,940px);height:auto;left:50%;top:0;filter:drop-shadow(0 10px 13px #03071560)}
+#b6l-arrival .b6l-arrival-crest {width:clamp(250px,73vw,490px);height:auto;left:50%;top:0;filter:drop-shadow(3px 11px 9px #080708a0)}
+#b6l-arrival .b6l-arrival-cloud {width:clamp(390px,113vw,1030px);height:auto;left:50%;top:0}
+#b6l-arrival .b6l-arrival-controls {position:absolute;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-inline-size:min(80vw,400px);inset-block-start:max(74px,calc(env(safe-area-inset-top,0px) + 52px));inset-inline-end:max(12px,env(safe-area-inset-right,0px));pointer-events:none}
+#b6l-arrival button {pointer-events:auto;font:600 .8rem/1.2 system-ui,sans-serif;min-height:44px;padding:8px 13px;border:1px solid #b99256;border-radius:22px;background:#101624;color:#fff0cd;box-shadow:0 2px 6px #0005;cursor:pointer}
+#b6l-arrival button:focus-visible {outline:3px solid #f3cb83;outline-offset:2px}
+@media (prefers-reduced-motion:reduce), print {#b6l-arrival {display:none!important}}
+#b6l-arrival .b6l-arrival-line {position:absolute;inset-inline-start:50%;top:0;transform:translate(-50%,-50%);box-sizing:border-box;width:max-content;max-width:min(91vw,600px);padding:8px 14px;border:1px solid #b9925665;border-radius:20px;background:#101624e8;color:#fff0cd;text-align:center;font:600 clamp(.79rem,2.9vw,.94rem)/1.28 system-ui,sans-serif;opacity:0}
+[dir="rtl"] #b6l-arrival .b6l-arrival-line {inset-inline-start:auto;left:50%}
+#b6l-arrival .b6l-arrival-line {font-family:Georgia,serif;font-size:clamp(.88rem,3.55vw,1.15rem);font-weight:700;letter-spacing:.015em;color:#ffe7a7;background:#101624c9;border-color:#b9925680;box-shadow:0 6px 12px #07080d66;text-shadow:0 1px #a76f35,0 2px #80502a,0 3px #4f2e16,0 5px 8px #000b}
