@@ -1,4 +1,4 @@
-/* Shared background for public inner pages. The main page has its own film. */
+/* Shared background for public inner pages. The homepage uses the same auditorium photograph. */
 body:not(.b6l-cinematic-home) {
   isolation: isolate;
   min-block-size: 100vh;
@@ -12,7 +12,7 @@ body:not(.b6l-cinematic-home)::before {
   pointer-events: none;
   background:
     linear-gradient(180deg, #07101f72, #09132391 54%, #061020ad),
-    url("/assets/opera-theatre-grand-piano.webp") center / cover no-repeat;
+    url("/assets/raiox-opera-house.webp") center / cover no-repeat;
 }
 
 @media (max-width: 760px) {
@@ -25,7 +25,7 @@ body:not(.b6l-cinematic-home)::before {
   body:not(.b6l-cinematic-home)::before {
     background-image:
       linear-gradient(#060e1dd9, #060e1ded),
-      url("/assets/opera-theatre-grand-piano.webp");
+      url("/assets/raiox-opera-house.webp");
   }
 }
 
