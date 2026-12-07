@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Year-end music offer · Design preview only</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#0b1524;color:#edf0f7}
+*{box-sizing:border-box}main{max-width:980px;margin:auto;padding:20px}
+.design-preview{color:#d5c9a8;font-size:.78rem;font-weight:650;letter-spacing:.08em;text-transform:uppercase}
+.b6l-promo{padding:clamp(20px,5vw,44px);border:1px solid #deb96c;border-radius:16px;background:linear-gradient(115deg,#27334a,#132137 52%,#282517)}
+.b6l-promo h1{color:#ffe0a2;font:760 clamp(1.7rem,5vw,3rem)/1.08 Georgia,serif;margin:.5em 0;max-width:19ch}
+.b6l-promo p{max-width:65ch;color:#fff4da}
+.badge{display:inline-block;background:#ffe0a2;color:#292014;padding:.35rem .7rem;border-radius:99px;font-weight:750}
+.date{display:block;color:#ffdd91;font-weight:680}
+.action{display:inline-block;margin:.35rem .45rem .15rem 0;padding:.6rem .9rem;background:#ffe0a2;color:#252018;border-radius:.45rem;font-weight:750}
+.secondary{background:none;color:#ffe0a2;border:1px solid #ffe0a2}
+.after{margin-top:24px;padding:22px;border:1px solid #52647e;border-radius:12px;background:#142239}
+.after h2,.after h3{margin:.4em 0}
+</style>
+<main>
+<p class="design-preview" id="preview">Design preview · No payment or activation</p>
+<section class="b6l-promo" aria-labelledby="promo-title">
+<span class="badge" id="badge">🎁 YEAR-END OFFER</span>
+<h1 id="promo-title">Buy a track. Skip the joining fee.</h1>
+<p id="promo-copy">Shop without a plan. After your music purchase is confirmed, you can choose a subscription without paying the €2.99 professional joining fee.</p>
+<time datetime="2026-12-31T23:59:59+01:00" class="date" id="expiry">Through December 31, Barcelona time</time>
+<span class="action" id="browse">Browse tracks</span>
+</section>
+<section class="after" aria-labelledby="after-title">
+<h2 id="after-title">Your music is ready</h2>
+<span class="action" id="download">Download music</span>
+<h3 id="plan">Would you like to choose a plan?</h3>
+<p id="after-copy">Completely optional. Your confirmed purchase waives the professional joining fee. No plan is activated automatically.</p>
+<span class="action secondary" id="plans">View plans</span>
+<span class="action secondary" id="skip">Continue without a plan</span>
+</section>
+</main>
+<script>
+if(new URLSearchParams(location.search).get('lang')==='pt'){
+  document.documentElement.lang='pt';
+  const pt={
+    preview:'Pré-visualização · Sem pagamento nem ativação',badge:'🎁 PROMOÇÃO DE FIM DE ANO',
+    'promo-title':'Compra uma faixa. Poupa a taxa de adesão.',
+    'promo-copy':'Entra na loja sem plano. Depois de confirmada a compra, podes escolher uma subscrição sem pagar a taxa de adesão profissional de 2,99 €.',
+    expiry:'Até 31 de dezembro, às 23h59, hora de Barcelona',browse:'Ver músicas',
+    'after-title':'A tua música está pronta!',download:'Descarregar música',plan:'Queres escolher um plano?',
+    'after-copy':'É opcional. A tua compra dá-te acesso aos planos sem pagar a taxa de adesão profissional. Nenhum plano é ativado automaticamente.',
+    plans:'Ver planos',skip:'Continuar sem plano'
+  };
+  Object.entries(pt).forEach(([id,value])=>{document.getElementById(id).textContent=value;});
+}
+</script>
