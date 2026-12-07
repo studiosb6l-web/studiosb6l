@@ -1,0 +1,11 @@
+#b6l-door-intro {position:fixed;inset:0;pointer-events:none;z-index:2147483645;overflow:hidden;overflow:clip;isolation:isolate;color:#fff4d8}
+#b6l-door-intro[data-curtain] {background:#0b0c11;pointer-events:auto}
+body:has(#b6l-door-intro[data-curtain]) #b6l-consent-panel {visibility:hidden}
+#b6l-door-intro video {display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#b6l-door-intro .b6l-door-mark {position:absolute;box-sizing:border-box;left:50%;top:0;width:min(78vw,415px);transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none;opacity:0}
+#b6l-door-intro .b6l-door-mark img {width:auto;max-width:100%;max-height:min(37vh,320px);height:auto;object-fit:contain;filter:drop-shadow(3px 11px 9px #080708aa)}
+#b6l-door-intro .b6l-door-slogan {display:block;box-sizing:border-box;width:max-content;max-width:91vw;margin-top:8px;padding:9px 16px;border:1px solid #b9925680;border-radius:20px;background:#101624ed;color:#ffe7a7;text-align:center;text-wrap:balance;font:700 clamp(1.13rem,4.6vw,1.66rem)/1.16 Georgia,serif;letter-spacing:.015em;text-shadow:0 1px #a76f35,0 2px #80502a,0 3px #4f2e16,0 5px 8px #000b}
+#b6l-door-intro .b6l-door-controls {position:absolute;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;max-inline-size:min(88vw,420px);inset-block-start:max(14px,calc(env(safe-area-inset-top,0px) + 10px));inset-inline-end:max(14px,env(safe-area-inset-right,0px));pointer-events:none}
+#b6l-door-intro button {pointer-events:auto;font:650 .83rem/1.2 system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid #b99256;border-radius:22px;background:#101624;color:#fff0cd;box-shadow:0 2px 6px #0007;cursor:pointer}
+#b6l-door-intro button:focus-visible {outline:3px solid #f3cb83;outline-offset:2px}
+@media (prefers-reduced-motion:reduce), print {#b6l-door-intro {display:none!important}body:has(#b6l-door-intro[data-curtain]) #b6l-consent-panel {visibility:visible}}
