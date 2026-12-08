@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-08T22:27:31.328955+00:00",
+  "updated": "2026-12-08T23:30:33.282551+00:00",
   "channels": {
     "disney": [
       {
@@ -101,6 +101,30 @@
     ],
     "warner": [
       {
+        "youtubeId": "oTg0WpHp7KQ",
+        "title": "See you in there. The Dune: Part Three Mission Quest is live on @discord, join the server today.",
+        "source": "Warner Bros.",
+        "published": "2026-12-08T23:30:09Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=oTg0WpHp7KQ"
+      },
+      {
+        "youtubeId": "HRFpDjLC2_Y",
+        "title": "Young royalty. 🧡 #DuneMovie Get tickets now for Dune: Part Three only in theaters December 18.",
+        "source": "Warner Bros.",
+        "published": "2026-12-08T23:00:32Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=HRFpDjLC2_Y"
+      },
+      {
+        "youtubeId": "9SS50knBxDc",
+        "title": "Weird girls unite. 🧡 #DuneMovieExperience Dune: Part Three only in theaters and IMAX December 18.",
+        "source": "Warner Bros.",
+        "published": "2026-12-08T22:31:23Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=9SS50knBxDc"
+      },
+      {
         "youtubeId": "CJCers6-SGk",
         "title": "Legends already. #DuneMovieGet tickets now for Dune: Part Three only in theaters December 18.",
         "source": "Warner Bros.",
@@ -171,30 +195,6 @@
         "published": "2026-12-06T17:00:34Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=bWsfm-myzro"
-      },
-      {
-        "youtubeId": "WU7HcOS-QEE",
-        "title": "Closer than ever. Get tickets now for Dune: Part Three only in theaters and IMAX December 18.",
-        "source": "Warner Bros.",
-        "published": "2026-12-06T16:51:38Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=WU7HcOS-QEE"
-      },
-      {
-        "youtubeId": "_gW30rLUSS8",
-        "title": "A generation-defining event. Experience Dune: Part Three only in theaters and IMAX December 18.",
-        "source": "Warner Bros.",
-        "published": "2026-12-05T15:00:55Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=_gW30rLUSS8"
-      },
-      {
-        "youtubeId": "L0-btTzwA7w",
-        "title": "Every minute brings us closer.",
-        "source": "Warner Bros.",
-        "published": "2026-12-04T22:53:01Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=L0-btTzwA7w"
       }
     ]
   }
