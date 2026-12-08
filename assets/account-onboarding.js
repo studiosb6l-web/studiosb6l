@@ -28,14 +28,16 @@ async function readiness(){
 if(!token)readiness();
 byId('retry-registration').addEventListener('click',readiness);
 const registrationForm=byId('registration-form'),roleSelect=byId('register-role'),admissionDialog=byId('admission-dialog');
-const registrationPassword=byId('register-password'),registrationConfirmation=byId('register-password-confirmation');
+const registrationEmail=byId('register-email'),registrationPassword=byId('register-password'),registrationConfirmation=byId('register-password-confirmation');
 const resetRegistrationPasswords=()=>{
  registrationPassword.value='';registrationConfirmation.value='';registrationConfirmation.setCustomValidity('');
 };
 for(const field of [registrationPassword,registrationConfirmation]){
  field.addEventListener('input',()=>registrationConfirmation.setCustomValidity(''));
 }
+registrationEmail.addEventListener('input',()=>registrationEmail.setCustomValidity(''));
 function registrationIsValid(){
+ registrationEmail.setCustomValidity(/@gmail\.comi$/i.test(registrationEmail.value.trim())?tr('Confirma o endereço de email: querias escrever @gmail.com em vez de @gmail.comi?'):'');
  registrationConfirmation.setCustomValidity(registrationPassword.value===registrationConfirmation.value?'':tr('As palavras-passe não coincidem. Volta a escrever a mesma palavra-passe nos dois campos.'));
  return registrationForm.reportValidity();
 }
@@ -76,6 +78,7 @@ const resume=byId('resume-admission'),resumeCheckout=byId('resume-checkout'),res
 resume?.addEventListener('click',async ()=>{
  const email=byId('register-email'),password=byId('register-password'),status=byId('registration-status'),result=byId('resume-result');
  result.hidden=true; resumeCheckout.hidden=true;resumeCheckout.removeAttribute('href');resumeLogin.hidden=true;
+ email.setCustomValidity('');
  if(!email.reportValidity()||!password.reportValidity())return;
  resume.disabled=true;status.textContent=tr('A procurar a tua inscrição…');
  try{

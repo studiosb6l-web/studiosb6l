@@ -7,7 +7,7 @@ const source=readFileSync(new URL('../assets/account-onboarding.js',import.meta.
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 async function page({hash='',search='',areas=[],reply=()=>Response.json({success:true,registrationEnabled:true})}={}){
  const nodes=new Map(),calls=[],historyCalls=[];
- function node(id){if(!nodes.has(id))nodes.set(id,{id,hidden:['registration-panel','verification-panel','verification-recovery','admission-checkout','after-checkout','retry-registration'].includes(id),disabled:false,value:'',checked:false,textContent:'',events:{},open:false,showModal(){this.open=true;},close(){this.open=false;},removeAttribute(name){delete this[name];},setCustomValidity(message){this.validationMessage=message;},reportValidity(){return id!=='registration-form'||!node('register-password-confirmation').validationMessage;},focus(){this.focused=true;},addEventListener(event,fn){this.events[event]=fn;},querySelector(){return node(id+'-button');}});return nodes.get(id);}
+ function node(id){if(!nodes.has(id))nodes.set(id,{id,hidden:['registration-panel','verification-panel','verification-recovery','admission-checkout','after-checkout','retry-registration'].includes(id),disabled:false,value:'',checked:false,textContent:'',events:{},open:false,showModal(){this.open=true;},close(){this.open=false;},removeAttribute(name){delete this[name];},setCustomValidity(message){this.validationMessage=message;},reportValidity(){return id!=='registration-form'||!node('register-email').validationMessage&&!node('register-password-confirmation').validationMessage;},focus(){this.focused=true;},addEventListener(event,fn){this.events[event]=fn;},querySelector(){return node(id+'-button');}});return nodes.get(id);}
  const context={window:{addEventListener(){}},document:{getElementById:node},location:{hash,pathname:'/conta/',search},history:{replaceState(...args){historyCalls.push(args);}},URL,URLSearchParams,fetch:async(url,options)=>{calls.push({path:new URL(url).pathname,options});return reply(new URL(url).pathname,options);}};
  if(areas.length){const role=node('register-role');role.options=areas.map(([area,value])=>({dataset:{area},value,selected:false}));Object.defineProperty(role,'selectedOptions',{get:()=>role.options.filter(o=>o.selected)});}
  vm.runInNewContext(source,context);await flush();
@@ -60,6 +60,27 @@ test('mismatched passwords prevent Visitor and professional requests, including 
  await p.click('admission-continue');
  assert.equal(p.calls.length,1);
  assert.match(confirmation.validationMessage,/não coincidem/);
+});
+
+test('signup flags the exact Gmail typo before requesting registration and does not change the email',async()=>{
+ const p=await page(),form=p.node('registration-form'),email=p.node('register-email'),role=p.node('register-role');
+ const submit=()=>form.events.submit({preventDefault(){}});
+ const typo=' fixture@GMAIL.COMI ';
+ p.node('register-password').value=p.node('register-password-confirmation').value='Valid test password';
+ for(const roleName of ['visitor','artist']){
+  role.value=roleName;email.value=typo;await submit();
+  assert.equal(p.calls.length,1);
+  assert.equal(p.node('admission-dialog').open,false);
+  assert.equal(email.value,typo);
+  assert.match(email.validationMessage,/querias escrever @gmail\.com/);
+ }
+ for(const address of ['fixture@gmail.com','fixture@example.comi']){
+  role.value='visitor';email.value=address;email.events.input();
+  p.node('register-password').value=p.node('register-password-confirmation').value='Valid test password';
+  await submit();
+  assert.equal(JSON.parse(p.calls.at(-1).options.body).email,address);
+ }
+ assert.equal(p.calls.length,3);
 });
 
 test('registration submits consent and selected role and clears password after submission',async()=>{
