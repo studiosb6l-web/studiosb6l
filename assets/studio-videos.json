@@ -1,7 +1,15 @@
 {
-  "updated": "2026-12-08T18:22:18.299367+00:00",
+  "updated": "2026-12-08T19:30:26.734631+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "SqHD0bkeOdE",
+        "title": "The coldest plot twist we never saw coming! 🥶",
+        "source": "Disney",
+        "published": "2026-12-08T19:00:38Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=SqHD0bkeOdE"
+      },
       {
         "youtubeId": "vuNOb3QmnSQ",
         "title": "pov you're just minding your business when the Heffleys ask you to take their pic 🥴",
@@ -89,17 +97,17 @@
         "published": "2026-12-04T21:45:53Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=toNYYtSU7Q4"
-      },
-      {
-        "youtubeId": "6k_PrJFGs8A",
-        "title": "Dancing with the Stars Pros & Troupe Dancers | The Wonderful World of Disney: Holiday Spectacular",
-        "source": "Disney",
-        "published": "2026-12-04T19:00:17Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=6k_PrJFGs8A"
       }
     ],
     "warner": [
+      {
+        "youtubeId": "DC8LYmFn3TY",
+        "title": "THE SPIRAL | Official Trailer",
+        "source": "Warner Bros.",
+        "published": "2026-12-08T19:12:52Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=DC8LYmFn3TY"
+      },
       {
         "youtubeId": "7-H5jiGZeTM",
         "title": "Godzilla x Kong: Supernova | Official Teaser Trailer",
@@ -187,14 +195,6 @@
         "published": "2026-12-04T20:20:36Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=Zbsk9cROa4o"
-      },
-      {
-        "youtubeId": "GewubUtvoKk",
-        "title": "Don’t panic. #PanicCarefully. Watch the teaser trailer now.",
-        "source": "Warner Bros.",
-        "published": "2026-12-04T20:15:25Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=GewubUtvoKk"
       }
     ]
   }
