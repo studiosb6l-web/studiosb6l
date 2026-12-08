@@ -1,3 +1,4 @@
+import {platformDesktopHtml} from './platform-desktop-html.mjs';
 import {privateInboxApi} from './private-inbox-api.mjs';
 import {musicStoreQuoteApi} from './music-store-quote.mjs';
 import {stripeMusicApi} from './stripe-music-api.mjs';
@@ -199,5 +200,5 @@ export default {async fetch(request,env={},ctx){
   const pending=queueIncident(env,ctx,'service-error');
   if(!ctx?.waitUntil)await pending;
  }
- return response;
+ return platformDesktopHtml(request,response);
 }};

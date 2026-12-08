@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {platformDesktopHtml} from '../cloudflare/platform-desktop-html.mjs';
+const request=(path='/conta/',method='GET')=>new Request('https://studiosb6l.example'+path,{method});
+const page='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><h1>Conta</h1><script>void 0</script>';
+const policy="default-src 'none'; script-src 'sha256-EXISTING'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'";
+const html=(csp=policy,status=200)=>new Response(page,{status,headers:{'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':csp,'Cache-Control':'no-store','Set-Cookie':'sid=test; HttpOnly'}});
+test('successful page gets the same layout without changing scripts, sessions or requests',async()=>{
+ const r=await platformDesktopHtml(request(),html());
+ const text=await r.text();
+ assert.match(text,/content="width=1440"/);
+ assert.match(text,/<script>void 0<\/script>/);
+ assert.match(text,/raiox-opera-house\.webp/);
+ assert.equal(r.headers.get('Set-Cookie'),'sid=test; HttpOnly');
+ assert.equal(r.headers.get('Cache-Control'),'no-store');
+ const c=r.headers.get('Content-Security-Policy');
+ assert.ok(c.includes("script-src 'sha256-EXISTING'"));
+ assert.ok(c.includes("connect-src 'self'"));
+ assert.ok(c.includes("frame-ancestors 'none'"));
+ assert.ok(c.includes('img-src https://www.studiosb6l.com/assets/raiox-opera-house.webp'));
+ const style=text.match(/<style data-b6l-worker-desktop-layout>([^]*?)<\/style>/)[1];
+ assert.ok(c.includes("'sha256-"+createHash('sha256').update(style).digest('base64')+"'"));
+});
+test('default compact override, safe CSP composition and unrelated responses',async()=>{
+ const compact=await platformDesktopHtml(request('/conta/?view=mobile'),html(policy.replace("style-src 'self'","style-src 'unsafe-inline'; img-src 'self' blob:")));
+ assert.match(await compact.text(),/width=device-width,initial-scale=1/);
+ assert.match(compact.headers.get('Content-Security-Policy'),/style-src 'unsafe-inline'; img-src 'self' blob: https/);
+ const protectedHTML=html(policy,401),json=new Response('{"checkout":"same"}',{headers:{'Content-Type':'application/json'}});
+ assert.equal(await platformDesktopHtml(request(),protectedHTML),protectedHTML);
+ assert.equal(await platformDesktopHtml(request('/api/billing/checkout','POST'),json),json);
+ assert.equal(await platformDesktopHtml(request('/api/auth/session'),json),json);
+});
