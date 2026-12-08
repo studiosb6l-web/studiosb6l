@@ -1,7 +1,15 @@
 {
-  "updated": "2026-12-08T19:30:26.734631+00:00",
+  "updated": "2026-12-08T20:28:19.104790+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "LsMrCTn_vYE",
+        "title": "NYC families were surprised, only to discover Disney holiday magic around every corner! 🎁✨ #MTHM",
+        "source": "Disney",
+        "published": "2026-12-08T19:50:15Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=LsMrCTn_vYE"
+      },
       {
         "youtubeId": "SqHD0bkeOdE",
         "title": "The coldest plot twist we never saw coming! 🥶",
@@ -89,17 +97,17 @@
         "published": "2026-12-04T21:47:11Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=X-WCiaIGCSg"
-      },
-      {
-        "youtubeId": "toNYYtSU7Q4",
-        "title": "Make The Holidays Magic",
-        "source": "Disney",
-        "published": "2026-12-04T21:45:53Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=toNYYtSU7Q4"
       }
     ],
     "warner": [
+      {
+        "youtubeId": "tMHQYhn46Ss",
+        "title": "Digger Supervising Sound Editor and Re-Recording Mixer Johnnie Burn on how sound and tonal contrast",
+        "source": "Warner Bros.",
+        "published": "2026-12-08T19:58:13Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=tMHQYhn46Ss"
+      },
       {
         "youtubeId": "DC8LYmFn3TY",
         "title": "THE SPIRAL | Official Trailer",
@@ -187,14 +195,6 @@
         "published": "2026-12-04T21:00:07Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=W2nSc8YBjm4"
-      },
-      {
-        "youtubeId": "Zbsk9cROa4o",
-        "title": "You've been warned. #PanicCarefullyWatch the teaser trailer now.",
-        "source": "Warner Bros.",
-        "published": "2026-12-04T20:20:36Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=Zbsk9cROa4o"
       }
     ]
   }
