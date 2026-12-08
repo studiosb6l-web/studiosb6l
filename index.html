@@ -445,32 +445,35 @@ html:lang(uk) .b6l-release-label [data-release-lang="en"]{display:none}html:lang
 .b6l-screen-stage video{display:block;width:auto;max-width:100%;height:auto;max-height:350px;background:#0a1019}
 .b6l-screen-stage iframe{display:block;width:100%;height:auto;aspect-ratio:16/9;border:0}
 .b6l-screen-card a{display:inline-block;margin-top:.7rem;color:#f0d18c;text-decoration:underline;justify-self:start}
-.b6l-screen-scroll:focus-visible{outline:2px solid #f0d18c;outline-offset:2px}
+.b6l-screen-rotation-toggle{margin:0 0 .65rem;padding:.45rem .8rem;border:1px solid #ad873f;border-radius:7px;background:#111b2b;color:#f0d18c;font:inherit;font-size:.81rem;cursor:pointer}
+.b6l-screen-rotation-toggle:focus-visible,.b6l-screen-scroll:focus-visible{outline:2px solid #f0d18c;outline-offset:2px}
 </style>
-<section class="b6l-screen-scroll" aria-label="STUDIOSB6L · Cinema" tabindex="0">
+<section class="b6l-screen-scroll" data-b6l-film-rotation aria-label="STUDIOSB6L · Cinema" tabindex="0">
+<button hidden type="button" class="b6l-screen-rotation-toggle" data-rotation-toggle>Play videos</button>
 <div class="b6l-screen-row">
 <article class="b6l-screen-card">
 <h2 id="before-forever-wine-title">Before Forever</h2>
 <p>BANDA 6 LATINOS · 0:25</p>
-<div class="b6l-screen-stage"><video controls playsinline preload="none" width="720" height="1280" poster="/assets/showcase/before-forever-wine.webp" aria-labelledby="before-forever-wine-title">
+<div class="b6l-screen-stage"><video data-rotation-clip controls playsinline muted preload="none" width="720" height="1280" poster="/assets/showcase/before-forever-wine.webp" aria-labelledby="before-forever-wine-title">
 <source src="/assets/showcase/before-forever-wine.mp4" type="video/mp4">
 </video></div>
 </article>
 <article class="b6l-screen-card b6l-screen-main" id="afrika-mama-yangu-video" aria-labelledby="afrika-mama-yangu-title">
 <h2 id="afrika-mama-yangu-title">Afrika, Mama Yangu</h2>
 <p>BANDA 6 LATINOS · 4K · 5:04</p>
-<div class="b6l-screen-stage"><iframe title="Afrika, Mama Yangu | BANDA 6 LATINOS" src="https://www.youtube-nocookie.com/embed/s6ytbLXeAdg" width="720" height="405" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+<div class="b6l-screen-stage"><iframe title="Afrika, Mama Yangu | BANDA 6 LATINOS" id="b6l-afrika-player" src="https://www.youtube-nocookie.com/embed/s6ytbLXeAdg?enablejsapi=1&amp;origin=https%3A%2F%2Fwww.studiosb6l.com&amp;playsinline=1&amp;loop=1&amp;playlist=s6ytbLXeAdg" width="720" height="405" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
 <a href="https://www.youtube.com/watch?v=s6ytbLXeAdg">▶ YouTube</a>
 </article>
 <article class="b6l-screen-card">
 <h2 id="the-last-gate-of-europe-car-title">The Last Gate of Europe</h2>
 <p>BANDA 6 LATINOS · 0:21</p>
-<div class="b6l-screen-stage"><video controls playsinline preload="none" width="720" height="1280" poster="/assets/showcase/the-last-gate-of-europe-car.webp" aria-labelledby="the-last-gate-of-europe-car-title">
+<div class="b6l-screen-stage"><video data-rotation-clip controls playsinline muted preload="none" width="720" height="1280" poster="/assets/showcase/the-last-gate-of-europe-car.webp" aria-labelledby="the-last-gate-of-europe-car-title">
 <source src="/assets/showcase/the-last-gate-of-europe-car.mp4" type="video/mp4">
 </video></div>
 </article>
 </div>
 </section>
+<script defer src="/assets/showcase/film-rotation.js"></script>
 </div>
 <aside id="b6l-listening-lab" class="wrap b6l-listening-lab" aria-labelledby="b6l-listening-heading" data-rx-localize><div class="b6l-lab-inner">
 <h2 id="b6l-listening-heading" dir="ltr">STUDIOSB6L - RAIO-X</h2>
