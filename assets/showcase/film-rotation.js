@@ -27,9 +27,11 @@
   let swapped = false;
   let requested = 0;
   let starting = false;
-  let centerPlayer;
-  let centerLoading = false;
-  const iframe = middle.querySelector('#b6l-afrika-player');
+  const centerVideo = middle.querySelector('video');
+  if (!centerVideo) return;
+  const allVideos = [...clips, centerVideo];
+  let centerPreparation;
+  let centerFailed = false;
   const internalPause = new WeakSet();
   const finished = new Set();
   const canPlay = () => visible && !document.hidden;
@@ -42,46 +44,10 @@
     internalPause.add(video);
     video.pause();
   }
-  function startCenter() {
-    if (!enabled || !canPlay() || !iframe) return;
-    if (centerPlayer) {
-      centerPlayer.mute();
-      centerPlayer.playVideo();
-      return;
-    }
-    if (centerLoading) return;
-    centerLoading = true;
-    const init = () => {
-      if (!window.YT?.Player) return;
-      new window.YT.Player(iframe, {
-        events: {
-          onReady(event) {
-            centerPlayer = event.target;
-            if (enabled && canPlay()) startCenter();
-          }
-        }
-      });
-    };
-    if (window.YT?.Player) { init(); return; }
-    const previous = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = () => {
-      try { previous?.(); } finally { init(); }
-    };
-    const api = document.createElement('script');
-    api.src = 'https://www.youtube.com/iframe_api';
-    api.async = true;
-    api.addEventListener('error', () => { centerLoading = false; }, { once: true });
-    document.head.append(api);
-  }
-  function resume() {
-    start();
-    startCenter();
-  }
   function suspend() {
     requested++;
     starting = false;
-    clips.forEach(stopVideo);
-    centerPlayer?.pauseVideo();
+    allVideos.forEach(stopVideo);
   }
   function stop() {
     enabled = false;
@@ -90,7 +56,20 @@
   }
   function start() {
     if (!enabled || !canPlay() || starting) return;
-    const pending = clips.filter(clip => clip.paused && !finished.has(clip));
+    if (!centerVideo.hasAttribute('src') && !centerFailed) {
+      if (!centerPreparation) {
+        const signal = typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(12000) : undefined;
+        centerPreparation = Promise.all([0, 1, 2].map(async index => {
+          const response = await fetch('/assets/showcase/afrika-mama-yangu-part-' + index + '.bin', { signal });
+          if (!response.ok) throw new Error('Film unavailable');
+          return response.arrayBuffer();
+        })).then(parts => {
+          centerVideo.src = URL.createObjectURL(new Blob(parts, { type: 'video/mp4' }));
+        }).catch(() => { centerFailed = true; }).then(start);
+      }
+      return;
+    }
+    const pending = allVideos.filter(clip => clip.paused && !finished.has(clip) && !(clip === centerVideo && centerFailed));
     if (!pending.length) return;
     const request = ++requested;
     starting = true;
@@ -125,21 +104,24 @@
       if (internalPause.delete(clip)) return;
       if (enabled && !clip.ended) stop();
     });
-    clip.addEventListener('volumechange', () => {
-      if (clip.muted || clip.volume === 0) return;
-      clips.forEach(other => { if (other !== clip && !other.muted) other.muted = true; });
-    });
   });
+  centerVideo.addEventListener('pause', () => {
+    if (!internalPause.delete(centerVideo) && enabled && !centerVideo.ended) stop();
+  });
+  allVideos.forEach(clip => clip.addEventListener('volumechange', () => {
+    if (clip.muted || clip.volume === 0) return;
+    allVideos.forEach(other => { if (other !== clip && !other.muted) other.muted = true; });
+  }));
   button.addEventListener('click', () => {
     if (enabled) { stop(); return; }
     enabled = true;
     visible = true;
     paint();
-    resume();
+    start();
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) suspend();
-    else resume();
+    else start();
   });
   preference.addEventListener?.('change', event => { if (event.matches) stop(); });
   if ('IntersectionObserver' in window) {
@@ -147,7 +129,7 @@
       const wasVisible = visible;
       visible = entry.isIntersecting;
       if (!visible && enabled) suspend();
-      else if (visible && !wasVisible) resume();
+      else if (visible && !wasVisible) start();
     }, { threshold: 0.1 }).observe(area);
   } else {
     enabled = false;

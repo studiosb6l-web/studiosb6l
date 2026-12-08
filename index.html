@@ -443,7 +443,7 @@ html:lang(uk) .b6l-release-label [data-release-lang="en"]{display:none}html:lang
 .b6l-screen-card p{color:#d7c6a9;margin:.2rem 0 .65rem;font-size:.81rem}
 .b6l-screen-stage{min-width:0;display:flex;align-items:center;justify-content:center;min-height:290px;background:#0a1019;border-radius:8px;overflow:hidden}
 .b6l-screen-stage video{display:block;width:auto;max-width:100%;height:auto;max-height:350px;background:#0a1019}
-.b6l-screen-stage iframe{display:block;width:100%;height:auto;aspect-ratio:16/9;border:0}
+.b6l-screen-main .b6l-screen-stage video{width:100%;max-height:none;aspect-ratio:16/9}
 .b6l-screen-card a{display:inline-block;margin-top:.7rem;color:#f0d18c;text-decoration:underline;justify-self:start}
 .b6l-screen-rotation-toggle{margin:0 0 .65rem;padding:.45rem .8rem;border:1px solid #ad873f;border-radius:7px;background:#111b2b;color:#f0d18c;font:inherit;font-size:.81rem;cursor:pointer}
 .b6l-screen-rotation-toggle:focus-visible,.b6l-screen-scroll:focus-visible{outline:2px solid #f0d18c;outline-offset:2px}
@@ -461,8 +461,8 @@ html:lang(uk) .b6l-release-label [data-release-lang="en"]{display:none}html:lang
 <article class="b6l-screen-card b6l-screen-main" id="afrika-mama-yangu-video" aria-labelledby="afrika-mama-yangu-title">
 <h2 id="afrika-mama-yangu-title">Afrika, Mama Yangu</h2>
 <p>BANDA 6 LATINOS · 4K · 5:04</p>
-<div class="b6l-screen-stage"><iframe title="Afrika, Mama Yangu | BANDA 6 LATINOS" id="b6l-afrika-player" src="https://www.youtube-nocookie.com/embed/s6ytbLXeAdg?enablejsapi=1&amp;origin=https%3A%2F%2Fwww.studiosb6l.com&amp;playsinline=1&amp;loop=1&amp;playlist=s6ytbLXeAdg" width="720" height="405" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
-<a href="https://www.youtube.com/watch?v=s6ytbLXeAdg">▶ YouTube</a>
+<div class="b6l-screen-stage"><video id="b6l-afrika-player" controls playsinline muted loop preload="none" width="640" height="360" poster="/assets/showcase/afrika-mama-yangu-web.webp" aria-labelledby="afrika-mama-yangu-title"></video></div>
+<a href="https://www.youtube.com/watch?v=s6ytbLXeAdg">▶ YouTube · 4K</a>
 </article>
 <article class="b6l-screen-card">
 <h2 id="the-last-gate-of-europe-car-title">The Last Gate of Europe</h2>
@@ -473,7 +473,7 @@ html:lang(uk) .b6l-release-label [data-release-lang="en"]{display:none}html:lang
 </article>
 </div>
 </section>
-<script defer src="/assets/showcase/film-rotation.js"></script>
+<script defer src="/assets/showcase/film-rotation.js?v=2"></script>
 </div>
 <aside id="b6l-listening-lab" class="wrap b6l-listening-lab" aria-labelledby="b6l-listening-heading" data-rx-localize><div class="b6l-lab-inner">
 <h2 id="b6l-listening-heading" dir="ltr">STUDIOSB6L - RAIO-X</h2>
