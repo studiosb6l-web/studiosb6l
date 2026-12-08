@@ -28,6 +28,19 @@ async function readiness(){
 if(!token)readiness();
 byId('retry-registration').addEventListener('click',readiness);
 const registrationForm=byId('registration-form'),roleSelect=byId('register-role'),admissionDialog=byId('admission-dialog');
+const registrationEmail=byId('register-email'),registrationPassword=byId('register-password'),registrationConfirmation=byId('register-password-confirmation');
+const resetRegistrationPasswords=()=>{
+ registrationPassword.value='';registrationConfirmation.value='';registrationConfirmation.setCustomValidity('');
+};
+for(const field of [registrationPassword,registrationConfirmation]){
+ field.addEventListener('input',()=>registrationConfirmation.setCustomValidity(''));
+}
+registrationEmail.addEventListener('input',()=>registrationEmail.setCustomValidity(''));
+function registrationIsValid(){
+ registrationEmail.setCustomValidity(/@gmail\.comi$/i.test(registrationEmail.value.trim())?tr('Confirma o endereço de email: querias escrever @gmail.com em vez de @gmail.comi?'):'');
+ registrationConfirmation.setCustomValidity(registrationPassword.value===registrationConfirmation.value?'':tr('As palavras-passe não coincidem. Volta a escrever a mesma palavra-passe nos dois campos.'));
+ return registrationForm.reportValidity();
+}
 const availableVisitorOption=()=>[...(roleSelect.options||[])].find(option=>option.value==='visitor'&&!option.disabled&&!option.hidden);
 byId('admission-cancel').addEventListener('click',()=>admissionDialog.close());
 byId('admission-visitor').addEventListener('click',()=>{
@@ -39,22 +52,22 @@ byId('admission-visitor').addEventListener('click',()=>{
 byId('admission-continue').addEventListener('click',async ()=>{
  if(!admissionDialog.open)return;
  admissionDialog.close();
- if(roleSelect.value!=='visitor'&&registrationForm.reportValidity())await submitRegistration();
+ if(roleSelect.value!=='visitor')await submitRegistration();
 });
 registrationForm.addEventListener('submit',async e=>{
  e.preventDefault();
- if(registrationForm.querySelector('button').disabled)return;
+ if(registrationForm.querySelector('button').disabled||!registrationIsValid())return;
  if(roleSelect.value==='visitor'){await submitRegistration();return;}
  byId('admission-visitor').hidden=!availableVisitorOption();
  if(!admissionDialog.open)admissionDialog.showModal();
 });
 async function submitRegistration(){
  const button=registrationForm.querySelector('button'),status=byId('registration-status');
- if(button.disabled)return;
+ if(button.disabled||!registrationIsValid())return;
  button.disabled=true;status.textContent=tr('A enviar confirmação…');
- try{const d=await call('/api/auth/register',{email:byId('register-email').value.trim(),password:byId('register-password').value,role:byId('register-role').value,area:byId('register-role').selectedOptions?.[0]?.dataset.area||(Object.hasOwn(areaRoles,requestedArea)?requestedArea:undefined),acceptTerms:byId('register-consent').checked});status.textContent=(document.documentElement?.lang!=='en'&&d.message)||tr('Consulta o teu email para continuar. Verifica também a pasta de spam.');}
+ try{await call('/api/auth/register',{email:byId('register-email').value.trim(),password:byId('register-password').value,role:byId('register-role').value,area:byId('register-role').selectedOptions?.[0]?.dataset.area||(Object.hasOwn(areaRoles,requestedArea)?requestedArea:undefined),acceptTerms:byId('register-consent').checked});status.textContent=tr('Abre a caixa de entrada do teu email e clica na ligação de confirmação para continuares. Se não encontrares a mensagem, verifica as pastas de spam e correio não solicitado.');}
  catch(error){status.textContent=error.message;}
- finally{byId('register-password').value='';button.disabled=false;}
+ finally{resetRegistrationPasswords();button.disabled=false;}
 }
 function validatedCheckout(d){
   const url=new URL(d.checkoutUrl);
@@ -65,6 +78,7 @@ const resume=byId('resume-admission'),resumeCheckout=byId('resume-checkout'),res
 resume?.addEventListener('click',async ()=>{
  const email=byId('register-email'),password=byId('register-password'),status=byId('registration-status'),result=byId('resume-result');
  result.hidden=true; resumeCheckout.hidden=true;resumeCheckout.removeAttribute('href');resumeLogin.hidden=true;
+ email.setCustomValidity('');
  if(!email.reportValidity()||!password.reportValidity())return;
  resume.disabled=true;status.textContent=tr('A procurar a tua inscrição…');
  try{
@@ -75,7 +89,7 @@ resume?.addEventListener('click',async ()=>{
   resumeCheckout.href=validatedCheckout(d).href;resumeCheckout.hidden=false;result.hidden=false;
   status.textContent=tr('Email confirmado. Usa o mesmo email na Payhip. Se já pagaste, não repitas o pagamento: contacta o apoio.');
  }catch(error){status.textContent=error.status===401?tr('Não foi possível retomar. Verifica os dados. Se ainda não confirmaste o email, pede uma nova confirmação.'):error.message;}
- finally{password.value='';resume.disabled=false;}
+ finally{resetRegistrationPasswords();resume.disabled=false;}
 });
 byId('verify-email').addEventListener('click',async e=>{
  const button=e.target,status=byId('verification-status');button.disabled=true;

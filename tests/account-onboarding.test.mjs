@@ -7,7 +7,7 @@ const source=readFileSync(new URL('../assets/account-onboarding.js',import.meta.
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 async function page({hash='',search='',areas=[],reply=()=>Response.json({success:true,registrationEnabled:true})}={}){
  const nodes=new Map(),calls=[],historyCalls=[];
- function node(id){if(!nodes.has(id))nodes.set(id,{id,hidden:['registration-panel','verification-panel','verification-recovery','admission-checkout','after-checkout','retry-registration'].includes(id),disabled:false,value:'',checked:false,textContent:'',events:{},open:false,showModal(){this.open=true;},close(){this.open=false;},removeAttribute(name){delete this[name];},reportValidity(){return true;},focus(){this.focused=true;},addEventListener(event,fn){this.events[event]=fn;},querySelector(){return node(id+'-button');}});return nodes.get(id);}
+ function node(id){if(!nodes.has(id))nodes.set(id,{id,hidden:['registration-panel','verification-panel','verification-recovery','admission-checkout','after-checkout','retry-registration'].includes(id),disabled:false,value:'',checked:false,textContent:'',events:{},open:false,showModal(){this.open=true;},close(){this.open=false;},removeAttribute(name){delete this[name];},setCustomValidity(message){this.validationMessage=message;},reportValidity(){return id!=='registration-form'||!node('register-email').validationMessage&&!node('register-password-confirmation').validationMessage;},focus(){this.focused=true;},addEventListener(event,fn){this.events[event]=fn;},querySelector(){return node(id+'-button');}});return nodes.get(id);}
  const context={window:{addEventListener(){}},document:{getElementById:node},location:{hash,pathname:'/conta/',search},history:{replaceState(...args){historyCalls.push(args);}},URL,URLSearchParams,fetch:async(url,options)=>{calls.push({path:new URL(url).pathname,options});return reply(new URL(url).pathname,options);}};
  if(areas.length){const role=node('register-role');role.options=areas.map(([area,value])=>({dataset:{area},value,selected:false}));Object.defineProperty(role,'selectedOptions',{get:()=>role.options.filter(o=>o.selected)});}
  vm.runInNewContext(source,context);await flush();
@@ -33,9 +33,59 @@ test('wrong checkout host, embedded credentials, unexpected amount and currency 
   const p=await page({hash:'#verify='+'a'.repeat(43),reply:()=>Response.json({success:true,checkoutUrl:'https://payhip.com/b/fixture',amount:299,currency:'eur',...patch})});await p.click('verify-email');assert.equal(p.node('admission-checkout').hidden,true);assert.equal(p.node('after-checkout').hidden,true);assert.equal(p.node('verification-recovery').hidden,false);
  }
 });
+test('signup requests password confirmation immediately after the password and labels the email action',()=>{
+ const form=html.match(/<form id="registration-form"[^>]*>[\s\S]*?<\/form>/)?.[0];
+ assert.ok(form);
+ assert.match(form,/<input id="register-password"[^>]* required><label for="register-password-confirmation">Confirm password<\/label><input id="register-password-confirmation" type="password"[^>]* required>/);
+ assert.match(form,/<button type="submit"[^>]*>Send confirmation email<\/button>/);
+});
+
+test('mismatched passwords prevent Visitor and professional requests, including after the fee dialog',async()=>{
+ const p=await page();
+ const form=p.node('registration-form'),role=p.node('register-role'),password=p.node('register-password'),confirmation=p.node('register-password-confirmation'),dialog=p.node('admission-dialog');
+ const submit=()=>form.events.submit({preventDefault(){}});
+ password.value='first password for test';confirmation.value='another password for test';
+ for(const roleName of ['visitor','artist']){
+  role.value=roleName;
+  await submit();
+  assert.match(confirmation.validationMessage,/não coincidem/);
+  assert.equal(p.calls.length,1);
+  assert.equal(dialog.open,false);
+ }
+ confirmation.value=password.value;confirmation.events.input();
+ assert.equal(confirmation.validationMessage,'');
+ await submit();
+ assert.equal(dialog.open,true);
+ confirmation.value='changed while dialog is open';
+ await p.click('admission-continue');
+ assert.equal(p.calls.length,1);
+ assert.match(confirmation.validationMessage,/não coincidem/);
+});
+
+test('signup flags the exact Gmail typo before requesting registration and does not change the email',async()=>{
+ const p=await page(),form=p.node('registration-form'),email=p.node('register-email'),role=p.node('register-role');
+ const submit=()=>form.events.submit({preventDefault(){}});
+ const typo=' fixture@GMAIL.COMI ';
+ p.node('register-password').value=p.node('register-password-confirmation').value='Valid test password';
+ for(const roleName of ['visitor','artist']){
+  role.value=roleName;email.value=typo;await submit();
+  assert.equal(p.calls.length,1);
+  assert.equal(p.node('admission-dialog').open,false);
+  assert.equal(email.value,typo);
+  assert.match(email.validationMessage,/querias escrever @gmail\.com/);
+ }
+ for(const address of ['fixture@gmail.com','fixture@example.comi']){
+  role.value='visitor';email.value=address;email.events.input();
+  p.node('register-password').value=p.node('register-password-confirmation').value='Valid test password';
+  await submit();
+  assert.equal(JSON.parse(p.calls.at(-1).options.body).email,address);
+ }
+ assert.equal(p.calls.length,3);
+});
+
 test('registration submits consent and selected role and clears password after submission',async()=>{
- const p=await page({reply:path=>Response.json(path==='/api/auth/status'?{success:true,registrationEnabled:true}:{success:true,message:'Consulta o teu email.'},{status:path==='/api/auth/status'?200:202})});p.node('register-email').value=' fixture@invalid.example ';p.node('register-password').value='Example password for offline test';p.node('register-role').value='artist';p.node('register-consent').checked=true;
- await p.node('registration-form').events.submit({preventDefault(){},target:p.node('registration-form')});assert.equal(p.node('admission-dialog').open,true);assert.equal(p.calls.length,1);await p.click('admission-continue');const sent=JSON.parse(p.calls.at(-1).options.body);assert.equal(sent.email,'fixture@invalid.example');assert.equal(sent.acceptTerms,true);assert.equal(sent.role,'artist');assert.equal(p.node('register-password').value,'');assert.equal(p.node('admission-checkout').hidden,true);assert.equal(p.node('registration-form-button').disabled,false);
+ const p=await page({reply:path=>Response.json(path==='/api/auth/status'?{success:true,registrationEnabled:true}:{success:true,message:'Consulta o teu email.'},{status:path==='/api/auth/status'?200:202})});p.node('register-email').value=' fixture@invalid.example ';p.node('register-password').value=p.node('register-password-confirmation').value='Example password for offline test';p.node('register-role').value='artist';p.node('register-consent').checked=true;
+ await p.node('registration-form').events.submit({preventDefault(){},target:p.node('registration-form')});assert.equal(p.node('admission-dialog').open,true);assert.equal(p.calls.length,1);await p.click('admission-continue');const sent=JSON.parse(p.calls.at(-1).options.body);assert.equal(sent.email,'fixture@invalid.example');assert.equal(sent.acceptTerms,true);assert.equal(sent.role,'artist');assert.equal(p.node('register-password').value,'');assert.equal(p.node('register-password-confirmation').value,'');assert.equal(Object.hasOwn(sent,'passwordConfirmation'),false);assert.match(p.node('registration-status').textContent,/caixa de entrada.*ligação de confirmação.*spam e correio não solicitado/);assert.equal(p.node('admission-checkout').hidden,true);assert.equal(p.node('registration-form-button').disabled,false);
 });
 test('free VISITOR confirmation exposes login and never payment steps',async()=>{
  const p=await page({hash:'#verify='+'a'.repeat(43),reply:()=>Response.json({success:true,visitorActive:true,amount:0})});await p.click('verify-email');assert.equal(p.node('visitor-login').hidden,false);assert.equal(p.node('admission-checkout').hidden,true);assert.equal(p.node('after-checkout').hidden,true);assert.match(p.node('verification-status').textContent,/gratuita está ativa/);
@@ -46,7 +96,7 @@ test('changing category after entering through an actor link submits the selecte
  const p=await page({search:'?area=actor',areas:[['actor','artist'],['school','company']],reply:(path,options)=>{if(path==='/api/auth/status')return Response.json({success:true,registrationEnabled:true});payload=JSON.parse(options.body);return Response.json({success:true},{status:202});}});
  const role=p.node('register-role');assert.equal(role.selectedOptions[0].dataset.area,'actor');
  role.options.forEach(o=>o.selected=o.dataset.area==='school');role.value='company';
- p.node('register-email').value='fixture@invalid.example';p.node('register-password').value='Example password for offline test';p.node('register-consent').checked=true;
+ p.node('register-email').value='fixture@invalid.example';p.node('register-password').value=p.node('register-password-confirmation').value='Example password for offline test';p.node('register-consent').checked=true;
  await p.node('registration-form').events.submit({preventDefault(){},target:p.node('registration-form')});assert.equal(p.node('admission-dialog').open,true);assert.equal(p.calls.length,1);await p.click('admission-continue');
  assert.equal(payload.role,'company');assert.equal(payload.area,'school');
 });
@@ -121,6 +171,7 @@ test('account locale defaults to English and persists manual Portuguese and Engl
  assert.equal(page.document.documentElement.lang,'pt');
  assert.equal(page.document.title,'Entrar e Registar | STUDIOSB6L');
  assert.equal(page.window.b6lAccountText('A enviar confirmação…'),'A enviar confirmação…');
+ assert.equal(page.window.b6lAccountText('Send confirmation email'),'Enviar email de confirmação');
  assert.match(page.summary.textContent,/INTERMÉDIO.*mês/);
  assert.equal(page.label.nodeValue,'Acesso à conta');
  assert.equal(page.location.hash,'#registration-panel');
