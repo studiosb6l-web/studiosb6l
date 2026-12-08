@@ -439,6 +439,10 @@ html:lang(uk) .b6l-release-label [data-release-lang="en"]{display:none}html:lang
 .b6l-screen-row{display:grid;grid-template-columns:minmax(178px,1fr) minmax(320px,2.1fr) minmax(178px,1fr);gap:clamp(.65rem,1.3vw,1.15rem);min-width:704px;max-width:1180px;margin-inline:auto;direction:ltr}
 .b6l-screen-card{box-sizing:border-box;min-width:0;display:grid;grid-template-rows:minmax(2.6em,auto) auto auto 1fr auto;align-content:start;padding:.8rem;border:1px solid #907343;border-radius:14px;background:#111b2b;color:#f4e3bf;scroll-margin-top:5rem}
 .b6l-screen-main{border-color:#d6ad61}
+.b6l-screen-feature{width:min(100%,720px);margin:1rem auto 0;grid-template-rows:auto auto 1fr auto}
+.b6l-screen-feature .b6l-screen-stage{min-height:0;aspect-ratio:16/9}
+.b6l-feature-play{position:absolute;inset:auto auto 14px 14px;padding:.55rem .85rem;color:#f5dc9c;background:#111b2b;border:1px solid #d6ad61;border-radius:7px;cursor:pointer;font:inherit}
+.b6l-feature-play:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .b6l-screen-card h2{color:#f0d18c;margin:0;font:600 clamp(1.05rem,2vw,1.55rem)/1.15 Georgia,serif}
 .b6l-screen-card p{color:#d7c6a9;margin:.2rem 0 .65rem;font-size:.81rem}
 .b6l-screen-stage{position:relative;min-width:0;display:flex;align-items:center;justify-content:center;min-height:290px;background:#0a1019;border-radius:8px;overflow:hidden}
@@ -468,12 +472,13 @@ html[data-b6l-phone-desktop-view] .b6l-ad-plaque-row .b6l-ad-plaque{font-size:1.
 <source src="/assets/showcase/before-forever-wine.mp4" type="video/mp4">
 </video></div>
 </article>
-<article class="b6l-screen-card b6l-screen-main" id="afrika-mama-yangu-video" aria-labelledby="afrika-mama-yangu-title">
-<h2 id="afrika-mama-yangu-title">Afrika, Mama Yangu</h2>
-<p>BANDA 6 LATINOS · 4K · 5:04</p>
+<article class="b6l-screen-card b6l-screen-main" id="return-to-atlantis-film" aria-labelledby="return-to-atlantis-film-title">
+<h2 id="return-to-atlantis-film-title">Return to Atlantis</h2>
+<p>BANDA 6 LATINOS · 2:00</p>
 <div class="b6l-ad-plaque-row" aria-hidden="true"></div>
-<div class="b6l-screen-stage"><video id="b6l-afrika-player" controls playsinline muted loop preload="none" width="640" height="360" poster="/assets/showcase/afrika-mama-yangu-web.webp" aria-labelledby="afrika-mama-yangu-title"></video></div>
-<a href="https://www.youtube.com/watch?v=s6ytbLXeAdg">▶ YouTube · 4K</a>
+<div class="b6l-screen-stage"><video controls playsinline muted loop preload="none" width="640" height="360" poster="/assets/showcase/return-to-atlantis-poster.webp" aria-labelledby="return-to-atlantis-film-title">
+<source src="/assets/showcase/return-to-atlantis-film.mp4" type="video/mp4">
+</video></div>
 </article>
 <article class="b6l-screen-card">
 <h2 id="the-last-gate-of-europe-car-title">The Last Gate of Europe</h2>
@@ -485,7 +490,13 @@ html[data-b6l-phone-desktop-view] .b6l-ad-plaque-row .b6l-ad-plaque{font-size:1.
 </article>
 </div>
 </section>
-<script defer src="/assets/showcase/film-rotation.js?v=4"></script>
+<article class="b6l-screen-card b6l-screen-main b6l-screen-feature" id="afrika-mama-yangu-video" aria-labelledby="afrika-mama-yangu-title">
+<h2 id="afrika-mama-yangu-title">Afrika, Mama Yangu</h2>
+<p>BANDA 6 LATINOS · 4K · 5:04</p>
+<div class="b6l-screen-stage"><video id="b6l-afrika-player" playsinline preload="none" width="640" height="360" poster="/assets/showcase/afrika-mama-yangu-web.webp" aria-labelledby="afrika-mama-yangu-title"></video><button type="button" class="b6l-feature-play" data-feature-play aria-controls="b6l-afrika-player">▶ <span>Play film</span></button></div>
+<a href="https://www.youtube.com/watch?v=s6ytbLXeAdg">▶ YouTube · 4K</a>
+</article>
+<script defer src="/assets/showcase/film-rotation.js?v=5-atlantis"></script>
 </div>
 <aside id="b6l-listening-lab" class="wrap b6l-listening-lab" aria-labelledby="b6l-listening-heading" data-rx-localize><div class="b6l-lab-inner">
 <h2 id="b6l-listening-heading" dir="ltr">STUDIOSB6L - RAIO-X</h2>

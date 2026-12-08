@@ -19,7 +19,7 @@
     uk: ['Відтворити відео', 'Призупинити відео']
   };
   const row = area.querySelector('.b6l-screen-row');
-  const middle = area.querySelector('#afrika-mama-yangu-video');
+  const middle = area.querySelector('#return-to-atlantis-film');
   const cards = clips.map(clip => clip.closest('article'));
   if (!row || !middle || cards.some(card => !card)) return;
   const plaques = [...(area.closest('.b6l-screen-wrap') || area).querySelectorAll('[data-ad-plaque]')];
@@ -32,8 +32,6 @@
   const centerVideo = middle.querySelector('video');
   if (!centerVideo) return;
   const allVideos = [...clips, centerVideo];
-  let centerPreparation;
-  let centerFailed = false;
   const internalPause = new WeakSet();
   const finished = new Set();
   const canPlay = () => visible && !document.hidden;
@@ -41,6 +39,8 @@
     const lang = (document.documentElement.lang || 'en').toLowerCase().split('-')[0];
     button.textContent = (copy[lang] || copy.en)[enabled ? 1 : 0];
     plaques.forEach(plaque => { plaque.textContent = adLabel[lang] || adLabel.en; });
+    const featureText = featurePlay?.querySelector('span');
+    if (featureText) featureText.textContent = featureLabel[lang] || featureLabel.en;
   }
   function stopVideo(video) {
     if (video.paused) return;
@@ -59,20 +59,7 @@
   }
   function start() {
     if (!enabled || !canPlay() || starting) return;
-    if (!centerVideo.hasAttribute('src') && !centerFailed) {
-      if (!centerPreparation) {
-        const signal = typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(12000) : undefined;
-        centerPreparation = Promise.all([0, 1, 2].map(async index => {
-          const response = await fetch('/assets/showcase/afrika-mama-yangu-part-' + index + '.bin', { signal });
-          if (!response.ok) throw new Error('Film unavailable');
-          return response.arrayBuffer();
-        })).then(parts => {
-          centerVideo.src = URL.createObjectURL(new Blob(parts, { type: 'video/mp4' }));
-        }).catch(() => { centerFailed = true; }).then(start);
-      }
-      return;
-    }
-    const pending = allVideos.filter(clip => clip.paused && !finished.has(clip) && !(clip === centerVideo && centerFailed));
+    const pending = allVideos.filter(clip => clip.paused && !finished.has(clip));
     if (!pending.length) return;
     const request = ++requested;
     starting = true;
@@ -111,10 +98,36 @@
   centerVideo.addEventListener('pause', () => {
     if (!internalPause.delete(centerVideo) && enabled && !centerVideo.ended) stop();
   });
-  allVideos.forEach(clip => clip.addEventListener('volumechange', () => {
+  const feature = document.querySelector('#afrika-mama-yangu-video');
+  const featureVideo = feature?.querySelector('video');
+  const featurePlay = feature?.querySelector('[data-feature-play]');
+  const featureLabel = { en:'Play film', pt:'Ver filme', es:'Ver película', fr:'Voir le film', de:'Film abspielen', ja:'映像を再生', zh:'播放影片', ar:'تشغيل الفيلم', ru:'Смотреть фильм', uk:'Дивитися фільм' };
+  const audible = featureVideo ? [...allVideos, featureVideo] : allVideos;
+  audible.forEach(clip => clip.addEventListener('volumechange', () => {
     if (clip.muted || clip.volume === 0) return;
-    allVideos.forEach(other => { if (other !== clip && !other.muted) other.muted = true; });
+    audible.forEach(other => { if (other !== clip && !other.muted) other.muted = true; });
   }));
+  featurePlay?.addEventListener('click', async () => {
+    if (!featureVideo || featurePlay.disabled) return;
+    featurePlay.disabled = true;
+    try {
+      if (!featureVideo.src) {
+        const signal = typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(20000) : undefined;
+        const parts = await Promise.all([0, 1, 2].map(async index => {
+          const response = await fetch('/assets/showcase/afrika-mama-yangu-part-' + index + '.bin', {signal});
+          if (!response.ok) throw new Error('Film unavailable');
+          return response.arrayBuffer();
+        }));
+        featureVideo.src = URL.createObjectURL(new Blob(parts, {type:'video/mp4'}));
+      }
+      allVideos.forEach(video => { video.muted = true; });
+      featureVideo.controls = true;
+      featurePlay.hidden = true;
+      featureVideo.play().catch(() => { /* on devices that require a fresh tap, use the native controls */ });
+    } catch {
+      featurePlay.disabled = false;
+    }
+  });
   button.addEventListener('click', () => {
     if (enabled) { stop(); return; }
     enabled = true;
