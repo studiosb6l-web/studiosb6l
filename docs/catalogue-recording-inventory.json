@@ -1,9 +1,9 @@
 {
   "source": "music-store.html",
   "statusNotes": {
-    "pages": "Mapped the six psalm recordings and four recordings in the Romeo and Juliet scene collection. Other published routes are not yet fully reconciled.",
+    "pages": "Mapped the six psalms, four Romeo and Juliet scenes and four separate Vivaldi and Beethoven reworkings. Other published routes are not yet fully reconciled.",
     "unmapped": "An absent page mapping is not a rights rejection or proof that a page is missing. Reconcile existing listening pages before creating new ones.",
-    "artwork": "Psalmus III and Psalmus XXIV share the same official image in the catalogue and SoundCloud metadata."
+    "artwork": "Psalmus III and Psalmus XXIV share one official image. The Four Seasons and Summer Tempest Parts 1 and 2 also share the artwork returned by each official upload."
   },
   "recordings": [
     {
@@ -392,11 +392,19 @@
     },
     {
       "title": "Vivaldi  Summer Tempest Parte 1 (The Rising Storm)",
-      "recording": "https://soundcloud.com/banda6latinos/vivaldi-summer-tempest-parte-1"
+      "recording": "https://soundcloud.com/banda6latinos/vivaldi-summer-tempest-parte-1",
+      "pages": {
+        "pt": "/obras/vivaldi-summer-tempest-1/",
+        "en": "/en/works/vivaldi-summer-tempest-1/"
+      }
     },
     {
       "title": "Vivaldi  Summer Tempest Part2 (The Grand Climax)",
-      "recording": "https://soundcloud.com/banda6latinos/vivaldi-summer-tempest-part2"
+      "recording": "https://soundcloud.com/banda6latinos/vivaldi-summer-tempest-part2",
+      "pages": {
+        "pt": "/obras/vivaldi-summer-tempest-2/",
+        "en": "/en/works/vivaldi-summer-tempest-2/"
+      }
     },
     {
       "title": "Vivaldi. Cum Dederit ( Parte 2 )",
@@ -471,7 +479,11 @@
     },
     {
       "title": "Pathétique to the Abyss (Remixing Beethoven)",
-      "recording": "https://soundcloud.com/banda6latinos/pathetique-to-the-abyss"
+      "recording": "https://soundcloud.com/banda6latinos/pathetique-to-the-abyss",
+      "pages": {
+        "pt": "/obras/pathetique-to-the-abyss/",
+        "en": "/en/works/pathetique-to-the-abyss/"
+      }
     },
     {
       "title": "Rondo a Capriccio",
@@ -863,7 +875,11 @@
     },
     {
       "title": "Vivaldi B6L - The Four Seasons",
-      "recording": "https://soundcloud.com/banda6latinos/vivaldi-b6l-the-four-seasons"
+      "recording": "https://soundcloud.com/banda6latinos/vivaldi-b6l-the-four-seasons",
+      "pages": {
+        "pt": "/obras/vivaldi-the-four-seasons/",
+        "en": "/en/works/vivaldi-the-four-seasons/"
+      }
     },
     {
       "title": "Vivaldi. Cum Dederit ( Parte 1)",
