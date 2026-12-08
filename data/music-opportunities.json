@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "updatedAt": "2026-12-07T08:08:49.627Z",
+  "updatedAt": "2026-12-08T07:39:15.298Z",
   "collection": "verified_mixed_snapshot",
   "items": [
     {
@@ -184,28 +184,6 @@
       "role": "Músico de igreja"
     },
     {
-      "id": "official-au-waso-associate-principal-trumpet-2026",
-      "title": "Trompete principal associado — West Australian Symphony Orchestra",
-      "role": "Trompetista",
-      "country": "Austrália",
-      "countryCode": "AU",
-      "city": "Perth",
-      "languages": [
-        "en"
-      ],
-      "category": "audicao",
-      "source": "West Australian Symphony Orchestra",
-      "sourceUrl": "https://www.waso.com.au/about/work-with-us/associate-principal-trumpet",
-      "description": "Seleção em Perth, com audição presencial ou gravada. Aberta a cidadãos e residentes permanentes da Austrália e a cidadãos da Nova Zelândia. A orquestra indica 7 de dezembro de 2026, sem divulgar uma hora de fecho no anúncio; envia a candidatura com antecedência.",
-      "deadlineDate": "2026-12-07",
-      "expiresAt": "2026-12-07T16:00:00.000Z",
-      "url": "/oportunidades/ver/?id=official-au-waso-associate-principal-trumpet-2026",
-      "verified": true,
-      "verifiedAt": "2026-12-05T20:02:00.000Z",
-      "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
-    },
-    {
       "id": "official-au-waso-tutti-viola-2026",
       "title": "Tutti Viola — West Australian Symphony Orchestra (max-term contract)",
       "role": "Violetista",
@@ -224,28 +202,6 @@
       "expiresAt": "2026-12-11T00:00:00.000Z",
       "verified": true,
       "verifiedAt": "2026-12-02T18:11:59.605Z",
-      "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
-    },
-    {
-      "id": "official-br-spcd-dancers-2027",
-      "title": "São Paulo Companhia de Dança — Audições 2026/2027",
-      "role": "Bailarinos e bailarinas",
-      "country": "Brasil",
-      "countryCode": "BR",
-      "city": "São Paulo",
-      "languages": [
-        "pt"
-      ],
-      "category": "danca",
-      "source": "São Paulo Companhia de Dança",
-      "sourceUrl": "https://spcd.com.br/es/events/inscricoes-para-audicoes-2026-2027/",
-      "url": "/oportunidades/ver/?id=official-br-spcd-dancers-2027",
-      "description": "Seleção para o elenco fixo. Exige idade superior a 18 anos e DRT emitido. Inscrições até 7 de dezembro de 2026 às 17h, hora de São Paulo; aula online e etapa presencial em janeiro.",
-      "deadlineDate": "2026-12-07",
-      "expiresAt": "2026-12-07T20:00:00.000Z",
-      "verified": true,
-      "verifiedAt": "2026-12-05T20:02:00.000Z",
       "verificationMethod": "editorial_primary_source",
       "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
     },
