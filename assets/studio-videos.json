@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-08T16:20:08.496926+00:00",
+  "updated": "2026-12-08T17:28:43.933253+00:00",
   "channels": {
     "disney": [
       {
@@ -101,6 +101,14 @@
     ],
     "warner": [
       {
+        "youtubeId": "7-H5jiGZeTM",
+        "title": "Godzilla x Kong: Supernova | Official Teaser Trailer",
+        "source": "Warner Bros.",
+        "published": "2026-12-08T16:59:10Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=7-H5jiGZeTM"
+      },
+      {
         "youtubeId": "_zuTaI9G5ko",
         "title": "On two sides of the same fight.",
         "source": "Warner Bros.",
@@ -131,14 +139,6 @@
         "published": "2026-12-07T18:00:20Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=OHL_fhyJGQk"
-      },
-      {
-        "youtubeId": "7-H5jiGZeTM",
-        "title": "Godzilla x Kong: Supernova | Teaser Trailer Countdown",
-        "source": "Warner Bros.",
-        "published": "2026-12-07T15:04:05Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=7-H5jiGZeTM"
       },
       {
         "youtubeId": "bWsfm-myzro",
