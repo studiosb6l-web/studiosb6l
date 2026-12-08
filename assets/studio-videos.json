@@ -1,7 +1,15 @@
 {
-  "updated": "2026-12-08T00:00:12.782446+00:00",
+  "updated": "2026-12-08T01:15:42.488998+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "fm6Dpt32Ubw",
+        "title": "Military Family Reunion at Walt Disney World | The Wonderful World of Disney: Holiday Spectacular",
+        "source": "Disney",
+        "published": "2026-12-08T00:00:25Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=fm6Dpt32Ubw"
+      },
       {
         "youtubeId": "9qdsgubghuo",
         "title": "Ring ring! 📱 It's Mickey, and he has a surprise for Hudson Guild. ✨ #MakeTheHolidaysMagic",
@@ -89,14 +97,6 @@
         "published": "2026-12-04T18:34:17Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=ZP7CSUl7u7w"
-      },
-      {
-        "youtubeId": "c1Rh_AG7Oi8",
-        "title": "hopped over the phone and landed in Isla de Corales 🌴",
-        "source": "Disney",
-        "published": "2026-12-04T18:02:07Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=c1Rh_AG7Oi8"
       }
     ],
     "warner": [
