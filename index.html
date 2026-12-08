@@ -437,12 +437,18 @@ html:lang(uk) .b6l-release-label [data-release-lang="en"]{display:none}html:lang
 .b6l-screen-wrap{margin-block:1.5rem;min-width:0}
 .b6l-screen-scroll{overflow-x:auto;padding:3px 3px .5rem;scrollbar-color:#ad873f #0a1019;overscroll-behavior-inline:contain}
 .b6l-screen-row{display:grid;grid-template-columns:minmax(178px,1fr) minmax(320px,2.1fr) minmax(178px,1fr);gap:clamp(.65rem,1.3vw,1.15rem);min-width:704px;max-width:1180px;margin-inline:auto;direction:ltr}
-.b6l-screen-card{box-sizing:border-box;min-width:0;display:grid;grid-template-rows:minmax(2.6em,auto) auto 1fr auto;align-content:start;padding:.8rem;border:1px solid #907343;border-radius:14px;background:#111b2b;color:#f4e3bf;scroll-margin-top:5rem}
+.b6l-screen-card{box-sizing:border-box;min-width:0;display:grid;grid-template-rows:minmax(2.6em,auto) auto auto 1fr auto;align-content:start;padding:.8rem;border:1px solid #907343;border-radius:14px;background:#111b2b;color:#f4e3bf;scroll-margin-top:5rem}
 .b6l-screen-main{border-color:#d6ad61}
 .b6l-screen-card h2{color:#f0d18c;margin:0;font:600 clamp(1.05rem,2vw,1.55rem)/1.15 Georgia,serif}
 .b6l-screen-card p{color:#d7c6a9;margin:.2rem 0 .65rem;font-size:.81rem}
 .b6l-screen-stage{position:relative;min-width:0;display:flex;align-items:center;justify-content:center;min-height:290px;background:#0a1019;border-radius:8px;overflow:hidden}
-.b6l-ad-plaque{position:absolute;z-index:1;inset-block-start:9px;inset-inline-start:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:.45rem;max-width:calc(100% - 1rem);box-sizing:border-box;pointer-events:none;white-space:nowrap;padding:.28rem .52rem;border:1px solid #f6dd9f;border-radius:4px;background:linear-gradient(180deg,#f7dfa3 0%,#d1a85b 47%,#ad7830 51%,#e0b873 100%);color:#2c1908;box-shadow:0 2px 6px #000a,inset 0 0 0 1px #70481180;direction:ltr;font:700 .65rem/1.1 Georgia,serif;letter-spacing:.13em;text-transform:uppercase}
+.b6l-ad-banner-wrap{text-align:center;margin:0 0 .85rem;scroll-margin-top:5rem}
+.b6l-ad-plaque-row{display:flex;justify-content:center;align-items:flex-start;min-height:2.5rem;padding:0 2px}
+.b6l-ad-plaque{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;max-width:100%;box-sizing:border-box;padding:.38em .75em;border:1px solid #f6dd9f;border-radius:6px;background:linear-gradient(180deg,#f7dfa3 0%,#d1a85b 47%,#ad7830 51%,#e0b873 100%);color:#281606;box-shadow:0 3px 10px #000a,inset 0 0 0 1px #70481180;font:700 .82rem/1.1 Georgia,serif;letter-spacing:.11em;text-transform:uppercase}
+.b6l-ad-banner{margin:0;font-size:clamp(1.35rem,3vw,2.4rem);gap:.65em;padding:.35em .8em}
+html[data-b6l-phone-desktop-view] .b6l-ad-banner{font-size:clamp(2.7rem,4.2vw,3.8rem)}
+html[data-b6l-phone-desktop-view] .b6l-ad-plaque-row{min-height:3.1rem}
+html[data-b6l-phone-desktop-view] .b6l-ad-plaque-row .b6l-ad-plaque{font-size:1.35rem;letter-spacing:.05em}
 .b6l-ad-plaque::before,.b6l-ad-plaque::after{content:"";flex:none;width:4px;height:4px;border-radius:50%;background:#765021;box-shadow:0 1px 0 #f7dfa3}
 .b6l-screen-stage video{display:block;width:auto;max-width:100%;height:auto;max-height:350px;background:#0a1019}
 .b6l-screen-main .b6l-screen-stage video{width:100%;max-height:none;aspect-ratio:16/9}
@@ -450,32 +456,36 @@ html:lang(uk) .b6l-release-label [data-release-lang="en"]{display:none}html:lang
 .b6l-screen-rotation-toggle{margin:0 0 .65rem;padding:.45rem .8rem;border:1px solid #ad873f;border-radius:7px;background:#111b2b;color:#f0d18c;font:inherit;font-size:.81rem;cursor:pointer}
 .b6l-screen-rotation-toggle:focus-visible,.b6l-screen-scroll:focus-visible{outline:2px solid #f0d18c;outline-offset:2px}
 </style>
+<div class="b6l-ad-banner-wrap" id="b6l-publicidade"><h2 class="b6l-ad-plaque b6l-ad-banner" data-ad-plaque>Advertising</h2></div>
 <section class="b6l-screen-scroll" data-b6l-film-rotation aria-label="STUDIOSB6L · Cinema" tabindex="0">
 <button hidden type="button" class="b6l-screen-rotation-toggle" data-rotation-toggle>Play videos</button>
 <div class="b6l-screen-row">
 <article class="b6l-screen-card">
 <h2 id="before-forever-wine-title">Before Forever</h2>
 <p>BANDA 6 LATINOS · 0:25</p>
-<div class="b6l-screen-stage"><span class="b6l-ad-plaque" data-ad-plaque>Commercials</span><video data-rotation-clip controls playsinline muted preload="none" width="720" height="1280" poster="/assets/showcase/before-forever-wine.webp" aria-labelledby="before-forever-wine-title">
+<div class="b6l-ad-plaque-row"><span class="b6l-ad-plaque" data-ad-plaque>Advertising</span></div>
+<div class="b6l-screen-stage"><video data-rotation-clip controls playsinline muted preload="none" width="720" height="1280" poster="/assets/showcase/before-forever-wine.webp" aria-labelledby="before-forever-wine-title">
 <source src="/assets/showcase/before-forever-wine.mp4" type="video/mp4">
 </video></div>
 </article>
 <article class="b6l-screen-card b6l-screen-main" id="afrika-mama-yangu-video" aria-labelledby="afrika-mama-yangu-title">
 <h2 id="afrika-mama-yangu-title">Afrika, Mama Yangu</h2>
 <p>BANDA 6 LATINOS · 4K · 5:04</p>
+<div class="b6l-ad-plaque-row" aria-hidden="true"></div>
 <div class="b6l-screen-stage"><video id="b6l-afrika-player" controls playsinline muted loop preload="none" width="640" height="360" poster="/assets/showcase/afrika-mama-yangu-web.webp" aria-labelledby="afrika-mama-yangu-title"></video></div>
 <a href="https://www.youtube.com/watch?v=s6ytbLXeAdg">▶ YouTube · 4K</a>
 </article>
 <article class="b6l-screen-card">
 <h2 id="the-last-gate-of-europe-car-title">The Last Gate of Europe</h2>
 <p>BANDA 6 LATINOS · 0:21</p>
-<div class="b6l-screen-stage"><span class="b6l-ad-plaque" data-ad-plaque>Commercials</span><video data-rotation-clip controls playsinline muted preload="none" width="720" height="1280" poster="/assets/showcase/the-last-gate-of-europe-car.webp" aria-labelledby="the-last-gate-of-europe-car-title">
+<div class="b6l-ad-plaque-row"><span class="b6l-ad-plaque" data-ad-plaque>Advertising</span></div>
+<div class="b6l-screen-stage"><video data-rotation-clip controls playsinline muted preload="none" width="720" height="1280" poster="/assets/showcase/the-last-gate-of-europe-car.webp" aria-labelledby="the-last-gate-of-europe-car-title">
 <source src="/assets/showcase/the-last-gate-of-europe-car.mp4" type="video/mp4">
 </video></div>
 </article>
 </div>
 </section>
-<script defer src="/assets/showcase/film-rotation.js?v=3"></script>
+<script defer src="/assets/showcase/film-rotation.js?v=4"></script>
 </div>
 <aside id="b6l-listening-lab" class="wrap b6l-listening-lab" aria-labelledby="b6l-listening-heading" data-rx-localize><div class="b6l-lab-inner">
 <h2 id="b6l-listening-heading" dir="ltr">STUDIOSB6L - RAIO-X</h2>
