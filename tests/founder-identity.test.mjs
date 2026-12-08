@@ -24,8 +24,16 @@ test('existing portrait is crawlable and identity links do not confuse the band 
   const author = byId('founder'), group = byId('musicgroup');
   const portrait = new URL(author.image);
   assert.equal(portrait.origin, new URL(root).origin);
-  assert.ok(html.includes('src="' + portrait.pathname + '"'));
+  assert.equal(portrait.pathname, '/assets/STUDIOSB6L_Fundador_Oficial.png');
   assert.ok(readFileSync(new URL('..' + portrait.pathname, import.meta.url)).length > 10000);
+  const gateway = html.match(/<section id="founder"[^>]*>[\s\S]*?<\/section>/)?.[0];
+  assert.ok(gateway, 'visible homepage founder gateway');
+  assert.match(gateway, /<a [^>]*id="b6l-founder-profile-link"[^>]*href="\/benvindo-da-silva\/"/);
+  assert.match(gateway, /<img [^>]*src="\/assets\/benvindo-da-silva-portrait\.webp"/);
+  const webp = readFileSync(new URL('../assets/benvindo-da-silva-portrait.webp', import.meta.url));
+  assert.ok(webp.length > 10000);
+  assert.equal(webp.subarray(0,4).toString(), 'RIFF');
+  assert.equal(webp.subarray(8,12).toString(), 'WEBP');
   assert.deepEqual(author.sameAs, ['https://filmfreeway.com/BenvindoSilva']);
   assert.ok(group.sameAs.includes('https://soundcloud.com/banda6latinos'));
   assert.ok(!JSON.stringify(nodes).includes('https://soundcloud.com"'));
@@ -42,7 +50,7 @@ test('only approved biography facts appear, and the public birthplace abbreviati
   assert.match(translations.pt[0], /Olhal… \(Alenquer\), Portugal/);
   assert.match(translations.pt[0], /20 de dezembro de 1974/);
 });
-test('every page language shows the new biography and keeps the approved sequence', () => {
+test('biography translations and linked English profile preserve the approved sequence', () => {
   assert.deepEqual(Object.keys(translations).sort(), ['ar','de','en','es','fr','ja','pt','ru','uk','zh']);
   for (const paragraphs of Object.values(translations)) {
     assert.equal(paragraphs.length,4);
@@ -54,7 +62,9 @@ test('every page language shows the new biography and keeps the approved sequenc
   assert.match(translations.pt[1], /^Deu os primeiros passos na música com o pai\./);
   assert.match(translations.pt[3], /propriedade intelectual.*execução pública.*submetidas a festivais internacionais de cinema/);
   assert.match(html, /b6lFounderBiography\[lang\]/);
-  assert.match(html, /id="b6l-founder-copy-3">Alongside composing/);
+  const profile = read('benvindo-da-silva/index.html');
+  assert.match(profile, /born on 20 December 1974 in Olhal… \(Alenquer\), Portugal.*lives in Barcelona, Spain.*learned music with his father.*S\.F\.O\..*Escola de Música de Alverca do Ribatejo/);
+  assert.match(profile, /protecting his catalogue.*rights.*submitted to international film festivals/);
 });
 
 test('official portraits and reciprocal localized profiles use a single Person identity', () => {
@@ -63,7 +73,7 @@ test('official portraits and reciprocal localized profiles use a single Person i
   const sitemap = read('sitemap.xml');
   for (const [locale, route] of Object.entries(routes).filter(([l]) => l !== 'x-default')) {
     const page = read(route+'index.html');
-    assert.match(page,new RegExp('<html lang="'+locale+'">'));
+    assert.match(page,new RegExp('<html\\b[^>]*\\slang="'+locale+'"(?=\\s|>)'));
     const row = sitemap.split('\n').find(line => line.includes('<loc>'+root+route+'</loc>'));
     assert.ok(row);
     for(const [language, sibling] of Object.entries(routes)){
@@ -89,7 +99,7 @@ test('official portraits and reciprocal localized profiles use a single Person i
   assert.match(read(routes.es+'index.html'),/se han presentado a festivales internacionales/);
   assert.match(read(routes.fr+'index.html'),/ont été soumises à des festivals internationaux/);
   assert.match(en,/Composer/);
-  assert.match(pt,/Deu os primeiros passos na música com o pai/);
+  assert.match(pt,/nasceu a 20 de dezembro de 1974 em Olhal… \(Alenquer\), Portugal.*vive em Barcelona, Espanha.*Aprendeu música com o pai.*S\.F\.O\..*Escola de Música de Alverca do Ribatejo/);
   assert.match(pt,/propriedade intelectual.*execução pública.*submetidas a festivais internacionais de cinema/);
   assert.match(html,/id="b6l-founder-profile-link" href="\/benvindo-da-silva\//);
 });
