@@ -1,4 +1,4 @@
-name: Verify the hosted PRO Business sandbox checkout
+name: Verify the hosted PRO annual sandbox checkout
 on:
   push:
     branches: [dot/pro-sandbox-proof-dec8]
@@ -44,8 +44,8 @@ jobs:
           import {createHash,randomBytes} from 'node:crypto';
           const worker='studiosb6l-artists-api-sandbox';
           const id='54a94461-1d2e-4af5-91d0-4702b05aab69';
-          const fixture='b6l-sandbox-dec8-business-01';
-          const fixtureEmail='business-dec8-verify@b6l.invalid';
+          const fixture='b6l-sandbox-dec8-pro-annual';
+          const fixtureEmail='pro-annual-dec8-verify@b6l.invalid';
           const origin='https://'+worker+'.studiosb6l.workers.dev';
           const base='https://api.cloudflare.com/client/v4/accounts/'+process.env.CLOUDFLARE_ACCOUNT_ID;
           const config='wrangler.subscription-sandbox.toml';
@@ -120,16 +120,16 @@ jobs:
             SUBSCRIPTION_SANDBOX_ENABLED:'true',
             SUBSCRIPTION_SANDBOX_DB_VERIFIED:'true',
             SUBSCRIPTION_SANDBOX_WEBHOOK_ENABLED:'true',
-            SUBSCRIPTION_SANDBOX_PLAN:'PRO_BUSINESS',
+            SUBSCRIPTION_SANDBOX_PLAN:'PRO',
             SUBSCRIPTION_SANDBOX_WINDOW_UNTIL:String(Date.now()+360000),
             SUBSCRIPTION_SANDBOX_ACCOUNT_ID:fixture,
-            SUBSCRIPTION_SANDBOX_PRODUCT:'b6l_business',
-            SUBSCRIPTION_SANDBOX_MONTH_PRICE:'price_1Uhr8LJ6rjBN2WsrLWWsaeuA',
-            SUBSCRIPTION_SANDBOX_YEAR_PRICE:'price_1Uhr8MJ6rjBN2WsrtmhiPQ10',
+            SUBSCRIPTION_SANDBOX_PRODUCT:'b6l_pro',
+            SUBSCRIPTION_SANDBOX_MONTH_PRICE:'price_1Uhr85J6rjBN2Wsr8mSdl21S',
+            SUBSCRIPTION_SANDBOX_YEAR_PRICE:'price_1Uhr8BJ6rjBN2WsrePkWY9Zs',
           };
           const options=Object.entries(variables).flatMap(([key,value])=>['--var',key+':'+value]);
           const output=wrangler(['versions','upload','--config',config,'--name',worker,'--keep-vars',
-            '--tag','business-dec8-test-'+process.env.GITHUB_SHA.slice(0,12),...options]);
+            '--tag','pro-annual-test-'+process.env.GITHUB_SHA.slice(0,12),...options]);
           const version=/Worker Version ID:\s*([a-f0-9-]{36})/.exec(output)?.[1];
           assert(version,'Wrangler did not return a test Worker version');
           const staged=await cloudflare(workerPath+'/versions/'+version);
@@ -156,7 +156,7 @@ jobs:
             assert(healthy,'Public sandbox health still reports checkout disabled after deployment');
             await query('INSERT INTO sessions (token_hash,user_id,role,verified,mfa_verified,disabled,expires_at) VALUES (?,?,?,?,?,?,?)',
               [hash,fixture,'artist',1,0,0,Date.now()+180000]);
-            for(const [interval,expected] of [['month',1499]]){
+            for(const [interval,expected] of [['year',4990]]){
               const response=await fetch(origin+'/api/billing/stripe/sandbox-checkout/'+interval,{method:'POST',
                 headers:{Origin:origin,Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(20000)});
               const data=await response.json().catch(()=>null);
@@ -164,17 +164,17 @@ jobs:
               assert(data?.test===true && data.subtotalCents===expected,'Wrong PRO test checkout amount');
               const url=new URL(data.checkoutUrl);
               assert(url.origin==='https://checkout.stripe.com' && /^\/(?:c|g)\/pay\/cs_test_[A-Za-z0-9_]+$/.test(url.pathname) && !url.search && !url.username && !url.password);
-              console.log('PRO Business '+interval+' opened a Stripe test checkout for '+expected+' cents.');
+              console.log('PRO '+interval+' opened a Stripe test checkout for '+expected+' cents.');
             }
             if (originalLedger.n === 0) {
               console.log('Window open for one authorized Stripe test-only payment; no payment URL or credential is printed.');
               let verified=false;
               for(let i=0;i<36;i++){
-                const [record]=await query('SELECT COUNT(*) AS n FROM paid_subscription_entitlements WHERE account_id=? AND plan=? AND revoked_at IS NULL AND paid_until>?',[fixture,'PRO_BUSINESS',Date.now()]);
+                const [record]=await query('SELECT COUNT(*) AS n FROM paid_subscription_entitlements WHERE account_id=? AND plan=? AND revoked_at IS NULL AND paid_until>?',[fixture,'PRO',Date.now()]);
                 if(record?.n===1){ verified=true; break; }
                 await new Promise(resolve=>setTimeout(resolve,5000));
               }
-              console.log(verified?'Signed provider event granted the isolated PRO Business fixture access.':'No signed PRO Business purchase appeared during the test-only window.');
+              console.log(verified?'Signed provider event granted the isolated PRO annual fixture access.':'No signed PRO annual purchase appeared during the test-only window.');
             } else {
               console.log('Fixture already has an entitlement record; Checkout links were verified but no second payment should be attempted.');
             }
