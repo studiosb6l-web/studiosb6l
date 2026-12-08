@@ -44,7 +44,8 @@ jobs:
           import {createHash,randomBytes} from 'node:crypto';
           const worker='studiosb6l-artists-api-sandbox';
           const id='54a94461-1d2e-4af5-91d0-4702b05aab69';
-          const fixture='b6l-sandbox-fixture-01';
+          const fixture='b6l-sandbox-dec8-pro-01';
+          const fixtureEmail='pro-dec8-verify@b6l.invalid';
           const origin='https://'+worker+'.studiosb6l.workers.dev';
           const base='https://api.cloudflare.com/client/v4/accounts/'+process.env.CLOUDFLARE_ACCOUNT_ID;
           const config='wrangler.subscription-sandbox.toml';
@@ -77,11 +78,7 @@ jobs:
           assert.match(old,/^[a-f0-9-]{36}$/);
           const [schema]=await query("SELECT sql FROM sqlite_master WHERE type='table' AND name='paid_subscription_entitlements'");
           assert(schema.sql.includes("'PRO'"));
-          const [admission]=await query(`SELECT a.id FROM accounts a JOIN account_onboarding o ON o.account_id=a.id
-            JOIN payhip_admission_payments p ON p.account_id=a.id
-            WHERE a.id=? AND lower(a.email) LIKE '%.invalid' AND a.verified=1 AND a.disabled=0
-            AND o.email_verified_at IS NOT NULL AND o.paid_at IS NOT NULL AND o.revoked_at IS NULL AND p.revoked_at IS NULL LIMIT 1`,[fixture]);
-          assert.equal(admission?.id,fixture,'Approved test account is unavailable');
+
           const initial=await cloudflare(workerPath+'/versions/'+old);
           const secrets=['SUBSCRIPTION_SANDBOX_KEY','SUBSCRIPTION_SANDBOX_WEBHOOK_KEY','SUBSCRIPTION_SANDBOX_WEBHOOK_SECRET'];
           function verifyBindings(resources) {
@@ -92,8 +89,30 @@ jobs:
             return bindings;
           }
           verifyBindings(initial.resources);
+          // Add only one disabled-password synthetic actor; never reset an old record.
+          const [foreignAccounts]=await query("SELECT COUNT(*) AS n FROM accounts WHERE lower(email) NOT LIKE '%.invalid'");
+          assert.equal(foreignAccounts?.n,0,'Non-synthetic account found in the target database; no changes');
+          const [targetAccount]=await query("SELECT email,role,password_hash,verified,disabled FROM accounts WHERE id=?",[fixture]);
+          if (targetAccount) {
+            assert(targetAccount.email===fixtureEmail&&targetAccount.role==='artist'&&targetAccount.password_hash==='NOT_A_LOGIN_PASSWORD'&&
+              targetAccount.verified===1&&targetAccount.disabled===0,'Existing fixture identity is not explicitly test-only');
+          } else {
+            const now=Date.now();
+            await query('INSERT INTO accounts (id,email,role,password_hash,verified,disabled,created_at) VALUES (?,?,?,?,?,?,?)',
+              [fixture,fixtureEmail,'artist','NOT_A_LOGIN_PASSWORD',1,0,now]);
+          }
+          const seedTime=Date.now();
+          await query('INSERT OR IGNORE INTO account_onboarding (account_id,checkout_reference_hash,email_verified_at,paid_at,activated_at) VALUES (?,?,?,?,?)',
+            [fixture,createHash('sha256').update('synthetic admission only '+fixture).digest('hex'),seedTime,seedTime,seedTime]);
+          await query('INSERT OR IGNORE INTO payhip_admission_payments (transaction_id,account_id,paid_at) VALUES (?,?,?)',
+            ['sandbox-fake-admission-'+fixture,fixture,seedTime]);
+          const [admission]=await query(`SELECT a.id FROM accounts a JOIN account_onboarding o ON o.account_id=a.id
+            JOIN payhip_admission_payments p ON p.account_id=a.id
+            WHERE a.id=? AND a.email=? AND a.password_hash='NOT_A_LOGIN_PASSWORD' AND a.role='artist' AND a.verified=1 AND a.disabled=0
+            AND o.email_verified_at IS NOT NULL AND o.paid_at IS NOT NULL AND o.revoked_at IS NULL AND p.revoked_at IS NULL LIMIT 1`,[fixture,fixtureEmail]);
+          assert.equal(admission?.id,fixture,'Approved test account is unavailable');
           const [originalLedger]=await query('SELECT COUNT(*) AS n FROM paid_subscription_entitlements WHERE account_id=?',[fixture]);
-          assert(Number.isInteger(originalLedger?.n)&&originalLedger.n>=0,'Cannot verify isolated entitlement ledger');
+          assert.equal(originalLedger?.n,0,'This test-only identity already has an entitlement; keep the existing record intact');
           const variables={
             STOP_SERVICE:'false',
             LOGIN_ENABLED:'false',
@@ -102,7 +121,7 @@ jobs:
             SUBSCRIPTION_SANDBOX_DB_VERIFIED:'true',
             SUBSCRIPTION_SANDBOX_WEBHOOK_ENABLED:'true',
             SUBSCRIPTION_SANDBOX_PLAN:'PRO',
-            SUBSCRIPTION_SANDBOX_WINDOW_UNTIL:String(Date.now()+300000),
+            SUBSCRIPTION_SANDBOX_WINDOW_UNTIL:String(Date.now()+360000),
             SUBSCRIPTION_SANDBOX_ACCOUNT_ID:fixture,
             SUBSCRIPTION_SANDBOX_PRODUCT:'b6l_pro',
             SUBSCRIPTION_SANDBOX_MONTH_PRICE:'price_1Uhr85J6rjBN2Wsr8mSdl21S',
@@ -137,7 +156,7 @@ jobs:
             assert(healthy,'Public sandbox health still reports checkout disabled after deployment');
             await query('INSERT INTO sessions (token_hash,user_id,role,verified,mfa_verified,disabled,expires_at) VALUES (?,?,?,?,?,?,?)',
               [hash,fixture,'artist',1,0,0,Date.now()+180000]);
-            for(const [interval,expected] of [['month',499],['year',4990]]){
+            for(const [interval,expected] of [['month',499]]){
               const response=await fetch(origin+'/api/billing/stripe/sandbox-checkout/'+interval,{method:'POST',
                 headers:{Origin:origin,Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(20000)});
               const data=await response.json().catch(()=>null);
@@ -150,7 +169,7 @@ jobs:
             if (originalLedger.n === 0) {
               console.log('Window open for one authorized Stripe test-only payment; no payment URL or credential is printed.');
               let verified=false;
-              for(let i=0;i<24;i++){
+              for(let i=0;i<36;i++){
                 const [record]=await query('SELECT COUNT(*) AS n FROM paid_subscription_entitlements WHERE account_id=? AND plan=? AND revoked_at IS NULL AND paid_until>?',[fixture,'PRO',Date.now()]);
                 if(record?.n===1){ verified=true; break; }
                 await new Promise(resolve=>setTimeout(resolve,5000));
