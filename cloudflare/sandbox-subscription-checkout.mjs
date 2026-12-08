@@ -7,7 +7,7 @@ const response=(status,body)=>new Response(JSON.stringify(body),{status,headers:
 }});
 export function sandboxSubscriptionPlan(env) {
  const plan=env.SUBSCRIPTION_SANDBOX_PLAN || 'PRO_BUSINESS';
- return ['PRO_BUSINESS','MASTER_PRO'].includes(plan)?plan:null;
+ return ['PRO','PRO_BUSINESS','MASTER_PRO'].includes(plan)?plan:null;
 }
 const unavailable=()=>response(503,{error:'Checkout de teste indisponível.'});
 

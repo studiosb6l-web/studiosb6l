@@ -4,7 +4,7 @@ import {firstSandboxSubscriptionProof as proof} from '../cloudflare/sandbox-subs
 import {recurringEntitlement} from '../cloudflare/recurring-entitlement-policy.mjs';
 const now=Date.UTC(2026,11,3);
 function fixture(interval,plan='PRO_BUSINESS'){
- const flow='b6l-subscription-sandbox',accountId='synthetic-testing-account', monthly=plan==='MASTER_PRO'?999:1499,paid=interval==='year'?monthly*10:monthly;
+ const flow='b6l-subscription-sandbox',accountId='synthetic-testing-account', monthly={PRO:499,MASTER_PRO:999,PRO_BUSINESS:1499}[plan],paid=interval==='year'?monthly*10:monthly;
  const price={id:'price_approved',currency:'eur',type:'recurring',unit_amount:paid,recurring:{interval,interval_count:1},active:true,livemode:false,billing_scheme:'per_unit'};
  const total=paid+200, paidUntil=now+86400000;
  const checkout={object:'checkout.session',id:'cs_test_fixture',livemode:false,mode:'subscription',status:'complete',payment_status:'paid',currency:'eur',client_reference_id:accountId,metadata:{flow},subscription:'sub_fixture',customer:'cus_fixture',invoice:'in_fixture',amount_subtotal:paid,amount_total:total};
@@ -48,7 +48,7 @@ import {readFileSync} from 'node:fs';
 import {applyInitialSandboxWebhook,sandboxSubscriptionWebhook,SANDBOX_SUBSCRIPTION_WEBHOOK_PATH} from '../cloudflare/sandbox-subscription-webhook.mjs';
 import {loadPaidMembership} from '../cloudflare/paid-subscription-store.mjs';
 
-for(const plan of ['PRO_BUSINESS','MASTER_PRO'])test('signed sandbox checkout evidence reaches the matching '+plan+' entitlement ledger',async()=>{
+for(const plan of ['PRO','PRO_BUSINESS','MASTER_PRO'])test('signed sandbox checkout evidence reaches the matching '+plan+' entitlement ledger',async()=>{
  const f=fixture('month',plan),sql=new DatabaseSync(':memory:');
  try{
   sql.exec("CREATE TABLE accounts(id TEXT PRIMARY KEY,verified INTEGER,disabled INTEGER); CREATE TABLE account_onboarding(account_id TEXT,email_verified_at INTEGER,paid_at INTEGER,revoked_at INTEGER); CREATE TABLE payhip_admission_payments(account_id TEXT,revoked_at INTEGER);");
@@ -60,7 +60,7 @@ for(const plan of ['PRO_BUSINESS','MASTER_PRO'])test('signed sandbox checkout ev
    first:async()=>stmt.get(...args),
    run:async()=>({meta:{changes:Number(stmt.run(...args).changes)}})
   };}};}};
-  const secret='whsec_integration_fixture',product=plan==='MASTER_PRO'?'b6l_intermediate':'b6l_business';
+  const secret='whsec_integration_fixture',product={PRO:'b6l_pro',MASTER_PRO:'b6l_intermediate',PRO_BUSINESS:'b6l_business'}[plan];
   f.subscription.items.data[0].price.product={id:product,livemode:false,active:true};
   const env={SUBSCRIPTION_SANDBOX_ACCOUNT_ID:f.accountId,SUBSCRIPTION_SANDBOX_WEBHOOK_SECRET:secret,
    SUBSCRIPTION_SANDBOX_PRODUCT:product,SUBSCRIPTION_SANDBOX_PLAN:plan,SUBSCRIPTION_SANDBOX_MONTH_PRICE:'price_approved',SUBSCRIPTION_SANDBOX_YEAR_PRICE:'price_year',

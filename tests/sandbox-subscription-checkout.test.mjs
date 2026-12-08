@@ -4,9 +4,9 @@ import {readFileSync} from 'node:fs';
 import {sandboxSubscriptionCheckout as run,SUBSCRIPTION_SANDBOX_ORIGIN as host} from '../cloudflare/sandbox-subscription-checkout.mjs';
 function fixture(interval='month',plan='PRO_BUSINESS'){
  const userId='synthetic-testing-account';
- const monthly=plan==='MASTER_PRO'?999:1499;
+ const monthly={PRO:499,MASTER_PRO:999,PRO_BUSINESS:1499}[plan];
  const minor=interval==='month'?monthly:monthly*10;
- const product=plan==='MASTER_PRO'?'b6l_intermediate':'b6l_business';
+ const product={PRO:'b6l_pro',MASTER_PRO:'b6l_intermediate',PRO_BUSINESS:'b6l_business'}[plan];
  const calls={stripe:0,create:0,db:0};
  const flags={admitted:true,role:'artist',livePrice:false,liveCheckout:false,minor};
  const env={SUBSCRIPTION_SANDBOX_ENABLED:'true',SUBSCRIPTION_SANDBOX_DB_VERIFIED:'true',
@@ -86,6 +86,13 @@ test('worker routes explicitly dispatch only the two sandbox intervals',()=>{
 
 for(const [interval,expected] of [['month',999],['year',9990]])test('Intermédio uses its own exact sandbox price for '+interval,async()=>{
  const f=fixture(interval,'MASTER_PRO');
+ const result=await run(f.request(),f.env,f.deps);
+ assert.equal(result.status,200);
+ assert.equal((await result.json()).subtotalCents,expected);
+});
+
+for(const [interval,expected] of [['month',499],['year',4990]])test('PRO uses its own exact sandbox price for '+interval,async()=>{
+ const f=fixture(interval,'PRO');
  const result=await run(f.request(),f.env,f.deps);
  assert.equal(result.status,200);
  assert.equal((await result.json()).subtotalCents,expected);
