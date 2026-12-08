@@ -48,6 +48,7 @@
     video.pause();
   }
   function suspend() {
+    if (featureVideo) stopVideo(featureVideo);
     requested++;
     starting = false;
     allVideos.forEach(stopVideo);
@@ -58,7 +59,9 @@
     paint();
   }
   function start() {
-    if (!enabled || !canPlay() || starting) return;
+    if (!enabled || !canPlay()) return;
+    startFeature();
+    if (starting) return;
     const pending = allVideos.filter(clip => clip.paused && !finished.has(clip));
     if (!pending.length) return;
     const request = ++requested;
@@ -107,26 +110,49 @@
     if (clip.muted || clip.volume === 0) return;
     audible.forEach(other => { if (other !== clip && !other.muted) other.muted = true; });
   }));
-  featurePlay?.addEventListener('click', async () => {
-    if (!featureVideo || featurePlay.disabled) return;
+  let featurePreparation;
+  let featureStarting = false;
+  function prepareFeature() {
+    if (featureVideo.src) return Promise.resolve();
+    if (featurePreparation) return featurePreparation;
     featurePlay.disabled = true;
-    try {
-      if (!featureVideo.src) {
-        const signal = typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(20000) : undefined;
-        const parts = await Promise.all([0, 1, 2].map(async index => {
-          const response = await fetch('/assets/showcase/afrika-mama-yangu-part-' + index + '.bin', {signal});
-          if (!response.ok) throw new Error('Film unavailable');
-          return response.arrayBuffer();
-        }));
-        featureVideo.src = URL.createObjectURL(new Blob(parts, {type:'video/mp4'}));
-      }
-      allVideos.forEach(video => { video.muted = true; });
+    const signal = typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(20000) : undefined;
+    featurePreparation = Promise.all([0, 1, 2].map(async index => {
+      const response = await fetch('/assets/showcase/afrika-mama-yangu-part-' + index + '.bin', {signal});
+      if (!response.ok) throw new Error('Film unavailable');
+      return response.arrayBuffer();
+    })).then(parts => {
+      featureVideo.src = URL.createObjectURL(new Blob(parts, {type:'video/mp4'}));
       featureVideo.controls = true;
       featurePlay.hidden = true;
-      featureVideo.play().catch(() => { /* on devices that require a fresh tap, use the native controls */ });
-    } catch {
+    }).catch(error => {
+      featurePreparation = undefined;
       featurePlay.disabled = false;
-    }
+      throw error;
+    });
+    return featurePreparation;
+  }
+  function startFeature() {
+    if (!featureVideo || !featurePlay || !featureVideo.paused || featureStarting) return;
+    featureStarting = true;
+    prepareFeature().then(() => {
+      if (!enabled || !canPlay() || !featureVideo.paused) return;
+      if (featureVideo.ended) featureVideo.currentTime = 0;
+      featureVideo.muted = true;
+      return featureVideo.play();
+    }).catch(() => { /* The other three films can play even if this one is unavailable. */ })
+      .finally(() => { featureStarting = false; });
+  }
+  featurePlay?.addEventListener('click', async () => {
+    if (!featureVideo || featurePlay.disabled) return;
+    try {
+      await prepareFeature();
+      featureVideo.muted = true;
+      await featureVideo.play();
+    } catch { /* The direct 4K link remains available. */ }
+  });
+  featureVideo?.addEventListener('pause', () => {
+    if (!internalPause.delete(featureVideo) && enabled && !featureVideo.ended) stop();
   });
   button.addEventListener('click', () => {
     if (enabled) { stop(); return; }
@@ -146,7 +172,7 @@
       visible = entry.isIntersecting;
       if (!visible && enabled) suspend();
       else if (visible && !wasVisible) start();
-    }, { threshold: 0.1 }).observe(area);
+    }, { threshold: 0.01 }).observe(area.closest('.b6l-screen-wrap') || area);
   } else {
     enabled = false;
   }
