@@ -22,6 +22,8 @@
   const middle = area.querySelector('#afrika-mama-yangu-video');
   const cards = clips.map(clip => clip.closest('article'));
   if (!row || !middle || cards.some(card => !card)) return;
+  const plaques = [...area.querySelectorAll('[data-ad-plaque]')];
+  const adLabel = { en:'Commercials', pt:'Anúncios', es:'Anuncios', fr:'Publicités', de:'Werbespots', ja:'広告', zh:'广告', ar:'إعلانات', ru:'Реклама', uk:'Реклама' };
   let enabled = !preference.matches;
   let visible = false;
   let swapped = false;
@@ -38,6 +40,7 @@
   function paint() {
     const lang = (document.documentElement.lang || 'en').toLowerCase().split('-')[0];
     button.textContent = (copy[lang] || copy.en)[enabled ? 1 : 0];
+    plaques.forEach(plaque => { plaque.textContent = adLabel[lang] || adLabel.en; });
   }
   function stopVideo(video) {
     if (video.paused) return;
