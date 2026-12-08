@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-08T01:15:42.488998+00:00",
+  "updated": "2026-12-08T02:32:43.769179+00:00",
   "channels": {
     "disney": [
       {
@@ -101,6 +101,14 @@
     ],
     "warner": [
       {
+        "youtubeId": "gJ8zrpvkSws",
+        "title": "Director Alejandro G. Iñárritu knew a traditional score wouldn’t fit Digger's unconventional nature",
+        "source": "Warner Bros.",
+        "published": "2026-12-08T01:16:08Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=gJ8zrpvkSws"
+      },
+      {
         "youtubeId": "UT8VnsyIzTI",
         "title": "The evolution of Paul Atreides.",
         "source": "Warner Bros.",
@@ -187,14 +195,6 @@
         "published": "2026-12-04T20:10:01Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=zuqCotDWLGs"
-      },
-      {
-        "youtubeId": "G69CTw5Jhgs",
-        "title": "The system was always for them. Until now. #PanicCarefullyWatch the teaser trailer now.",
-        "source": "Warner Bros.",
-        "published": "2026-12-04T20:05:24Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=G69CTw5Jhgs"
       }
     ]
   }
