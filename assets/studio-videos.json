@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-08T21:25:31.793210+00:00",
+  "updated": "2026-12-08T22:27:31.328955+00:00",
   "channels": {
     "disney": [
       {
@@ -101,6 +101,14 @@
     ],
     "warner": [
       {
+        "youtubeId": "CJCers6-SGk",
+        "title": "Legends already. #DuneMovieGet tickets now for Dune: Part Three only in theaters December 18.",
+        "source": "Warner Bros.",
+        "published": "2026-12-08T22:14:34Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=CJCers6-SGk"
+      },
+      {
         "youtubeId": "tMHQYhn46Ss",
         "title": "Digger Supervising Sound Editor and Re-Recording Mixer Johnnie Burn on how sound and tonal contrast",
         "source": "Warner Bros.",
@@ -187,14 +195,6 @@
         "published": "2026-12-04T22:53:01Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=L0-btTzwA7w"
-      },
-      {
-        "youtubeId": "W2nSc8YBjm4",
-        "title": "We gave the kids a camcorder. #DuneMovie",
-        "source": "Warner Bros.",
-        "published": "2026-12-04T21:00:07Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=W2nSc8YBjm4"
       }
     ]
   }
