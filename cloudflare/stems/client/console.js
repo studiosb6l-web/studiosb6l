@@ -3,7 +3,7 @@
   const afterColor='#53dbc7',beforeColor='#dab480',confidenceColor='#b9a2ff';
   const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
   const db=v=>20*Math.log10(Math.max(v,1e-8));
-  let cachedSession, cachedActions, cachedSeries, zoom=1;
+  let cachedSession, cachedActions, cachedSeries, cachedSpectrum, previousInterval, zoom=1;
   const timeZoom=(step)=>{
     const scroll=$('timelineScroll'),look=(scroll.scrollLeft+scroll.clientWidth/2)/Math.max(1,scroll.scrollWidth);
     zoom=clamp(zoom*step,1,16);document.documentElement.style.setProperty('--time-width',(100*zoom)+'%');
@@ -21,14 +21,14 @@
   };
 
   function muteFactor(edits, i, rate) {
+    let scale=1;
     for(const f of edits) {
-      if(i<f.a) break;
-      if(i>=f.b) continue;
+      if(i<f.a||i>=f.b)continue;
       if(f.cut)return 0;
       const fade=Math.max(1,Math.min(Math.round(rate*.007),Math.floor((f.b-f.a)/4)));
-      return Math.max(0,1-Math.min(i-f.a,f.b-i-1)/fade);
+      scale*=Math.max(0,1-Math.min(i-f.a,f.b-i-1)/fade);
     }
-    return 1;
+    return scale;
   }
   function prepare() {
     const edits=result.tracks.map(r=>r.flags.filter(q=>q.action==='cortar'||q.action==='silenciar').map(q=>({a:Math.round(q.start*r.rate),b:Math.round(q.end*r.rate),cut:q.action==='cortar'})));
@@ -40,26 +40,42 @@
       list:currentTracks().map((r,j)=>({left:channel(r,0), right:channel(r,1), leftGain:level(r,0),rightGain:level(r,1),edits:edits[j]}))
     };
   }
-  function mixed(s,i) {
+  function mixed(s,i,out=[0,0]) {
     let l=0,r=0;
     for(const a of s.list) {
       const fac=muteFactor(a.edits,i,s.rate);
       l+=a.left[i]*a.leftGain*fac;
       r+=a.right[i]*a.rightGain*fac;
     }
-    return [l*s.gain,r*s.gain];
+    out[0]=l*s.gain;out[1]=r*s.gain;return out;
   }
   function series(s) {
     const rows=Math.min(244,Math.max(16,Math.ceil(s.n/s.rate*3)));
     const tracks={levels:[[],[]],crest:[[],[]]};
+    const left=channel(s.original,0),right=channel(s.original,1),block=Math.ceil(s.n/rows);
+    const mixLeft=new Float64Array(block),mixRight=new Float64Array(block);
     for(let b=0;b<rows;b++) {
-      const a=Math.floor(b*s.n/rows), z=Math.floor((b+1)*s.n/rows);
-      let beforeSum=0,afterSum=0,beforePeak=0,afterPeak=0, samples=0;
-      // Use evenly spaced real samples, bounded independently of track duration.
-      const stride=Math.max(1,Math.floor((z-a)/256));
-      for(let i=a;i<z;i+=stride) {
-        const l=channel(s.original,0)[i],r=channel(s.original,1)[i], [u,v]=mixed(s,i);
-        beforeSum+=l*l+r*r;afterSum+=u*u+v*v;samples+=2;
+      const a=Math.floor(b*s.n/rows), z=Math.floor((b+1)*s.n/rows),length=z-a;
+      let beforeSum=0,afterSum=0,beforePeak=0,afterPeak=0,samples=length*2;
+      if(!length){for(const p of tracks.levels)p.push(db(0));for(const p of tracks.crest)p.push(0);continue;}
+      // Use all samples. Scratch memory is bounded by the current graph bin;
+      // typed mix buffers avoid allocating one stereo array for every frame.
+      mixLeft.fill(0,0,length);mixRight.fill(0,0,length);
+      for(const row of s.list){
+        const {left,right,leftGain,rightGain,edits}=row;
+        const here=edits.filter(f=>f.a<z&&f.b>a);
+        if(here.length){
+          for(let j=0;j<length;j++){
+            const i=a+j,g=muteFactor(here,i,s.rate);
+            mixLeft[j]+=left[i]*leftGain*g;mixRight[j]+=right[i]*rightGain*g;
+          }
+        }else for(let j=0;j<length;j++){
+          mixLeft[j]+=left[a+j]*leftGain;mixRight[j]+=right[a+j]*rightGain;
+        }
+      }
+      for(let j=0;j<length;j++){
+        const l=left[a+j],r=right[a+j],u=mixLeft[j]*s.gain,v=mixRight[j]*s.gain;
+        beforeSum+=l*l+r*r;afterSum+=u*u+v*v;
         beforePeak=Math.max(beforePeak,Math.abs(l),Math.abs(r));afterPeak=Math.max(afterPeak,Math.abs(u),Math.abs(v));
       }
       const p=Math.sqrt(beforeSum/samples),q=Math.sqrt(afterSum/samples);
@@ -87,21 +103,28 @@
     return Array.from({length:n/2},(_,i)=>(re[i]*re[i]+im[i]*im[i])/(n*n));
   }
   function spectral(s,from,to) {
-    const N=4096, bins=60, pow=[new Float64Array(N/2),new Float64Array(N/2)];
+    const N=4096,bins=61,first=50,last=20000,step=Math.log(last/first)/(bins-1);
+    const pow=[new Float64Array(bins),new Float64Array(bins)],left=channel(s.original,0),right=channel(s.original,1),pair=[0,0];
+    const offset=Math.max(0,Math.round(from*s.rate)),stop=Math.min(s.n,Math.round(to*s.rate));
+    if(stop<=offset)return pow.map(a=>[...a].map(()=>-120));
     for(let w=0;w<3;w++) {
       const middle=(from+(to-from)*(w+1)/4)*s.rate;
       const ch=Array.from({length:4},()=>new Float64Array(N));
       for(let i=0;i<N;i++) {
-        const q=Math.floor(middle-N*.5+i);if(q<0||q>=s.n)continue;
-        const h=.5-.5*Math.cos(2*Math.PI*i/(N-1)),[u,v]=mixed(s,q);
-        ch[0][i]=channel(s.original,0)[q]*h;ch[1][i]=channel(s.original,1)[q]*h;ch[2][i]=u*h;ch[3][i]=v*h;
+        const q=Math.floor(middle-N*.5+i);if(q<offset||q>=stop)continue;
+        const h=.5-.5*Math.cos(2*Math.PI*i/(N-1)),[u,v]=mixed(s,q,pair);
+        ch[0][i]=left[q]*h;ch[1][i]=right[q]*h;ch[2][i]=u*h;ch[3][i]=v*h;
       }
-      ch.forEach((a,i)=>fftPower(a).forEach((value,k)=>{pow[Math.floor(i/2)][k]+=value/6;}));
+      ch.forEach((a,i)=>fftPower(a).forEach((value,k)=>{
+        const hz=k*s.rate/N;if(hz<first||hz>last)return;
+        // Sum all FFT bins falling inside each log band, not isolated points.
+        // 2 = one-sided power, 8/3 = Hann power normalization; average
+        // both stereo channels and the three analysis windows independently.
+        const bin=Math.max(0,Math.min(bins-1,Math.round(Math.log(hz/first)/step)));
+        pow[Math.floor(i/2)][bin]+=value*(16/3)/6;
+      }));
     }
-    return pow.map(a=>Array.from({length:bins},(_,i)=>{
-      const hz=50*(20000/50)**(i/(bins-1)),k=hz/s.rate*N,lo=Math.floor(k);
-      return 10*Math.log10(Math.max(1e-12,(a[lo]||0)*(1-k+lo)+(a[lo+1]||0)*(k-lo)));
-    }));
+    return pow.map(a=>Array.from(a,power=>10*Math.log10(Math.max(1e-12,power))));
   }
   const graphIds=['rms','dynamics','spectrum','conf'];
   const graphData=new Map(),titles=new Map();
@@ -164,21 +187,23 @@
   graphDialog.addEventListener('close',()=>{activeGraph=null;const button=graphOpener;graphOpener=null;button?.focus();});
   window.drawWorkbench=()=>{
     if(!result){
-      cachedSession=cachedActions=cachedSeries=null;
+      cachedSession=cachedActions=cachedSeries=cachedSpectrum=previousInterval=null;
       chart('rms',[],-60,0);chart('dynamics',[],0,30);chart('spectrum',[],-90,0);chart('conf',[],0,100);
       $('graphNote').textContent='Carrega um ficheiro para visualizar os dados.';return;
     }
     if(cachedSession!==result||cachedActions!==history.length+'|'+future.length||drawWorkbench.force){
-      cachedSession=result;cachedActions=history.length+'|'+future.length;cachedSeries=series(prepare());drawWorkbench.force=false;
+      cachedSession=result;cachedActions=history.length+'|'+future.length;cachedSeries=series(prepare());previousInterval=null;drawWorkbench.force=false;
     }
     const s=prepare(),dur=s.n/s.rate, start=choice?choice.q.start:0,to=choice?choice.q.end:Math.min(12,dur);
     const highlight=choice?[start/dur,to/dur]:null;
     const pair=items=>[[items[0],beforeColor],[items[1],afterColor]];
     chart('rms',pair(cachedSeries.levels),-60,0,highlight);
     chart('dynamics',pair(cachedSeries.crest),0,30,highlight);
-    chart('spectrum',pair(spectral(s,start,to)),-90,0);
-    chart('conf',[[result.frames.map(v=>v.confidence*100),confidenceColor]],0,100,highlight);
-    $('graphNote').textContent='RMS em dBFS e dinâmica em dB (amostragem). Espectro de '+start.toFixed(2)+' a '+to.toFixed(2)+' s. Vermelho indica risco, não erro confirmado.';
+    const interval=start+'|'+to;
+    if(interval!==previousInterval){cachedSpectrum=spectral(s,start,to);previousInterval=interval;}
+    chart('spectrum',pair(cachedSpectrum),-90,0);
+    chart('conf',[[result.graphAnalysis.pitch.map(v=>v?.confidence*100||0),confidenceColor]],0,100,highlight);
+    $('graphNote').textContent='RMS estéreo em dBFS e fator de crista em dB. Espectro estimado em três janelas de '+start.toFixed(2)+' a '+to.toFixed(2)+' s. A confiança da nota é uma estimativa, não uma medição de afinação. Vermelho indica risco, não erro confirmado.';
   };
   height('laneSize','laneAmount','--lane-size');
   height('graphSize','graphAmount','--chart-height');
