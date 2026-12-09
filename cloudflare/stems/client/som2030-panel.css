@@ -21,3 +21,6 @@
 .som2030-intensity{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;margin:.35rem 0}
 .som2030-intensity select{min-height:44px;padding:.3rem .6rem;color:#f9ebce;background:#182638;border:1px solid #987b50;border-radius:.45rem;font:inherit}
 .som2030-intensity select:focus-visible{outline:2px solid #e8cd90;outline-offset:3px}
+
+.som2030-match-volume{display:inline-flex;gap:.45rem;align-items:center;margin:.2rem .4rem;min-height:44px;cursor:pointer}
+.som2030-match-volume input{width:1.15rem;height:1.15rem;accent-color:#e5cc98}
