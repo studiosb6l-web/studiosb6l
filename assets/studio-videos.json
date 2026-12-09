@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-09T13:36:59.797827+00:00",
+  "updated": "2026-12-09T15:22:07.002388+00:00",
   "channels": {
     "disney": [
       {
@@ -101,6 +101,14 @@
     ],
     "warner": [
       {
+        "youtubeId": "HJS9lLayD3Y",
+        "title": "The only three sentences you need to know.",
+        "source": "Warner Bros.",
+        "published": "2026-12-09T15:00:09Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=HJS9lLayD3Y"
+      },
+      {
         "youtubeId": "oTg0WpHp7KQ",
         "title": "See you in there. The Dune: Part Three Mission Quest is live on @discord, join the server today.",
         "source": "Warner Bros.",
@@ -187,14 +195,6 @@
         "published": "2026-12-06T17:00:34Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=bWsfm-myzro"
-      },
-      {
-        "youtubeId": "WU7HcOS-QEE",
-        "title": "Closer than ever. Get tickets now for Dune: Part Three only in theaters and IMAX December 18.",
-        "source": "Warner Bros.",
-        "published": "2026-12-06T16:51:38Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=WU7HcOS-QEE"
       }
     ]
   }
