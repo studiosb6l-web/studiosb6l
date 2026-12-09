@@ -17,6 +17,7 @@ async function fixture(t) {
    CREATE TABLE paid_subscription_entitlements(account_id TEXT PRIMARY KEY,plan TEXT, paid_until INTEGER,verified_at INTEGER,revoked_at INTEGER);
    CREATE TABLE ambassador_invites(id TEXT PRIMARY KEY,revoked_at INTEGER,redeemed_by TEXT,redeemed_at INTEGER);
    CREATE TABLE ambassador_grants(account_id TEXT PRIMARY KEY,invite_id TEXT,revoked_at INTEGER);
+   CREATE TABLE ambassador_studio_exceptions(invite_id TEXT PRIMARY KEY,granted_at INTEGER,revoked_at INTEGER);
    CREATE TABLE sessions(token_hash TEXT PRIMARY KEY,user_id TEXT,role TEXT,verified INTEGER,mfa_verified INTEGER,disabled INTEGER,expires_at INTEGER);`);
  raw.exec(readFileSync(new URL('../cloudflare/stems/allowance.sql',import.meta.url),'utf8'));
  const DB={prepare(sql){return {bind(...params){return {first:async()=>raw.prepare(sql).get(...params),run:async()=>({success:true,meta:raw.prepare(sql).run(...params)}),sql,params};}};},
