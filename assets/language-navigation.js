@@ -41,7 +41,7 @@
     link.textContent = '🔒 ' + label;
     link.setAttribute('aria-label', label);
     link.style.cssText = 'display:inline-flex;align-items:center;min-height:44px;background:#0d2036;color:#f5dc9d;border:1px solid #c9a65c;border-radius:8px;padding:0 14px;font:600 14px Arial,sans-serif;text-decoration:none';
-    if ((!catalogue || !current) && header.nextElementSibling !== slot) header.after(slot);
+    if (header.nextElementSibling !== slot) header.after(slot);
     slot.hidden = false;
     if (activate) {
       history.replaceState(null, '', location.pathname + location.search);
