@@ -105,8 +105,12 @@ test('billing still loads in a browser after the Worker is bundled with keepName
   const {outputFiles:[compiled]}=await build({entryPoints:[new URL('../cloudflare/account-portal.mjs',import.meta.url).pathname],bundle:true,keepNames:true,platform:'node',format:'esm',write:false});
   const {accountPortal:bundled}=await import('data:text/javascript;base64,'+Buffer.from(compiled.contents).toString('base64'));
   const html=await bundled({RUNTIME_READY:true,PAID_SUBSCRIPTIONS_VERIFIED:'true'}).text();
-  const script=Array.from(html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g),m=>m[1]).find(s=>s.includes('mountSubscriptionAccount(root)'));
-  assert.ok(script);
+  const marker=html.indexOf('function mountSubscriptionAccount(root)');
+  assert.ok(marker>=0);
+  const start=html.indexOf('>',html.lastIndexOf('<script',marker))+1;
+  const end=html.indexOf('</script>',marker);
+  assert.ok(start>0&&start<=marker&&end>marker);
+  const script=html.slice(start,end);
   assert.doesNotMatch(script,/\b__name\b/);
   const el=()=>({children:[],textContent:'',append(child){this.children.push(child);},replaceChildren(){this.children.length=0;}});
   const account={hidden:true},root=el(),requests=[];
