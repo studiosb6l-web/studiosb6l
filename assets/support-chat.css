@@ -1,6 +1,6 @@
 .b6l-support-chat{
  --chat-gold:#e5c27b;--chat-text:#fff1d3;--chat-navy:#122335;--chat-raised:68px;
- position:fixed;inset:auto auto var(--chat-bottom,max(16px,env(safe-area-inset-bottom))) var(--chat-left,max(16px,env(safe-area-inset-left)));z-index:10001;
+ position:fixed;inset:auto auto calc(var(--chat-bottom,max(16px,env(safe-area-inset-bottom))) + var(--chat-footer-lift,0px)) var(--chat-left,max(16px,env(safe-area-inset-left)));z-index:10001;
  transform:scale(var(--chat-inverse-zoom,1));transform-origin:bottom left;
  color:var(--chat-text);text-align:left;font:15px/1.35 system-ui,sans-serif;isolation:isolate
 }
@@ -37,3 +37,13 @@
 .b6l-support-human{display:flex;align-items:center;justify-content:center;min-height:43px;background:#e5c27b;color:#111927;border:1px solid #ffe4a8;border-radius:8px;text-align:center;font-weight:750!important;text-decoration:none;padding:5px}
 .b6l-support-bye{position:absolute;z-index:2;bottom:calc(100% + 41px);left:88px;padding:5px 9px;border:1px solid var(--chat-gold);border-radius:8px;color:var(--chat-text);background:#102039;width:max-content;max-width:56vw}
 @media(max-height:430px){.support-chat-open .b6l-support-perch{display:none}.b6l-support-panel{height:calc(100dvh - 78px)}}
+
+/* Keep the institutional footer clear, including while pinch-zoomed. */
+.b6l-support-out-of-room:not(.support-chat-open){visibility:hidden}
+.b6l-support-out-of-room.support-chat-open{--chat-footer-lift:0px!important;--chat-footer-lift-visual:0px!important}
+.b6l-support-chat .b6l-support-panel{
+ max-height:max(128px,calc(var(--chat-visual-height,100dvh) - var(--chat-footer-lift-visual,0px) - 72px));
+}
+.support-chat-open:has(.b6l-support-panel) .b6l-support-perch{
+ bottom:calc(100% + min(486px,max(116px,var(--chat-visual-height,100dvh) - var(--chat-footer-lift-visual,0px) - 81px)));
+}
