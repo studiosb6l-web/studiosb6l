@@ -8,9 +8,9 @@ const origin = 'https://www.studiosb6l.com';
 const hub = inventory.collections['romeo-and-juliet'];
 const rows = inventory.recordings.filter(x => x.collection === 'romeo-and-juliet');
 const page = (u) => read(u.slice(1) + 'index.html');
-test('Romeo and Juliet collection links exactly four distinct verified catalogue recordings', () => {
-  assert.equal(new Set(inventory.recordings.map(x => x.recording)).size, 258);
-  assert.equal(rows.length, 4);
+test('Romeo and Juliet collection links distinct verified catalogue recordings in both languages', () => {
+  assert.equal(new Set(inventory.recordings.map(x => x.recording)).size, inventory.recordings.length);
+  assert.ok(rows.length >= 9, "preserve the verified scenes while allowing catalogue growth");
   for (const locale of ['pt', 'en']) {
     assert.ok(page(hub[locale]).includes('rel="canonical" href="' + origin + hub[locale] + '"'));
     for (const row of rows) {

@@ -6,7 +6,7 @@ test('visitor card precedes discovery hub; JavaScript parses and has no tracking
 test('obsolete URLs retain a user-visible route to their canonical destination',()=>{for(const [p,target]of [['education/index.html','/educacao/'],['sets/index.html','/catalogue.html#catalogue']]){const html=read(p);assert.ok(html.includes('noindex,follow'));assert.ok(html.includes('url='+target));assert.ok(html.includes('href="'+target+'"'));}});
 
 test('locale links keep their destination language both on render and on click',()=>{
- const events={},context={URL,URLSearchParams,location:{pathname:'/pt.html',search:'',origin:'https://www.studiosb6l.com'},localStorage:{getItem:()=> 'pt',setItem(){}},document:{querySelector:()=>({}),querySelectorAll:()=>anchors,addEventListener:(type,fn)=>{events[type]=fn;}}};
+ const events={},context={URL,URLSearchParams,location:{pathname:'/pt.html',search:'',origin:'https://www.studiosb6l.com'},localStorage:{getItem:()=> 'pt',setItem(){}},window:{addEventListener(){}},document:{getElementById:()=>null,readyState:"complete",querySelector:()=>({}),querySelectorAll:()=>anchors,addEventListener:(type,fn)=>{events[type]=fn;}}};
  const anchors=['ja','zh','en'].map(lang=>({href:'https://www.studiosb6l.com/'+lang+'.html',target:'',hasAttribute:()=>false}));
  vm.runInNewContext(read('assets/language-navigation.js'),context);events.DOMContentLoaded();
  for(const a of anchors){const expected=a.href.match(/\/(ja|zh|en)\.html/)[1];assert.equal(new URL(a.href).searchParams.get('lang'),expected);events.click({target:{closest:()=>a},defaultPrevented:false});const u=new URL(a.href);assert.equal(u.pathname,'/'+expected+'.html');assert.equal(u.searchParams.get('lang'),expected);}
