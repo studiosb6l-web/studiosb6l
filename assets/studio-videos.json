@@ -1,7 +1,15 @@
 {
-  "updated": "2026-12-09T20:49:37.713412+00:00",
+  "updated": "2026-12-09T21:53:55.914779+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "_zesfNYzQ7M",
+        "title": "Spinning into the holidays like... 🎄✨",
+        "source": "Disney",
+        "published": "2026-12-09T21:00:23Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=_zesfNYzQ7M"
+      },
       {
         "youtubeId": "m8BMF8aqsn4",
         "title": "If you ever sent one of these from your work email, happy holidays.",
@@ -89,14 +97,6 @@
         "published": "2026-12-07T17:00:28Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=mbkjiQ4JYnw"
-      },
-      {
-        "youtubeId": "E_CRTsLYifA",
-        "title": "Maleficent's Iconic Laugh now in Storyboards 😈🐦‍⬛",
-        "source": "Disney",
-        "published": "2026-12-05T18:00:01Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=E_CRTsLYifA"
       }
     ],
     "warner": [
