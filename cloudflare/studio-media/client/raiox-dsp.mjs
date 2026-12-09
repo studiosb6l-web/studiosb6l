@@ -59,9 +59,9 @@ function approxPeak(x,i,peak) {
 }
 const pause = () => new Promise(resolve=>setTimeout(resolve,0));
 
-export async function analysePcm(buffer,{signal,onProgress}={}) {
- if(buffer.sampleRate!==48000||!Number.isFinite(buffer.duration)||buffer.duration<=0||buffer.duration>360||
-    ![1,2].includes(buffer.numberOfChannels))throw new Error('Escolhe áudio mono ou estéreo até seis minutos.');
+export async function analysePcm(buffer,{signal,onProgress,longForm=false}={}) {
+ if(buffer.sampleRate!==48000||!Number.isFinite(buffer.duration)||buffer.duration<=0||(!longForm&&buffer.duration>360)||
+    ![1,2].includes(buffer.numberOfChannels))throw new Error(longForm?'Escolhe áudio mono ou estéreo.':'Escolhe áudio mono ou estéreo até seis minutos.');
  const left=buffer.getChannelData(0), mono=buffer.numberOfChannels===1, right=mono?left:buffer.getChannelData(1);
  const ks=[kWeighted(),kWeighted()],frames=[],wave=[], nWave=Math.min(480,left.length);
  let next=0, from=0;
@@ -84,7 +84,7 @@ export async function analysePcm(buffer,{signal,onProgress}={}) {
    weight+=k*k+q*q;
   }
   const size=end-pos;
-  const spec=spectrum(left,right,(pos+end)>>1),last=frames.at(-1), max=[...last?.max||[-120,-120]];
+  const spec=spectrum(left,right,Math.floor((pos+end)/2)),last=frames.at(-1), max=[...last?.max||[-120,-120]];
   const peak=[db(lp*lp),db(mono?lp*lp:rp*rp)];
   peak.forEach((v,i)=>{max[i]=Math.max(v,max[i]);});
   const flux=last?spec.reduce((sum,v,i)=>sum+Math.max(0,Math.sqrt(v)-Math.sqrt(last.spec[i])),0):0;

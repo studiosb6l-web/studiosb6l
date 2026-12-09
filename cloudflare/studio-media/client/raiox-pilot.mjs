@@ -5,7 +5,7 @@ import {localVideoFormat,renderLocalRxVideo} from './local-video-renderer.mjs';
 const $=id=>document.getElementById(id);
 const choose=$('rx-choose'),fileInput=$('rx-file'),player=$('rx-playback'),exportButton=$('rx-export'),details=$('rx-details');
 const somExportButton=$('rx-som2030-video');
-const USER_FILE_MAX=20_000_000, OWNER_WAV_MAX=104_000_000; // 6 min × 48 kHz × 2 × 3, plus WAV headers.
+const USER_FILE_MAX=20_000_000;
 const ready=$('rx-download-ready'),job=$('rx-video-job'),progress=$('rx-video-progress'),eta=$('rx-video-eta'),cancel=$('rx-video-cancel');
 let exporting=false, exportingSom=false, videoVariant=null;
 const status=$('rx-status'),quota=$('rx-quota'),position=$('rx-position'),signalState=$('rx-signal'),fileInfo=$('rx-file-info');
@@ -205,19 +205,20 @@ fileInput.addEventListener('change',async()=>{
  status.textContent='A ler o ficheiro no teu dispositivo…';
  controller=new AbortController();
  try{
-  const largerWav=file.size>USER_FILE_MAX&&/\.wav$/i.test(file.name);
-  if(!file.size||file.size>OWNER_WAV_MAX||(file.size>USER_FILE_MAX&&(!largerWav||!somOwner)))
-   throw new Error(somOwner?'Escolhe um MP3 até 20 MB ou um WAV até 104 MB (máximo seis minutos).':'Escolhe um MP3 ou WAV até 20 MB.');
+  if(!file.size)throw new Error('O ficheiro está vazio.');
   const permission=await allowance();if(remaining===0)throw new Error('Já foram usadas as 10 utilizações deste mês.');
-  if(largerWav&&permission.unlimited!==true)throw new Error('Escolhe um MP3 ou WAV até 20 MB.');
-  if(largerWav&&!audioFormat(await file.slice(0,12).arrayBuffer(),file.name))throw new Error('O ficheiro não é um WAV válido.');
-  const bytes=await file.arrayBuffer(),format=audioFormat(bytes,file.name);
+  const longForm=permission.unlimited===true;
+  if(!longForm&&file.size>USER_FILE_MAX)throw new Error('Escolhe um MP3 ou WAV até 20 MB.');
+  const format=audioFormat(await file.slice(0,12).arrayBuffer(),file.name);
   if(!format)throw new Error('O ficheiro não é um MP3 ou WAV válido.');
+  let bytes;
+  try{bytes=await file.arrayBuffer();}
+  catch{throw new Error('O navegador não conseguiu abrir este ficheiro. Se for muito grande, tenta num computador.');}
   const Offline=globalThis.OfflineAudioContext||globalThis.webkitOfflineAudioContext;
   if(!Offline)throw new Error('Este navegador não permite analisar áudio local.');
   status.textContent='A preparar o áudio…';
   let buffer;try {buffer=await new Offline(1,1,48000).decodeAudioData(bytes);} catch{throw new Error('Não consegui descodificar este áudio. Experimenta outro MP3 ou WAV.');}
-  const audio=await analysePcm(buffer,{signal:controller.signal,onProgress:f=>{const percent=Math.round(f*100);loadProgress.value=percent;status.textContent='A analisar no dispositivo… '+percent+'%';}});
+  const audio=await analysePcm(buffer,{longForm,signal:controller.signal,onProgress:f=>{const percent=Math.round(f*100);loadProgress.value=percent;status.textContent='A analisar no dispositivo… '+percent+'%';}});
   await allowance();
   if(remaining===0)throw new Error('Já foram usadas as 10 utilizações deste mês.');
   selected={audio,charts:chartRenderers(audio),operation:crypto.randomUUID(),format,name:file.name,video:null};
@@ -293,5 +294,5 @@ window.addEventListener('pagehide',event=>{
  controller?.abort();somPanel?.destroy();clearVideoLink();cancelAnimationFrame(animation);if(source)URL.revokeObjectURL(source);
 });
 draw();allowance().then(()=>{
- status.textContent=(somOwner||remaining>0)?'Escolhe um MP3 ou WAV. O áudio e o vídeo ficam no teu dispositivo.':'Já foram usadas as 10 utilizações deste mês.';
+ status.textContent=somOwner?'Escolhe um MP3 ou WAV. O teu acesso não tem limite mensal nem limite em MB.':remaining>0?'Escolhe um MP3 ou WAV até 20 MB. O áudio e o vídeo ficam no teu dispositivo.':'Já foram usadas as 10 utilizações deste mês.';
 }).catch(error=>{status.textContent=error.message;});
