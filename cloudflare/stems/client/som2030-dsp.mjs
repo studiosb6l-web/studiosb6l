@@ -28,10 +28,40 @@ function zeroPhase(arr,sections){
  work.set(arr,p);apply(apply(work,sections),sections,true);arr.set(work.subarray(p,p+n));return arr;
 }
 function peak(xs){let m=0;for(let i=0;i<xs.length;i++)m=Math.max(m,Math.abs(xs[i]));return m;}
-function bandPeak(l,r){
+export function bandPeak(l,r){
  const v=new Float32Array(l.length);
  for(let i=0;i<v.length;i++)v[i]=(l[i]+r[i])*.5;
  return peak(apply(v,sos.sub));
+}
+const bandPass=(hz,q)=>{
+ const w=2*Math.PI*hz/SR,c=Math.cos(w),a=Math.sin(w)/(2*q);
+ return [[a/(1+a),0,-a/(1+a),-2*c/(1+a),(1-a)/(1+a)]];
+};
+const punchBand=bandPass(115,.78);
+// The RAIO-X pair controls strong sub events before raising the rest of the mix.
+export function makeSubHeadroom(channels, projectedGain, measuredSubDb){
+ const [l,r]=channels,n=l.length;
+ if(!Number.isFinite(measuredSubDb)||db(projectedGain)+measuredSubDb<=-5.15)return null;
+ const low=new Float32Array(n);
+ for(let i=0;i<n;i++)low[i]=(l[i]+r[i])*.5;
+ const meter=apply(low.slice(),sos.sub);
+ zeroPhase(low,sos.sub);
+ const frame=480, count=Math.ceil(n/frame),cut=new Float32Array(count+2);
+ const threshold=amp(-5.65)/projectedGain;
+ for(let b=0;b<count;b++){
+  let peak=0;
+  for(let i=b*frame;i<Math.min(n,(b+1)*frame);i++)peak=Math.max(peak,Math.abs(meter[i]));
+  cut[b+1]=Math.max(cut[b]*.88,clip(1-threshold/Math.max(1e-12,peak),0,.58));
+ }
+ for(let b=count;b>0;b--)cut[b]=Math.max(cut[b],cut[b+1]*.82);
+ for(let b=0;b<count;b++){
+  const a=Math.max(cut[b],cut[b+1]),z=Math.max(cut[b+1],cut[b+2]);
+  for(let i=b*frame,j=0;i<Math.min(n,(b+1)*frame);i++,j++){
+   const t=j/frame,v=low[i]*(a+(z-a)*t*t*(3-2*t));
+   l[i]-=v;r[i]-=v;
+  }
+ }
+ return bandPeak(l,r);
 }
 const block=960;
 // Stereo preview loudness based on ITU-R BS.1770 K weighting and gating.
@@ -60,7 +90,7 @@ export function previewLoudness(L,R){
  const passes=valid.filter(n=>n>relative);
  return dbL(passes.reduce((a,b)=>a+b,0)/passes.length);
 }
-export function renderSom2030(channels,{progress=()=>{},intensity=3}={}){
+export function renderSom2030(channels,{progress=()=>{},intensity=3,stageImpact=false}={}){
  const level=Number.isInteger(intensity)&&intensity>=1&&intensity<=5?intensity:3;
  const strength=[.55,.78,1,1.14,1.27][level-1];
  const [L,R=L]=channels,n=L?.length;
@@ -77,15 +107,16 @@ export function renderSom2030(channels,{progress=()=>{},intensity=3}={}){
  const lowGain=inputSub<1e-7?0:.64*strength*clip((-6-db(inputSub))/4,0,1);
  const sideRatio=sideEnergy/Math.max(centerEnergy,1e-14);
  const width=sideRatio<1e-8||sideRatio>=.56?0:.34*strength*clip((.56-sideRatio)/.14,0,1);
- const info={intensity:level,lowGain:0,width,harshPeakReduction:0,dictionGain:0,sourceLevel,subTargetDbFS:-5.15,sourceSubDbFS:db(inputSub)};
+ const info={intensity:level,lowGain:0,width,harshPeakReduction:0,dictionGain:0,sourceLevel,subTargetDbFS:-5.15,sourceSubDbFS:db(inputSub),punchGain:0};
  if(inputPeak===0)return {channels:[L.slice(),R.slice()],unchanged:true,info:{...info,subPeakDbFS:-Infinity,truePeakDbtp:-Infinity,outputLevel:-Infinity}};
  let l=L.slice(),r=R.slice();progress(.08);
  let temp=new Float32Array(n);
- if(lowGain){
+ if(lowGain||stageImpact){
   // Do not lift a steady tone or quiet background. Nearby percussion
   // transients open the boost briefly, while the underlying mix is left in place.
   let trigger=new Float32Array(n);
   for(let i=0;i<n;i++)trigger[i]=temp[i]=(L[i]+R[i])*.5;
+  const punch=stageImpact?zeroPhase(trigger.slice(),punchBand):null;
   apply(trigger,sos.beat);zeroPhase(temp,sos.sub);
   let fast=0,slow=0,held=0;
   const attack=1-Math.exp(-1/(.012*SR)),background=1-Math.exp(-1/(.18*SR)),release=1-Math.exp(-1/(.080*SR));
@@ -94,7 +125,9 @@ export function renderSom2030(channels,{progress=()=>{},intensity=3}={}){
    // Warm up the baseline before arming the detector.
    const hit=i<.16*SR?0:clip((Math.sqrt(fast)/Math.max(.009,Math.sqrt(slow))-1.22)/1.44,0,1);
    held+=(hit-held)*(hit>held?attack:release);
-   const boost=lowGain*held,extra=temp[i]*boost;
+   const boost=lowGain*held,body=punch?held*.48*strength:0;
+   const extra=temp[i]*boost+(punch?punch[i]*body:0);
+   if(punch&&Math.abs(punch[i]*body)>1e-6)info.punchGain=Math.max(info.punchGain,body);
    if(Math.abs(extra)>1e-6)info.lowGain=Math.max(info.lowGain,boost);
    l[i]+=extra;r[i]+=extra;
   }
@@ -117,7 +150,7 @@ export function renderSom2030(channels,{progress=()=>{},intensity=3}={}){
  const dictionStep=1-Math.exp(-1/(.030*SR));
  for(let i=0;i<n;i++){
   const x=temp[i];dictionPower+=dictionStep*(x*x-dictionPower);
-  const gain=.09*strength*clip((db(Math.sqrt(dictionPower))+50)/27,0,1),v=x*gain;
+  const gain=(stageImpact?.15:.09)*strength*clip((db(Math.sqrt(dictionPower))+50)/27,0,1),v=x*gain;
   info.dictionGain=Math.max(info.dictionGain,gain);l[i]+=v;r[i]+=v;
  }
  progress(.25);

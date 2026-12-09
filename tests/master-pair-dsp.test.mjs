@@ -48,3 +48,42 @@ test('dynamic material keeps frame alignment and gets two distinct masters',()=>
  assert.equal(progress.at(-1),1);
  assert.ok(progress.every((x,i)=>i===0||x>=progress[i-1]));
 });
+
+test('punchy near-ceiling input gains loudness without scaling down the entire track',()=>{
+ const l=Float32Array.from({length:144000},(_,i)=>{
+  const t=i/48000,p=((i+4000)%19000)/48000;
+  return .98*Math.exp(-p*74)*Math.sin(2*Math.PI*62*t)+.18*Math.sin(2*Math.PI*1100*t)+.08*Math.sin(2*Math.PI*1800*t);
+ });
+ const r=l.map((x,i)=>.85*x+.025*Math.sin(i/15)),original=l.slice();
+ const {master,impact}=renderMasterPair([l,r]);
+ assert.deepEqual(l,original);
+ assert.ok(master.info.sourceTruePeakDbtp>-1.6);
+ assert.ok(master.info.loudnessChangeDb>.9,JSON.stringify(master.info));
+ assert.ok(impact.info.loudnessChangeDb>master.info.loudnessChangeDb+.7,JSON.stringify(impact.info));
+ for(const x of [master,impact]){
+  const real=20*Math.log10(globalThis.B6LTruePeakExport.measure(x.channels));
+  assert.ok(real<=-1.5);
+  assert.ok(Math.abs(real-x.info.truePeakDbtp)<.001);
+  assert.equal(x.channels[0].length,l.length);
+ }
+});
+
+test('speaker-friendly punch is on the attacks, not a steady bass hum',()=>{
+ const l=Float32Array.from({length:144000},(_,i)=>{
+  const t=i/48000,p=((i+4000)%24000)/48000;
+  return .018*Math.sin(2*Math.PI*115*t)+.18*Math.exp(-p*56)*Math.sin(2*Math.PI*115*t)
+       +.18*Math.exp(-p*55)*Math.sin(2*Math.PI*49*t)+.055*Math.sin(2*Math.PI*970*t);
+ });
+ const {master,impact}=renderMasterPair([l,l]);
+ const level=impact.info.outputLevel-master.info.outputLevel;
+ function tone(c,a,b){
+  let x=0,y=0;
+  for(let i=a;i<b;i++){const w=2*Math.PI*115*i/48000;x+=c[i]*Math.cos(w);y+=c[i]*Math.sin(w);}
+  return Math.hypot(x,y);
+ }
+ const kick=20*Math.log10(tone(impact.channels[0],20500,22600)/tone(master.channels[0],20500,22600))-level;
+ const bed=20*Math.log10(tone(impact.channels[0],29000,37000)/tone(master.channels[0],29000,37000))-level;
+ assert.ok(impact.info.punchGain>0);
+ assert.ok(kick>bed+.25,{kick,bed});
+ assert.ok(impact.info.subPeakDbFS<=-5.15);
+});
