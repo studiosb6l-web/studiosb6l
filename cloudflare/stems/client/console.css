@@ -106,3 +106,5 @@ button {border-color:#5b6070}
 .graph-detail-head h2{margin:0;font-size:clamp(16px,4vw,25px)}
 .graph-detail canvas{display:block;width:100%;height:min(57vh,460px);height:min(57dvh,460px);background:#0b0e17;margin:12px 0}
 .graph-detail-legend .key{margin:0}
+
+.local-zip-actions:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:12px 0}

@@ -36,7 +36,15 @@ export function mountSom2030(host,options={}){
  const t=(p,e)=>pt?p:e;
  const panel=make('section',null,'som2030-panel'),heading=make('h2','Som 2030');
  const toggle=make('button','Som 2030 · OFF');toggle.type='button';toggle.setAttribute('aria-pressed','false');
- const notice=make('p',t('Ativa para comparar uma versão cinematográfica, sem alterar a fonte.','Enable to compare a cinematic version without editing the source.'));
+ const intensityRow=make('div',null,'som2030-intensity');
+ const intensityText=make('span',t('Intensidade','Intensity'));
+ const intensity=make('select');intensity.setAttribute('aria-label',t('Intensidade Som 2030','Som 2030 intensity'));
+ for(let level=1;level<=5;level++){
+  const opt=make('option',level===3?t('3 · Recomendado','3 · Recommended'):String(level));
+  opt.value=String(level);intensity.append(opt);
+ }
+ intensity.value='3';intensity.disabled=true;intensityRow.hidden=true;intensityRow.append(intensityText,intensity);
+ const notice=make('p',t('Ativa para comparar a versão Som 2030, sem alterar a fonte.','Enable to compare the Som 2030 version without editing the source.'));
  notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');
  const row=make('div',null,'som2030-versions');const seek=make('input');seek.type='range';seek.min='0';seek.step='.01';seek.value='0';
  seek.setAttribute('aria-label',t('Posição de comparação','Comparison position'));
@@ -52,12 +60,12 @@ export function mountSom2030(host,options={}){
   const mast=make('div',null,'som2030-card-head'),state=make('span','OFF','som2030-switch-state');
   mast.append(title,state);card.append(mast,svg,text,play);row.append(card);return {card,title,svg,text,play,state};
  };
- const raw=makeCard(t('Original','Original')),fx=makeCard(t('Versão Som 2030','Som 2030 version'));fx.card.hidden=true;
+ const raw=makeCard(typeof options.baseLabel==='string'&&options.baseLabel?options.baseLabel:t('Original','Original')),fx=makeCard(t('Versão Som 2030','Som 2030 version'));fx.card.hidden=true;
  raw.play.setAttribute('aria-pressed','false');fx.play.setAttribute('aria-pressed','false');
- const keep=make('button',t('Manter original','Keep original'));keep.type='button';const save=make('button',t('Descarregar WAV Som 2030','Download Som 2030 WAV'));save.type='button';fx.card.append(keep,save);save.hidden=true;
+ const keep=make('button',typeof options.keepLabel==='string'&&options.keepLabel?options.keepLabel:t('Manter original','Keep original'));keep.type='button';const save=make('button',t('Descarregar WAV Som 2030','Download Som 2030 WAV'));save.type='button';fx.card.append(keep,save);save.hidden=true;
  const repair=make('button',t('Experimentar redução do tom','Preview tone reduction')),undo=make('button',t('Desfazer redução','Undo tone reduction')),accept=make('button',t('Usar esta correção','Keep this correction'));
  for(const c of [repair,undo,accept]){c.type='button';c.hidden=true;fx.card.insertBefore(c,save);}
- panel.append(heading,toggle,notice,row,toolbar);host.append(panel);
+ panel.append(heading,toggle,intensityRow,notice,row,toolbar);host.append(panel);
  let source=null,decoded=null,wet=null,worker=null,active=false,epoch=0,ctx=null,nodes=[],timer=0,playing=false,choice=0,base=0,startTime=0,nextFrame=0,outGain=null,playEpoch=0,rejectRender=null,beforeRepair=null,acceptRepair=false;
  const selection=make('output','','som2030-sr');selection.setAttribute('aria-live','polite');panel.append(selection);
  function selectVersion(which){
@@ -75,9 +83,9 @@ export function mountSom2030(host,options={}){
   for(const n of nodes){try{n.stop();}catch{}n.disconnect();}nodes=[];
   outGain?.disconnect();outGain=null;renderTime();
  }
- function cancel(){epoch++;worker?.terminate();worker=null;rejectRender?.(Error('Cancelled'));rejectRender=null;stop();wet=null;decoded=null;beforeRepair=null;acceptRepair=false;repair.disabled=false;active=false;selectVersion(0);fx.card.hidden=true;toolbar.hidden=true;toggle.textContent='Som 2030 · OFF';toggle.setAttribute('aria-pressed','false');options.onClear?.();}
+ function cancel(){epoch++;worker?.terminate();worker=null;rejectRender?.(Error('Cancelled'));rejectRender=null;stop();wet=null;decoded=null;beforeRepair=null;acceptRepair=false;repair.disabled=false;active=false;intensity.disabled=true;intensityRow.hidden=true;selectVersion(0);fx.card.hidden=true;toolbar.hidden=true;toggle.textContent='Som 2030 · OFF';toggle.setAttribute('aria-pressed','false');options.onClear?.();}
  function setSource(next){
-  cancel();base=0;renderTime();
+  cancel();intensity.value='3';base=0;renderTime();
   const valid=Array.isArray(next?.channels)&&[1,2].includes(next.channels.length)&&Number.isFinite(next.sampleRate)&&next.sampleRate>=8000&&next.sampleRate<=192000&&next.channels.every(v=>v instanceof Float32Array&&v.length===next.channels[0].length)&&next.channels[0]?.length>0&&next.channels[0].length/next.sampleRate<=MAX;
   source=valid?next:null;toggle.disabled=!source;row.hidden=!source;raw.play.hidden=true;
   notice.textContent=source?t('Fonte preservada. Liga para analisar e comparar.','Source preserved. Enable to analyse and compare.'):t('Seleciona uma fonte de até seis minutos.','Select a source up to six minutes long.');
@@ -114,10 +122,12 @@ export function mountSom2030(host,options={}){
  }
  function refreshResult(src){
    const i=wet.info;
+   intensity.disabled=false;
    fx.card.hidden=false;toolbar.hidden=false;raw.play.hidden=false;seek.max=String(decoded[0].length/RATE);const hasIssue=Boolean(wet.tonalIssues?.length);
-   save.hidden=!allowed()||hasIssue||Boolean(wet.correction&&!acceptRepair);
+   const exportReady=!hasIssue&&!(wet.correction&&!acceptRepair);
+   save.hidden=!allowed()||!exportReady;
    repair.hidden=!hasIssue||!!beforeRepair;undo.hidden=!beforeRepair;accept.hidden=!beforeRepair||hasIssue||acceptRepair;
-   draw(fx.svg,wet.waveform);options.onRendered?.({channels:wet.channels,sampleRate:RATE});
+   draw(fx.svg,wet.waveform);options.onRendered?.({channels:wet.channels,sampleRate:RATE,exportReady});
    const tuning=Number(src.tuningHz)===432?t('432 Hz de origem','Source tuned to 432 Hz'):t('Afinação preservada (432 Hz não aplicado)','Tuning preserved (432 Hz not applied)');
    fx.text.textContent=t('Estéreo · 24 bits / 48 kHz · Pico verdadeiro estimado ','Stereo · 24 bit / 48 kHz · Estimated true peak ')+fmt(i.truePeakDbtp)+' dBTP · '+t('Subgrave medido ','Measured sub-bass ')+fmt(i.subPeakDbFS)+' dBFS · '+tuning;
    const selected=[i.lowGain>1e-5?t('reforço nos ataques, não no fundo','low-end boost on hits, not in the background'):t('sem reforço de subgrave','no sub-bass boost'),i.width>1e-5?t('abertura estéreo','stereo widening'):t('sem abertura adicional','no additional widening'),i.harshPeakReduction>.01?t('controlo de aspereza','harshness control'):null,i.dictionGain>.01?t('articulação mais definida','clearer articulation'):null,i.gainDb<-.15?t('margem de pico aplicada','peak headroom applied'):null].filter(Boolean);
@@ -126,17 +136,22 @@ export function mountSom2030(host,options={}){
     const channel=issue.channel===0?t('esquerdo','left'):t('direito','right');
     notice.textContent=t('Atenção: foi detetado um tom persistente no canal ','Caution: a persistent tone was detected in the ')+channel+' · '+issue.frequencyHz+' Hz · '+t('desde cerca de ','from around ')+issue.fromSeconds+' s. '+t('Ouve a comparação e experimenta a redução localizada. Pode tratar-se de uma nota musical. Por segurança, esta versão não pode ser exportada enquanto o alerta persistir; o original continua intacto.','Compare the audio and preview local reduction. This could be a musical note. Export of this version is blocked while the alert remains; the original is untouched.');
    }else if(wet.correction)notice.textContent=t('Redução localizada em pré-escuta. Ouve antes de aceitar.','Localised tone reduction in preview. Listen before accepting.');
+   else if(i.intensity>=4&&i.gainDb<=-2)notice.textContent=t('Atenção: foi necessário baixar o nível para proteger os picos. Compara com o nível 3 antes de exportar.','Caution: the level was reduced to keep peaks safe. Compare with level 3 before exporting.');
    else notice.textContent=wet.unchanged?t('Não foi necessário alterar a faixa.','No changes were needed.'):t('ON · ','ON · ')+selected.join(' · ')+'. '+t('Pré-escuta A/B com nível aproximado igualado.','A/B preview with approximately matched levels.');
  }
- toggle.onclick=async()=>{
-  if(active){cancel();notice.textContent=t('OFF · fonte intacta.','OFF · unchanged source.');return;}
-  if(!source)return;
-  active=true;const id=++epoch,src=source;toggle.textContent='Som 2030 · ON';toggle.setAttribute('aria-pressed','true');
+ async function renderLevel(preserve=false){
+  if(!source||worker)return;
+  const was=preserve&&playing,which=choice;
+  stop();const keepPosition=preserve?base:0;
+  active=true;const id=++epoch,src=source;
+  wet=null;beforeRepair=null;acceptRepair=false;save.hidden=true;repair.hidden=true;undo.hidden=true;accept.hidden=true;
+  options.onClear?.();intensityRow.hidden=false;intensity.disabled=true;
+  toggle.textContent='Som 2030 · ON';toggle.setAttribute('aria-pressed','true');
   notice.textContent=t('A analisar o equilíbrio e a dinâmica…','Analysing balance and dynamics…');
   try{
    if(options.onStart&&await options.onStart()===false)throw Error('Not authorized');
    if(id!==epoch)return;
-   const pcm=await resample(src);if(id!==epoch)return;decoded=pcm;
+   const pcm=decoded||await resample(src);if(id!==epoch)return;decoded=pcm;
    worker=new Worker(new URL('./som2030-worker.mjs',import.meta.url),{type:'module'});
    const reply=await new Promise((resolve,reject)=>{
     rejectRender=reject;
@@ -148,15 +163,21 @@ export function mountSom2030(host,options={}){
     };
     worker.onerror=()=>reject(Error('Render unavailable'));
     // Structured clone preserves the reference audio for A/B; none of the caller's buffers are detached.
-    worker.postMessage({channels:pcm});
+    worker.postMessage({channels:pcm,intensity:Number(intensity.value)});
    });
    if(id!==epoch)return;worker.terminate();worker=null;rejectRender=null;wet=reply;
-   refreshResult(src);
+   base=Math.min(keepPosition,decoded[0].length/RATE);renderTime();
+   refreshResult(src);if(was)void start(which);
   }catch{if(id===epoch){cancel();notice.textContent=t('Não foi possível criar a versão. A fonte continua intacta.','Could not render the version. The source remains intact.');}}
+ }
+ toggle.onclick=()=>{
+  if(active){cancel();notice.textContent=t('OFF · fonte intacta.','OFF · unchanged source.');return;}
+  void renderLevel();
  };
+ intensity.onchange=()=>{if(active&&wet&&!worker)void renderLevel(true);};
  repair.onclick=async()=>{
   if(worker||!active||!wet||beforeRepair||!decoded||!wet.tonalIssues?.length)return;
-  stop();const id=epoch,existing=wet,issue=wet.tonalIssues[0];repair.disabled=true;
+  stop();const id=epoch,existing=wet,issue=wet.tonalIssues[0];repair.disabled=true;intensity.disabled=true;
   notice.textContent=t('A preparar uma redução estreita e reversível…','Preparing a narrow, reversible reduction…');
   try{
    if(options.onStart&&await options.onStart()===false)throw Error('Not authorized');
@@ -173,7 +194,7 @@ export function mountSom2030(host,options={}){
    wet=reply;base=Math.max(0,issue.fromSeconds-.6);renderTime();refreshResult(source);
   }catch{
    if(id===epoch){worker?.terminate();worker=null;rejectRender=null;notice.textContent=t('Não foi possível testar a redução. Nada foi alterado.','Could not preview the reduction. Nothing was changed.');}
-  }finally{if(id===epoch)repair.disabled=false;}
+  }finally{if(id===epoch){repair.disabled=false;intensity.disabled=false;}}
  };
  undo.onclick=()=>{if(!beforeRepair)return;stop();wet=beforeRepair;beforeRepair=null;acceptRepair=false;refreshResult(source);repair.focus();};
  accept.onclick=()=>{

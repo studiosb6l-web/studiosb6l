@@ -165,6 +165,7 @@ function clearTake(){
  playerUrl=null;
  player.removeAttribute('src');player.hidden=true;
  take=null;somTake=null;
+ el('label-capture-format').textContent='';
  somPanel?.clear();
  mesaReady.hidden=true;mesaReady.removeAttribute('href');
  isrcInput.value='';isrcOptions.querySelector('[value=skip]').checked=true;showIsrc();
@@ -399,6 +400,7 @@ function buildRecorderGraph(s){
  const merge=ctx.createChannelMerger(2);
  const l=ctx.createGain(),r=ctx.createGain(),out=ctx.createGain();
  s.mixNodes={l,r,out};
+ s.consoleOutput=out;
  source.connect(split);
  s.rawChannels=Array.from({length:s.inputChannels},(_,i)=>{
   const a=ctx.createAnalyser();a.fftSize=1024;split.connect(a,i);return a;
@@ -467,8 +469,57 @@ function recorderFor(stream,type){
  result.catch(()=>{});
  return {r,result};
 }
+function labelPcmWav(parts,frames,channels,sampleRate){
+ const length=frames*channels*3;
+ if(!frames||parts.reduce((n,x)=>n+x.byteLength,0)!==length)throw new Error('Captação PCM incompleta.');
+ const padding=length%2,header=new ArrayBuffer(44),out=new DataView(header);
+ const word=(offset,value)=>[...value].forEach((x,i)=>out.setUint8(offset+i,x.charCodeAt(0)));
+ word(0,'RIFF');out.setUint32(4,36+length+padding,true);word(8,'WAVE');word(12,'fmt ');
+ out.setUint32(16,16,true);out.setUint16(20,1,true);out.setUint16(22,channels,true);
+ out.setUint32(24,sampleRate,true);out.setUint32(28,sampleRate*channels*3,true);
+ out.setUint16(32,channels*3,true);out.setUint16(34,24,true);
+ word(36,'data');out.setUint32(40,length,true);
+ return new Blob([header,...parts,...(padding?[new Uint8Array(1)]:[])],{type:'audio/wav'});
+}
+async function prepareLabelPcm(s){
+ if(!s.ctx.audioWorklet||typeof AudioWorkletNode!=='function')return null;
+ const path=new URL('./label-pcm-worklet.mjs',import.meta.url);
+ await s.ctx.audioWorklet.addModule(path.href);
+ const channels=s.inputChannels,rate=s.ctx.sampleRate;
+ const node=new AudioWorkletNode(s.ctx,'label-pcm-capture',{
+  numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],
+  channelCount:2,channelCountMode:'explicit',channelInterpretation:'discrete',
+  processorOptions:{channels},
+ });
+ const parts=[];
+ let total=0,finished=false,resolveResult,timer;
+ const maxBytes=Math.floor(rate*360)*channels*3;
+ const result=new Promise(resolve=>{resolveResult=resolve;});
+ const settle=value=>{if(finished)return;finished=true;clearTimeout(timer);parts.length=0;resolveResult(value);};
+ node.port.onmessage=({data})=>{
+  if(finished)return;
+  if(data.pcm instanceof ArrayBuffer&&data.pcm.byteLength>0){
+   total+=data.pcm.byteLength;
+   if(total>maxBytes){settle(null);return;}
+   parts.push(data.pcm);
+  }
+  if(data.done===true){
+   try{settle(labelPcmWav(parts,data.frames,channels,rate));}catch{settle(null);}
+  }
+ };
+ node.onprocessorerror=()=>settle(null);
+ s.consoleOutput.connect(node);
+ node.connect(s.ctx.destination); // AudioWorklet writes only silence to the speakers.
+ return {
+  rate,channels,
+  start:()=>node.port.postMessage('start'),
+  stop:()=>{if(!finished){node.port.postMessage('stop');timer=setTimeout(()=>settle(null),1800);}return result;},
+  close:()=>{settle(null);node.port.close();node.disconnect();},
+ };
+}
 function clean(s){
  clearTimeout(s.timer);cancelAnimationFrame(s.frame);
+ s.pcm?.close();
  s.stream?.getTracks().forEach(x=>x.stop());
  s.processed?.getTracks().forEach(x=>x.stop());
  if(s.ctx?.state!=='closed')void s.ctx?.close().catch(()=>{});
@@ -492,12 +543,18 @@ async function finish(){
    say('Gravação cancelada.');
    return;
   }
-  if(s.audio.r.state!=='inactive')s.audio.r.stop();
+  const pcm=s.pcm?.stop();
+  if(s.audio?.r.state==='recording')s.audio.r.stop();
   if(s.video?.r.state==='recording')s.video.r.stop();
-  const audio=await s.audio.result;
+  const wav=pcm?await pcm:null;
+  if(!wav&&!s.audio)throw new Error('Não foi possível captar o áudio neste navegador.');
+  const audio=wav||await s.audio.result;
   let video=null;
   try {video=s.video?await s.video.result:null;}catch{}
-  take={audio,video,recordedAt:s.recordedAt,operation:crypto.randomUUID()};
+  take={audio,video,...(wav?{wav}:{}),recordedAt:s.recordedAt,operation:crypto.randomUUID()};
+  el('label-capture-format').textContent=wav
+   ? 'Original: WAV PCM de 24 bits · '+new Intl.NumberFormat('pt-PT').format(s.pcm.rate)+' Hz · '+(s.pcm.channels===1?'mono':'estéreo')+'.'
+   : s.ownerCapture?'Captação PCM indisponível neste navegador. O WAV é convertido da gravação comprimida de segurança.':'';
   showTake();
   void presentOwnerSom(take);
   const clip=s.firstClip;
@@ -527,7 +584,7 @@ async function start(){
  const s={};
  try{
   const video=camera.checked;
-  if(!navigator.mediaDevices?.getUserMedia||!AudioCtx||!supported('audio')||(video&&!supported('video')))throw new Error('Este navegador não suporta o modo escolhido. Experimenta apenas áudio.');
+  if(!navigator.mediaDevices?.getUserMedia||!AudioCtx||(!somOwner&&!supported('audio'))||(video&&!supported('video')))throw new Error('Este navegador não suporta o modo escolhido. Experimenta apenas áudio.');
   // Request permissions and activate WebAudio within the initial tap, not
   // after a network request. Recheck access before starting capture.
   s.ctx=new AudioCtx();
@@ -536,11 +593,18 @@ async function start(){
   say(video?'A ligar o microfone e a câmara…':'A ligar o microfone…');
   s.stream=await navigator.mediaDevices.getUserMedia({audio:inputs,video:video?{width:{ideal:640},height:{ideal:480},frameRate:{ideal:24}}:false});
   await resumed;
-  await allow();
+  const permission=await allow();
+  s.ownerCapture=permission.unlimited===true;
   clearTake();
   active=s;
   buildRecorderGraph(s);
-  s.audio=startRecorder(s.processed,'audio');
+  if(s.ownerCapture){
+   try{s.pcm=await prepareLabelPcm(s);}catch{}
+  }
+  // Also record a compressed backup if the browser offers one. It is not
+  // used for Original downloads or handoff when the PCM capture succeeds.
+  try{s.audio=startRecorder(s.processed,'audio');}
+  catch(error){if(!s.pcm)throw error;}
   if(video)s.video=startRecorder(new MediaStream([...s.processed.getAudioTracks(),...s.stream.getVideoTracks()]),'video');
   void listMics();
   if(video){
@@ -557,7 +621,9 @@ async function start(){
   }
   if(active!==s||s.finishing)return;
   el('label-countdown').textContent='Agora';
-  s.audio.r.start(250);s.video?.r.start(250);
+  s.pcm?.start();
+  try{s.audio?.r.start(250);}catch(error){if(!s.pcm)throw error;s.audio=null;}
+  s.video?.r.start(250);
   s.started=performance.now();s.recordedAt=new Date().toISOString();
   s.timer=setTimeout(()=>void finish(),360000);
   say('A gravar localmente…');

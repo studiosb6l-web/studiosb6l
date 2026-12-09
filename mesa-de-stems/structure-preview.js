@@ -34,6 +34,12 @@
   function render() {
     const locale = (lang?.value || document.documentElement.lang || 'en').toLowerCase().split('-')[0];
     const t = (versions[locale] || versions.en).split('|');
+    const [master,demo] = ({
+      en:['Approved master','Listen to the demo'],pt:['Master aprovado','Ouvir a demonstração'],es:['Máster aprobado','Escuchar la demostración'],
+      fr:['Master approuvé','Écouter la démonstration'],de:['Freigegebener Master','Demo anhören'],ja:['承認済みマスター','デモを聴く'],
+      zh:['已确认的母带','收听演示'],ar:['الماستر المعتمد','استمع إلى العرض'],ru:['Утверждённый мастер','Послушать демо'],uk:['Затверджений мастер','Послухати демо']
+    })[locale] || ['Approved master','Listen to the demo'];
+
     root.dir = locale === 'ar' ? 'rtl' : 'ltr';
     const button = (i, attr='', adorn='') => '<button type="button" '+attr+'>'+adorn+t[i]+'</button>';
     const action = (i, cls='') => button(i,'data-sp-gate class="'+cls+'"');
@@ -49,6 +55,7 @@
       '</div></div><div class="sp-review"><div class="sp-panel-head"><h4>'+t[54]+'</h4><small>'+t[52]+'</small></div><div class="sp-selected" aria-live="polite">'+t[22]+' · '+t[55]+'</div><div class="sp-actions">'+button(28,'data-sp-move="-1"')+button(29,'data-sp-move="1"')+[30,31,32,33,34,35,36,37].map(i=>action(i)).join('')+ '</div></div></section>'+
       '<aside class="sp-panel"><div class="sp-panel-head"><h3>'+t[38]+'</h3><small>'+t[26]+'</small></div><div class="sp-ranges">'+slider(39,'graph',48,120,62)+'</div><div class="sp-graphs">'+t.slice(40,44).map((name,i)=>'<div class="sp-chart"><div class="sp-panel-head"><h4>'+name+'</h4><button type="button" data-sp-graph="'+i+'" aria-label="'+t[44]+': '+name+'">+</button></div>'+wave(i,true)+'</div>').join('')+'</div></aside></div>'+
       '<section class="sp-panel sp-master"><div><h3>'+t[46]+'</h3><p>'+t[57]+'</p><small>−2.0 dBFS · WAV Stereo · 24-bit / 48 kHz</small></div><div class="sp-actions">'+action(47,'sp-gold')+button(48,'data-sp-gate',lock)+'</div></section>'+
+      '<section class="sp-panel sp-master sp-som2030"><div><h3>Som 2030</h3><span class="sp-badge">'+t[0]+'</span></div><div class="sp-actions"><span class="sp-badge">'+master+' · ON</span><span class="sp-badge">Som 2030 · OFF</span><a class="sp-cta" href="/som-2030/?lang='+encodeURIComponent(locale)+'">'+demo+'</a></div></section>'+
       '<dialog class="sp-dialog" aria-labelledby="sp-dialog-heading"><div class="sp-panel-head"><h3 id="sp-dialog-heading"></h3><form method="dialog"><button type="submit" aria-label="'+t[45]+'">✕</button></form></div><div class="sp-dialog-body"></div></dialog>';
     const dialog = root.querySelector('dialog'), body = dialog.querySelector('.sp-dialog-body'), title = dialog.querySelector('h3');
     let trigger = null, current = 0;

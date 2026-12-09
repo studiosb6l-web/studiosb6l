@@ -13,7 +13,7 @@ const studios = {
   label: {
     flag:'LABEL_RECORDING_ENABLED', title:'Label · Estúdio de gravação', preview:'/label/',
     action:'studio_finalize', page:'label.html', files:[
-      'label-pilot.css','label-pilot.mjs','label-followup.mjs','label-credits.mjs','label-meter-dsp.mjs',
+      'label-pilot.css','label-pilot.mjs','label-followup.mjs','label-credits.mjs','label-meter-dsp.mjs','label-pcm-worklet.mjs',
     ],
   },
   'raio-x': {

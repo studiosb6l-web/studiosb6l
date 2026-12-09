@@ -98,6 +98,29 @@
   }
   return helpers.softwareWav(pcmHead,parts,n*bytes,s.exportInfo||s.sourceInfo);
  }
+ // The large ZIP path sends one small frame range at a time to disk.
+ // WAV stride, trim, metadata, quantization and residuals match the WAV download.
+ function wavStream(rec,helpers){
+  const s=rec.snapshot,[a,b]=range(s),legacy=bits(s)===16,n=(b-a)*frameBytes(s);
+  const head=legacy?pcm16Header(s.rate):wav([new Float32Array(0),new Float32Array(0)],s.rate);
+  const [header,list]=helpers.wavLayout(head,n,s.exportInfo||s.sourceInfo);
+  const paged=rec.kind==='source'&&(rec.state.resultKey||rec.state.localResult);
+  const signal=rec.state?.exportController?.signal;
+  return {size:header.byteLength+n+list.byteLength,async *chunks(){
+   yield header;
+   const step=s.rate*2;
+   for(let j=a;j<b;j+=step){
+    signal?.throwIfAborted();
+    const end=Math.min(b,j+step);
+    if(paged)yield legacy?await pcm16Paged(rec,helpers,j,end):await helpers.pagedChunk(rec,j,end,signal);
+    else if(legacy)yield pcm16Chunk(rec,helpers,j,end);
+    else if(rec.kind==='source'&&!(rec.index<2&&rec.bleed&&rec.bleed!=='off')){
+     yield rec.state.data.subarray((rec.index*s.length+j)*6,(rec.index*s.length+end)*6);
+    }else yield new Uint8Array(wav(helpers.windowOf(rec,j,end),s.rate),44);
+   }
+   yield list;
+  }};
+ }
  function mount(){
   const panel=document.createElement('label');
   panel.className='estimate';panel.id='exportTrimControl';
@@ -121,7 +144,7 @@
   status();
  }
  globalThis.B6LFormats={
-  mount,trimCandidate,range,suffix,
+  mount,trimCandidate,range,suffix,wavStream,
   byteEstimate(s){const [a,b]=range(s);let metadata=92;for(const value of Object.values(s.exportInfo||s.sourceInfo||{}))metadata+=12+new TextEncoder().encode(String(value)).byteLength;return (b-a)*frameBytes(s)+metadata;},
   wav(rec,helpers){return rec.kind==='source'&&(rec.state.resultKey||rec.state.localResult)?pagedWav(rec,helpers):chunksFor(rec,helpers);},
   masterForMP3(s,softwareWav){return chunksFor({kind:'master',snapshot:s},{softwareWav,windowOf:(r,a,b)=>r.snapshot.master.map(ch=>ch.subarray(a,b))},s,true);}

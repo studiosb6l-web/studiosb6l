@@ -107,6 +107,8 @@ async function start(){
  host.dataset.noL10n='';
  panel=mountSom2030(host,{
   lang:document.documentElement.lang,
+  baseLabel:globalThis.stemT?.('Master aprovado · sem Som 2030')??'Master aprovado · sem Som 2030',
+  keepLabel:globalThis.stemT?.('Manter master aprovado')??'Manter master aprovado',
   canExport:valid,
   onStart:authorizeBound,
   authorizeExport:authorizeBound,
