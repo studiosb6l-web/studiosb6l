@@ -1,7 +1,7 @@
 import {recordingBundle,sourceLevels} from './label-followup.mjs';
 import {creditRoles,recordingCredits,creditText,embedWavCredits,normaliseIsrc} from './label-credits.mjs';
-import {kWeighting,momentaryLufs} from './label-meter-dsp.mjs';
-const pt = new Map([["Records · Recording Studio","Records · Estúdio de Gravação"],["Label Studios B6L | Music for Film, Theatre and Stage","Label Studios B6L | Música para cinema, teatro e palco"],["Original music by BANDA 6 LATINOS for film and stage, with a recording studio console for vocals, instruments and video.","Música original da BANDA 6 LATINOS para cinema e palco, com uma consola de estúdio para voz, instrumentos e vídeo."],["STUDIOS B6L Label","Label Studios B6L"],["Navigation","Navegação"],["Home","Página principal"],["Control room","Sala de controlo"],["Vocals, instruments and video · No signal","Voz, instrumentos e vídeo · Sem sinal"],["Create an account","Criar conta"],["View plans","Ver planos"],["Equipment and connections","Equipamento e ligações"],["Recording and export: PRO Business.","Gravação e exportação: PRO Business."],["Explore the console and enlarge any graph.","Explora a consola e amplia qualquer gráfico."],["Move around the console","Navegar pela consola"],["Pan left","Deslocar para a esquerda"],["Pan right","Deslocar para a direita"],["Zoom out","Afastar"],["Zoom in","Aproximar"],["Fit to screen","Ajustar ao ecrã"],["On a phone, swipe sideways across the console. Use + and − to zoom, or tap ⤢ to enlarge a graph.","No telemóvel, desliza a consola para os lados. Usa + e − para ajustar o zoom ou toca em ⤢ para ampliar um gráfico."],["Studio console, scrollable","Consola do Estúdio, deslocável"],["Transport controls","Transporte"],["▶ Play","▶ Reproduzir"],["■ Stop","■ Parar"],["● Start recording","● Iniciar gravação"],["Time signature","Compasso"],["Beats in the bar","Tempos do compasso"],["Metronome","Metrónomo"],["3 · 2 · 1 · Now","3 · 2 · 1 · Agora"],["11 studio meters","11 medidores do Estúdio"],["Spectrum","Espectro"],["Enlarge spectrum","Ampliar Espectro"],["Stereo field","Campo estéreo"],["Enlarge stereo field","Ampliar Campo estéreo"],["L/R level","Nível L/R"],["Enlarge L/R level","Ampliar Nível L/R"],["True peak","Pico real"],["Enlarge true peak","Ampliar Pico real"],["Waveform","Forma de onda"],["Time","Tempo"],["Enlarge waveform","Ampliar Forma de onda"],["Loudness","Intensidade"],["Enlarge loudness","Ampliar Intensidade"],["Dynamics","Dinâmica"],["Enlarge dynamics","Ampliar Dinâmica"],["Correlation","Correlação"],["−1 to +1","−1 a +1"],["Enlarge correlation","Ampliar Correlação"],["Headroom","Margem"],["Enlarge headroom","Ampliar Margem"],["Clipping","Saturação"],["Peaks","Picos"],["Enlarge clipping","Ampliar Saturação"],["Balance","Balanço"],["Enlarge balance","Ampliar Balanço"],["Timeline","Linha do tempo"],["01 · Voice / choir","01 · Voz / coro"],["Vocal input · No signal","Entrada de voz · Sem sinal"],["02 · Instrumental","02 · Instrumental"],["Instrument input · No signal","Entrada de instrumento · Sem sinal"],["03 · Final mix","03 · Mistura final"],["Stereo output · No signal","Saída estéreo · Sem sinal"],["Camera preview","Pré-visualização da câmara"],["VIDEO","VÍDEO"],["Optional camera","Câmara opcional"],["Camera off","Câmara desligada"],["Left and right vertical meters with no signal","Medidores verticais esquerdo e direito sem sinal"],["Recording analysis","Análise da gravação"],["Analyze","Analisar"],["No recording to analyze. Observations about the vocals and instruments appear here, with a timestamp for each alert.","Sem gravação para analisar. Aqui aparecem as observações da voz e do instrumental, com o momento de cada alerta."],["Tuner","Afinador"],["Key","Tonalidade"],["Inputs and equipment","Entradas e equipamento"],["Microphone / interface","Microfone / interface"],["No input selected","Nenhuma entrada selecionada"],["Camera","Câmara"],["Off","Desligada"],["Mode","Modo"],["Record by track","Gravar por pistas"],["Record everyone together","Gravar todos juntos"],["Mixing console","Mesa de mistura"],["Vocals","Voz"],["Vocal gain","Ganho de Voz"],["Choir","Coro"],["Choir gain","Ganho de Coro"],["Instrument L gain","Ganho de Inst. L"],["Instrument R gain","Ganho de Inst. R"],["Mix","Mistura"],["Mix gain","Ganho de Mistura"],["Recording ISRC","ISRC da gravação"],["(optional)","(opcional)"],["Download without ISRC","Descarregar sem ISRC"],["I already have an ISRC","Já tenho ISRC"],["My ISRC","O meu ISRC"],["12 characters","12 caracteres"],["Request an ISRC from STUDIOSB6L","Pedir ISRC à STUDIOSB6L"],["Export recording","Exportar gravação"],["Download WAV","Descarregar WAV"],["Download video with sound","Descarregar vídeo com som"],["Graph","Gráfico"],["Close","Fechar"],["No signal","Sem sinal"],["Label catalogue","Catálogo da Label"],["Original BANDA 6 LATINOS works for film, theatre and stage. Explore the STUDIOSB6L catalogue and look inside the recordings with Raio-X.","Obras originais da BANDA 6 LATINOS para cinema, teatro e palco. Explora o catálogo da STUDIOSB6L e ouve as gravações por dentro, no Raio-X."],["View the recording studio","Ver o Estúdio de Gravação"],["Explore the music catalogue","Explorar o catálogo musical"],["Listen in Raio-X","Ouvir no Raio-X"],["Pause the moving lights","Pausar movimento das luzes"],["The studio in motion","O estúdio em movimento"],["Muted video of spotlights illuminating the piano","Vídeo sem som dos projetores a iluminar o piano"],["Open the video directly","Abrir o vídeo diretamente"],["How to capture better sound","Como captar melhor o som"],["You don't need a full studio to get started. Choose an input for what you want to record:","Não precisas de começar com um estúdio completo. Escolhe a entrada de acordo com o que vais gravar:"],["Voice or acoustic instrument:","Voz ou instrumento acústico:"],["connect a USB microphone to the computer. For an XLR microphone, use an audio interface. For vocals, a pop filter and a room with little reverberation help you capture cleaner sound.","liga um microfone USB ao computador. Para um microfone XLR, usa uma interface de áudio. Na voz, um filtro antissopro e uma sala com pouca reverberação ajudam a captar um som mais limpo."],["Electric guitar or bass:","Guitarra ou baixo elétrico:"],["connect to the","liga à entrada"],["input on your interface if the instrument has an output jack. To capture the amplifier's sound, use a microphone.","da interface, se o instrumento tiver saída própria. Para captar o som do amplificador, usa um microfone."],["Keyboard or digital piano:","Teclado ou piano digital:"],["connect the audio output to a line input on your interface. Use the left and right outputs to record in stereo. USB MIDI alone doesn't carry the sound of the keyboard.","liga a saída de áudio à entrada de linha da interface. Usa as duas saídas, esquerda e direita, se quiseres gravar em estéreo. USB-MIDI, por si só, não transporta o som do teclado."],["Band, choir or orchestra:","Banda, coro ou orquestra:"],["connect the mixing desk's stereo output to two line inputs on your interface to capture the ensemble as a single mix. Simultaneous recording to separate tracks requires a compatible multichannel interface.","liga a saída estéreo da mesa de som a duas entradas de linha da interface para captar o conjunto numa só mistura. A gravação simultânea em pistas separadas depende de uma interface multicanal e de compatibilidade confirmada."],["Camera and headphones:","Câmara e auscultadores:"],["connect a webcam to your computer via USB, or use the built-in camera. Plug your headphones into your computer or interface. A USB MIDI connection isn't a substitute for an audio input.","liga a webcam ao computador por USB, ou usa a integrada. Liga os auscultadores ao computador ou à interface. Uma ligação USB-MIDI não substitui uma entrada de áudio."],["Monitor with closed-back headphones. Play or sing the loudest section and set the gain so that peaks sit near −12 dBFS and never reach the red. To record vocals and an instrument on separate tracks at the same time, you need two independently recognized inputs.","Ouve com auscultadores fechados. Toca ou canta a parte mais forte e ajusta o ganho para o pico ficar perto de −12 dBFS, sem chegar ao vermelho. Para gravar voz e instrumento em pistas separadas ao mesmo tempo, precisas de duas entradas que o programa reconheça separadamente."],["Microphone and audio interface compatibility depends on your browser and connected devices.","A compatibilidade do microfone e da interface depende do navegador e dos dispositivos ligados."]]);
+import {kWeighting,momentaryLufs,spectrumBands,stereoSpectrumMax} from './label-meter-dsp.mjs';
+const pt = new Map([["Records · Recording Studio","Records · Estúdio de Gravação"],["Label Studios B6L | Music for Film, Theatre and Stage","Label Studios B6L | Música para cinema, teatro e palco"],["Original music by BANDA 6 LATINOS for film and stage, with a recording studio console for vocals, instruments and video.","Música original da BANDA 6 LATINOS para cinema e palco, com uma consola de estúdio para voz, instrumentos e vídeo."],["STUDIOS B6L Label","Label Studios B6L"],["Navigation","Navegação"],["Home","Página principal"],["Control room","Sala de controlo"],["Vocals, instruments and video · No signal","Voz, instrumentos e vídeo · Sem sinal"],["Create an account","Criar conta"],["View plans","Ver planos"],["Equipment and connections","Equipamento e ligações"],["Recording and export: PRO Business.","Gravação e exportação: PRO Business."],["Explore the console and enlarge any graph.","Explora a consola e amplia qualquer gráfico."],["Move around the console","Navegar pela consola"],["Pan left","Deslocar para a esquerda"],["Pan right","Deslocar para a direita"],["Zoom out","Afastar"],["Zoom in","Aproximar"],["Fit to screen","Ajustar ao ecrã"],["On a phone, swipe sideways across the console. Use + and − to zoom, or tap ⤢ to enlarge a graph.","No telemóvel, desliza a consola para os lados. Usa + e − para ajustar o zoom ou toca em ⤢ para ampliar um gráfico."],["Studio console, scrollable","Consola do Estúdio, deslocável"],["Transport controls","Transporte"],["▶ Play","▶ Reproduzir"],["■ Stop","■ Parar"],["● Start recording","● Iniciar gravação"],["Time signature","Compasso"],["Beats in the bar","Tempos do compasso"],["Metronome","Metrónomo"],["3 · 2 · 1 · Now","3 · 2 · 1 · Agora"],["11 studio meters","11 medidores do Estúdio"],["Spectrum","Espectro"],["Enlarge spectrum","Ampliar Espectro"],["Stereo field","Campo estéreo"],["Enlarge stereo field","Ampliar Campo estéreo"],["L/R level","Nível L/R"],["Enlarge L/R level","Ampliar Nível L/R"],["Sample peak","Pico de amostra"],["Enlarge sample peak","Ampliar pico de amostra"],["Output waveform","Forma de onda da saída"],["Time","Tempo"],["Enlarge output waveform","Ampliar forma de onda da saída"],["Momentary loudness","Intensidade momentânea"],["Enlarge momentary loudness","Ampliar intensidade momentânea"],["Recent RMS","RMS recente"],["Enlarge recent RMS","Ampliar RMS recente"],["Correlation","Correlação"],["−1 to +1","−1 a +1"],["Enlarge correlation","Ampliar Correlação"],["Headroom","Margem"],["Enlarge headroom","Ampliar Margem"],["Sample clipping indicator","Indicador de saturação por amostra"],["Peaks","Picos"],["Enlarge sample clipping indicator","Ampliar indicador de saturação por amostra"],["Balance","Balanço"],["Enlarge balance","Ampliar Balanço"],["Timeline","Linha do tempo"],["01 · Voice / choir","01 · Voz / coro"],["Vocal input · No signal","Entrada de voz · Sem sinal"],["02 · Instrumental","02 · Instrumental"],["Instrument input · No signal","Entrada de instrumento · Sem sinal"],["03 · Final mix","03 · Mistura final"],["Stereo output · No signal","Saída estéreo · Sem sinal"],["Camera preview","Pré-visualização da câmara"],["VIDEO","VÍDEO"],["Optional camera","Câmara opcional"],["Camera off","Câmara desligada"],["Left and right vertical meters with no signal","Medidores verticais esquerdo e direito sem sinal"],["Recording analysis","Análise da gravação"],["Analyze","Analisar"],["No recording to analyze. Observations about the vocals and instruments appear here, with a timestamp for each alert.","Sem gravação para analisar. Aqui aparecem as observações da voz e do instrumental, com o momento de cada alerta."],["Tuner","Afinador"],["Key","Tonalidade"],["Inputs and equipment","Entradas e equipamento"],["Microphone / interface","Microfone / interface"],["No input selected","Nenhuma entrada selecionada"],["Camera","Câmara"],["Off","Desligada"],["Mode","Modo"],["Record by track","Gravar por pistas"],["Record everyone together","Gravar todos juntos"],["Mixing console","Mesa de mistura"],["Vocals","Voz"],["Vocal gain","Ganho de Voz"],["Choir","Coro"],["Choir gain","Ganho de Coro"],["Instrument L gain","Ganho de Inst. L"],["Instrument R gain","Ganho de Inst. R"],["Mix","Mistura"],["Mix gain","Ganho de Mistura"],["Recording ISRC","ISRC da gravação"],["(optional)","(opcional)"],["Download without ISRC","Descarregar sem ISRC"],["I already have an ISRC","Já tenho ISRC"],["My ISRC","O meu ISRC"],["12 characters","12 caracteres"],["Request an ISRC from STUDIOSB6L","Pedir ISRC à STUDIOSB6L"],["Export recording","Exportar gravação"],["Download WAV","Descarregar WAV"],["Download video with sound","Descarregar vídeo com som"],["Graph","Gráfico"],["Close","Fechar"],["No signal","Sem sinal"],["Label catalogue","Catálogo da Label"],["Original BANDA 6 LATINOS works for film, theatre and stage. Explore the STUDIOSB6L catalogue and look inside the recordings with Raio-X.","Obras originais da BANDA 6 LATINOS para cinema, teatro e palco. Explora o catálogo da STUDIOSB6L e ouve as gravações por dentro, no Raio-X."],["View the recording studio","Ver o Estúdio de Gravação"],["Explore the music catalogue","Explorar o catálogo musical"],["Listen in Raio-X","Ouvir no Raio-X"],["Pause the moving lights","Pausar movimento das luzes"],["The studio in motion","O estúdio em movimento"],["Muted video of spotlights illuminating the piano","Vídeo sem som dos projetores a iluminar o piano"],["Open the video directly","Abrir o vídeo diretamente"],["How to capture better sound","Como captar melhor o som"],["You don't need a full studio to get started. Choose an input for what you want to record:","Não precisas de começar com um estúdio completo. Escolhe a entrada de acordo com o que vais gravar:"],["Voice or acoustic instrument:","Voz ou instrumento acústico:"],["connect a USB microphone to the computer. For an XLR microphone, use an audio interface. For vocals, a pop filter and a room with little reverberation help you capture cleaner sound.","liga um microfone USB ao computador. Para um microfone XLR, usa uma interface de áudio. Na voz, um filtro antissopro e uma sala com pouca reverberação ajudam a captar um som mais limpo."],["Electric guitar or bass:","Guitarra ou baixo elétrico:"],["connect to the","liga à entrada"],["input on your interface if the instrument has an output jack. To capture the amplifier's sound, use a microphone.","da interface, se o instrumento tiver saída própria. Para captar o som do amplificador, usa um microfone."],["Keyboard or digital piano:","Teclado ou piano digital:"],["connect the audio output to a line input on your interface. Use the left and right outputs to record in stereo. USB MIDI alone doesn't carry the sound of the keyboard.","liga a saída de áudio à entrada de linha da interface. Usa as duas saídas, esquerda e direita, se quiseres gravar em estéreo. USB-MIDI, por si só, não transporta o som do teclado."],["Band, choir or orchestra:","Banda, coro ou orquestra:"],["connect the mixing desk's stereo output to two line inputs on your interface to capture the ensemble as a single mix. Simultaneous recording to separate tracks requires a compatible multichannel interface.","liga a saída estéreo da mesa de som a duas entradas de linha da interface para captar o conjunto numa só mistura. A gravação simultânea em pistas separadas depende de uma interface multicanal e de compatibilidade confirmada."],["Camera and headphones:","Câmara e auscultadores:"],["connect a webcam to your computer via USB, or use the built-in camera. Plug your headphones into your computer or interface. A USB MIDI connection isn't a substitute for an audio input.","liga a webcam ao computador por USB, ou usa a integrada. Liga os auscultadores ao computador ou à interface. Uma ligação USB-MIDI não substitui uma entrada de áudio."],["Monitor with closed-back headphones. Play or sing the loudest section and set the gain so that peaks sit near −12 dBFS and never reach the red. To record vocals and an instrument on separate tracks at the same time, you need two independently recognized inputs.","Ouve com auscultadores fechados. Toca ou canta a parte mais forte e ajusta o ganho para o pico ficar perto de −12 dBFS, sem chegar ao vermelho. Para gravar voz e instrumento em pistas separadas ao mesmo tempo, precisas de duas entradas que o programa reconheça separadamente."],["Microphone and audio interface compatibility depends on your browser and connected devices.","A compatibilidade do microfone e da interface depende do navegador e dos dispositivos ligados."]]);
 const translateNode = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
 for(let n=translateNode.nextNode();n;n=translateNode.nextNode()) {
  const k=n.nodeValue.trim();
@@ -243,21 +243,25 @@ function paint(canvas,kind,values){
  for(let i=1;i<6;i++){c.moveTo(w*i/6,0);c.lineTo(w*i/6,h);}
  c.stroke();
  if(!values)return;
- const {data,spectrum,peak,levels,maxPeak,over}=values;
+ const {spectrum,peak,levels,maxPeak,over}=values;
  c.fillStyle=colors.warm;c.strokeStyle=colors.signal;
  if(kind==='wave'){
-  c.beginPath();
-  for(let i=0;i<w;i++){
-   const y=h/2-(data[Math.floor(i*data.length/w)]||0)*h*.47;
-   if(i)c.lineTo(i,y);else c.moveTo(i,y);
-  }
-  c.stroke();return;
+  const channels=values.mono?[values.left]:[values.left,values.right];
+  channels.forEach((data,channel)=>{
+   const height=h/channels.length,center=(channel+.5)*height;
+   c.strokeStyle=channel?colors.warm:colors.signal;c.beginPath();
+   for(let i=0;i<w;i++){
+    const y=center-data[Math.floor(i*data.length/w)]*height*.43;
+    if(i)c.lineTo(i,y);else c.moveTo(i,y);
+   }
+   c.stroke();
+  });
+  return;
  }
  if(kind==='spectrum'){
-  const n=48;
+  const n=spectrum.length;
   for(let i=0;i<n;i++){
-   const bin=Math.max(1,Math.round((spectrum.length-1)**(i/(n-1))));
-   const g=(spectrum[bin]||0)/255;
+   const g=spectrum[i]/255;
    c.fillRect(i*w/n,h*(1-g),Math.max(1,w/n-1),h*g);
   }
   return;
@@ -294,12 +298,12 @@ function paint(canvas,kind,values){
    const y=2+i*h*.5;
    c.fillStyle=v>.95?colors.hot:colors.signal;
    c.fillRect(1,y,Math.max(0,(1+db(v)/72)*(w-2)),h*.42);
-   c.font='11px system-ui';c.fillStyle='#fff';c.fillText(db(v).toFixed(1)+' dBFS',4,y+11);
+   c.font='11px system-ui';c.fillStyle='#fff';c.fillText((v>0?(20*Math.log10(v)).toFixed(1):'−∞')+' dBFS',4,y+11);
   });
   return;
  }
  c.fillStyle=over?colors.hot:colors.signal;c.font='13px system-ui';
- c.fillText(kind==='headroom'?(-db(peak)).toFixed(1)+' dB':over?'Pico a 0 dBFS':'Sem pico a 0 dBFS',5,17,w-10);
+ c.fillText(kind==='headroom'?(peak>0?(-20*Math.log10(peak)).toFixed(1)+' dB':'Sem sinal'):over?'Amostra perto de 0 dBFS ou acima':'Sem alerta na janela medida',5,17,w-10);
 }
 const db=v=>Math.max(-72,Math.min(0,20*Math.log10(v||1e-8)));
 const valuesOf=data=>{
@@ -310,7 +314,7 @@ const valuesOf=data=>{
 function loop(s){
  if(active!==s)return;
  s.frame=requestAnimationFrame(()=>loop(s));
- if(!s.analyser)return;
+ if(!s.channels)return;
  const now=performance.now();
  if(now-s.lastPaint<35)return;
  s.lastPaint=now;
@@ -318,15 +322,15 @@ function loop(s){
  const raw=Math.max(...inputs);
  if(raw>=.001)s.signalUntil=now+450;
  const track=s.stream.getAudioTracks()[0];
- signal(track?.readyState==='live' && !track.muted && now<s.signalUntil,s.inputChannels===2?' · estéreo':' · mono');
- s.analyser.getFloatTimeDomainData(s.values.data);
- s.analyser.getByteFrequencyData(s.values.spectrum);
+ signal(track?.readyState==='live' && !track.muted && now<s.signalUntil,s.inputChannels===2?' · estéreo':' · mono duplicado em L/R');
  for(const [i,a] of s.channels.entries()){
   const buffer=i?s.values.right:s.values.left;
   a.getFloatTimeDomainData(buffer);
+  a.getByteFrequencyData(s.frequencyBins[i]);
   const [r,p]=valuesOf(buffer);
   s.values.levels[i]=r;s.peaks[i]=p;
  }
+ stereoSpectrumMax(s.frequencyBands,...s.frequencyBins,s.values.spectrum);
  s.values.peak=Math.max(...s.peaks);
  s.values.maxPeak=Math.max(s.values.peak,s.values.maxPeak);
  if(s.values.peak>=.999&&!s.values.over&&s.started!==undefined&&s.firstClip===undefined)s.firstClip=(performance.now()-s.started)/1000;
@@ -390,9 +394,6 @@ function buildRecorderGraph(s){
  const destination=ctx.createMediaStreamDestination();
  out.connect(destination);
  s.processed=destination.stream;
- s.analyser=ctx.createAnalyser();
- s.analyser.fftSize=1024;
- out.connect(s.analyser);
  const outputSplit=ctx.createChannelSplitter(2);
  out.connect(outputSplit);
  s.channels=Array.from({length:2},(_,i)=>{
@@ -410,7 +411,9 @@ function buildRecorderGraph(s){
  }
  s.channelBuffer=new Float32Array(1024);
  s.peaks=[0,0];
- s.values={data:new Float32Array(1024),spectrum:new Uint8Array(512),levels:[0,0],left:new Float32Array(1024),right:new Float32Array(1024),history:[],lufs:null,mono:s.inputChannels===1,maxPeak:0,peak:0,over:false};
+ s.frequencyBins=s.channels.map(a=>new Uint8Array(a.frequencyBinCount));
+ s.frequencyBands=spectrumBands(s.frequencyBins[0].length);
+ s.values={spectrum:new Uint8Array(s.frequencyBands.length),levels:[0,0],left:new Float32Array(1024),right:new Float32Array(1024),history:[],lufs:null,mono:s.inputChannels===1,maxPeak:0,peak:0,over:false};
  s.lastPaint=0;
  display();updateMix();loop(s);
 }

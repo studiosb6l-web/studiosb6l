@@ -17,3 +17,23 @@ export function momentaryLufs(channels,windowSamples) {
  for(const buf of channels)for(let i=buf.length-windowSamples;i<buf.length;i++)energy+=buf[i]*buf[i];
  return Math.max(-120,-.691+10*Math.log10(energy/windowSamples));
 }
+
+ // Build non-overlapping bands; dense low-end bins get one FFT bin each.
+ // Every non-DC bin is represented even where consecutive log edges round together.
+export function spectrumBands(binCount,count=48) {
+ const n=Math.max(0,Math.min(count,binCount-1)),bands=[];
+ let lo=1;
+ for(let i=1;i<=n;i++){
+  const hi=Math.max(lo+1,Math.min(binCount-(n-i),Math.round(binCount**(i/n))));
+  bands.push([lo,hi]);lo=hi;
+ }
+ return bands;
+}
+export function stereoSpectrumMax(bands,left,right,out) {
+ for(const [i,[lo,hi]] of bands.entries()){
+  let peak=0;
+  for(let bin=lo;bin<hi;bin++)peak=Math.max(peak,left[bin],right[bin]);
+  out[i]=peak;
+ }
+ return out;
+}
