@@ -1,0 +1,73 @@
+name: Verify production Intermedio readiness without collecting payment
+on:
+  push:
+    branches: [dot/intermedio-production-release]
+    paths: [.github/workflows/intermedio-production-preflight.yml]
+permissions:
+  contents: read
+concurrency:
+  group: studiosb6l-cloudflare-production
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'studiosb6l-web/studiosb6l'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 5f305b8188ea542cd2ce8d6644e9618993406c7a
+          persist-credentials: false
+      - name: Check D1, existing offers and live Stripe prices read-only
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          STRIPE_BILLING_KEY: ${{ secrets.STRIPE_SUBSCRIPTIONS_LIVE_KEY }}
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {STRIPE_SUBSCRIPTIONS} from './cloudflare/stripe-commercial-catalog.mjs';
+          import {verifiedRecurringPrice} from './cloudflare/recurring-price-policy.mjs';
+          const worker='/workers/scripts/studiosb6l-artists-api';
+          const db='f53175d9-50a7-4b6a-a868-1b10c997efc8';
+          const cf='https://api.cloudflare.com/client/v4/accounts/8ada1c4a636906c35b369d4d682f6d4e';
+          async function cloud(path,body) {
+            const r=await fetch(cf+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(15000),redirect:'error'});
+            const j=await r.json();
+            assert(r.ok&&j.success===true,'Cloudflare preflight HTTP '+r.status);
+            return j.result;
+          }
+          const d=(await cloud(worker+'/deployments')).deployments[0].versions;
+          assert.equal(d.length,1);assert.equal(d[0].percentage,100);
+          const id=d[0].version_id;
+          const before=(await cloud(worker+'/versions/'+id)).resources;
+          const b=new Map(before.bindings.map(x=>[x.name,x]));
+          assert.equal(b.get('DB')?.id,db);
+          assert(!before.bindings.some(x=>x.type==='r2_bucket'));
+          for (const [k,v] of [['PAID_SUBSCRIPTIONS_VERIFIED','true'],['STRIPE_SUBSCRIPTIONS_LIVE_CHECKOUT_ENABLED','true'],['STRIPE_SUBSCRIPTIONS_LIVE_WEBHOOK_ENABLED','true'],['STRIPE_SUBSCRIPTIONS_LIVE_PRO_OFFER_ENABLED','true']]) assert.equal(b.get(k)?.text,v,k);
+          const sql=(q)=>cloud('/d1/database/'+db+'/query',{sql:q});
+          const ledger=(await sql("SELECT sql FROM sqlite_master WHERE type='table' AND name='paid_subscription_entitlements'"))[0]?.results?.[0]?.sql;
+          assert.match(ledger??'',/CHECK\s*\(\s*plan\s+IN\s*\((?:[^)]*'MASTER_PRO'[^)]*)\)\s*\)/i);
+          const eligible=await sql("SELECT EXISTS(SELECT 1 FROM accounts a JOIN account_onboarding o ON o.account_id=a.id JOIN payhip_admission_payments p ON p.account_id=a.id WHERE a.verified=1 AND a.disabled=0 AND o.email_verified_at IS NOT NULL AND o.paid_at IS NOT NULL AND o.revoked_at IS NULL AND p.revoked_at IS NULL) AS has_paid_admission");
+          console.log(JSON.stringify({version:id,hasPaidAdmission:eligible[0]?.results?.[0]?.has_paid_admission===1,intermediate:b.get('STRIPE_SUBSCRIPTIONS_LIVE_INTERMEDIATE_OFFER_ENABLED')?.text==='true',applicationDrafts:b.get('APPLICATION_DRAFTS_ENABLED')?.text==='true',applicationSend:b.get('APPLICATION_SEND_ENABLED')?.text==='true',inbox:b.get('PRIVATE_INBOX_ENABLED')?.text==='true',opportunities:b.get('PROFESSIONAL_OPPORTUNITIES_ENABLED')?.text==='true'}));
+          const key=process.env.STRIPE_BILLING_KEY;
+          assert(/^rk_live_[A-Za-z0-9]+$/.test(key||''),'Restricted billing key is only present in the Worker, not available in GitHub as STRIPE_SUBSCRIPTIONS_LIVE_KEY');
+          const p=STRIPE_SUBSCRIPTIONS.MASTER_PRO;
+          for(const interval of ['month','year']){
+            const price=p[interval];
+            const url='https://api.stripe.com/v1/prices/'+price+'?expand%5B%5D=product';
+            const r=await fetch(url,{headers:{Authorization:'Bearer '+key,'Stripe-Version':'2026-11-18.endive'},signal:AbortSignal.timeout(15000),redirect:'error'});
+            assert(r.ok,'Stripe live price '+interval+' returned HTTP '+r.status);
+            const data=await r.json();
+            const approved=verifiedRecurringPrice(data,{[price]:{plan:'MASTER_PRO',interval}});
+            const tax=data.product?.tax_code?.id??data.product?.tax_code??null;
+            assert.equal(data.livemode,true);
+            assert.equal(data.product?.id,p.product);
+            assert.equal(data.product?.active,true);
+            assert.equal(data.product?.livemode,true);
+            assert.equal(approved?.interval,interval);
+            assert.equal(data.tax_behavior,'inclusive','Stripe live price must include tax');
+            assert.equal(data.billing_scheme,'per_unit');
+            assert(!data.transform_quantity);
+            console.log(JSON.stringify({interval,amount:approved.amount,taxCode:tax,taxMatches:tax==='txcd_10103000'}));
+          }
+          JS
