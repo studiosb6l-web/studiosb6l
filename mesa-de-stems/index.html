@@ -1,14 +1,35 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stems &amp; Master Desk preview | STUDIOSB6L</title>
-<meta name="description" content="Watch the interactive STUDIOSB6L Stems &amp; Master Desk preview. The tool is not yet open for audio processing.">
+<title>Separate and master | STUDIOSB6L</title>
+<meta name="description" content="Explore the STUDIOSB6L Stems &amp; Master Desk: review a mix, separate vocals and instruments, and export aligned studio files. Available with Pro Business.">
 <link rel="canonical" href="https://www.studiosb6l.com/mesa-de-stems/">
 <link rel="stylesheet" href="/assets/internal-opera-backdrop.css"><link rel="stylesheet" href="./landing.css">
-<link rel="stylesheet" href="/assets/studio-previews/explainer.css">
-<script defer src="/assets/studio-previews/copy.js"></script><script defer src="/assets/studio-previews/explainer.js"></script>
+<script defer src="./landing.js"></script>
+<link rel="stylesheet" href="/assets/studio-previews/explainer.css"><script defer src="/assets/studio-previews/copy.js"></script><script defer src="/assets/studio-previews/explainer.js"></script>
 </head><body><main>
-<header class="landing-header"><p class="brand">STUDIOSB6L · STUDIO</p><nav aria-label="Studio"><a href="/">Home</a> · <a href="/label/">LABEL</a></nav></header>
-<h1>Stems &amp; Master Desk</h1>
-<section class="studio-preview" data-studio-preview="mesa" data-preview-only><noscript>Presentation only. Audio processing is not yet available. Enable JavaScript for the interactive tour.</noscript></section>
+<header class="landing-header">
+<p class="brand" id="landingBrand">STUDIOSB6L · STUDIO</p>
+<label for="landingLanguage"><span id="languageLabel">Language</span>
+<select id="landingLanguage">
+<option value="en" lang="en">English</option><option value="pt" lang="pt">Português</option><option value="es" lang="es">Español</option><option value="fr" lang="fr">Français</option><option value="de" lang="de">Deutsch</option><option value="ja" lang="ja">日本語</option><option value="zh" lang="zh">中文</option><option value="ar" lang="ar">العربية</option><option value="ru" lang="ru">Русский</option><option value="uk" lang="uk">Українська</option>
+</select></label>
+</header>
+<h1 id="landingHeading">Stems &amp; Master Desk</h1>
+<p id="landingIntro">Review your mix, separate vocals and instruments, and export in 24-bit stereo WAV.</p>
+<p id="landingQuota">Pro Business: 5 tracks per month.</p>
+<p id="landingPrivacy">In browser mode, audio, mixes and exports are processed on your device. STUDIOSB6L does not receive or store audio, file names or download history. Only the monthly usage count is kept to enforce the plan limit. The files you save stay on your device.</p>
+<section class="studio-preview" data-studio-preview="mesa" data-plans="/conta/?tipo=professional&amp;plan=PRO_BUSINESS&amp;period=monthly#registration-panel"><noscript>Enable JavaScript to watch the interactive studio demo.</noscript></section>
+<div class="launch-grid">
+ <button class="launch" id="launchReview" type="button" aria-haspopup="dialog"><span class="step" aria-hidden="true">01</span><strong id="stageReview">Review &amp; master</strong><span aria-hidden="true">→</span></button>
+ <button class="launch" id="launchSeparate" type="button" aria-haspopup="dialog"><span class="step" aria-hidden="true">02</span><strong id="stageSeparate">Separate &amp; export</strong><span aria-hidden="true">→</span></button>
+</div>
+<nav id="landingNav" aria-label="Studio access"><a class="private-launch" id="member-enter" href="https://studiosb6l-artists-api.studiosb6l.workers.dev/estudio/stems/">Open the studio →</a><a id="landingPlans" href="/#b6l-membership-preview">View plans</a><a id="landingHome" href="/">Home</a></nav>
+<dialog id="accessDialog" aria-labelledby="gateTitle">
+<form method="dialog"><button class="close" id="closeGate" type="submit" aria-label="Close">×</button></form>
+<p class="brand">STUDIOSB6L · PRO BUSINESS</p>
+<h2 id="gateTitle">Unlock the Stems &amp; Master Desk</h2>
+<p id="gateIntro">Subscribe to Pro Business to review and master your audio, separate vocals and instruments, and download aligned stems. Your plan includes 5 tracks per month.</p>
+<nav><a class="gold" id="gatePlans" href="/#b6l-membership-preview">View Pro Business →</a><a class="private-launch" id="open-stems" href="https://studiosb6l-artists-api.studiosb6l.workers.dev/estudio/stems/">Already subscribed? Open the studio</a></nav>
+</dialog>
 </main></body></html>

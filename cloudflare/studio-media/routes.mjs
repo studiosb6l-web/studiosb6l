@@ -3,7 +3,9 @@ import {authorize} from '../authorization-policy.mjs';
 import {checkAuthRate} from '../auth-readiness.mjs';
 import {loadPaidMembership} from '../paid-subscription-store.mjs';
 import {resolveSession} from '../session-guard.mjs';
-import {businessUses, reserveBusinessUse} from './allowance.mjs';
+import {verifiedStudioOwner} from '../stems/admin.mjs';
+import {stemsEnabled} from '../stems/routes.mjs';
+import {BUSINESS_LIMIT, businessUses, monthlyWindow, reserveBusinessUse} from './allowance.mjs';
 
 const lobby = '/estudio/';
 const studios = {
@@ -30,8 +32,14 @@ const headers = {
   'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'",
 };
 const json = (status,reason) => Response.json({ok:false,reason},{status,headers});
-const active = (env,studio) => env[studio.flag]==='true' &&
-  env.PAID_SUBSCRIPTIONS_VERIFIED==='true' && env.STOP_SERVICE!=='true' &&
+function businessQuotaPanel(result, now) {
+  if (result.ok) return {...result, limit:BUSINESS_LIMIT, used:BUSINESS_LIMIT-result.remaining};
+  if (result.reason==='quota_exhausted')
+    return {...result, limit:BUSINESS_LIMIT, used:BUSINESS_LIMIT, remaining:0, endsAt:monthlyWindow(now)[1]};
+  return result;
+}
+const active = (env,studio,owner=false) => env[studio.flag]==='true' &&
+  (owner||env.PAID_SUBSCRIPTIONS_VERIFIED==='true') && env.STOP_SERVICE!=='true' &&
   env.PREVIEW_ISOLATED!=='true' && !!env.DB && !!env.STUDIO_MEDIA_ASSETS;
 const account = '<a href="/conta/">Entrar na minha conta</a>';
 const plans = `<a href="${WEBSITE_ORIGIN}/#b6l-membership-preview">Ver planos</a>`;
@@ -69,7 +77,8 @@ async function emptyBody(request) {
 
 export function studioAccountLinks(env) {
   return Object.entries(studios).filter(([,studio])=>active(env,studio))
-    .map(([id,studio])=>`<p><a href="${lobby}${id}/">${studio.title}</a></p>`).join('');
+    .map(([id,studio])=>`<p><a href="${lobby}${id}/">${studio.title}</a></p>`).join('')+
+    (stemsEnabled(env)?'<p><a href="/estudio/stems/">Mesa de Stems &amp; Master · PRO BUSINESS</a></p>':'');
 }
 
 export async function studioMedia(request,env) {
@@ -96,20 +105,22 @@ export async function studioMedia(request,env) {
   if (!api && file && !studio.files.includes(file)) return json(404,'not_available');
   if (request.method!=='GET' && !(api && request.method==='POST')) return json(405,'method_not_allowed');
   if (request.method==='POST' && origin!==ACCOUNT_ORIGIN) return json(403,'origin_not_allowed');
-  if (!active(env,studio)) return json(503,'studio_unavailable');
+  if (!active(env,studio,true)) return json(503,'studio_unavailable');
   try {
     if (api || !file) {
       const rate = await checkAuthRate(request,env,'studio');
       if (rate) return json(rate,'try_later');
     }
     const session = await resolveSession(request,env);
-    if (!authorize(session,'profile:read') || ['owner','visitor'].includes(session.role)) {
+    const studioOwner = await verifiedStudioOwner(session,env);
+    if (!active(env,studio,studioOwner)) return json(503,'studio_unavailable');
+    if (!studioOwner&&(!authorize(session,'profile:read') || ['owner','visitor'].includes(session.role))) {
       return !file ? page(401,studio.title,`<p>Entra com a tua conta profissional.</p><p>${account} · ${register}</p>`)
         : json(401,'sign_in_required');
     }
     const now = Date.now();
-    const membership = await loadPaidMembership(session.userId,env,now);
-    if (membership?.plan!=='PRO_BUSINESS') {
+    const membership = studioOwner?null:await loadPaidMembership(session.userId,env,now,{studio:true});
+    if (!studioOwner&&membership?.plan!=='PRO_BUSINESS') {
       const otherPlan = ['PRO','MASTER_PRO'].includes(membership?.plan);
       const message = otherPlan ? 'A regra de utilização do teu plano ainda está por definir.'
         : 'É necessária a inscrição profissional paga e uma subscrição confirmada.';
@@ -117,11 +128,16 @@ export async function studioMedia(request,env) {
         : json(403,otherPlan?'plan_allowance_pending':'paid_subscription_required');
     }
     if (api) {
-      if (request.method==='GET') return Response.json(await businessUses(env.DB,session.userId,now),{headers});
+      if (studioOwner) {
+        if(request.method==='POST'&&!await emptyBody(request))return json(400,'invalid_operation');
+        return Response.json({ok:true,unlimited:true,remaining:null,endsAt:null},{headers});
+      }
+      if (request.method==='GET') return Response.json(businessQuotaPanel(await businessUses(env.DB,session.userId,now),now),{headers});
       if (!await emptyBody(request)) return json(400,'invalid_operation');
-      const result = await reserveBusinessUse(env.DB,session.userId,studio.action,request.headers.get('X-Studio-Operation'),Date.now());
+      const reservationNow = Date.now();
+      const result = await reserveBusinessUse(env.DB,session.userId,studio.action,request.headers.get('X-Studio-Operation'),reservationNow);
       const status = {quota_exhausted:409,try_later:503,paid_subscription_required:403};
-      return Response.json(result,{status:result.ok?200:(status[result.reason]??400),headers});
+      return Response.json(businessQuotaPanel(result,reservationNow),{status:result.ok?200:(status[result.reason]??400),headers});
     }
     const asset = await env.STUDIO_MEDIA_ASSETS.fetch(new Request(ACCOUNT_ORIGIN+'/'+(file||studio.page)));
     const outgoing = new Headers(asset.headers);

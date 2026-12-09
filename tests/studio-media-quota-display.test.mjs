@@ -1,0 +1,76 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import {randomUUID} from 'node:crypto';
+import {ACCOUNT_ORIGIN} from '../cloudflare/auth-origins.mjs';
+import {createSessionToken, SESSION_COOKIE} from '../cloudflare/session-tokens.mjs';
+import {studioMedia} from '../cloudflare/studio-media/routes.mjs';
+
+test('RAIO-X and LABEL expose the same consumed and remaining counts and UTC reset, including exhausted POST',async t=>{
+ const before=Date.UTC(2026,11,31,23,59,59),reset=Date.UTC(2027,0,1);
+ const clock=t.mock.method(Date,'now',()=>before);
+ const sqlite=new DatabaseSync(':memory:');t.after(()=>sqlite.close());
+ sqlite.exec(`
+ CREATE TABLE accounts(id TEXT PRIMARY KEY,role TEXT,verified INTEGER,disabled INTEGER);
+ CREATE TABLE account_onboarding(account_id TEXT PRIMARY KEY,email_verified_at INTEGER,paid_at INTEGER,revoked_at INTEGER);
+ CREATE TABLE payhip_admission_payments(account_id TEXT PRIMARY KEY,revoked_at INTEGER);
+ CREATE TABLE paid_subscription_entitlements(account_id TEXT PRIMARY KEY,plan TEXT,paid_until INTEGER,verified_at INTEGER,revoked_at INTEGER);
+ CREATE TABLE ambassador_invites(id TEXT PRIMARY KEY,revoked_at INTEGER,redeemed_by TEXT,redeemed_at INTEGER);
+ CREATE TABLE ambassador_grants(account_id TEXT PRIMARY KEY,invite_id TEXT,revoked_at INTEGER);
+ CREATE TABLE sessions(token_hash TEXT PRIMARY KEY,user_id TEXT,role TEXT,verified INTEGER,mfa_verified INTEGER,disabled INTEGER,expires_at INTEGER);
+ INSERT INTO accounts VALUES('b','artist',1,0);
+ INSERT INTO account_onboarding VALUES('b',1,1,NULL);
+ INSERT INTO payhip_admission_payments VALUES('b',NULL);
+ INSERT INTO paid_subscription_entitlements VALUES('b','PRO_BUSINESS',${Date.UTC(2027,2,1)},1,NULL);
+ `);
+ sqlite.exec(readFileSync(new URL('../cloudflare/studio-media/allowance.sql',import.meta.url),'utf8'));
+ const token=await createSessionToken();
+ sqlite.prepare("INSERT INTO sessions VALUES(?,'b','artist',1,0,0,?)").run(token.hash,Date.UTC(2027,2,1));
+ const env={
+  DB:{
+   prepare(sql){return {bind(...params){return {sql,params,first:async()=>sqlite.prepare(sql).get(...params)};}};},
+   async batch(statements){
+    sqlite.exec('BEGIN IMMEDIATE');
+    try{
+     const result=statements.map(({sql,params})=>sql.trimStart().startsWith('SELECT')
+      ?{success:true,results:sqlite.prepare(sql).all(...params)}
+      :{success:true,meta:sqlite.prepare(sql).run(...params)});
+     sqlite.exec('COMMIT');return result;
+    }catch(error){sqlite.exec('ROLLBACK');throw error;}
+   }
+  },
+  LABEL_RECORDING_ENABLED:'true',RAIO_X_PERSONAL_ENABLED:'true',PAID_SUBSCRIPTIONS_VERIFIED:'true',
+  STUDIO_MEDIA_ASSETS:{fetch:async()=>new Response('media')},AUTH_RATE_LIMIT:{limit:async()=>({success:true})}
+ };
+ const call=(panel,operation)=>studioMedia(new Request(ACCOUNT_ORIGIN+'/estudio/'+panel+'/acesso',{
+  method:operation?'POST':'GET',headers:{
+   'CF-Connecting-IP':'test-ip',Cookie:SESSION_COOKIE+'='+token.token,
+   ...(operation?{Origin:ACCOUNT_ORIGIN,'X-Studio-Operation':operation}:{})
+  }
+ }),env);
+ const quota=(used,endsAt=reset)=>({ok:true,remaining:10-used,endsAt,limit:10,used});
+ sqlite.exec("INSERT INTO ambassador_invites VALUES('invite',NULL,'b',1); INSERT INTO ambassador_grants VALUES('b','invite',NULL)");
+ for(const panel of ['raio-x','label']){
+  assert.equal((await call(panel)).status,403);
+  assert.equal((await call(panel,randomUUID())).status,403);
+ }
+ assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM media_use_receipts').get().n,0);
+ sqlite.exec("UPDATE ambassador_grants SET revoked_at=1 WHERE account_id='b'");
+ assert.deepEqual(await(await call('label')).json(),quota(0));
+ let operation;
+ for(let i=1;i<=10;i++) {
+  operation=randomUUID();
+  const response=await call(i%2?'label':'raio-x',operation);
+  assert.equal(response.status,200);assert.deepEqual(await response.json(),quota(i));
+ }
+ for(const panel of ['raio-x','label']){
+  assert.deepEqual(await(await call(panel)).json(),quota(10));
+  const denied=await call(panel,randomUUID());assert.equal(denied.status,409);
+  assert.deepEqual(await denied.json(),{...quota(10),ok:false,reason:'quota_exhausted'});
+ }
+ assert.deepEqual(await(await call('raio-x',operation)).json(),quota(10));
+ assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM media_use_receipts').get().n,10);
+ clock.mock.mockImplementation(()=>reset);
+ assert.deepEqual(await(await call('label')).json(),quota(0,Date.UTC(2027,1,1)));
+});

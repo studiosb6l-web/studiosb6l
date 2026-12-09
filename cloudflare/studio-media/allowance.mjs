@@ -1,4 +1,4 @@
-import {activePaidMembershipSQL} from '../paid-subscription-store.mjs';
+import {activePaidStudioMembershipSQL} from '../paid-subscription-store.mjs';
 
 export const BUSINESS_LIMIT = 10;
 const uuidV4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -11,7 +11,7 @@ export function monthlyWindow(now) {
   ];
 }
 
-const currentBusiness = `EXISTS (SELECT 1 FROM (${activePaidMembershipSQL}) WHERE plan = 'PRO_BUSINESS')`;
+const currentBusiness = `EXISTS (SELECT 1 FROM (${activePaidStudioMembershipSQL}) WHERE plan = 'PRO_BUSINESS')`;
 
 const reserve = `
 WITH candidate(account_id,operation_id,period_start,period_end,action) AS (VALUES(?,?,?,?,?))

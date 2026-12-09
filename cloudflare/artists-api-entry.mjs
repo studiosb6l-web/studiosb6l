@@ -1,6 +1,7 @@
 import {privateInboxApi} from './private-inbox-api.mjs';
 import {musicStoreQuoteApi} from './music-store-quote.mjs';
 import {stripeMusicApi} from './stripe-music-api.mjs';
+import {stemsRoutes,STUDIO_ASSET_PREFIX} from './stems/routes.mjs';
 import {studioMedia} from './studio-media/routes.mjs';
 import {subscriptionAccountApi,SUBSCRIPTION_ACCOUNT_PATH} from './subscription-account-api.mjs';
 import {managedSubscriptionApi,MANAGED_SUBSCRIPTION_CHECKOUT,MANAGED_SUBSCRIPTION_WEBHOOK} from './managed-subscription-api.mjs';
@@ -43,6 +44,8 @@ const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':
 const reply=(status,body)=>new Response(JSON.stringify(body),{status,headers});
 async function dispatch(request,env={},ctx){
   const path=new URL(request.url).pathname;
+  // Private generated Stems assets are only read through stemsRoutes.
+  if(path===STUDIO_ASSET_PREFIX.slice(0,-1)||path.startsWith(STUDIO_ASSET_PREFIX))return reply(404,{error:'Not found'});
   // Founder suspension: reject storage routes before auth, body parsing or bindings.
   if(/^\/api\/(?:storage|uploads?|files|tracks|downloads?)(?:\/|$)/i.test(path)||/^\/api\/(?:artist|artists|profiles)\/(?:apply|uploads?|files|tracks|media)(?:\/|$)/i.test(path))
     return reply(503,{success:false,error:'File storage is suspended',code:'R2_SUSPENDED'});
@@ -122,6 +125,7 @@ async function dispatch(request,env={},ctx){
     response.headers.set('Vary','Origin');
     return response;
   }
+  if(path.startsWith('/api/stems/')||path.startsWith('/estudio/stems/')||path==='/administracao/painel-audio/')return stemsRoutes(request,env);
   if(path.startsWith('/estudio/'))return studioMedia(request,env);
   // Fail closed until trusted paid membership and provider availability adapters are wired.
   if(path==='/api/transmissions/status')return transmissionStatusApi(request,env);
