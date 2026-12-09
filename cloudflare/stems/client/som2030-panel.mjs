@@ -83,10 +83,9 @@ export function mountSom2030(host,options={}){
    bar.max=32;bar.value=Number.isFinite(value)?Math.max(0,Math.min(32,value+36)):0;bar.setAttribute('aria-label',name+' · '+measurement.textContent);
    line.append(label,bar,measurement);meter.append(line);
   }
-  if(Number.isFinite(original)&&Number.isFinite(som)){
-   const delta=som-original;
-   const difference=(delta>=0?'+':'')+fmt(delta)+' LU';
-   meter.append(make('p','Som 2030: '+difference+t(' em relação ao ficheiro de cima.',' compared with the source file.')));
+  if(Number.isFinite(original)&&Number.isFinite(m)&&Number.isFinite(som)){
+   const difference=value=>{const delta=value-original;return (delta>=0?'+':'')+fmt(delta)+' LU';};
+   meter.append(make('p','Master: '+difference(m)+' · Som 2030: '+difference(som)+t(' em relação ao ficheiro de cima.',' compared with the source file.')));
   }
  }
  let source=null,decoded=null,wet=null,masterResult=null,worker=null,active=false,epoch=0,ctx=null,nodes=[],timer=0,playing=false,choice=0,base=0,startTime=0,nextFrame=0,outGain=null,playEpoch=0,rejectRender=null,beforeRepair=null,acceptRepair=false;
@@ -178,7 +177,7 @@ export function mountSom2030(host,options={}){
    }else if(!safePeak(wet))notice.textContent=t('Pico acima do teto de exportação. A descarga não está disponível.','Peak above export ceiling. Download is not available.');
    else if(wet.correction)notice.textContent=t('Redução localizada em pré-escuta. Ouve antes de aceitar.','Localised tone reduction in preview. Listen before accepting.');
    else if(i.intensity>=4&&i.gainDb<=-2)notice.textContent=t('Atenção: foi necessário baixar o nível para proteger os picos. Compara com o nível 3 antes de exportar.','Caution: the level was reduced to keep peaks safe. Compare with level 3 before exporting.');
-   else if(pair)notice.textContent=i.loudnessLimited?t('Esta faixa já chega muito alta. Protegi os picos; o Som 2030 não ficou mais alto que a fonte.','This file is already very loud. Peaks were protected; Som 2030 did not get louder than the source.'):t('Compara o Master e o Som 2030. O ficheiro carregado continua intacto no leitor de cima.','Compare Master and Som 2030. The uploaded file remains untouched in the player above.');
+   else if(pair)notice.textContent=(i.loudnessLimited||masterResult?.info.loudnessLimited||i.outputLevel-masterResult?.info.outputLevel<.7)?t('Ganho limitado para preservar a dinâmica, os graves e os picos. Vê a diferença em LU antes de escolheres.','Gain limited to preserve dynamics, bass and peaks. Check the LU difference before choosing.'):t('Compara o Master e o Som 2030. O ficheiro carregado continua intacto no leitor de cima.','Compare Master and Som 2030. The uploaded file remains untouched in the player above.');
    else notice.textContent=wet.unchanged?t('Não foi necessário alterar a faixa.','No changes were needed.'):t('ON · ','ON · ')+selected.join(' · ')+'. '+t('A escuta mantém o volume de cada ficheiro, salvo se ligares «Igualar volume».','Playback keeps each file’s level unless you enable Match volume.');
  }
  async function renderLevel(preserve=false){

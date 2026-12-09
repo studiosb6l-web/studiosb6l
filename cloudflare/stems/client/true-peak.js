@@ -14,10 +14,14 @@
   for(let k=0;k<taps.length;k++)taps[k]/=total;
   return taps;
  });
- function measure(channels){
+ function measure(channels,blocks){
   if(!Array.isArray(channels)||channels.length<1)throw new TypeError('Expected PCM channels');
   const length=channels[0]?.length;
   if(!Number.isSafeInteger(length)||length<1)throw new TypeError('Expected non-empty PCM channels');
+  const size=blocks?.size??0, perBlock=blocks?.peaks;
+  if(blocks&&(!Number.isSafeInteger(size)||size<=0||!(perBlock instanceof Float32Array)||perBlock.length!==Math.ceil(length/size)))
+   throw new TypeError('Invalid peak groups');
+  if(perBlock)perBlock.fill(0);
   let peak=0;
   const [a,b,c]=phases;
   const taps=a.length;
@@ -27,6 +31,7 @@
     const sample=channel[i];
     if(!Number.isFinite(sample))throw new TypeError('PCM must contain only finite numbers');
     const x=Math.abs(sample);if(x>peak)peak=x;
+    if(perBlock){const pos=Math.floor(i/size);if(x>perBlock[pos])perBlock[pos]=x;}
    }
    for(let i=-1;i<length;i++){
     const offset=i-radius+1;
@@ -38,6 +43,7 @@
     }
     const p=Math.max(Math.abs(s0),Math.abs(s1),Math.abs(s2));
     if(p>peak)peak=p;
+    if(perBlock){const pos=Math.floor(Math.max(0,i)/size);if(p>perBlock[pos])perBlock[pos]=p;}
    }
   }
   if(!Number.isFinite(peak))throw new TypeError('PCM amplitude not representable');
