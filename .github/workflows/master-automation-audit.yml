@@ -17,6 +17,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
+      GH_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
     steps:
       - uses: actions/checkout@v4
       - name: Audit registered automations and recent failures
@@ -36,8 +37,24 @@ jobs:
           title="STUDIOSB6L: master automation audit needs attention"
           link="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           existing=$(gh issue list --state open --search "$title in:title" --json number,title --jq '.[] | select(.title == "STUDIOSB6L: master automation audit needs attention") | .number' | head -n1)
+          # Preserve the failed run and its artifact, but notify only when the issue set changes.
+          signature=$(python3 - <<'PYMARK'
+          import hashlib, json
+          try:
+              with open('master-automation-audit.json', encoding='utf-8') as file:
+                  issues = sorted(json.load(file)['issues'])
+          except (OSError, KeyError, ValueError):
+              issues = ['audit could not produce a report']
+          print(hashlib.sha256(json.dumps(issues).encode()).hexdigest())
+          PYMARK
+          )
+          marker="<!-- master-audit:$signature -->"
+          body=$(printf '%s\n\n%s' "Audit needs attention: $link. See the run and its report before changing production." "$marker")
           if [ -n "$existing" ]; then
-            gh issue comment "$existing" --body "Another audit failure: $link"
+            last=$(gh issue view "$existing" --json body,comments --jq '([.body] + [.comments[] | select(.author.login == "github-actions" or .author.login == "github-actions[bot]") | .body]) | map(select(contains("<!-- master-audit:"))) | last // ""')
+            if [[ "$last" != *"$marker"* ]]; then
+              gh issue comment "$existing" --body "$body"
+            fi
           else
-            gh issue create --title "$title" --body "Master audit found a workflow error or stale automation: $link. Review before changing production."
+            gh issue create --title "$title" --body "$body"
           fi

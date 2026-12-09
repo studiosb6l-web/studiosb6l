@@ -11,7 +11,8 @@ from urllib.parse import urlsplit
 
 BASE = 'https://www.studiosb6l.com'
 MAX_BYTES = 2 * 1024 * 1024
-MAX_URLS = 60
+# Keep crawls bounded, with headroom for catalogue releases in both languages.
+MAX_URLS = 250
 NS = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
 
 
