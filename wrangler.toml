@@ -27,6 +27,7 @@ STEMS_ENABLED = "true"
 STEMS_MODE = "browser"
 STEMS_OWNER_ONLY = "false"
 SOM2030_PRIVATE_PILOT = "owner"
+OWNER_DEVICE_ACCESS = "true"
 
 [[ratelimits]]
 name = "AUTH_RATE_LIMIT"
