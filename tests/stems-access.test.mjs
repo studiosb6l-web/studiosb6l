@@ -22,6 +22,7 @@ async function fixture(t) {
    CREATE TABLE ambassador_invites(id TEXT PRIMARY KEY,revoked_at INTEGER,redeemed_by TEXT,redeemed_at INTEGER);
    CREATE TABLE ambassador_grants(account_id TEXT PRIMARY KEY,invite_id TEXT,revoked_at INTEGER);
    CREATE TABLE sessions(token_hash TEXT PRIMARY KEY,user_id TEXT,role TEXT,verified INTEGER,mfa_verified INTEGER,disabled INTEGER,expires_at INTEGER);`);
+ raw.exec(readFileSync(new URL('../cloudflare/migrations/015_ambassador_studio_exceptions.sql',import.meta.url),'utf8'));
  raw.exec(readFileSync(new URL('../cloudflare/stems/allowance.sql',import.meta.url),'utf8'));
  const DB={prepare(sql){return {bind(...params){return {first:async()=>raw.prepare(sql).get(...params),run:async()=>({success:true,meta:raw.prepare(sql).run(...params)}),sql,params};}};},
    async batch(stmt){raw.exec('BEGIN IMMEDIATE');try{const out=stmt.map(({sql,params})=>{const s=raw.prepare(sql);if(sql.trimStart().startsWith('SELECT'))return {success:true,results:s.all(...params)};
@@ -239,4 +240,33 @@ test('a paid Pro Business account with an active ambassador grant cannot enter, 
  assert.equal((await r('/estudio/stems/','owner')).status,200);
  f.raw.prepare("UPDATE ambassador_grants SET revoked_at=1 WHERE account_id='business'").run();
  assert.equal((await r('/api/stems/status','business')).status,200);
+});
+
+test('one redeemed invitation grants only the ordinary studio allowance', async t=>{
+ const f=await fixture(t),{raw,req,env}=f;
+ raw.exec(readFileSync(new URL('../cloudflare/studio-media/allowance.sql',import.meta.url),'utf8'));
+ raw.exec(`INSERT INTO account_onboarding VALUES('spoof',1,NULL,NULL);
+  INSERT INTO ambassador_invites VALUES('selected',NULL,NULL,NULL);
+  INSERT INTO ambassador_invites VALUES('other',NULL,'pro',1);
+  INSERT INTO ambassador_grants VALUES('spoof','selected',NULL),('pro','other',NULL);
+  INSERT INTO ambassador_studio_exceptions VALUES('selected',1,NULL);`);
+ const three=async who=>Promise.all([
+  studioMedia(req('/estudio/raio-x/',who),env),
+  studioMedia(req('/estudio/label/',who),env),
+  f.api('/estudio/stems/',who),
+ ]).then(res=>res.map(r=>r.status));
+ assert.deepEqual(await three('spoof'),[403,403,403]);
+ raw.exec("UPDATE ambassador_invites SET redeemed_by='spoof',redeemed_at=1 WHERE id='selected'");
+ assert.deepEqual(await three('spoof'),[200,200,200]);
+ assert.deepEqual(await three('pro'),[403,403,403]);
+ assert.deepEqual(await three('business'),[200,200,200]);
+ assert.equal((await f.api('/administracao/painel-audio/','spoof')).status,403);
+ assert.equal(raw.prepare("SELECT COUNT(*) AS n FROM paid_subscription_entitlements WHERE account_id='spoof'").get().n,0);
+ const consume=(studio)=>studioMedia(req('/estudio/'+studio+'/acesso','spoof',{'X-Studio-Operation':randomUUID()},'POST'),env);
+ for(let i=0;i<10;i++) assert.equal((await consume(i%2?'label':'raio-x')).status,200);
+ assert.equal((await consume('label')).status,409);
+ for(let i=0;i<5;i++) assert.equal((await f.use('spoof')).status,200);
+ assert.equal((await f.use('spoof')).status,429);
+ raw.exec("UPDATE ambassador_studio_exceptions SET revoked_at=2 WHERE invite_id='selected'");
+ assert.deepEqual(await three('spoof'),[403,403,403]);
 });

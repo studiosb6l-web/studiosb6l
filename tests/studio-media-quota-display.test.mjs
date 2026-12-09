@@ -24,6 +24,7 @@ test('RAIO-X and LABEL expose the same consumed and remaining counts and UTC res
  INSERT INTO payhip_admission_payments VALUES('b',NULL);
  INSERT INTO paid_subscription_entitlements VALUES('b','PRO_BUSINESS',${Date.UTC(2027,2,1)},1,NULL);
  `);
+ sqlite.exec(readFileSync(new URL('../cloudflare/migrations/015_ambassador_studio_exceptions.sql',import.meta.url),'utf8'));
  sqlite.exec(readFileSync(new URL('../cloudflare/studio-media/allowance.sql',import.meta.url),'utf8'));
  const token=await createSessionToken();
  sqlite.prepare("INSERT INTO sessions VALUES(?,'b','artist',1,0,0,?)").run(token.hash,Date.UTC(2027,2,1));
