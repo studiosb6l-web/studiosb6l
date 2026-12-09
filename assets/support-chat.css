@@ -13,7 +13,7 @@
  border:1px solid var(--chat-gold);border-radius:11px;background:linear-gradient(145deg,#293b50,#101b2b 78%);color:var(--chat-text);
  font-weight:750!important;box-shadow:0 6px 22px #0009;text-decoration:none;position:relative
 }
-.b6l-support-perch{position:absolute;width:72px;height:80px;bottom:calc(100% - 4px);left:20px;pointer-events:none}
+.b6l-support-perch{position:absolute;width:72px;height:80px;bottom:calc(100% - 4px);left:17px;pointer-events:none;transform:scale(.88);transform-origin:left bottom}
 .support-chat-open .b6l-support-perch{bottom:calc(100% + min(510px, max(180px, var(--chat-visual-height,100dvh) - 151px)) - 12px)}
 .b6l-support-panel{position:absolute;bottom:calc(100% + 8px);left:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;
  width:min(385px, calc(var(--chat-visual-width,100vw) - 32px));height:min(495px, max(165px, var(--chat-visual-height,100dvh) - 146px));
