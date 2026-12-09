@@ -20,7 +20,9 @@ function spectrum(left,right,center) {
  const start=Math.max(0,center-FFT/2);
  for(let i=0,j=0;i<FFT;i++){
   const w=.5-.5*Math.cos(2*Math.PI*i/FFT), k=start+i;
-  re[j]=w*((left[k]||0)+(right[k]||0))/2;
+  // Pack the two real channels into one complex transform. Do not mix the
+  // waveforms: a mono fold-down would cancel real stereo signal in antiphase.
+  re[j]=w*(left[k]||0);im[j]=w*(right[k]||0);
   for(let bit=FFT>>1;bit;bit>>=1){j^=bit;if(j&bit)break;}
  }
  for(let step=2;step<=FFT;step*=2){
@@ -36,7 +38,12 @@ function spectrum(left,right,center) {
  return Array.from({length:N_BANDS},(_,i)=>{
   const bin=clamp(FFT*60*2**(i*7.5/(N_BANDS-1))/48000,1,FFT/2-2);
   const a=Math.floor(bin),mix=bin-a;
-  const power=k=>(re[k]**2+im[k]**2)*16/FFT**2;
+  // Mirrored bins recover the mean of the two channels' spectral powers:
+  // |L|² + |R|² = (|Z[k]|² + |Z[N-k]|²)/2 for Z = FFT(L + iR).
+  const power=k=>{
+   const mirror=FFT-k;
+   return (re[k]**2+im[k]**2+re[mirror]**2+im[mirror]**2)*4/FFT**2;
+  };
   return power(a)*(1-mix)+power(a+1)*mix;
  });
 }
