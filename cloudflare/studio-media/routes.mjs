@@ -91,10 +91,18 @@ async function emptyBody(request) {
   } finally { reader.releaseLock(); }
 }
 
+export async function studioAccountAvailability(env, session, {owner=false}={}) {
+  if (!owner && (!authorize(session,'profile:read') || ['visitor','owner'].includes(session.role))) return [];
+  const available=Object.keys(studios).filter(id=>active(env,studios[id],owner));
+  const mesa=stemsEnabled(env) && (owner || env.STEMS_PILOT_ONLY!=='true' || env.STEMS_PILOT_ACCOUNT_ID===session.userId);
+  if (!available.length && !mesa) return [];
+  if (!owner && (await loadPaidMembership(session.userId,env,Date.now(),{studio:true}))?.plan!=='PRO_BUSINESS') return [];
+  return mesa ? [...available,'stems'] : available;
+}
 export function studioAccountLinks(env) {
-  return Object.entries(studios).filter(([,studio])=>active(env,studio))
-    .map(([id,studio])=>`<p><a href="${lobby}${id}/">${studio.title}</a></p>`).join('')+
-    (stemsEnabled(env)?'<p><a href="/estudio/stems/">Mesa de Stems &amp; Master · PRO BUSINESS</a></p>':'');
+  return Object.entries(studios).filter(([,studio])=>active(env,studio,true))
+    .map(([id,studio])=>`<p hidden data-account-tool="${id}"><a href="${lobby}${id}/">${studio.title}</a></p>`).join('')+
+    (stemsEnabled(env)?'<p hidden data-account-tool="stems"><a href="/estudio/stems/">Mesa de Stems &amp; Master</a></p>':'');
 }
 
 export async function studioMedia(request,env) {
