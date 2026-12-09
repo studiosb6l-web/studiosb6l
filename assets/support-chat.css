@@ -38,6 +38,13 @@
 .b6l-support-bye{position:absolute;z-index:2;bottom:calc(100% + 41px);left:88px;padding:5px 9px;border:1px solid var(--chat-gold);border-radius:8px;color:var(--chat-text);background:#102039;width:max-content;max-width:56vw}
 @media(max-height:430px){.support-chat-open .b6l-support-perch{display:none}.b6l-support-panel{height:calc(100dvh - 78px)}}
 
+.b6l-support-gate{height:auto;max-height:calc(var(--chat-visual-height,100dvh) - 72px)}
+.b6l-support-gate .b6l-support-hello{margin:0;min-height:3em}
+.b6l-support-sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.b6l-support-gate .b6l-support-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.b6l-support-signin{color:var(--chat-text);min-height:44px;display:inline-flex;align-items:center;padding:0 10px}
+.support-chat-open:has(.b6l-support-gate) .b6l-support-perch{visibility:hidden}
+
 /* Keep the institutional footer clear, including while pinch-zoomed. */
 .b6l-support-out-of-room:not(.support-chat-open){visibility:hidden}
 .b6l-support-out-of-room.support-chat-open{--chat-footer-lift:0px!important;--chat-footer-lift-visual:0px!important}

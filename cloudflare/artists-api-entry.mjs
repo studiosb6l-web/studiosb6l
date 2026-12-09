@@ -107,7 +107,10 @@ async function dispatch(request,env={},ctx){
     return new Response(JSON.stringify(dashboard),{headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
   }
   if(path.startsWith('/api/admin/'))return ownerAuth(request,env,ctx);
-  if(['/ajuda','/ajuda/'].includes(path)&&request.method==='GET')return supportPortal();
+  if(['/ajuda','/ajuda/'].includes(path)&&request.method==='GET'){
+    const session=env.SUPPORT_ENABLED==='true'&&env.STOP_SERVICE!=='true'&&env.PREVIEW_ISOLATED!=='true'?await resolveSession(request,env):null;
+    return supportPortal({showAssistant:authorize(session,'support:create'),lang:new URL(request.url).searchParams.get('lang')||'en'});
+  }
   if(path.startsWith('/api/support/'))return supportApi(request,env,ctx);
   if(path==='/api/billing/payhip/webhook')return payhipWebhook(request,env);
   if(path==='/api/billing/stripe/music/webhook')return stripeMusicApi(request,env);

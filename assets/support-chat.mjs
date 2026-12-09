@@ -57,49 +57,55 @@ if(host){
  for(const [code,name] of Object.entries(languageNames)){const opt=label(make('option'),name);opt.value=code;lang.append(opt)}
  const body=make('div','b6l-support-body'), log=make('div','b6l-support-messages');
  log.setAttribute('role','log'); log.setAttribute('aria-live','polite');log.setAttribute('aria-relevant','additions text');
- const topics=make('div','b6l-support-topics'), back=button('','b6l-support-back');
- const foot=make('div','b6l-support-footer'), human=make('a','b6l-support-human');
- foot.append(human);body.append(log,topics,back);pop.append(header,lang,body,foot);
+ const foot=make('div','b6l-support-footer'), human=make('a','b6l-support-human'), signIn=make('a','b6l-support-signin');
+ foot.append(human,signIn);body.append(log);pop.classList.add('b6l-support-gate');pop.append(header,lang,body,foot);
  const toggle=button('','b6l-support-toggle');toggle.setAttribute('aria-controls',pop.id);toggle.setAttribute('aria-expanded','false');
  const perch=make('div','b6l-support-perch');perch.append(makeSupportRobot());
  const bye=make('span','b6l-support-bye');bye.hidden=true;bye.setAttribute('role','status');
  host.append(perch,bye,pop,toggle);
- let override='', topicId='', timer=0, renderedLanguage='', t;
+ let override='', timer=0, typing=0, renderedLanguage='', t, hello='';
  const defaultLang=()=>safeLang(document.querySelector('#language')?.value||document.documentElement.lang||new URLSearchParams(location.search).get('lang')||'en');
  const resolveLang=()=>{const code=override||defaultLang();return Object.hasOwn(supportCopy,code)?code:'en';};
- function bubble(s,who){
-   const el=make('div','b6l-support-bubble b6l-support-'+who), name=label(make('small'),who==='guest'?t.you:t.bot);
-   el.append(name,label(make('p'),s));return el;
- }
  function render(){
    const code=resolveLang();t=supportCopy[code];renderedLanguage=code;
    host.lang=code;pop.dir=code==='ar'?'rtl':'ltr';
    lang.value=host.lang;lang.setAttribute('aria-label',t.language);
-   label(toggle,t.title);label(heading,t.title);close.setAttribute('aria-label',t.close);label(back,t.back);label(human,t.human);
-   topics.setAttribute('aria-label',t.topicsLabel);topics.setAttribute('role','group');topics.replaceChildren();
-   const selected=t.topics.find(x=>x.id===topicId);
-   log.replaceChildren(bubble(t.greeting,'auto'));
-   const url=new URL(help);
-   if(selected){
-      log.append(bubble(selected.label,'guest'),bubble(selected.answer,'auto'));
-      url.hash=new URLSearchParams({chat:selected.id,category:selected.category,topic:selected.label});
-   }else{
-      const title=label(make('p','b6l-support-choose'),t.choose);
-      topics.append(title);
-      for(const x of t.topics){
-        const choice=button(x.label,'b6l-support-topic');
-        choice.addEventListener('click',()=>{topicId=x.id;render();back.focus({preventScroll:true});body.scrollTop=body.scrollHeight;});
-        topics.append(choice);
-      }
-   }
-   back.hidden=!selected;human.href=url.href;
+   label(toggle,t.title);label(heading,t.title);close.setAttribute('aria-label',t.close);
+   const gate={
+     en:['Hi! Any questions? Create a free VISITOR account and talk to us.','Open private support','Sign in'],
+     pt:['Olá! Tens dúvidas? Cria uma conta Visitor gratuita e fala connosco.','Abrir suporte privado','Entrar'],
+     es:['¡Hola! ¿Tienes dudas? Crea una cuenta VISITOR gratuita y habla con nosotros.','Abrir soporte privado','Entrar'],
+     fr:['Bonjour ! Des questions ? Créez un compte VISITOR gratuit et contactez-nous.','Ouvrir l’assistance privée','Se connecter'],
+     de:['Hallo! Fragen? Erstelle ein kostenloses VISITOR-Konto und sprich mit uns.','Privaten Support öffnen','Anmelden'],
+     ja:['こんにちは！ご質問はありますか？無料のVISITORアカウントを作成してご相談ください。','非公開サポートを開く','ログイン'],
+     zh:['你好！有疑问吗？创建免费的 VISITOR 账户与我们交流。','打开私密支持','登录'],
+     ar:['مرحبًا! هل لديك أسئلة؟ أنشئ حساب VISITOR مجانيًا وتحدث معنا.','فتح الدعم الخاص','تسجيل الدخول'],
+     ru:['Здравствуйте! Есть вопросы? Создайте бесплатную учётную запись VISITOR и свяжитесь с нами.','Открыть закрытую поддержку','Войти'],
+     uk:['Вітаємо! Маєте запитання? Створіть безкоштовний обліковий запис VISITOR і зв’яжіться з нами.','Відкрити приватну підтримку','Увійти']
+   };
+   const [message,cta,login]=gate[code];
+   hello=message;const link=new URL(help);link.searchParams.set('lang',code);human.href=link.href;label(human,cta);
+   signIn.href=new URL('/conta/',origin).href;label(signIn,login);
+   drawHello(!pop.hidden);
+ }
+ function drawHello(animate){
+   clearTimeout(typing);
+   const bubble=make('div','b6l-support-bubble b6l-support-hello');
+   bubble.append(label(make('p','b6l-support-sr'),hello));
+   const visible=make('p');visible.setAttribute('aria-hidden','true');bubble.append(visible);
+   log.replaceChildren(bubble);
+   if(!animate||matchMedia('(prefers-reduced-motion: reduce)').matches){visible.textContent=hello;return;}
+   const glyphs=Array.from(hello);let count=0;
+   function step(){visible.textContent=glyphs.slice(0,count).join('');if(count<glyphs.length){count+=2;typing=setTimeout(step,26);}}
+   step();
  }
  function open(){
    clearTimeout(timer);bye.hidden=true;host.classList.remove('support-chat-goodbye');
-   host.classList.add('support-chat-open');pop.hidden=false;toggle.setAttribute('aria-expanded','true');body.scrollTop=0;pop.focus({preventScroll:true});
+   host.classList.add('support-chat-open');pop.hidden=false;drawHello(true);toggle.setAttribute('aria-expanded','true');body.scrollTop=0;pop.focus({preventScroll:true});
  }
  function shut(){
    if(pop.hidden)return;
+   clearTimeout(typing);
    pop.hidden=true;toggle.setAttribute('aria-expanded','false');host.classList.remove('support-chat-open');host.classList.add('support-chat-goodbye');
    label(bye,t.bye);bye.hidden=false;toggle.focus({preventScroll:true});
    const delay=matchMedia('(prefers-reduced-motion: reduce)').matches?1700:1150;
@@ -108,7 +114,6 @@ if(host){
  toggle.addEventListener('click',()=>pop.hidden?open():shut());
  close.addEventListener('click',shut);
  host.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden){e.preventDefault();shut();}});
- back.addEventListener('click',()=>{topicId='';render();topics.querySelector('button')?.focus({preventScroll:true});body.scrollTop=0;});
  lang.addEventListener('change',()=>{override=lang.value;render();});
  function syncLanguage(){if(resolveLang()!==renderedLanguage)render();}
  document.querySelector('#language')?.addEventListener('change',()=>{override='';syncLanguage();});
