@@ -17,7 +17,8 @@ import {financeOwnerPanel} from './finance-owner-panel.mjs';
 import {privateFinanceSnapshot} from './hive-finance-dashboard.mjs';
 import {privateOpportunityApi} from './hive-private-opportunities.mjs';
 import {professionalProfilesApi} from './professional-profiles-api.mjs';
-import {transmissionStatusApi} from './transmission-status-api.mjs';
+import {textClassesApi} from './text-classes-api.mjs';
+import {textClassesPortal} from './text-classes-portal.mjs';
 import {ambassadorApi} from './ambassador-api.mjs';
 import {ambassadorPortal} from './ambassador-portal.mjs';
 import {professionalProfilePortal} from './professional-profile-portal.mjs';
@@ -130,8 +131,15 @@ async function dispatch(request,env={},ctx){
   }
   if(path.startsWith('/api/stems/')||path.startsWith('/estudio/stems/')||path==='/administracao/painel-audio/')return stemsRoutes(request,env);
   if(path.startsWith('/estudio/'))return studioMedia(request,env);
-  // Fail closed until trusted paid membership and provider availability adapters are wired.
-  if(path==='/api/transmissions/status')return transmissionStatusApi(request,env);
+  // Founder decision: no live video. A stale environment flag cannot activate it.
+  if(path==='/api/transmissions/status')return reply(503,{error:'As transmissões por vídeo estão desligadas.'});
+  if(path==='/api/text-classes')return textClassesApi(request,env);
+  if(path==='/api/text-classes/status')return textClassesApi(request,env,{statusOnly:true});
+  if(path==='/aulas/'&&request.method==='GET'){
+    const access=await textClassesApi(request,env,{statusOnly:true});
+    if(access.status===401)return Response.redirect(new URL('/conta/',request.url).href,302);
+    return access.ok?textClassesPortal():access;
+  }
   if(path.startsWith('/api/ambassador/'))return ambassadorApi(request,env);
   if(['/administracao/convites/','/ambassador/'].includes(path)&&request.method==='GET'){
     if(env.AMBASSADOR_ENABLED!=='true')return reply(503,{error:'Convites em preparação.'});
