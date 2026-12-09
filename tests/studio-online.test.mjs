@@ -5,14 +5,14 @@ import {runInNewContext} from 'node:vm';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('home recording link keeps the ONLINE badge when language changes',()=>{
  const html=read('index.html');
- assert.match(html,/<a id="b6l-recording-studio" href="\/label\/"><span data-online-studio-label>Enter the studio<\/span> <strong class="b6l-online-badge">ONLINE<\/strong><\/a>/);
+ assert.match(html,/<a id="b6l-recording-studio" href="\/label\/"><span data-online-studio-label>Enter the studio<\/span> <strong class="b6l-online-badge(?: [^"]*)?"(?: data-home-online)?>ONLINE<\/strong><\/a>/);
  const source=html.match(/<script>(\(\(\)=>\{const t=\{pt:\['Carregar e analisar a minha música'[\s\S]*?)<\/script>/)?.[1];
  assert.ok(source);
  const node={};
  const links=Object.fromEntries(['b6l-own-audio','b6l-recording-studio','b6l-studio-plan-note'].map(id=>[id,{}]));
  let rerender;
  const lang={lang:'en'};
- runInNewContext(source,{document:{documentElement:lang,querySelector:()=>node,getElementById:id=>links[id]},MutationObserver:class{constructor(fn){rerender=fn;}observe(){}}});
+ runInNewContext(source,{document:{documentElement:lang,querySelector:()=>node,querySelectorAll:()=>[],getElementById:id=>links[id]},MutationObserver:class{constructor(fn){rerender=fn;}observe(){}}});
  assert.equal(node.textContent,'Enter the studio');
  lang.lang='pt';rerender();
  assert.equal(node.textContent,'Entrar no estúdio');

@@ -757,7 +757,7 @@ MPL v2.0
 Mozilla Public License Version 2.0
 
 
-==================================
+  ==================================
 
 1. Definitions
 
@@ -1769,9 +1769,9 @@ _____
 
 The LLVM Compiler Infrastructure
 
-==============================================================================
+  ==============================================================================
 LLVM Release License
-==============================================================================
+  ==============================================================================
 University of Illinois/NCSA
 Open Source License
 
@@ -1813,9 +1813,9 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS WITH THE
 SOFTWARE.
 
-==============================================================================
+  ==============================================================================
 Copyrights and Licenses for Third Party Software Distributed with LLVM:
-==============================================================================
+  ==============================================================================
 The LLVM software contains code written by third parties.  Such software will
 have its own individual LICENSE.TXT file in the directory in which it appears.
 This file will describe the copyrights, license, and restrictions which apply
