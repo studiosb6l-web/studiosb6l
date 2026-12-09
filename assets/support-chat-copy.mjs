@@ -11,9 +11,9 @@ const make = (labels, entries) => ({
 
 export const supportCopy = {
   en: make(
-    ['Support', 'Close chat', 'Hi! Pick a topic to get help with STUDIOSB6L.', 'Help topics', 'Back to topics', 'Contact support', 'Thanks for visiting. You can reopen this chat anytime.', 'Choose a topic below.', 'Language', 'You', 'Support'],
+    ['Contact support', 'Close chat', 'Hi! Pick a topic to get help with STUDIOSB6L.', 'Help topics', 'Back to topics', 'Contact support', 'Goodbye! See you soon.', 'Choose a topic below.', 'Language', 'You', 'Support'],
     [
-      ['Sign in or reset my password', 'Open the account page and follow the sign-in or password reset instructions. If you have not confirmed your email, check your inbox and spam folder. Never send your password or a verification code.'],
+      ['Sign in or reset my password', 'Open the account page to sign in. If you have not confirmed your email, check your inbox and spam folder. If you cannot get in or need to reset your password, contact support. Never send your password or a verification code.'],
       ['Plans and registration', 'Check the plans page for current prices and what each plan includes. The one-time professional registration fee is separate from a subscription.'],
       ['Receipt or invoice', 'Check your email and your account billing area. If you cannot find the document, contact support with the order reference if you have it. Do not send card details.'],
       ['Request a refund', 'Contact support with the order reference, if available, and a short explanation. Do not send card details. Support will review your request.'],
@@ -25,9 +25,9 @@ export const supportCopy = {
       ['Edit my profile', 'Sign in and open your profile settings. If there is no edit option or a change does not save, contact support and say which field needs updating.'],
     ]),
   pt: make(
-    ['Apoio', 'Fechar conversa', 'Olá! Escolhe um tema para obter ajuda com a STUDIOSB6L.', 'Temas de ajuda', 'Voltar aos temas', 'Contactar o apoio', 'Obrigado pela visita. Podes voltar a abrir esta conversa quando quiseres.', 'Escolhe um tema abaixo.', 'Idioma', 'Tu', 'Apoio'],
+    ['Contacte o suporte', 'Fechar conversa', 'Olá! Escolhe um tema para obter ajuda com a STUDIOSB6L.', 'Temas de ajuda', 'Voltar aos temas', 'Falar com uma pessoa', 'Adeus! Até breve.', 'Escolhe um tema abaixo.', 'Idioma', 'Tu', 'Apoio'],
     [
-      ['Entrar ou recuperar a palavra-passe', 'Abre a página da conta e segue as instruções para entrar ou recuperar a palavra-passe. Se ainda não confirmaste o email, verifica a caixa de entrada e o spam. Nunca envies a palavra-passe nem códigos de verificação.'],
+      ['Entrar ou recuperar a palavra-passe', 'Abre a página da conta para entrar. Se ainda não confirmaste o email, vê a caixa de entrada e o spam. Se não consegues entrar ou precisas de recuperar a palavra-passe, fala com o suporte. Nunca envies a palavra-passe nem códigos de verificação.'],
       ['Planos e inscrição', 'Consulta a página dos planos para veres os preços atuais e o que cada plano inclui. A taxa única de inscrição profissional é separada da subscrição.'],
       ['Recibo ou fatura', 'Consulta o email e a área de faturação da tua conta. Se não encontrares o documento, contacta o apoio com a referência da encomenda, se a tiveres. Não envies dados do cartão.'],
       ['Pedir um reembolso', 'Contacta o apoio com a referência da encomenda, se a tiveres, e uma breve explicação. Não envies dados do cartão. O apoio vai analisar o pedido.'],
