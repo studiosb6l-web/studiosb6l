@@ -60,7 +60,7 @@ export function mountSom2030(host,options={}){
   svg.setAttribute('viewBox','0 0 180 100');svg.setAttribute('preserveAspectRatio','none');
   svg.setAttribute('width','100%');svg.setAttribute('height','96');svg.setAttribute('role','img');
   svg.setAttribute('aria-label',name+' · '+t('Forma de onda real','Measured waveform'));
-  const play=make('button',t('Ouvir','Listen'));play.type='button';play.setAttribute('aria-label',t('Ouvir ','Listen to ')+name);
+  const play=make('button',pair?'Play':t('Ouvir','Listen'));play.type='button';play.setAttribute('aria-label',(pair?'Play ':t('Ouvir ','Listen to '))+name);
   const mast=make('div',null,'som2030-card-head'),state=make('span','OFF','som2030-switch-state');
   mast.append(title,state);card.append(mast,svg,text,play);row.append(card);return {card,title,svg,text,play,state};
  };

@@ -196,7 +196,7 @@ quickPlay.addEventListener('click',async()=>{
  try{if(player.ended)player.currentTime=0;await player.play();}
  catch{status.textContent='Não consegui iniciar a reprodução. Tenta no leitor de áudio abaixo.';}
 });
-for(const event of ['play','pause','ended'])player.addEventListener(event,()=>{quickPlay.textContent=player.paused||player.ended?'▶ Ouvir Original':'⏸ Pausar Original';});
+for(const event of ['play','pause','ended'])player.addEventListener(event,()=>{quickPlay.textContent=player.paused||player.ended?'▶ Play Original':'⏸ Pausar Original';});
 details.addEventListener('click',()=>{fileInfo.hidden=!fileInfo.hidden;details.setAttribute('aria-expanded',String(!fileInfo.hidden));});
 genre.addEventListener('change',fileSummary);
 fileInput.addEventListener('change',async()=>{
@@ -227,7 +227,7 @@ fileInput.addEventListener('change',async()=>{
   selected={audio,charts:chartRenderers(audio),operation:crypto.randomUUID(),format,name:file.name,video:null};
   source=URL.createObjectURL(file);player.src=source;player.hidden=false;
   fileSummary();signalState.textContent='Análise local pronta';
-  status.textContent=localVideoFormat()?'Análise pronta. Toca em «Ouvir Original» para acompanhar os 11 gráficos.':'Análise pronta. Podes ouvir o Original; este navegador não permite descarregar vídeo.';
+  status.textContent=localVideoFormat()?'Análise pronta. Toca em «Play Original» para acompanhar os 11 gráficos.':'Análise pronta. Podes ouvir o Original; este navegador não permite descarregar vídeo.';
   draw();void presentSom(selected);
  }catch(error){signalState.textContent='Sem sinal';status.textContent=error.message||'Não foi possível analisar o ficheiro.';}
  finally{loadBox.hidden=true;busy=false;controller=null;updateControls();}
