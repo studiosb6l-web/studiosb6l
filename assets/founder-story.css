@@ -65,7 +65,7 @@ blockquote cite{display:block;font:normal .8rem/1.7 system-ui,sans-serif;color:v
 .founder-more{margin:1.25rem 0 2rem}.founder-more a{color:#f4cd8a}
 .founder-festivals{margin-block:2.5rem}
 .founder-festivals .kicker[dir="ltr"]{text-align:start}
-.founder-festivals>p:not(.kicker){max-inline-size:69ch}
+.founder-festivals>p:not(.kicker){max-inline-size:42rem;line-height:1.7}
 .festival-grid{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.9rem,2vw,1.5rem);margin-block:1.25rem 0}
 .festival-card{overflow:hidden;background:linear-gradient(145deg,#241e1b 0%,#111b29 70%);border:1px solid #a87f46;border-radius:17px}
 .festival-art{display:block;background:#0d121d;aspect-ratio:3/1}.festival-art img{display:block;width:100%;height:auto}
