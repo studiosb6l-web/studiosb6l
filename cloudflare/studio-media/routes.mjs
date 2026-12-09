@@ -3,8 +3,9 @@ import {authorize} from '../authorization-policy.mjs';
 import {checkAuthRate} from '../auth-readiness.mjs';
 import {loadPaidMembership} from '../paid-subscription-store.mjs';
 import {resolveSession} from '../session-guard.mjs';
+import {som2030HandoffSession} from '../som2030-handoff-session.mjs';
 import {verifiedStudioOwner} from '../stems/admin.mjs';
-import {stemsEnabled} from '../stems/routes.mjs';
+import {STUDIO_ASSET_PREFIX,stemsEnabled} from '../stems/routes.mjs';
 import {BUSINESS_LIMIT, businessUses, monthlyWindow, reserveBusinessUse} from './allowance.mjs';
 
 const lobby = '/estudio/';
@@ -29,8 +30,23 @@ const headers = {
   'X-Content-Type-Options':'nosniff',
   'Referrer-Policy':'no-referrer',
   'Permissions-Policy':'microphone=(), camera=()',
-  'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'",
+  'Content-Security-Policy':"default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'",
 };
+const somAssets = new Set([
+  'som2030-panel.mjs','som2030-panel.css','som2030-dsp.mjs','som2030-worker.mjs','som2030-tonal-qa.mjs',
+  'true-peak.js',
+]);
+const somMode = env => env.SOM2030_PRIVATE_PILOT;
+const somEnabled = env => ['owner','true'].includes(somMode(env));
+const somAllowed = (env,owner) => somMode(env)==='true'||(somMode(env)==='owner'&&owner);
+async function somFlags(env,request,studio,owner=false){
+  if(!somAllowed(env,owner))return {};
+  // No raw cookie token, account ID, or reusable authentication credential
+  // is exposed. Only a scoped session tag binds the short-lived local handoff.
+  const key=studio===studios.label&&env.STEMS_MODE==='browser'&&stemsEnabled(env)
+    ? await som2030HandoffSession(request) : null;
+  return {som2030:true,som2030Mesa:!!key,...(key?{som2030HandoffSession:key}:{})};
+}
 const json = (status,reason) => Response.json({ok:false,reason},{status,headers});
 function businessQuotaPanel(result, now) {
   if (result.ok) return {...result, limit:BUSINESS_LIMIT, used:BUSINESS_LIMIT-result.remaining};
@@ -102,7 +118,9 @@ export async function studioMedia(request,env) {
   if (!id || url.search) return json(404,'not_available');
   const studio = studios[id];
   const api = file==='acesso';
-  if (!api && file && !studio.files.includes(file)) return json(404,'not_available');
+  const somShared=somEnabled(env)&&somAssets.has(file);
+  const somLabel=somEnabled(env)&&id==='label'&&file==='som2030-label-transfer.mjs';
+  if (!api && file && !studio.files.includes(file) && !somShared && !somLabel) return json(404,'not_available');
   if (request.method!=='GET' && !(api && request.method==='POST')) return json(405,'method_not_allowed');
   if (request.method==='POST' && origin!==ACCOUNT_ORIGIN) return json(403,'origin_not_allowed');
   if (!active(env,studio,true)) return json(503,'studio_unavailable');
@@ -118,6 +136,7 @@ export async function studioMedia(request,env) {
       return !file ? page(401,studio.title,`<p>Entra com a tua conta profissional.</p><p>${account} · ${register}</p>`)
         : json(401,'sign_in_required');
     }
+    if((somShared||somLabel)&&!somAllowed(env,studioOwner))return json(404,'not_available');
     const now = Date.now();
     const membership = studioOwner?null:await loadPaidMembership(session.userId,env,now,{studio:true});
     if (!studioOwner&&membership?.plan!=='PRO_BUSINESS') {
@@ -130,18 +149,23 @@ export async function studioMedia(request,env) {
     if (api) {
       if (studioOwner) {
         if(request.method==='POST'&&!await emptyBody(request))return json(400,'invalid_operation');
-        return Response.json({ok:true,unlimited:true,remaining:null,endsAt:null},{headers});
+        return Response.json({ok:true,unlimited:true,remaining:null,endsAt:null,...await somFlags(env,request,studio,true)},{headers});
       }
-      if (request.method==='GET') return Response.json(businessQuotaPanel(await businessUses(env.DB,session.userId,now),now),{headers});
+      if (request.method==='GET') return Response.json({...businessQuotaPanel(await businessUses(env.DB,session.userId,now),now),...await somFlags(env,request,studio)},{headers});
       if (!await emptyBody(request)) return json(400,'invalid_operation');
       const reservationNow = Date.now();
       const result = await reserveBusinessUse(env.DB,session.userId,studio.action,request.headers.get('X-Studio-Operation'),reservationNow);
       const status = {quota_exhausted:409,try_later:503,paid_subscription_required:403};
-      return Response.json(businessQuotaPanel(result,reservationNow),{status:result.ok?200:(status[result.reason]??400),headers});
+      return Response.json({...businessQuotaPanel(result,reservationNow),...await somFlags(env,request,studio)},{status:result.ok?200:(status[result.reason]??400),headers});
     }
-    const asset = await env.STUDIO_MEDIA_ASSETS.fetch(new Request(ACCOUNT_ORIGIN+'/'+(file||studio.page)));
+    // Reuse the canonical, bundled Mesa engine. This is a private studio asset
+    // request after entitlement checks, not a public /__stems_package route.
+    const binding = somShared ? env.STEMS_ASSETS||env.STUDIO_MEDIA_ASSETS : env.STUDIO_MEDIA_ASSETS;
+    const assetPath = somShared ? (env.STEMS_ASSETS?'/':STUDIO_ASSET_PREFIX)+file : '/'+(file||studio.page);
+    const asset = await binding.fetch(new Request(ACCOUNT_ORIGIN+assetPath));
     const outgoing = new Headers(asset.headers);
     if (file.endsWith('.mjs') || file.endsWith('.js')) outgoing.set('Content-Type','text/javascript; charset=utf-8');
+    if (somShared&&file.endsWith('.css')) outgoing.set('Content-Type','text/css; charset=utf-8');
     for (const [name,value] of Object.entries(headers)) outgoing.set(name,value);
     if (!file && id==='label') outgoing.set('Permissions-Policy','microphone=(self), camera=(self)');
     return new Response(asset.body,{status:asset.status,headers:outgoing});
