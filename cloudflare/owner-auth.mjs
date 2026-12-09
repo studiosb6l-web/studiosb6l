@@ -4,6 +4,7 @@ import {hashPassword,verifyPassword} from './password-verifier.mjs';
 import {createSessionToken,hashSessionToken,sessionCookie} from './session-tokens.mjs';
 import {newTotpSecret,encryptSeed,decryptSeed,matchTotp,newRecoveryCodes,hashRecovery,totp} from './owner-crypto.mjs';
 import {ownerEmail} from './owner-email.mjs';
+import {ownerDevice} from './owner-device.mjs';
 export function ownerConfigured(env){return env.OWNER_ADMIN_ENABLED==='true'&&env.OWNER_EMAIL==='studiosb6l@gmail.com'&&typeof env.OWNER_MFA_ENCRYPTION_KEY==='string'&&env.OWNER_MFA_ENCRYPTION_KEY.length>=43&&!!env.DB;}
 async function readJson(request){
  if(!/^application\/json(?:\s*;|$)/i.test(request.headers.get('Content-Type')||''))return null;
@@ -17,6 +18,8 @@ export async function ownerAuth(request,env={},ctx){
  const reply=(status,body,extra={})=>new Response(status===204?null:JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Access-Control-Allow-Origin':authResponseOrigin(request),'Access-Control-Allow-Credentials':'true','Vary':'Origin',...extra}});
  if(env.PREVIEW_ISOLATED==='true'||!ownerConfigured(env))return reply(503,{error:'Acesso administrativo indisponível.'});
  const path=new URL(request.url).pathname;
+ const deviceRoute=path==='/api/admin/device/restore'||path==='/api/admin/device/login';
+ if(deviceRoute&&env.OWNER_DEVICE_ACCESS!=='true')return reply(404,{error:'Indisponível.'});
  if(request.method==='OPTIONS')return trustedAuthOrigin(request.headers.get('Origin'))?reply(204,null,{'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type'}):reply(403,{error:'Forbidden'});
  const limited=await checkAuthRate(request,env);if(limited)return reply(limited,{error:'Aguarda antes de tentar novamente.'});
  if(path==='/api/admin/status'&&request.method==='GET'){
@@ -24,11 +27,12 @@ export async function ownerAuth(request,env={},ctx){
  }
  if(request.method!=='POST')return reply(405,{error:'Method not allowed'});
  if(!trustedAuthOrigin(request.headers.get('Origin')))return reply(403,{error:'Forbidden'});
- if(!['/api/admin/bootstrap/request','/api/admin/bootstrap/info','/api/admin/bootstrap/complete','/api/admin/login'].includes(path))return reply(404,{error:'Not found'});
+ if(!deviceRoute&&!['/api/admin/bootstrap/request','/api/admin/bootstrap/info','/api/admin/bootstrap/complete','/api/admin/login'].includes(path))return reply(404,{error:'Not found'});
  if(env.STOP_SERVICE==='true'&&path!=='/api/admin/login')return reply(503,{error:'Serviço suspenso.'});
  let data;try{data=await readJson(request);}catch{}if(!data)return reply(400,{error:'Pedido inválido.'});
  const now=Date.now(),db=env.DB;
  try{
+  if(deviceRoute)return await ownerDevice(request,env,data,path,{now});
   if(path==='/api/admin/bootstrap/request'){
    const accepted={success:true,message:'Se a ativação inicial estiver disponível, a ligação será enviada para o email oficial. Verifica também o spam. Se já ativaste o acesso, usa Entrar.'};
    if(env.OWNER_BOOTSTRAP_ENABLED!=='true')return reply(202,accepted);

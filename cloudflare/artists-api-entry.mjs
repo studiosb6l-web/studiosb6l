@@ -57,7 +57,7 @@ async function dispatch(request,env={},ctx){
     if(path==='/health'&&request.method==='GET')return reply(200,{ok:true,service:'studiosb6l-artists-api',environment:'preview',operationsEnabled:false});
     return reply(503,{success:false,error:'Preview operations are disabled'});
   }
-  if(['/administracao','/administracao/'].includes(path)&&request.method==='GET')return ownerPortal();
+  if(['/administracao','/administracao/'].includes(path)&&request.method==='GET')return ownerPortal(env);
   if(['/api/admin/finance','/administracao/financas/'].includes(path)){
     if(request.method!=='GET')return reply(405,{error:'Method not allowed'});
     const origin=request.headers.get('Origin');
