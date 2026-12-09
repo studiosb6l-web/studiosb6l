@@ -14,7 +14,12 @@ function database(account){
  return {sessions,prepare(sql){return {bind(...args){return {
   async first(){return sql.includes('FROM accounts')?account:sessions.get(args[0])||null},
   async run(){
-   if(sql.startsWith('INSERT INTO sessions'))sessions.set(args[0],{user_id:args[1],role:args[2],verified:args[3],mfa_verified:args[4],disabled:args[5],expires_at:args[6]});
+   if(sql.startsWith('INSERT INTO sessions')){
+    const [hash,expires,userId,role,verifier]=args;
+    if(!account||account.id!==userId||account.role!==role||account.verified!==1||account.disabled!==0||account.password_hash!==verifier)return {meta:{changes:0}};
+    sessions.set(hash,{user_id:userId,role,verified:1,mfa_verified:0,disabled:0,expires_at:expires});
+    return {meta:{changes:1}};
+   }
    else if(sql.startsWith('DELETE FROM sessions')&&sessions.get(args[0])?.user_id===args[1])sessions.delete(args[0]);
    return {success:true};
   }

@@ -24,6 +24,8 @@ import {professionalProfilePortal} from './professional-profile-portal.mjs';
 import {SECTORS} from './professional-profile-schema.mjs';
 import {authorize} from './authorization-policy.mjs';
 import {ownerAuth} from './owner-auth.mjs';
+import {customerRecovery,customerRecoveryConfigured} from './customer-recovery.mjs';
+import {customerRecoveryPage,customerSecurityPage} from './customer-security-page.mjs';
 import {ownerPortal} from './owner-portal.mjs';
 import {supportApi} from './support-api.mjs';
 import {supportPortal} from './support-portal.mjs';
@@ -162,9 +164,12 @@ async function dispatch(request,env={},ctx){
     if(!authorize(session,admin?'applications:review':'profile:edit'))return reply(403,{error:'Forbidden'});
     return professionalProfilePortal({admin,inboxEnabled:env.PRIVATE_INBOX_ENABLED==='true'});
   }
+  if(path==='/conta/recuperar/')return customerRecoveryPage(request,{...env,CUSTOMER_RECOVERY_ENABLED:customerRecoveryConfigured(env)?'true':'false'});
+  if(path==='/conta/seguranca/')return customerSecurityPage(request);
+  if(['/api/auth/recovery/start','/api/auth/recovery/redeem'].includes(path))return customerRecovery(request,env,ctx);
   if(['/conta','/conta/'].includes(path)&&request.method==='GET'){
     const readiness=await authReadiness(env);
-    return accountPortal({...env,RUNTIME_READY:readiness.enabled,REGISTRATION_READY:readiness.enabled&&registrationConfigured(env),VISITOR_READY:readiness.enabled&&visitorRegistrationConfigured(env),PROFILE_AREA:Object.hasOwn(SECTORS,new URL(request.url).searchParams.get('area'))?new URL(request.url).searchParams.get('area'):''});
+    return accountPortal({...env,CUSTOMER_RECOVERY_ENABLED:customerRecoveryConfigured(env)?'true':'false',RUNTIME_READY:readiness.enabled,REGISTRATION_READY:readiness.enabled&&registrationConfigured(env),VISITOR_READY:readiness.enabled&&visitorRegistrationConfigured(env),PROFILE_AREA:Object.hasOwn(SECTORS,new URL(request.url).searchParams.get('area'))?new URL(request.url).searchParams.get('area'):''});
   }
   if(path==='/api/auth/status'&&request.method==='GET'){
     const limited=await checkAuthRate(request,env);
