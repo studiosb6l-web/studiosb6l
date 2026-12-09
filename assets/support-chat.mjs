@@ -11,6 +11,23 @@ const languageNames={en:'English',pt:'Português',es:'Español',fr:'Français',d
 const safeLang=s=>String(s||'').toLowerCase().split('-')[0];
 if(host){
  const fallback=host.querySelector('a');
+ // The main site keeps its wide layout on phones. Size this control in
+ // visual pixels without replacing that layout or intercepting pinch zoom.
+ const vv=window.visualViewport;
+ function fitToScreen(){
+   if(!vv||!document.documentElement.hasAttribute('data-b6l-phone-desktop-view'))return;
+   const scale=vv.scale||1;
+   if(!Number.isFinite(scale)||scale<0.1)return;
+   host.style.setProperty('--chat-inverse-zoom',String(1/scale));
+   host.style.setProperty('--chat-left',((vv.offsetLeft||0)+16/scale)+'px');
+   host.style.setProperty('--chat-bottom',(Math.max(0,document.documentElement.clientHeight-vv.height-(vv.offsetTop||0))+16/scale)+'px');
+   host.style.setProperty('--chat-visual-width',(vv.width*scale)+'px');
+   host.style.setProperty('--chat-visual-height',(vv.height*scale)+'px');
+ }
+ vv?.addEventListener('resize',fitToScreen,{passive:true});
+ vv?.addEventListener('scroll',fitToScreen,{passive:true});
+ addEventListener('pageshow',fitToScreen);
+ fitToScreen();
  const pop=make('section','b6l-support-panel');
  pop.id='b6l-support-panel'; pop.tabIndex=-1;pop.hidden=true;pop.setAttribute('role','dialog');pop.setAttribute('aria-labelledby','b6l-support-heading');
  const header=make('header','b6l-support-header'), heading=make('h2'),close=button('×','b6l-support-close');

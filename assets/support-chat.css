@@ -1,6 +1,7 @@
 .b6l-support-chat{
  --chat-gold:#e5c27b;--chat-text:#fff1d3;--chat-navy:#122335;--chat-raised:68px;
- position:fixed;inset:auto auto max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));z-index:10001;
+ position:fixed;inset:auto auto var(--chat-bottom,max(16px,env(safe-area-inset-bottom))) var(--chat-left,max(16px,env(safe-area-inset-left)));z-index:10001;
+ transform:scale(var(--chat-inverse-zoom,1));transform-origin:bottom left;
  color:var(--chat-text);text-align:left;font:15px/1.35 system-ui,sans-serif;isolation:isolate
 }
 .b6l-support-chat [hidden]{display:none!important}
@@ -8,14 +9,14 @@
 .b6l-support-chat button,.b6l-support-chat select{cursor:pointer}
 .b6l-support-chat :focus-visible{outline:2px solid #fff3cc;outline-offset:3px}
 .b6l-support-toggle,.b6l-support-fallback{
- display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;max-width:calc(100vw - 32px);width:max-content;
+ display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;max-width:calc(var(--chat-visual-width,100vw) - 32px);width:max-content;
  border:1px solid var(--chat-gold);border-radius:11px;background:linear-gradient(145deg,#293b50,#101b2b 78%);color:var(--chat-text);
  font-weight:750!important;box-shadow:0 6px 22px #0009;text-decoration:none;position:relative
 }
 .b6l-support-perch{position:absolute;width:72px;height:80px;bottom:calc(100% - 4px);left:20px;pointer-events:none}
-.support-chat-open .b6l-support-perch{bottom:calc(100% + min(510px, max(180px, 100dvh - 151px)) - 12px)}
+.support-chat-open .b6l-support-perch{bottom:calc(100% + min(510px, max(180px, var(--chat-visual-height,100dvh) - 151px)) - 12px)}
 .b6l-support-panel{position:absolute;bottom:calc(100% + 8px);left:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;
- width:min(385px, calc(100vw - 32px));height:min(495px, max(165px, 100dvh - 146px));
+ width:min(385px, calc(var(--chat-visual-width,100vw) - 32px));height:min(495px, max(165px, var(--chat-visual-height,100dvh) - 146px));
  background:linear-gradient(175deg,#17283c,#09121f 70%);border:1px solid var(--chat-gold);border-radius:15px;box-shadow:0 12px 50px #000a;overflow:hidden}
 .b6l-support-chat .b6l-support-header {position:static;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px 1px;background:none;border:0;min-height:0;box-shadow:none}
 .b6l-support-header h2{color:var(--chat-text);font:700 19px/1.2 system-ui;margin:0}
