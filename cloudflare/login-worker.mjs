@@ -31,7 +31,11 @@ export async function login(request,env){
     if(!allowed.includes(account.role)&&!(account.role==='visitor'&&env.VISITOR_ENABLED==='true'))return reply(403,{error:'Forbidden'});
     const {token,hash}=await createSessionToken();
     const expiry=Date.now()+30*60*1000;
-    await env.DB.prepare('INSERT INTO sessions (token_hash,user_id,role,verified,mfa_verified,disabled,expires_at) VALUES (?,?,?,?,?,?,?)').bind(hash,account.id,account.role,1,0,0,expiry).run();
+    // A session must not outlive the credential or account state that authorized it.
+    const written=await env.DB.prepare(`INSERT INTO sessions (token_hash,user_id,role,verified,mfa_verified,disabled,expires_at)
+      SELECT ?,id,role,1,0,0,? FROM accounts WHERE id=? AND verified=1 AND disabled=0 AND role=? AND password_hash=?`)
+      .bind(hash,expiry,account.id,account.role,account.password_hash).run();
+    if(Number(written?.meta?.changes)!==1)return reply(401,{error:'Invalid credentials'});
     return reply(200,{success:true,user:{id:account.id,role:account.role},expiresAt:expiry},{'Set-Cookie':sessionCookie(token)});
   }catch{return reply(503,{error:'Login unavailable'})}
 }
