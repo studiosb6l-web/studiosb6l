@@ -60,7 +60,9 @@ export function previewLoudness(L,R){
  const passes=valid.filter(n=>n>relative);
  return dbL(passes.reduce((a,b)=>a+b,0)/passes.length);
 }
-export function renderSom2030(channels,{progress=()=>{}}={}){
+export function renderSom2030(channels,{progress=()=>{},intensity=3}={}){
+ const level=Number.isInteger(intensity)&&intensity>=1&&intensity<=5?intensity:3;
+ const strength=[.55,.78,1,1.14,1.27][level-1];
  const [L,R=L]=channels,n=L?.length;
  if (!(L instanceof Float32Array)||!(R instanceof Float32Array)||!n||n!==R.length||n>SR*360)
   throw new TypeError('Som 2030 requires aligned mono or stereo PCM (up to six minutes).');
@@ -72,10 +74,10 @@ export function renderSom2030(channels,{progress=()=>{}}={}){
  }
  const sourceLevel=previewLoudness(L,R);
  const inputSub=bandPeak(L,R);
- const lowGain=inputSub<1e-7?0:.64*clip((-6-db(inputSub))/4,0,1);
+ const lowGain=inputSub<1e-7?0:.64*strength*clip((-6-db(inputSub))/4,0,1);
  const sideRatio=sideEnergy/Math.max(centerEnergy,1e-14);
- const width=sideRatio<1e-8||sideRatio>=.56?0:.34*clip((.56-sideRatio)/.14,0,1);
- const info={lowGain:0,width,harshPeakReduction:0,dictionGain:0,sourceLevel,subTargetDbFS:-5.15,sourceSubDbFS:db(inputSub)};
+ const width=sideRatio<1e-8||sideRatio>=.56?0:.34*strength*clip((.56-sideRatio)/.14,0,1);
+ const info={intensity:level,lowGain:0,width,harshPeakReduction:0,dictionGain:0,sourceLevel,subTargetDbFS:-5.15,sourceSubDbFS:db(inputSub)};
  if(inputPeak===0)return {channels:[L.slice(),R.slice()],unchanged:true,info:{...info,subPeakDbFS:-Infinity,truePeakDbtp:-Infinity,outputLevel:-Infinity}};
  let l=L.slice(),r=R.slice();progress(.08);
  let temp=new Float32Array(n);
@@ -106,7 +108,7 @@ export function renderSom2030(channels,{progress=()=>{}}={}){
  if(sideRatio>=1e-8){
   for(let i=0;i<n;i++)temp[i]=(L[i]-R[i])*.5;
   apply(temp,sos.anchor);
-  for(let i=0;i<n;i++){const v=temp[i]*.60;l[i]-=v;r[i]+=v;}
+  for(let i=0;i<n;i++){const v=temp[i]*.60*strength;l[i]-=v;r[i]+=v;}
  }
  // A small centre lift in the articulation band, not a broadband treble lift.
  for(let i=0;i<n;i++)temp[i]=(L[i]+R[i])*.5;
@@ -115,7 +117,7 @@ export function renderSom2030(channels,{progress=()=>{}}={}){
  const dictionStep=1-Math.exp(-1/(.030*SR));
  for(let i=0;i<n;i++){
   const x=temp[i];dictionPower+=dictionStep*(x*x-dictionPower);
-  const gain=.09*clip((db(Math.sqrt(dictionPower))+50)/27,0,1),v=x*gain;
+  const gain=.09*strength*clip((db(Math.sqrt(dictionPower))+50)/27,0,1),v=x*gain;
   info.dictionGain=Math.max(info.dictionGain,gain);l[i]+=v;r[i]+=v;
  }
  progress(.25);
@@ -125,7 +127,7 @@ export function renderSom2030(channels,{progress=()=>{}}={}){
  for(let k=0;k<n;k+=block){
   const count=Math.min(block,n-k);let sum=0;
   for(let i=k;i<k+count;i++)sum+=(temp[i]**2+other[i]**2)*.5;
-  const next=clip((db(Math.sqrt(sum/count))+37)/13,0,1)*.25;
+  const next=clip((db(Math.sqrt(sum/count))+37)/13,0,1)*.25*strength;
   info.harshPeakReduction=Math.max(info.harshPeakReduction,next);
   for(let j=0;j<count;j++){
    const i=j+k,g=last+(next-last)*(j+.5)/count;

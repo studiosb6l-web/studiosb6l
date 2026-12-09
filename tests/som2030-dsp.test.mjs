@@ -23,3 +23,15 @@ test('silent samples remain silent',()=>{
  assert(y.unchanged);
  assert.equal(y.info.truePeakDbtp,-Infinity);
 });
+
+test('five levels use the same intact source; level three is the default and no level defeats peak protection',()=>{
+ const x=sample(true),copy=x.slice(),levels=Array.from({length:5},(_,i)=>renderSom2030([x,x],{intensity:i+1}));
+ assert.deepEqual(levels[2],renderSom2030([x,x]));
+ assert.deepEqual(x,copy);
+ for(let i=0;i<5;i++){
+  const y=levels[i];assert.equal(y.info.intensity,i+1);
+  assert(y.info.truePeakDbtp<=-2.2);assert(y.info.subPeakDbFS<=-5.15);
+  assert.equal(y.channels[0].length,x.length);
+  if(i)assert(y.info.lowGain>levels[i-1].info.lowGain);
+ }
+});

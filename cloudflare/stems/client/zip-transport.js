@@ -42,11 +42,43 @@
  const bound=rows=>size(rows)+rows.reduce((n,r)=>n+92+2*r.path.length,22);
  const mustStream=rows=>bound(rows)>BLOB_LIMIT;
  const canSaveLocal=()=>typeof globalThis.showSaveFilePicker==='function';
+ const canStageLocal=()=>typeof globalThis.navigator?.storage?.getDirectory==='function'&&typeof globalThis.crypto?.randomUUID==='function';
+ const storageFailure=e=>['SecurityError','NotAllowedError','NotSupportedError','QuotaExceededError','NotFoundError','InvalidStateError','UnknownError','NoModificationAllowedError'].includes(e?.name);
+ async function* readChunks(input,guard){
+  if(typeof input.chunks==='function'){
+   for await(const part of input.chunks()){guard();yield part;}
+  }else{
+   for(let o=0;o<input.size;o+=IO){guard();yield new Uint8Array(await input.slice(o,o+IO).arrayBuffer());}
+  }
+ }
+ async function stageLocal(rows,make,valid,onProgress){
+  if(!canStageLocal())throw new DOMException('Local download unavailable','NotSupportedError');
+  if(!valid())throw Error(text('A revisão mudou.'));
+  const storage=navigator.storage;
+  const capacity=typeof storage.estimate==='function'?await storage.estimate().catch(()=>({})):null;
+  if(Number.isFinite(capacity?.quota)&&Number.isFinite(capacity?.usage)&&capacity.quota-capacity.usage<bound(rows))
+   throw new DOMException('Not enough temporary storage','QuotaExceededError');
+  const root=await (await storage.getDirectory()).getDirectoryHandle('b6l-zip-temporary',{create:true});
+  const name=crypto.randomUUID()+'.zip';let url;
+  try{
+   if(!valid())throw Error(text('A revisão mudou.'));
+   const handle=await root.getFileHandle(name,{create:true});
+   if(typeof handle.createWritable!=='function')throw new DOMException('Local download unavailable','NotSupportedError');
+   await writeLocal(handle,rows,make,valid,onProgress);
+   if(!valid())throw Error(text('A revisão mudou.'));
+   const file=await handle.getFile();
+   url=URL.createObjectURL(new Blob([file],{type:'application/zip'}));
+   // A Blob URL download has no completion event in web pages. Never delete
+   // a completed scratch ZIP on a timer, navigation, or result invalidation.
+   return {url,async discard(){await root.removeEntry(name);URL.revokeObjectURL(url);}};
+  }catch(e){if(url)URL.revokeObjectURL(url);try{await root.removeEntry(name);}catch{}throw e;}
+ }
  function pick(filename){
   if(!canSaveLocal())throw Error(text('ZIP demasiado grande para este navegador. Descarrega as faixas individualmente.'));
   return globalThis.showSaveFilePicker({suggestedName:filename,types:[{description:'ZIP',accept:{'application/zip':['.zip']}}]});
  }
  async function writeLocal(handle,rows,make,valid,onProgress=()=>{}){
+  if(!valid())throw Error(text('A revisão mudou.'));
   const out=await handle.createWritable();const central=[],enc=new TextEncoder();let pos=0,done=false;
   const guard=()=>{if(!valid())throw Error(text('A revisão mudou.'));};
   const u=(n)=>{const a=new Uint8Array(n);return [a,new DataView(a.buffer)];};
@@ -55,15 +87,18 @@
    for(let index=0;index<rows.length;index++){
     const r=rows[index];guard();onProgress(index,rows.length,0);
     const begin=pos,blob=await make(r),path=enc.encode(r.path);
-    if(blob.size>=0xffffffff||begin>=0xffffffff||path.length>65535)throw Error(text('ZIP demasiado grande para este navegador. Descarrega as faixas individualmente.'));
+    if(!Number.isSafeInteger(blob?.size)||blob.size<0||blob.size>=0xffffffff||begin>=0xffffffff||path.length>65535)throw Error(text('ZIP demasiado grande para este navegador. Descarrega as faixas individualmente.'));
     const [head,h]=u(30+path.length);h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x808,true);h.setUint16(12,33,true);h.setUint16(26,path.length,true);head.set(path,30);
     await emit(head);
-    let crc=-1;
-    for(let o=0;o<blob.size;o+=IO){
-     guard();const bytes=new Uint8Array(await blob.slice(o,o+IO).arrayBuffer());
-     for(let j=0;j<bytes.length;j++)crc=(crc>>>8)^table[(crc^bytes[j])&255];await emit(bytes);
-     if(o% (8*IO)===0)onProgress(index,rows.length,Math.floor(100*(o+bytes.byteLength)/blob.size));
+    let crc=-1,written=0,progressAt=0;
+    for await(const bytes of readChunks(blob,guard)){
+     if(!(bytes instanceof Uint8Array)||written+bytes.length>blob.size)throw Error('ZIP entry size mismatch.');
+     for(let j=0;j<bytes.length;j++)crc=(crc>>>8)^table[(crc^bytes[j])&255];
+     await emit(bytes);written+=bytes.length;
+     if(written>=progressAt){onProgress(index,rows.length,blob.size?Math.floor(100*written/blob.size):100);progressAt=written+(8*IO);}
     }
+    if(written!==blob.size)throw Error('ZIP entry size mismatch.');
+    onProgress(index,rows.length,100);
     crc^=-1;const [dd,d]=u(16);d.setUint32(0,0x08074b50,true);d.setUint32(4,crc,true);d.setUint32(8,blob.size,true);d.setUint32(12,blob.size,true);await emit(dd);
     const [entry,e]=u(46+path.length);e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(8,0x808,true);e.setUint16(14,33,true);e.setUint32(16,crc,true);e.setUint32(20,blob.size,true);e.setUint32(24,blob.size,true);e.setUint16(28,path.length,true);e.setUint32(42,begin,true);entry.set(path,46);central.push(entry);
    }
@@ -73,5 +108,5 @@
    guard();await out.close();done=true;
   }finally{if(!done)try{await out.abort();}catch{}}
  }
- globalThis.B6LZip={stream,useStream:rows=>size(rows)>LIMIT,mustStream,canSaveLocal,pick,writeLocal};
+ globalThis.B6LZip={stream,useStream:rows=>size(rows)>LIMIT,mustStream,canSaveLocal,canStageLocal,storageFailure,pick,writeLocal,stageLocal};
 })();

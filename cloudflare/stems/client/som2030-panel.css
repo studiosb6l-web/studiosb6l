@@ -17,3 +17,7 @@
 .som2030-switch-state{border:1px solid #53667c;border-radius:1rem;padding:.1rem .55rem;font:.75rem/1.5 system-ui,sans-serif;font-weight:700;letter-spacing:.06em;color:#e5eaf5;background:#1a293b}
 .som2030-switch-state[data-on=true]{color:#10231b;border-color:#94d6ad;background:#aee5bf}
 .som2030-sr{position:absolute;height:1px;width:1px;overflow:hidden;white-space:nowrap;clip-path:inset(50%)}
+
+.som2030-intensity{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;margin:.35rem 0}
+.som2030-intensity select{min-height:44px;padding:.3rem .6rem;color:#f9ebce;background:#182638;border:1px solid #987b50;border-radius:.45rem;font:inherit}
+.som2030-intensity select:focus-visible{outline:2px solid #e8cd90;outline-offset:3px}

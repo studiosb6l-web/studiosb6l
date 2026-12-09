@@ -10,7 +10,7 @@ const LENGTHS=[5,8,12];
 const masterCeiling=Math.floor(.7943*Q);
 let completedOperation=null,completedVersion=null;
 let packageVersion=null,selected=new Set(),sections={},delStatus='',exporting=false;
-let compareAudition=null, pendingDownload=null, auditionRequest=null;
+let compareAudition=null, pendingDownload=null, auditionRequest=null, stagedZip=null;
 const resultPath=key=>'/api/stems/result/'+encodeURIComponent(key);
 const browserOnly=()=>globalThis.B6L_BROWSER_ONLY!==false;
 const localMp3Ready=()=>!browserOnly()||typeof globalThis.B6LLocalMp3?.encode==='function';
@@ -29,6 +29,7 @@ window.addEventListener('b6l-invalidate',()=>{
   stale.controller?.abort();stale.exportController?.abort();releaseResult(stale);
   stale.localResult?.dispose?.();stale.localResult=null;packageVersion=null;pendingDownload=null;
   stop();if(zipDialog.open)zipDialog.close();
+  pendingZipLink.hidden=true;
   $('deliveryTracks').replaceChildren();stale.data=null;stale.envelopes=null;
  }
 });
@@ -108,7 +109,7 @@ function windowOf(r,start,end,signal){
  }
  return r.kind==='review'?approvedStem(r.ref,r.snapshot.gain,start,end):r.snapshot.master.map(ch=>ch.subarray(start,end));
 }
-function softwareWav(riffHeader,pcm,n,sourceInfo={}){
+function softwareWav(riffHeader,pcm,n,sourceInfo={},layoutOnly=false){
  const header=riffHeader.slice(0,44),enc=new TextEncoder(),v=new DataView(header);
  const brand='WWW.STUDIOSB6L.COM',items=[['ISFT',brand]];
  for(const k of ['INAM','IART','ICOP','ICRD','IGNR'])if(sourceInfo[k])items.push([k,sourceInfo[k]]);
@@ -119,8 +120,10 @@ function softwareWav(riffHeader,pcm,n,sourceInfo={}){
  const list=new Uint8Array(size),w=new DataView(list.buffer);list.set(enc.encode('LIST'),0);w.setUint32(4,size-8,true);list.set(enc.encode('INFO'),8);let o=12;
  for(const [k,bytes] of parts){list.set(enc.encode(k),o);w.setUint32(o+4,bytes.length,true);list.set(bytes,o+8);o+=8+bytes.length+(bytes.length%2);}
  v.setUint32(4,36+n+size,true);v.setUint32(40,n,true);
+ if(layoutOnly)return [new Uint8Array(header),list];
  return new Blob([header,...(Array.isArray(pcm)?pcm:[pcm]),list],{type:'audio/wav'});
 }
+const wavLayout=(header,n,sourceInfo)=>softwareWav(header,null,n,sourceInfo,true);
 
 function asWav(record){return B6LFormats.wav(record,{windowOf,softwareWav,pagedChunk});}
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t)%60).padStart(2,'0')+'.'+Math.floor(t*10)%10;
@@ -225,9 +228,31 @@ bleedSelect.onchange=()=>{
 };
 const zipDialog=mk('dialog','zipSummary'),dialogTitle=mk('h2','zipSummaryTitle','Confirmar descarga'),dialogAmount=mk('p','zipSummaryAmount'),dialogDetail=mk('p','zipSummaryDetail'),dialogWarn=mk('p','zipSummaryWarning','Este pacote é grande. Em telemóvel, recomenda-se descarregar menos pistas de cada vez.');
 zipDialog.setAttribute('aria-labelledby',dialogTitle.id);
+const pendingZipPane=mk('div','localZipActions'),pendingZipLink=mk('a','localZipDownload'),deleteZip=mk('button','localZipClear');
+deleteZip.type='button';pendingZipPane.hidden=true;
+const localZipReady='ZIP pronto. Descarrega-o e só depois apaga a cópia temporária.';
+const localZipClear='Apagar cópia temporária';
+const localZipPending='Apaga a cópia temporária do ZIP anterior antes de preparar outro.';
+function setStagedZip(item,filename){
+ stagedZip=item;
+ pendingZipLink.href=item.url;pendingZipLink.download=filename;pendingZipLink.hidden=false;
+ pendingZipLink.textContent=tDelivery('Descarregar ZIP');
+ deleteZip.textContent=tDelivery(localZipClear);
+ pendingZipPane.hidden=false;
+}
+deleteZip.onclick=async()=>{
+ if(!stagedZip||!window.confirm(tDelivery('Confirma que a descarga do ZIP terminou antes de apagar a cópia temporária.')))return;
+ deleteZip.disabled=true;
+ try{
+  await stagedZip.discard();stagedZip=null;pendingZipPane.hidden=true;pendingZipLink.removeAttribute('href');
+ }catch{$('selectionInfo').textContent=tDelivery('Não foi possível apagar a cópia temporária.');}
+ finally{deleteZip.disabled=false;}
+};
+pendingZipPane.className='local-zip-actions';
+pendingZipPane.append(pendingZipLink,deleteZip);
 const cancelZip=mk('button','zipCancel','Cancelar'),saveZip=mk('button','zipSave','Guardar ZIP');saveZip.type=cancelZip.type='button';saveZip.className='primary';
 const dialogButtons=mk('div');dialogButtons.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-top:8px';dialogButtons.append(cancelZip,saveZip);
-zipDialog.append(dialogTitle,dialogAmount,dialogDetail,dialogWarn,dialogButtons);$('delivery').append(zipDialog);
+zipDialog.append(dialogTitle,dialogAmount,dialogDetail,dialogWarn,dialogButtons);$('delivery').append(zipDialog,pendingZipPane);
 cancelZip.onclick=()=>zipDialog.close();
 zipDialog.addEventListener('close',()=>{pendingDownload=null;});
 saveZip.onclick=()=>{
@@ -237,7 +262,7 @@ saveZip.onclick=()=>{
  // The picker must be invoked synchronously in this confirmation gesture.
  let pickHandle=null;
  if(browserOnly()&&B6LZip.mustStream(offer.rows)){
-  try{pickHandle=B6LZip.pick(offer.filename);}catch(e){$('selectionInfo').textContent=e.message;return;}
+  try{if(B6LZip.canSaveLocal())pickHandle=B6LZip.pick(offer.filename);}catch(e){if(!B6LZip.canStageLocal()){$('selectionInfo').textContent=tDelivery(zipLargeNotice);return;}}
  }
  exportRows(offer.rows,offer.filename,pickHandle);
 };
@@ -444,9 +469,13 @@ async function exportRows(rows,filename,pickHandle=null){
  const version=packageVersion,valid=()=>active()&&packageVersion===version;
  const controller=new AbortController();version.exportController=controller;exporting=true;
  try{
-  const destination=pickHandle?await pickHandle:null;
+  let destination=null;
+  try{if(pickHandle)destination=await pickHandle;}
+  catch(e){if(e?.name==='AbortError'||!B6LZip.canStageLocal())throw e;}
+  const diskZip=browserOnly()&&rows.length>1&&B6LZip.mustStream(rows);
+  if(diskZip&&!destination&&stagedZip)throw Error(tDelivery(localZipPending));
   if(!valid())return;
-  if(browserOnly()&&rows.length>1&&B6LZip.mustStream(rows)&&!destination)throw Error(tDelivery(zipLargeNotice));
+  if(diskZip&&!destination&&!B6LZip.canStageLocal())throw Error(tDelivery(zipLargeNotice));
   $('selectionInfo').textContent=tDelivery('A preparar {formats} · cerca de {size} MB…',{formats:formatCounts(rows),size:displaySize(fileSizeMb(rows))});
   await new Promise(resolve=>setTimeout(resolve,30));
   if(!valid())return;
@@ -457,10 +486,23 @@ async function exportRows(rows,filename,pickHandle=null){
   if(!valid())return;
   const make=r=>r.format==='mp3'?encoded:asWav(r);
   if(rows.length===1){const r=rows[0],file=await make(r);if(!valid())return;saveAs(r.path.split('/').pop(),file,r.format==='mp3'?'audio/mpeg':'audio/wav');}
-  else if(browserOnly()&&destination){
-   await B6LZip.writeLocal(destination,rows,make,valid,(index,total,pct)=>{
+  else if(diskZip){
+   const makeStream=r=>r.format==='mp3'?encoded:B6LFormats.wavStream(r,{windowOf,wavLayout,pagedChunk});
+   const progress=(index,total,pct)=>{
     if(valid())$('selectionInfo').textContent=tDelivery('A gravar ZIP neste dispositivo · ficheiro {index} de {total} · {pct}%',{index:index+1,total,pct});
-   });
+   };
+   if(destination){
+    try{await B6LZip.writeLocal(destination,rows,makeStream,valid,progress);}
+    catch(e){if(!valid()||!B6LZip.canStageLocal()||!B6LZip.storageFailure(e))throw e;destination=null;}
+   }
+   if(!destination){
+    if(stagedZip)throw Error(tDelivery(localZipPending));
+    const item=await B6LZip.stageLocal(rows,makeStream,valid,progress);
+    if(!valid()){await item.discard();return;}
+    setStagedZip(item,filename);
+    $('selectionInfo').textContent=tDelivery(localZipReady);
+    return;
+   }
    if(!valid())return;
   }
   else if(!browserOnly()&&globalThis.B6LZip?.useStream(rows)){await B6LZip.stream(rows,make,filename,valid,version.snapshot.operation);if(!valid())return;}
@@ -469,7 +511,7 @@ async function exportRows(rows,filename,pickHandle=null){
  }catch(e){
   if(valid()&&e?.name==='AbortError')renderSelection();
   else if(valid()){
-   const error=browserOnly()&&rows.length>1&&pickHandle&&['SecurityError','NotAllowedError','NotSupportedError','QuotaExceededError'].includes(e?.name)?tDelivery(zipLargeNotice):String(e.message||e);
+   const error=browserOnly()&&rows.length>1&&B6LZip.storageFailure(e)?tDelivery(zipLargeNotice):String(e.message||e);
    $('selectionInfo').textContent=tDelivery('Não foi possível descarregar: {error}',{error});
   }
  }
@@ -480,7 +522,7 @@ function askDownload(id){
  const rows=offerFor(id);if(!rows.length)return;
  const s=packageVersion.snapshot,filename=trackBase(s)+'_'+quickSpec[id][2]+'_'+B6LFormats.suffix(s)+'.zip';
  if(rows.length===1){exportRows(rows,filename);return;}
- if(browserOnly()&&B6LZip.mustStream(rows)&&!B6LZip.canSaveLocal()){$('selectionInfo').textContent=tDelivery(zipLargeNotice);return;}
+ if(browserOnly()&&B6LZip.mustStream(rows)&&!B6LZip.canSaveLocal()&&!B6LZip.canStageLocal()){$('selectionInfo').textContent=tDelivery(zipLargeNotice);return;}
  const applies=rows.some(isAttenuated);
  dialogAmount.textContent=summaryText(rows);
  dialogDetail.textContent=applies?tDelivery('As duas versões ajustadas continuam a somar ao master.'):filename;
