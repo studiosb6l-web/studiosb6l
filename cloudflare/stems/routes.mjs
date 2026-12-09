@@ -16,7 +16,7 @@ const codes={invalid_operation:400,sign_in_required:401,pro_business_required:40
 const json=(status,obj)=>Response.json(obj,{status,headers});
 const notAvailable=()=>json(503,deny('try_later'));
 const links=[['/estudio/raio-x/','RAIO-X'],['/estudio/label/','LABEL'],['/estudio/stems/','Mesa de Stems &amp; Master']];
-const assetNames=new Set(['index.html','ui.js','engine.js','delivery.js','integration.js','console.js','gate.js','auto-eq.js','style-metadata.js','ui-locale.js','wav-formats.js','zip-transport.js','export-init.js','main.css','console.css','raiox-opera-house.webp']);
+const assetNames=new Set(['index.html','true-peak.js','true-peak-worker.js','true-peak-client.js','mp3-truepeak.mjs','ui.js','engine.js','delivery.js','integration.js','console.js','gate.js','auto-eq.js','style-metadata.js','ui-locale.js','wav-formats.js','zip-transport.js','export-init.js','main.css','console.css','raiox-opera-house.webp']);
 const browserAssets=new Map([
   ['local-mode.js','text/javascript; charset=utf-8'],
   ['local-encoding-lame.js','text/javascript; charset=utf-8'],
@@ -187,7 +187,7 @@ export async function stemsRoutes(request,env) {
     const asset=await selectedAssets(env).fetch(new Request(ACCOUNT_ORIGIN+sourcePath));
     const out=new Headers(browserOnly?browserHeaders:headers);
     const type=browserAssetType??(privateAsset.endsWith('.html')?'text/html; charset=utf-8':privateAsset.endsWith('.css')?'text/css; charset=utf-8':
-      privateAsset.endsWith('.js')?'text/javascript; charset=utf-8':'image/webp');
+      (privateAsset.endsWith('.js')||privateAsset.endsWith('.mjs'))?'text/javascript; charset=utf-8':'image/webp');
     out.set('Content-Type',type);
     // These are pinned, immutable tool files, not user data. Allow the local
     // browser's HTTP cache to avoid fetching the model again on every visit.

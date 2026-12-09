@@ -170,7 +170,40 @@ function change(value){if(!choice||settingsDirty)return;const {r,q}=choice;const
 for(const [id,value] of [['mute','silenciar'],['cut','cortar'],['keep','manter'],['revert',null]])$(id).onclick=()=>change(value);
 $('undo').onclick=()=>{const h=history.pop();if(!h)return;h.q.action=h.from;choice={r:h.r,q:h.q};future.push(h);refreshEdit();};
 $('redo').onclick=()=>{const h=future.pop();if(!h)return;h.q.action=h.to;choice={r:h.r,q:h.q};history.push(h);refreshEdit();};
-function confirmMix(){cancelRegion();approved=renderSession(currentTracks(),result.gain);approved.rev=++revision;approved.eqEnabled=eqEnabled();approved.eqBands=eqEnabled()?result.eqBands:[];approved.musicStyle=result.style;approved.pcmBits=result.pcmBits;approved.sourceInfo={...scannedMeta.info};approved.requiresFreshDelivery=requiresFreshDelivery;approved.operation=confirmedOp;invalidReason="";steps(2);const t=totals(),db=approved.peak?(20*Math.log10(approved.peak)).toFixed(1)+' dBFS':'silêncio';report('Revisão confirmada · '+t.edits+' correções · Pico de amostra do master: '+db+'.');update();};
+async function confirmMix(){
+ if(processing||settingsDirty||!result)return;
+ cancelRegion();
+ const selection=result,format=$('rate').value,input=loadId,selectedEq=eqEnabled();
+ const rows=currentTracks(),originalGain=result.gain;
+ processing=true;update();report(tt('A medir o pico verdadeiro do master neste dispositivo…'));
+ const current=()=>result===selection&&loadId===input&&!settingsDirty&&$('rate').value===format&&eqEnabled()===selectedEq;
+ try{
+  const snapshot=renderSession(rows,originalGain);
+  const measured=await B6LTruePeakClient.inspect(snapshot.master,snapshot.rate,{transfer:true});
+  if(!current())return;
+  snapshot.master=measured.channels;
+  const gain=B6LTruePeakExport.gainFor(measured.peak,-2,.10);
+  let confirmed=snapshot,peak=measured.peak;
+  if(gain<1){
+   // Apply one linear gain to the same approved rows. The master and approved
+   // stems still use the same summation and remain sample aligned.
+   confirmed=renderSession(rows,originalGain*gain);
+   const rechecked=await B6LTruePeakClient.inspect(confirmed.master,confirmed.rate,{transfer:true});
+   if(!current())return;
+   confirmed.master=rechecked.channels;
+   peak=rechecked.peak;
+  }
+  if(peak>10**(-2/20))throw Error('O master não passou a verificação de pico verdadeiro.');
+  approved=confirmed;approved.truePeakDbtp=peak===0?-Infinity:20*Math.log10(peak);approved.truePeakGain=gain;
+  approved.rev=++revision;approved.eqEnabled=selectedEq;approved.eqBands=selectedEq?selection.eqBands:[];
+  approved.musicStyle=selection.style;approved.pcmBits=selection.pcmBits;approved.sourceInfo={...scannedMeta.info};
+  approved.requiresFreshDelivery=requiresFreshDelivery;approved.operation=confirmedOp;invalidReason='';
+  steps(2);
+  const t=totals(),db=peak===0?'silêncio':approved.truePeakDbtp.toFixed(1)+' dBTP';
+  report('Revisão confirmada · '+t.edits+' correções · '+tt('Pico verdadeiro estimado do master')+': '+db+'.');
+ }catch(e){if(current())report(tt(e?.message||'O master não passou a verificação de pico verdadeiro.'));}
+ finally{processing=false;update();}
+}
 $('confirm').onclick=()=>{const t=totals(),left=t.total-t.done;if(left>0){$('remaining').textContent=left+' pontos continuam pendentes. Se continuares, serão exportados sem novas correções manuais.';$('reviewModal').showModal();}else confirmMix();};
 $('reviewBack').onclick=()=>$('reviewModal').close();
 $('reviewAnyway').onclick=()=>{$('reviewModal').close();confirmMix();};
