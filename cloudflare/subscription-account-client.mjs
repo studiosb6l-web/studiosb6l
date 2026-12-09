@@ -1,4 +1,5 @@
-export function mountSubscriptionAccount(root) {
+// Keep this browser script opaque to the Worker bundler.
+export const subscriptionAccountBrowserSource = String.raw`function mountSubscriptionAccount(root) {
   const date = new Intl.DateTimeFormat('pt-PT',{dateStyle:'long',timeZone:'Europe/Madrid'});
   const euros = new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'});
   const plans = {PRO:'PRO',MASTER_PRO:'Intermédio',PRO_BUSINESS:'PRO Business'};
@@ -79,3 +80,4 @@ export function mountSubscriptionAccount(root) {
     }
   };
 }
+`;

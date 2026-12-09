@@ -98,3 +98,31 @@ test('the account panel hides Intermédio without a ready ledger and preserves t
     assert.equal((await run()).offers.MASTER_PRO,undefined);
   } finally {sql.close();}
 });
+
+test('billing still loads in a browser after the Worker is bundled with keepNames', async()=>{
+  const {build}=await import('esbuild');
+  const vm=await import('node:vm');
+  const {outputFiles:[compiled]}=await build({entryPoints:[new URL('../cloudflare/account-portal.mjs',import.meta.url).pathname],bundle:true,keepNames:true,platform:'node',format:'esm',write:false});
+  const {accountPortal:bundled}=await import('data:text/javascript;base64,'+Buffer.from(compiled.contents).toString('base64'));
+  const html=await bundled({RUNTIME_READY:true,PAID_SUBSCRIPTIONS_VERIFIED:'true'}).text();
+  const script=Array.from(html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g),m=>m[1]).find(s=>s.includes('mountSubscriptionAccount(root)'));
+  assert.ok(script);
+  assert.doesNotMatch(script,/\b__name\b/);
+  const el=()=>({children:[],textContent:'',append(child){this.children.push(child);},replaceChildren(){this.children.length=0;}});
+  const account={hidden:true},root=el(),requests=[];
+  let notify;
+  vm.runInNewContext(script,{
+    AbortController,URL,Intl,
+    document:{getElementById:(id)=>id==='account'?account:root,createElement:el},
+    MutationObserver:class {constructor(fn){notify=fn;} observe(){}},
+    fetch:async(path,options)=>{requests.push([path,options.credentials]);return {ok:true,json:async()=>({success:true,membership:{plan:'PRO',paidUntil:Date.UTC(2030,0,1)},invoice:{url:'https://invoice.stripe.com/fixture',amountCents:499,number:'TEST'}})};}
+  });
+  assert.equal(requests.length,0);
+  account.hidden=false;notify();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.deepEqual(requests,[['/api/billing/stripe/subscription/account','same-origin']]);
+  assert.match(root.children[0].textContent,/PRO · acesso até/);
+  assert.equal(root.children[1].children[0].href,'https://invoice.stripe.com/fixture');
+  account.hidden=true;notify();
+  assert.equal(root.children.length,0);
+});
