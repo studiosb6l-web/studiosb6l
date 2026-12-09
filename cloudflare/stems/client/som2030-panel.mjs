@@ -49,7 +49,10 @@ export function mountSom2030(host,options={}){
  const row=make('div',null,'som2030-versions');const seek=make('input');seek.type='range';seek.min='0';seek.step='.01';seek.value='0';
  seek.setAttribute('aria-label',t('Posição de comparação','Comparison position'));
  const time=make('output','0:00'),pause=make('button',t('Pausar','Pause'));pause.type='button';
- const toolbar=make('div');toolbar.append(seek,time,pause);toolbar.hidden=true;
+ const volumeOptions=make('label',null,'som2030-match-volume'),matchVolume=make('input');
+ matchVolume.type='checkbox';
+ volumeOptions.append(matchVolume,make('span',t('Igualar volume para comparar','Match volume for comparison')));
+ const toolbar=make('div');toolbar.append(seek,time,pause,volumeOptions);toolbar.hidden=true;
  const makeCard=(name)=>{
   const card=make('section',null,'som2030-version'),title=make('h3',name),text=make('p');
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -76,6 +79,15 @@ export function mountSom2030(host,options={}){
  }
  selectVersion(0);
  const allowed=()=>typeof options.canExport==='function'?options.canExport():options.canExport===true;
+ function playbackGain(which){
+  if(!matchVolume.checked||!wet)return 1;
+  const a=wet.info.sourceLevel,b=wet.info.outputLevel;
+  const correction=Number.isFinite(a)&&Number.isFinite(b)?Math.max(-24,Math.min(0,Math.min(a,b)-(which?b:a))):0;
+  return 10**(correction/20);
+ }
+ matchVolume.addEventListener('change',()=>{
+  if(playing&&ctx&&outGain)outGain.gain.setTargetAtTime(playbackGain(choice),ctx.currentTime,.015);
+ });
  const current=()=>playing?Math.min((decoded?.[0].length||0)/RATE,base+Math.max(0,ctx.currentTime-startTime)):base;
  function renderTime(){const s=current();seek.value=String(s);time.value=Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');options.onPosition?.(s);}
  function stop(){
@@ -113,9 +125,7 @@ export function mountSom2030(host,options={}){
    await resume;if(id!==epoch||key!==playEpoch||!active||!wet||permitted===false)return;
    selectVersion(which);host.dispatchEvent(new CustomEvent('som2030-play',{bubbles:true}));
    outGain=ctx.createGain();
-   const a=wet.info.sourceLevel,b=wet.info.outputLevel;
-   const correction=Number.isFinite(a)&&Number.isFinite(b)?Math.max(-24,Math.min(0,Math.min(a,b)-(which?b:a))):0;
-   outGain.gain.value=10**((correction-1)/20);outGain.connect(ctx.destination);
+   outGain.gain.value=playbackGain(which);outGain.connect(ctx.destination);
    startTime=ctx.currentTime+.04;base=Math.floor(base*RATE)/RATE;nextFrame=Math.round(base*RATE);
    playing=true;(choice?fx:raw).play.setAttribute('aria-pressed','true');schedule();timer=setInterval(schedule,170);
   }catch{if(id===epoch)notice.textContent=t('Não foi possível iniciar a reprodução.','Could not begin playback.');}
@@ -137,7 +147,7 @@ export function mountSom2030(host,options={}){
     notice.textContent=t('Atenção: foi detetado um tom persistente no canal ','Caution: a persistent tone was detected in the ')+channel+' · '+issue.frequencyHz+' Hz · '+t('desde cerca de ','from around ')+issue.fromSeconds+' s. '+t('Ouve a comparação e experimenta a redução localizada. Pode tratar-se de uma nota musical. Por segurança, esta versão não pode ser exportada enquanto o alerta persistir; o original continua intacto.','Compare the audio and preview local reduction. This could be a musical note. Export of this version is blocked while the alert remains; the original is untouched.');
    }else if(wet.correction)notice.textContent=t('Redução localizada em pré-escuta. Ouve antes de aceitar.','Localised tone reduction in preview. Listen before accepting.');
    else if(i.intensity>=4&&i.gainDb<=-2)notice.textContent=t('Atenção: foi necessário baixar o nível para proteger os picos. Compara com o nível 3 antes de exportar.','Caution: the level was reduced to keep peaks safe. Compare with level 3 before exporting.');
-   else notice.textContent=wet.unchanged?t('Não foi necessário alterar a faixa.','No changes were needed.'):t('ON · ','ON · ')+selected.join(' · ')+'. '+t('Pré-escuta A/B com nível aproximado igualado.','A/B preview with approximately matched levels.');
+   else notice.textContent=wet.unchanged?t('Não foi necessário alterar a faixa.','No changes were needed.'):t('ON · ','ON · ')+selected.join(' · ')+'. '+t('A escuta mantém o volume de cada ficheiro, salvo se ligares «Igualar volume».','Playback keeps each file’s level unless you enable Match volume.');
  }
  async function renderLevel(preserve=false){
   if(!source||worker)return;
