@@ -27,6 +27,7 @@ test('account overview identifies its own plan and shows only configured studio 
  for(const [role,plan,label,extra,tools]of [
   ['visitor',null,'VISITOR',{},[]],['artist',null,null,{},[]],
   ['artist','PRO','PRO',{},[]],['artist','MASTER_PRO','MASTER_PRO',{},[]],
+  ['artist','MASTER_PRO','MASTER_PRO',{RAIO_X_INTERMEDIATE_ENABLED:'true'},['raio-x']],
   ['artist','PRO_BUSINESS','PRO_BUSINESS',{},['label','raio-x','stems']],
   ['artist','PRO_BUSINESS','PRO_BUSINESS',{STEMS_PILOT_ONLY:'true'},['label','raio-x']],
   ['artist','PRO_BUSINESS','PRO_BUSINESS',{RAIO_X_PERSONAL_ENABLED:'false'},['label','stems']],

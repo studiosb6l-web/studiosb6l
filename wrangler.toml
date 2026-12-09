@@ -26,6 +26,7 @@ LOGIN_ENABLED = "true"
 STEMS_ENABLED = "true"
 STEMS_MODE = "browser"
 STEMS_OWNER_ONLY = "false"
+RAIO_X_INTERMEDIATE_ENABLED = "true"
 SOM2030_PRIVATE_PILOT = "owner"
 OWNER_DEVICE_ACCESS = "true"
 
@@ -50,6 +51,7 @@ d1_databases = []
 services = []
 
 [previews.vars]
+RAIO_X_INTERMEDIATE_ENABLED = "false"
 PREVIEW_ISOLATED = "true"
 LOGIN_ENABLED = "false"
 REGISTRATION_ENABLED = "false"
