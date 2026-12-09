@@ -1,3 +1,4 @@
+import {isOwnerDriveAsset,ownerDriveAsset,attachOwnerDriveTrial} from './owner-drive-route.mjs';
 import {ACCOUNT_ORIGIN, WEBSITE_ORIGIN} from '../auth-origins.mjs';
 import {authorize} from '../authorization-policy.mjs';
 import {checkAuthRate} from '../auth-readiness.mjs';
@@ -84,6 +85,7 @@ export function studioAccountLinks(env) {
 export async function studioMedia(request,env) {
   const url = new URL(request.url);
   const path = url.pathname;
+  if(isOwnerDriveAsset(path))return ownerDriveAsset(request,env);
   if (url.origin!==ACCOUNT_ORIGIN || request.headers.has('Authorization')) return json(404,'not_available');
   const origin = request.headers.get('Origin');
   if (origin && origin!==ACCOUNT_ORIGIN) return json(403,'origin_not_allowed');
@@ -144,7 +146,8 @@ export async function studioMedia(request,env) {
     if (file.endsWith('.mjs') || file.endsWith('.js')) outgoing.set('Content-Type','text/javascript; charset=utf-8');
     for (const [name,value] of Object.entries(headers)) outgoing.set(name,value);
     if (!file && id==='label') outgoing.set('Permissions-Policy','microphone=(self), camera=(self)');
-    return new Response(asset.body,{status:asset.status,headers:outgoing});
+    const result=new Response(asset.body,{status:asset.status,headers:outgoing});
+    return file?result:attachOwnerDriveTrial(result,studioOwner,env);
   } catch {
     return json(503,'try_later');
   }

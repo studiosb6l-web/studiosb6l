@@ -142,6 +142,11 @@ exportButton.addEventListener('click',async()=>{
   await allowance(operation);
   showVideoLink(selected.video);
   ready.click();
+  const blob=selected.video, filename=ready.download;
+  // The local download does not wait on the optional owner-only copy.
+  Promise.resolve().then(()=>{
+   if (window.b6lOwnerDriveBackup) return window.b6lOwnerDriveBackup.offer({file: blob, name: filename});
+  }).catch(()=>{});
   status.textContent='Descarga pedida automaticamente. Se não arrancar, toca em «Guardar vídeo no dispositivo».';
  }catch(error){
   if(!allowed&&selected)selected.video=null;

@@ -439,6 +439,20 @@ async function mp3ForExport(r,signal){
  if(blob.type.split(';')[0]!=='audio/mpeg'||!blob.size)throw Error(tDelivery('O servidor não devolveu um MP3 válido.'));
  return blob;
 }
+// Offer only a finished export, after its normal local save has started/completed.
+function offerOwnerDriveDownload(fileOrHandle,name,type,{onDisk=false}={}){
+ const backup=window.b6lOwnerDriveBackup;
+ if(typeof backup?.offer!=='function')return;
+ void Promise.resolve().then(async()=>{
+  if(backup!==window.b6lOwnerDriveBackup)return;
+  // A file handle is only read for an opted-in backup; do not rebuild large ZIPs.
+  if(onDisk&&(!backup.hasSelection?.()||typeof fileOrHandle?.getFile!=='function'))return;
+  const file=onDisk?await fileOrHandle.getFile():fileOrHandle;
+  if(backup!==window.b6lOwnerDriveBackup||!(file instanceof Blob)||!file.size)return;
+  // Blob slicing sets a canonical type without decoding or copying the audio/ZIP.
+  await backup.offer({file:file.type===type?file:file.slice(0,file.size,type),name});
+ }).catch(()=>{}); // The local save and its error/status path never depend on Drive.
+}
 async function exportRows(rows,filename,pickHandle=null){
  if(!rows.length||!active()||exporting||(packageVersion.snapshot.requiresFreshDelivery&&!modelReady(packageVersion)))return;
  const version=packageVersion,valid=()=>active()&&packageVersion===version;
@@ -456,15 +470,23 @@ async function exportRows(rows,filename,pickHandle=null){
   const encoded=mp3?await mp3ForExport(mp3,controller.signal):null;
   if(!valid())return;
   const make=r=>r.format==='mp3'?encoded:asWav(r);
-  if(rows.length===1){const r=rows[0],file=await make(r);if(!valid())return;saveAs(r.path.split('/').pop(),file,r.format==='mp3'?'audio/mpeg':'audio/wav');}
+  if(rows.length===1){
+   const r=rows[0],file=await make(r);if(!valid())return;
+   const name=r.path.split('/').pop(),type=r.format==='mp3'?'audio/mpeg':'audio/wav';
+   saveAs(name,file,type);offerOwnerDriveDownload(file,name,type);
+  }
   else if(browserOnly()&&destination){
    await B6LZip.writeLocal(destination,rows,make,valid,(index,total,pct)=>{
     if(valid())$('selectionInfo').textContent=tDelivery('A gravar ZIP neste dispositivo · ficheiro {index} de {total} · {pct}%',{index:index+1,total,pct});
    });
    if(!valid())return;
+   offerOwnerDriveDownload(destination,filename,'application/zip',{onDisk:true});
   }
   else if(!browserOnly()&&globalThis.B6LZip?.useStream(rows)){await B6LZip.stream(rows,make,filename,valid,version.snapshot.operation);if(!valid())return;}
-  else {const file=await zip(rows.map(r=>[r.path,()=>make(r)]),valid);if(!valid())return;saveAs(filename,file,'application/zip');}
+  else {
+   const file=await zip(rows.map(r=>[r.path,()=>make(r)]),valid);if(!valid())return;
+   saveAs(filename,file,'application/zip');offerOwnerDriveDownload(file,filename,'application/zip');
+  }
   $('selectionInfo').textContent=tDelivery(rows.length===1?'Descarga iniciada · {formats}':'Descarga iniciada · {formats} num ZIP',{formats:formatCounts(rows)});
  }catch(e){
   if(valid()&&e?.name==='AbortError')renderSelection();

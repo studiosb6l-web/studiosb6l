@@ -1,3 +1,4 @@
+import {attachOwnerDriveTrial} from '../studio-media/owner-drive-route.mjs';
 import {resolveSession} from '../session-guard.mjs';
 import {authorize} from '../authorization-policy.mjs';
 import {ACCOUNT_ORIGIN,WEBSITE_ORIGIN} from '../auth-origins.mjs';
@@ -192,6 +193,7 @@ export async function stemsRoutes(request,env) {
     // These are pinned, immutable tool files, not user data. Allow the local
     // browser's HTTP cache to avoid fetching the model again on every visit.
     if(browserAssetType&&privateAsset.startsWith('assets/')&&asset.ok&&privateAsset!=='assets/local-model.json')out.set('Cache-Control','private, max-age=86400');
-    return new Response(asset.body,{status:asset.status,headers:out});
+    const result=new Response(asset.body,{status:asset.status,headers:out});
+    return privateAsset==='index.html'?attachOwnerDriveTrial(result,owner,env):result;
   }catch{return notAvailable();}
 }
