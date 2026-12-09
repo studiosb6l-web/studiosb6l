@@ -434,7 +434,7 @@ html:lang(uk) .b6l-release-label [data-release-lang="en"]{display:none}html:lang
 
 <style>
 #b6l-music-paths.b6l-music-paths{padding-block:0;margin-block:clamp(20px,2.6vw,36px) 0}
-.b6l-music-paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.65rem,1.3vw,1.1rem);margin-block:1.75rem .9rem;scroll-margin-top:5rem}
+.b6l-music-paths{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(.65rem,1.3vw,1.1rem);margin-block:1.75rem .9rem;scroll-margin-top:5rem}
 .b6l-music-paths .b6l-music-path{box-sizing:border-box;min-width:0;min-height:88px;display:grid;grid-template-columns:2.9rem minmax(0,1fr) 1rem;gap:.8rem;align-items:center;padding:clamp(.75rem,1.7vw,1.15rem);border:1px solid #d6ae64;border-radius:4px 16px 4px 16px;background:linear-gradient(115deg,#26394f 0%,#142436 56%,#101924 100%);box-shadow:inset 0 0 0 3px #111c2a,0 5px 16px #080f19a0;color:#ffe4a8;text-decoration:none;font:700 clamp(1.05rem,2vw,1.45rem)/1.2 Georgia,serif;overflow-wrap:anywhere;transition:background .16s ease,color .16s ease,box-shadow .16s ease}
 .b6l-music-paths .b6l-music-path:hover,.b6l-music-paths .b6l-music-path:focus-visible{background:linear-gradient(115deg,#9c722c,#d7b465 47%,#efd897);color:#111b2b;box-shadow:inset 0 0 0 3px #bc964f,0 5px 18px #cbab6450}
 .b6l-music-paths .b6l-music-path:focus-visible{outline:2px solid #fff4d9;outline-offset:3px}
@@ -442,8 +442,30 @@ html:lang(uk) .b6l-release-label [data-release-lang="en"]{display:none}html:lang
 .b6l-music-path-icon svg{width:1.45rem;height:1.45rem}
 .b6l-music-path-arrow{font:400 1.15rem/1 system-ui,sans-serif}
 html[dir=rtl] .b6l-music-path-arrow{transform:scaleX(-1)}
+@media(max-width:1060px) and (min-width:681px){.b6l-music-paths{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.b6l-music-paths{grid-template-columns:1fr}.b6l-music-paths .b6l-music-path{min-height:68px}}
 @media(prefers-reduced-motion:reduce){.b6l-music-paths .b6l-music-path{transition:none}}
+
+.b6l-stems-caption{display:flex;min-width:0;align-items:flex-start;flex-direction:column;justify-content:center;gap:.45rem}
+#b6l-music-paths .b6l-home-signal,#b6l-listening-lab .b6l-home-signal{
+ display:inline-flex;align-items:center;justify-content:center;max-width:100%;margin:0;padding:.28em .62em .32em;
+ border:1px solid #ff7b78;border-radius:.42em;background:linear-gradient(180deg,#b92534,#881623);color:#fff7f6;
+ font:900 clamp(.94rem,1.42vw,1.23rem)/1.14 system-ui,sans-serif;letter-spacing:.065em;white-space:nowrap;vertical-align:middle;
+ box-shadow:0 2px 6px #05080b7f;
+}
+#b6l-listening-lab .b6l-studio-direct .b6l-home-signal{margin-inline-start:.35em;font-size:clamp(1.05rem,2.1vw,1.48rem)}
+#b6l-listening-lab #b6l-recording-studio .b6l-home-signal{font-size:clamp(1.42rem,2.7vw,1.88rem);font-weight:900}
+@keyframes b6l-home-badge-breathe {
+ 0%,100%{transform:scale(1);box-shadow:0 2px 6px #05080b7f}
+ 50%{transform:scale(1.035);box-shadow:0 0 .76em #ff4d6680,0 2px 6px #05080b7f}
+}
+@media(prefers-reduced-motion:no-preference){
+ #b6l-music-paths .b6l-home-signal.is-pulsing,#b6l-listening-lab .b6l-home-signal.is-pulsing{animation:b6l-home-badge-breathe 2s ease-in-out 2}
+}
+@media(prefers-reduced-motion:reduce){
+ #b6l-music-paths .b6l-home-signal,#b6l-listening-lab .b6l-home-signal{animation:none}
+}
+
 </style>
 <nav class="wrap b6l-music-paths" id="b6l-music-paths" aria-label="Explore the music">
 <a class="b6l-music-path" href="/raio-x/" data-music-path>
@@ -458,6 +480,10 @@ html[dir=rtl] .b6l-music-path-arrow{transform:scaleX(-1)}
 <span class="b6l-music-path-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l2 13H3L5 8zm4 2V6a3 3 0 0 1 6 0v4"/></svg></span>
 <span data-music-path-label>Buy music</span><span class="b6l-music-path-arrow" aria-hidden="true">→</span>
 </a>
+<a class="b6l-music-path" href="/mesa-de-stems/" data-music-path>
+<span class="b6l-music-path-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v5m0 4v9M12 3v11m0 4v3M19 3v2m0 4v12M3 8h4m-4 4h4m3 2h4m-4 4h4m3-13h4m-4 4h4"/><path d="M3 8v4m4-4v4m3 2v4m4-4v4m3-13v4m4-4v4"/></svg></span>
+<span class="b6l-stems-caption"><strong class="b6l-home-signal" data-stems-new>NEW</strong><span data-music-path-label>Separate and master</span></span><span class="b6l-music-path-arrow" aria-hidden="true">→</span>
+</a>
 </nav>
 <script>
 (() => {
@@ -465,22 +491,25 @@ html[dir=rtl] .b6l-music-path-arrow{transform:scaleX(-1)}
  if (!nav) return;
  const links = Array.from(nav.querySelectorAll('[data-music-path]'), a => ({a, base:new URL(a.getAttribute('href'), location.origin), label:a.querySelector('[data-music-path-label]')}));
  const copy = {
-  en:['Explore the music','Hear the music from the inside','Explore the works','Buy music'],
-  pt:['Explorar a música','Ouve a música por dentro','Explora as obras','Compra música'],
-  es:['Explora la música','Escucha la música por dentro','Explora las obras','Compra música'],
-  fr:['Explorer la musique','Écoutez la musique de l’intérieur','Explorez les œuvres','Achetez de la musique'],
-  de:['Musik entdecken','Musik von innen hören','Werke entdecken','Musik kaufen'],
-  ja:['音楽を探す','音楽の内側を聴く','作品を探す','音楽を購入'],
-  zh:['探索音乐','聆听音乐的内部世界','探索作品','购买音乐'],
-  ar:['استكشف الموسيقى','استمع إلى الموسيقى من الداخل','استكشف الأعمال','اشترِ الموسيقى'],
-  ru:['Откройте для себя музыку','Услышьте музыку изнутри','Откройте произведения','Купите музыку'],
-  uk:['Відкрийте для себе музику','Почуйте музику зсередини','Перегляньте твори','Купіть музику']
+  en:['Explore the music','Hear the music from the inside','Explore the works','Buy music', 'Separate and master'],
+  pt:['Explorar a música','Ouve a música por dentro','Explora as obras','Compra música', 'Separa e masteriza'],
+  es:['Explora la música','Escucha la música por dentro','Explora las obras','Compra música', 'Separa y masteriza'],
+  fr:['Explorer la musique','Écoutez la musique de l’intérieur','Explorez les œuvres','Achetez de la musique', 'Séparez et masterisez'],
+  de:['Musik entdecken','Musik von innen hören','Werke entdecken','Musik kaufen', 'Spuren trennen & mastern'],
+  ja:['音楽を探す','音楽の内側を聴く','作品を探す','音楽を購入', '音源分離・マスタリング'],
+  zh:['探索音乐','聆听音乐的内部世界','探索作品','购买音乐', '分轨与母带处理'],
+  ar:['استكشف الموسيقى','استمع إلى الموسيقى من الداخل','استكشف الأعمال','اشترِ الموسيقى', 'افصل المسارات وأتقن الصوت'],
+  ru:['Откройте для себя музыку','Услышьте музыку изнутри','Откройте произведения','Купите музыку', 'Разделение и мастеринг'],
+  uk:['Відкрийте для себе музику','Почуйте музику зсередини','Перегляньте твори','Купіть музику', 'Розділення й мастеринг']
  };
+ const newBadge=nav.querySelector('[data-stems-new]');
+ const newCopy={en:'NEW',pt:'NOVO',es:'NUEVO',fr:'NOUVEAU',de:'NEU',ja:'新着',zh:'新增',ar:'جديد',ru:'НОВОЕ',uk:'НОВЕ'};
  function paint(){
   const requested=(document.documentElement.lang || 'en').toLowerCase().split('-')[0];
   const lang=Object.prototype.hasOwnProperty.call(copy,requested)?requested:'en';
   const [name,...labels]=copy[lang];
   nav.setAttribute('aria-label',name);
+  if(newBadge)newBadge.textContent=newCopy[lang];
   links.forEach(({a,base,label},i)=>{
    const href=new URL(base.href);
    href.searchParams.set('lang',lang);
@@ -565,10 +594,20 @@ html[data-b6l-phone-desktop-view] .b6l-ad-plaque-row .b6l-ad-plaque{font-size:1.
 <p data-rx-copy="intro">Eight charts to explore what you hear</p>
 <ul class="rx-chart-names"><li data-rx-copy="wave">Waveform</li><li data-rx-copy="guide">Listening guide</li><li data-rx-copy="level">Sound level</li><li data-rx-copy="spectrum">Frequency spectrum</li><li data-rx-copy="spectrogram">Spectrogram</li><li data-rx-copy="dynamics">Dynamics</li><li data-rx-copy="balance">Stereo balance</li><li data-rx-copy="pulse">Pulse</li></ul>
 <a href="/raio-x/?lang=en" data-rx-explore data-rx-copy="explore">Explore Raio-X</a>
-<div class="b6l-studio-direct"><a id="b6l-own-audio" href="/raio-x/estudio/">Upload and analyze my music</a><h3>STUDIOSB6L LABEL</h3><a id="b6l-recording-studio" href="/label/"><span data-online-studio-label>Enter the studio</span> <strong class="b6l-online-badge">ONLINE</strong></a><p id="b6l-studio-plan-note">Public pages. Tools require an eligible active plan.</p><a id="b6l-studio-join" href="/conta/?tipo=visitor#registration-panel">Register and choose one of our plans</a><script>(()=>{const t={pt:'Regista-te e adere a um dos nossos planos',es:'Regístrate y elige uno de nuestros planes',en:'Register and choose one of our plans',fr:'Inscrivez-vous et choisissez un forfait',de:'Registrieren und einen Tarif wählen',ja:'登録してプランを選択',zh:'注册并选择我们的套餐',ar:'سجّل واختر إحدى خططنا',ru:'Зарегистрируйтесь и выберите тариф',uk:'Зареєструйтеся та оберіть тариф'};function render(){const l=(document.documentElement.lang||'en').split('-')[0],a=document.getElementById('b6l-studio-join');a.textContent=t[l]||t.en;a.href='/conta/?tipo=visitor&lang='+encodeURIComponent(l)+'#registration-panel';const c=document.querySelector('[data-shortcut="account"]');const accountLabels={en:'Sign in / Create an account',pt:'Entrar / Criar conta',es:'Entrar / Crear cuenta',fr:'Se connecter / Créer un compte',de:'Anmelden / Konto erstellen',ja:'ログイン / アカウント作成',zh:'登录 / 注册',ar:'تسجيل الدخول / إنشاء حساب',ru:'Войти / Создать аккаунт',uk:'Увійти / Створити обліковий запис'};if(c)c.textContent=accountLabels[l]||accountLabels.en}render();new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})})();</script></div>
+<div class="b6l-studio-direct"><a id="b6l-own-audio" href="/raio-x/estudio/"><span data-online-rx-label>Upload and analyze my music</span> <strong class="b6l-online-badge b6l-home-signal" data-home-online>ONLINE</strong></a><h3>STUDIOSB6L LABEL</h3><a id="b6l-recording-studio" href="/label/"><span data-online-studio-label>Enter the studio</span> <strong class="b6l-online-badge b6l-home-signal" data-home-online>ONLINE</strong></a><p id="b6l-studio-plan-note">Public pages. Tools require an eligible active plan.</p><a id="b6l-studio-join" href="/conta/?tipo=visitor#registration-panel">Register and choose one of our plans</a><script>(()=>{const t={pt:'Regista-te e adere a um dos nossos planos',es:'Regístrate y elige uno de nuestros planes',en:'Register and choose one of our plans',fr:'Inscrivez-vous et choisissez un forfait',de:'Registrieren und einen Tarif wählen',ja:'登録してプランを選択',zh:'注册并选择我们的套餐',ar:'سجّل واختر إحدى خططنا',ru:'Зарегистрируйтесь и выберите тариф',uk:'Зареєструйтеся та оберіть тариф'};function render(){const l=(document.documentElement.lang||'en').split('-')[0],a=document.getElementById('b6l-studio-join');a.textContent=t[l]||t.en;a.href='/conta/?tipo=visitor&lang='+encodeURIComponent(l)+'#registration-panel';const c=document.querySelector('[data-shortcut="account"]');const accountLabels={en:'Sign in / Create an account',pt:'Entrar / Criar conta',es:'Entrar / Crear cuenta',fr:'Se connecter / Créer un compte',de:'Anmelden / Konto erstellen',ja:'ログイン / アカウント作成',zh:'登录 / 注册',ar:'تسجيل الدخول / إنشاء حساب',ru:'Войти / Создать аккаунт',uk:'Увійти / Створити обліковий запис'};if(c)c.textContent=accountLabels[l]||accountLabels.en}render();new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})})();</script></div>
 <style>#b6l-listening-lab,#b6l-listening-lab .b6l-lab-inner{box-sizing:border-box;min-width:0;max-width:100%}#b6l-listening-lab .b6l-studio-direct{display:grid;gap:12px;margin-top:16px;min-width:0}#b6l-listening-lab .b6l-studio-direct a{display:block;width:100%;box-sizing:border-box;background:#e8c47e;color:#171923;font-weight:800;text-align:center;padding:15px 12px;border-radius:8px;white-space:normal;overflow-wrap:anywhere}#b6l-listening-lab .b6l-studio-direct h3{margin:8px 0 0;color:#f6e8c8}@media(max-width:650px){#b6l-listening-lab .rx-chart-names{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}#b6l-listening-lab .rx-chart-names li{min-width:0;white-space:normal;overflow-wrap:anywhere}}</style>
-<script>(()=>{const t={pt:['Carregar e analisar a minha música','Entrar no estúdio','Páginas de acesso público. Ferramentas sujeitas a plano ativo compatível.'],es:['Cargar y analizar mi música','Entrar al estudio','Páginas de acceso público. Herramientas sujetas a un plan activo compatible.'],en:['Upload and analyze my music','Enter the studio','Public pages. Tools require an eligible active plan.'],fr:['Importer et analyser ma musique','Entrer dans le studio','Pages publiques. Outils réservés aux forfaits actifs compatibles.'],de:['Meine Musik hochladen und analysieren','Tonstudio öffnen','Öffentliche Seiten. Werkzeuge erfordern einen passenden aktiven Tarif.'],ja:['音楽をアップロードして分析','録音スタジオへ','ページは公開。ツールには対象の有効なプランが必要です。'],zh:['上传并分析我的音乐','进入录音室','页面公开，工具需要符合条件的有效套餐。'],ar:['رفع وتحليل موسيقاي','دخول استوديو التسجيل','الصفحات عامة والأدوات تتطلب خطة نشطة مؤهلة.'],ru:['Загрузить и анализировать музыку','Войти в студию звукозаписи','Страницы открыты. Для инструментов нужен подходящий активный тариф.'],uk:['Завантажити й аналізувати музику','Увійти до студії звукозапису','Сторінки відкриті. Інструменти потребують відповідного активного тарифу.']};function render(){const l=(document.documentElement.lang||'en').split('-')[0],a=t[l]||t.en;document.getElementById('b6l-own-audio').textContent=a[0];document.querySelector('[data-online-studio-label]').textContent=a[1];document.getElementById('b6l-studio-plan-note').textContent=a[2];document.getElementById('b6l-own-audio').href='/raio-x/estudio/?lang='+encodeURIComponent(l);document.getElementById('b6l-recording-studio').href='/label/?lang='+encodeURIComponent(l)}render();new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})})();</script>
+<script>(()=>{const t={pt:['Carregar e analisar a minha música','Entrar no estúdio','Páginas de acesso público. Ferramentas sujeitas a plano ativo compatível.'],es:['Cargar y analizar mi música','Entrar al estudio','Páginas de acceso público. Herramientas sujetas a un plan activo compatible.'],en:['Upload and analyze my music','Enter the studio','Public pages. Tools require an eligible active plan.'],fr:['Importer et analyser ma musique','Entrer dans le studio','Pages publiques. Outils réservés aux forfaits actifs compatibles.'],de:['Meine Musik hochladen und analysieren','Tonstudio öffnen','Öffentliche Seiten. Werkzeuge erfordern einen passenden aktiven Tarif.'],ja:['音楽をアップロードして分析','録音スタジオへ','ページは公開。ツールには対象の有効なプランが必要です。'],zh:['上传并分析我的音乐','进入录音室','页面公开，工具需要符合条件的有效套餐。'],ar:['رفع وتحليل موسيقاي','دخول استوديو التسجيل','الصفحات عامة والأدوات تتطلب خطة نشطة مؤهلة.'],ru:['Загрузить и анализировать музыку','Войти в студию звукозаписи','Страницы открыты. Для инструментов нужен подходящий активный тариф.'],uk:['Завантажити й аналізувати музику','Увійти до студії звукозапису','Сторінки відкриті. Інструменти потребують відповідного активного тарифу.']};function render(){const l=(document.documentElement.lang||'en').split('-')[0],a=t[l]||t.en;document.querySelector('[data-online-rx-label]').textContent=a[0];document.querySelector('[data-online-studio-label]').textContent=a[1];document.getElementById('b6l-studio-plan-note').textContent=a[2];const online={en:'ONLINE',pt:'ONLINE',es:'EN LÍNEA',fr:'EN LIGNE',de:'ONLINE',ja:'オンライン',zh:'在线',ar:'متاح الآن',ru:'ОНЛАЙН',uk:'ОНЛАЙН'};document.querySelectorAll('[data-home-online]').forEach(b=>b.textContent=online[l]||online.en);document.getElementById('b6l-own-audio').href='/raio-x/estudio/?lang='+encodeURIComponent(l);document.getElementById('b6l-recording-studio').href='/label/?lang='+encodeURIComponent(l)}render();new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})})();</script>
 </div></aside>
+<script>
+(() => {
+ const badges=document.querySelectorAll('.b6l-home-signal');
+ if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const visible=new IntersectionObserver(entries=>{
+  for(const entry of entries) entry.target.classList.toggle('is-pulsing',entry.isIntersecting);
+ },{threshold:.6});
+ badges.forEach(badge=>visible.observe(badge));
+})();
+</script>
 <section id="founder" class="wrap b6l-founder-gateway" aria-labelledby="b6l-founder-link-label">
   <a class="b6l-founder-gateway-link" id="b6l-founder-profile-link" href="/benvindo-da-silva/" aria-labelledby="b6l-founder-link-label" aria-describedby="b6l-founder-link-subtitle">
     <img class="b6l-founder-medallion" src="/assets/benvindo-da-silva-portrait.webp" alt="" width="96" height="96" loading="lazy" decoding="async">
