@@ -36,9 +36,11 @@ const somAssets = new Set([
   'som2030-panel.mjs','som2030-panel.css','som2030-dsp.mjs','som2030-worker.mjs','som2030-tonal-qa.mjs',
   'true-peak.js',
 ]);
-const somEnabled = env => env.SOM2030_PRIVATE_PILOT === 'true';
-async function somFlags(env,request,studio){
-  if(!somEnabled(env))return {};
+const somMode = env => env.SOM2030_PRIVATE_PILOT;
+const somEnabled = env => ['owner','true'].includes(somMode(env));
+const somAllowed = (env,owner) => somMode(env)==='true'||(somMode(env)==='owner'&&owner);
+async function somFlags(env,request,studio,owner=false){
+  if(!somAllowed(env,owner))return {};
   // No raw cookie token, account ID, or reusable authentication credential
   // is exposed. Only a scoped session tag binds the short-lived local handoff.
   const key=studio===studios.label&&env.STEMS_MODE==='browser'&&stemsEnabled(env)
@@ -134,6 +136,7 @@ export async function studioMedia(request,env) {
       return !file ? page(401,studio.title,`<p>Entra com a tua conta profissional.</p><p>${account} · ${register}</p>`)
         : json(401,'sign_in_required');
     }
+    if((somShared||somLabel)&&!somAllowed(env,studioOwner))return json(404,'not_available');
     const now = Date.now();
     const membership = studioOwner?null:await loadPaidMembership(session.userId,env,now,{studio:true});
     if (!studioOwner&&membership?.plan!=='PRO_BUSINESS') {
@@ -146,7 +149,7 @@ export async function studioMedia(request,env) {
     if (api) {
       if (studioOwner) {
         if(request.method==='POST'&&!await emptyBody(request))return json(400,'invalid_operation');
-        return Response.json({ok:true,unlimited:true,remaining:null,endsAt:null,...await somFlags(env,request,studio)},{headers});
+        return Response.json({ok:true,unlimited:true,remaining:null,endsAt:null,...await somFlags(env,request,studio,true)},{headers});
       }
       if (request.method==='GET') return Response.json({...businessQuotaPanel(await businessUses(env.DB,session.userId,now),now),...await somFlags(env,request,studio)},{headers});
       if (!await emptyBody(request)) return json(400,'invalid_operation');

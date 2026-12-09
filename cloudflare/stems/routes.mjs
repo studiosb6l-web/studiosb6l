@@ -87,9 +87,11 @@ export async function stemsRoutes(request,env) {
   const api=somAccess?'som-access':path==='/api/stems/status'?'status':path==='/api/stems/use'?'use':path==='/api/stems/separate'?'separate':path==='/api/stems/mp3'?'mp3':bridge?'bridge':null;
   const browserOnly=env.STEMS_MODE==='browser';
   const acceptsWav=api==='separate'||api==='mp3';
+  const somMode=env.SOM2030_PRIVATE_PILOT;
+  const somAvailable=browserOnly&&['owner','true'].includes(somMode);
   // In browser mode these endpoints do not exist; reject before reading a body,
   // resolving a session, charging an allowance or making any upstream request.
-  if((somAccess||privateSomAsset(path))&&(!browserOnly||env.SOM2030_PRIVATE_PILOT!=='true'))return json(404,deny('not_available'));
+  if((somAccess||privateSomAsset(path))&&!somAvailable)return json(404,deny('not_available'));
   if(browserOnly&&(acceptsWav||bridge))return json(404,deny('not_available'));
   const privateAsset=path.startsWith('/estudio/stems/')?(path.slice('/estudio/stems/'.length)||'index.html'):null;
   const browserAssetType=browserOnly?browserAssets.get(privateAsset):null;
@@ -103,8 +105,10 @@ export async function stemsRoutes(request,env) {
     }
     const session=await resolveSession(request,env);
     const owner=await verifiedStudioOwner(session,env);
+    const somAllowed=somAvailable&&(owner||somMode==='true');
     if(adminPanel)return owner?page(200,'Painéis de produção',`<p>Administração · sem quotas de plano.</p><nav>${links.map(([href,title])=>`<p><a href="${href}">${title}</a></p>`).join('')}</nav>`):json(403,deny('admin_required'));
     if(!authorize(session,'profile:read')&&!authorize(session,'opportunities:read'))return privateAsset==='index.html'?information(401,url.searchParams.get('lang')):json(401,deny('sign_in_required'));
+    if((somAccess||privateSomAsset(path))&&!somAllowed)return json(404,deny('not_available'));
     // First production rollout stays restricted. The single allowlisted ID must
     // still pass the ordinary paid entitlement check below; it grants no plan.
     if(env.STEMS_PILOT_ONLY==='true'&&!owner&&
@@ -130,7 +134,7 @@ export async function stemsRoutes(request,env) {
       const binding=await som2030HandoffSession(request);
       return binding?json(200,{ok:true,som2030:true,som2030HandoffSession:binding}):json(401,deny('sign_in_required'));
     }
-    if(api==='status'||api==='use')return json(200,browserOnly?{...entitlement,mode:'browser',...(env.SOM2030_PRIVATE_PILOT==='true'?{som2030:true}:{})}:entitlement);
+    if(api==='status'||api==='use')return json(200,browserOnly?{...entitlement,mode:'browser',...(somAllowed?{som2030:true}:{})}:entitlement);
     if(api==='bridge'){
       // The private binding must authenticate the Worker and bind temporary handles
       // to the trusted principal. No browser cookie or incoming identity header is copied.

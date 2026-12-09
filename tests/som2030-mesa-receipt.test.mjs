@@ -57,6 +57,15 @@ test('Som 2030 private opt-in requires current plan + existing receipt without a
  const status=async flag=>(await (await stemsRoutes(f.req('/api/stems/status','business'),{...env,SOM2030_PRIVATE_PILOT:flag})).json()).som2030;
  assert.equal(await status('true'),true);
  assert.equal(await status('false'),undefined);
+ assert.equal(await status('owner'),undefined);
+ assert.equal((await get('business',id,{SOM2030_PRIVATE_PILOT:'owner'})).status,404);
+ assert.equal((await get('owner',id,{SOM2030_PRIVATE_PILOT:'owner'})).status,200);
+ assert.equal((await get('owner-no-mfa',id,{SOM2030_PRIVATE_PILOT:'owner'})).status,401);
+ const withFlag={...env,SOM2030_PRIVATE_PILOT:'owner'};
+ const ownerStatus=await (await stemsRoutes(f.req('/api/stems/status','owner'),withFlag)).json();
+ assert.equal(ownerStatus.unlimited,true);
+ assert.equal(ownerStatus.som2030,true);
+ assert.equal((await stemsRoutes(f.req('/estudio/stems/som2030-panel.mjs','business'),withFlag)).status,404);
  assert.equal((await get(undefined,id)).status,401);
  assert.equal((await get('pro',id)).status,403);
  assert.equal((await get('owner-no-mfa',id)).status,401);
