@@ -1,0 +1,56 @@
+/* Decorative robot. Its parent owns all controls and state. */
+.support-robot {
+  position:relative;display:block;width:94px;height:81px;flex:none;pointer-events:none;isolation:isolate;
+  --sr-rose:#ffffff;--sr-gold:#dce5ef;--sr-bronze:#8699af;--sr-ink:#071725;
+}
+.support-robot .support-robot-bot {
+  display:block;position:absolute;inset:0; transform-origin:50% 91%; 
+  animation:sr-peek 1.7s ease-out 1 both;
+}
+.support-robot .support-robot-shadow {
+  position:absolute;bottom:2px;left:8px;width:78px;height:11px;border-radius:50%;
+  background:radial-gradient(ellipse,#060a12 2%,#0a14299c 56%,transparent 73%);
+}
+.support-robot .support-robot-head {
+  position:absolute; z-index:2;left:16px;top:15px;width:57px;height:43px;border-radius:16px;
+  background:linear-gradient(148deg,#ffffff 3%,#f7fbff 27%,#b9c9dc 66%,#f2f7ff 97%);
+  border:1px solid #f9fcff;box-shadow:inset 1px 2px 2px #ffffff94,inset -2px -3px 4px #62789296,0 4px 5px #05091083;
+}
+.support-robot .support-robot-visor {
+  position:absolute;inset:8px 6px 6px;border-radius:11px;
+  background:radial-gradient(ellipse at 42% 15%,#31546e 0%,#102839 50%,#07111c 95%);
+  border:1px solid #7d94ae;box-shadow:inset 0 2px 5px #05080da8,0 1px 1px #f9fcff;
+}
+.support-robot .support-robot-visor i {
+  position:absolute;top:7px;left:9px;width:5px;height:8px;border-radius:5px;
+  background:#cdfbf7;box-shadow:0 0 5px #7ce0ed;transform-origin:center;
+  animation:sr-blink 4.7s .9s infinite;
+}
+.support-robot .support-robot-visor i:nth-child(2) {left:auto;right:9px}
+.support-robot .support-robot-visor b {
+  position:absolute;bottom:5px;left:50%;width:13px;height:5px;border-bottom:1px solid #d8f6ff;border-radius:0 0 9px 9px;transform:translateX(-50%);
+}
+.support-robot .support-robot-antenna {position:absolute;left:42px;top:6px;width:3px;height:12px;background:linear-gradient(90deg,#8699af,#ffffff,#9aadc2);transform:rotate(-9deg)}
+.support-robot .support-robot-antenna i {position:absolute;top:-3px;left:-3px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 30% 26%,#ffffff,#e0f6ff 39%,#8ea7c0 88%);box-shadow:0 0 6px #c3eaff66}
+.support-robot .support-robot-ear {position:absolute;top:28px;width:14px;height:17px;border-radius:6px;background:linear-gradient(125deg,#f5faff,#8399b2 67%,#e5f0ff);border:1px solid #e9f4ff}
+.support-robot .support-robot-ear-left {left:8px}
+.support-robot .support-robot-ear-right {left:67px}
+.support-robot .support-robot-body {position:absolute;z-index:1;left:25px;top:53px;width:40px;height:22px;border-radius:7px 7px 12px 12px;background:linear-gradient(145deg,#f9fcff,#a9bdd5 75%);border:1px solid #f8fcff;box-shadow:inset -2px -2px 3px #526a8399,0 3px 6px #05091192}
+.support-robot .support-robot-body b {position:absolute;top:7px;left:50%;width:8px;height:7px;border-radius:2px;background:#10293d;box-shadow:0 0 0 1px #7a94af;transform:translateX(-50%)}
+.support-robot .support-robot-arm {position:absolute;z-index:1;left:63px;top:55px;width:23px;height:8px;border-radius:7px;background:linear-gradient(#f7fbff,#a2b9d1);border:1px solid #f5faff;transform:rotate(-18deg);transform-origin:3px 50%}
+.support-robot .support-robot-arm b {position:absolute;right:-5px;top:-4px;width:10px;height:13px;border-radius:4px 6px 7px 6px;background:linear-gradient(135deg,#ffffff,#d9e7f6 65%,#9eb5cf);border:1px solid #f7fcff}
+.support-chat-open .support-robot .support-robot-bot {animation:sr-rise .48s cubic-bezier(.15,.83,.33,1.3) 1 both}
+.support-chat-goodbye .support-robot .support-robot-bot {animation:sr-goodbye 1.05s ease-in-out 1 both}
+.support-chat-goodbye .support-robot .support-robot-arm {animation:sr-wave .8s ease-in-out 1 both}
+@keyframes sr-peek {
+  0% {transform:translateY(17px) scale(.86);opacity:.2}
+  24%,52% {transform:translateY(0) scale(1);opacity:1}
+  67% {transform:translateY(12px) scale(.91);opacity:.72}
+  88%,100% {transform:translateY(0) scale(1);opacity:1}
+}
+@keyframes sr-rise {from{transform:translateY(19px) scale(.89);opacity:.25}to{transform:translateY(0) scale(1);opacity:1}}
+@keyframes sr-wave {0%,100%{transform:rotate(-18deg)}19%,56%{transform:rotate(-77deg)}38%,76%{transform:rotate(-31deg)}}
+@keyframes sr-goodbye {0%,76%{transform:translateY(0) scale(1);opacity:1}90%{transform:translateY(17px) scale(.88);opacity:.22}100%{transform:translateY(0) scale(1);opacity:1}}
+@keyframes sr-blink {0%,44%,50%,93%,99%,100%{transform:scaleY(1)}46%,48%,95%,97%{transform:scaleY(.14)}}
+@media (max-width:440px) {.support-robot{width:78px;height:68px}.support-robot .support-robot-bot{width:94px;height:81px;scale:.83;transform-origin:50% 50%;inset:auto 0 0 -7px}}
+@media (prefers-reduced-motion:reduce) {.support-robot .support-robot-bot,.support-robot .support-robot-visor i,.support-robot .support-robot-arm{animation:none!important}}
