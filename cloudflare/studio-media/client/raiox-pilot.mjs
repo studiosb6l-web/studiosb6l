@@ -73,8 +73,12 @@ else window.addEventListener('resize',()=>drawSomGraphs(),{passive:true});
 player.addEventListener('play',()=>somPanel?.pause?.());
 
 let busy=false, allowed=false, remaining=0, selected=null, source=null, animation=0, controller=null,lastPaint=-Infinity;
+const loadBox=$('rx-file-load'),loadProgress=$('rx-file-progress'),fileName=$('rx-selected-name'),quickPlay=$('rx-quick-play');
 const updateControls=()=>{
- choose.disabled=busy||!allowed||remaining===0;
+ fileInput.disabled=busy||!allowed||remaining===0;
+ choose.setAttribute('aria-disabled',String(fileInput.disabled));
+ quickPlay.hidden=!selected||!allowed;
+ quickPlay.disabled=busy;
  details.disabled=!selected||busy;
  exportButton.disabled=!selected||busy||!allowed||(!selected.video&&!localVideoFormat());
  somExportButton.hidden=!(allowed&&somEnabled&&somOwner&&somAnalysis?.exportReady);
@@ -183,13 +187,22 @@ function showVideoLink(blob,variant){
  ready.download='STUDIOSB6L-Raio-X'+(variant==='som2030'?'-Som2030':'')+'.'+(blob.type.startsWith('video/mp4')?'mp4':'webm');
  ready.hidden=false;
 }
-choose.addEventListener('click',()=>fileInput.click());
+quickPlay.addEventListener('click',async()=>{
+ if(!selected||!allowed||busy)return;
+ if(!player.paused){player.pause();return;}
+ try{if(player.ended)player.currentTime=0;await player.play();}
+ catch{status.textContent='Não consegui iniciar a reprodução. Tenta no leitor de áudio abaixo.';}
+});
+for(const event of ['play','pause','ended'])player.addEventListener(event,()=>{quickPlay.textContent=player.paused||player.ended?'▶ Ouvir Original':'⏸ Pausar Original';});
 details.addEventListener('click',()=>{fileInfo.hidden=!fileInfo.hidden;details.setAttribute('aria-expanded',String(!fileInfo.hidden));});
 genre.addEventListener('change',fileSummary);
 fileInput.addEventListener('change',async()=>{
  const file=fileInput.files[0];fileInput.value='';
  if(!file||busy)return;
- busy=true;updateControls();clearSource();draw();signalState.textContent='Sem sinal';
+ busy=true;clearSource();updateControls();draw();signalState.textContent='A preparar faixa…';
+ fileName.hidden=false;fileName.textContent='Ficheiro selecionado: '+file.name;
+ loadBox.hidden=false;loadProgress.removeAttribute('value');
+ status.textContent='A ler o ficheiro no teu dispositivo…';
  controller=new AbortController();
  try{
   const largerWav=file.size>USER_FILE_MAX&&/\.wav$/i.test(file.name);
@@ -202,17 +215,18 @@ fileInput.addEventListener('change',async()=>{
   if(!format)throw new Error('O ficheiro não é um MP3 ou WAV válido.');
   const Offline=globalThis.OfflineAudioContext||globalThis.webkitOfflineAudioContext;
   if(!Offline)throw new Error('Este navegador não permite analisar áudio local.');
+  status.textContent='A preparar o áudio…';
   let buffer;try {buffer=await new Offline(1,1,48000).decodeAudioData(bytes);} catch{throw new Error('Não consegui descodificar este áudio. Experimenta outro MP3 ou WAV.');}
-  const audio=await analysePcm(buffer,{signal:controller.signal,onProgress:f=>{status.textContent='A analisar no dispositivo… '+Math.round(f*100)+'%';}});
+  const audio=await analysePcm(buffer,{signal:controller.signal,onProgress:f=>{const percent=Math.round(f*100);loadProgress.value=percent;status.textContent='A analisar no dispositivo… '+percent+'%';}});
   await allowance();
   if(remaining===0)throw new Error('Já foram usadas as 10 utilizações deste mês.');
   selected={audio,charts:chartRenderers(audio),operation:crypto.randomUUID(),format,name:file.name,video:null};
   source=URL.createObjectURL(file);player.src=source;player.hidden=false;
   fileSummary();signalState.textContent='Análise local pronta';
-  status.textContent=localVideoFormat()?'Carrega em ▶ para acompanhar os 11 gráficos.':'Análise pronta. Este navegador não permite descarregar vídeo.';
+  status.textContent=localVideoFormat()?'Análise pronta. Toca em «Ouvir Original» para acompanhar os 11 gráficos.':'Análise pronta. Podes ouvir o Original; este navegador não permite descarregar vídeo.';
   draw();void presentSom(selected);
- }catch(error){status.textContent=error.message||'Não foi possível analisar o ficheiro.';}
- finally{busy=false;controller=null;updateControls();}
+ }catch(error){signalState.textContent='Sem sinal';status.textContent=error.message||'Não foi possível analisar o ficheiro.';}
+ finally{loadBox.hidden=true;busy=false;controller=null;updateControls();}
 });
 function somExportCurrent(result){
  return !!result&&somAnalysis===result&&allowed&&somEnabled&&somOwner&&result.exportReady===true;
