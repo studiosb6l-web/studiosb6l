@@ -94,18 +94,3 @@ if(typeof document!=='undefined'){
  const root=document.querySelector('[data-featured-opportunities]');
  if(root)start(root);
 }
-
-// The festival record remains visible even if the live opportunities feed is empty.
-if(typeof document!=='undefined'){
- const festivals=document.getElementById?.('film-festival-submissions');
- if(festivals){
-  const copy={en:['Film festival submissions','Submitted for consideration'],pt:['Submissões a festivais de cinema','Submetidas para avaliação'],es:['Candidaturas a festivales de cine','Presentadas para evaluación'],fr:['Candidatures à des festivals de cinéma','Soumises pour examen'],de:['Einreichungen bei Filmfestivals','Zur Prüfung eingereicht']};
-  const heading=festivals.querySelector('h2'),status=festivals.querySelector('[data-film-submission-status]');
-  const render=()=>{
-   const lang=(document.documentElement.lang||'en').split('-')[0];
-   [heading.textContent,status.textContent]=Object.hasOwn(copy,lang)?copy[lang]:copy.en;
-  };
-  render();
-  new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- }
-}
