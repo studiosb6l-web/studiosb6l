@@ -30,14 +30,14 @@
     }
     return scale;
   }
-  function prepare() {
-    const edits=result.tracks.map(r=>r.flags.filter(q=>q.action==='cortar'||q.action==='silenciar').map(q=>({a:Math.round(q.start*r.rate),b:Math.round(q.end*r.rate),cut:q.action==='cortar'})));
+  function prepare(session) {
+    const edits=session.tracks.map(r=>r.flags.filter(q=>q.action==='cortar'||q.action==='silenciar').map(q=>({a:Math.round(q.start*r.rate),b:Math.round(q.end*r.rate),cut:q.action==='cortar'})));
     return {
-      n:result.tracks[0].data.length,
-      rate:result.tracks[0].rate,
-      gain:result.gain,
-      original:result.tracks[0],
-      list:currentTracks().map((r,j)=>({left:channel(r,0), right:channel(r,1), leftGain:level(r,0),rightGain:level(r,1),edits:edits[j]}))
+      n:session.tracks[0].data.length,
+      rate:session.tracks[0].rate,
+      gain:session.gain,
+      original:session.tracks[0],
+      list:currentTracks(session).map((r,j)=>({left:channel(r,0), right:channel(r,1), leftGain:level(r,0),rightGain:level(r,1),edits:edits[j]}))
     };
   }
   function mixed(s,i,out=[0,0]) {
@@ -186,23 +186,25 @@
   }
   graphDialog.addEventListener('close',()=>{activeGraph=null;const button=graphOpener;graphOpener=null;button?.focus();});
   window.drawWorkbench=()=>{
-    if(!result){
+    const shown=result||guidePreview;
+    if(!shown){
       cachedSession=cachedActions=cachedSeries=cachedSpectrum=previousInterval=null;
       chart('rms',[],-60,0);chart('dynamics',[],0,30);chart('spectrum',[],-90,0);chart('conf',[],0,100);
       $('graphNote').textContent='Carrega um ficheiro para visualizar os dados.';return;
     }
-    if(cachedSession!==result||cachedActions!==history.length+'|'+future.length||drawWorkbench.force){
-      cachedSession=result;cachedActions=history.length+'|'+future.length;cachedSeries=series(prepare());previousInterval=null;drawWorkbench.force=false;
+    if(cachedSession!==shown||cachedActions!==history.length+'|'+future.length||drawWorkbench.force){
+      cachedSession=shown;cachedActions=history.length+'|'+future.length;cachedSeries=series(prepare(shown));previousInterval=null;drawWorkbench.force=false;
     }
-    const s=prepare(),dur=s.n/s.rate, start=choice?choice.q.start:0,to=choice?choice.q.end:Math.min(12,dur);
+    const s=prepare(shown),dur=s.n/s.rate, start=choice?choice.q.start:0,to=choice?choice.q.end:Math.min(12,dur);
     const highlight=choice?[start/dur,to/dur]:null;
-    const pair=items=>[[items[0],beforeColor],[items[1],afterColor]];
+    const pair=items=>result?[[items[0],beforeColor],[items[1],afterColor]]:[[items[0],beforeColor]];
     chart('rms',pair(cachedSeries.levels),-60,0,highlight);
     chart('dynamics',pair(cachedSeries.crest),0,30,highlight);
     const interval=start+'|'+to;
     if(interval!==previousInterval){cachedSpectrum=spectral(s,start,to);previousInterval=interval;}
     chart('spectrum',pair(cachedSpectrum),-90,0);
-    chart('conf',[[result.graphAnalysis.pitch.map(v=>v?.confidence*100||0),confidenceColor]],0,100,highlight);
+    chart('conf',[[shown.graphAnalysis.pitch.map(v=>v?.confidence*100||0),confidenceColor]],0,100,highlight);
+    if(!result){$('graphNote').textContent='Pré-análise do original: primeiros '+dur.toFixed(1)+' s. Processa para ver a faixa inteira e os efeitos dos ajustes.';return;}
     $('graphNote').textContent='RMS estéreo em dBFS e fator de crista em dB. Espectro estimado em três janelas de '+start.toFixed(2)+' a '+to.toFixed(2)+' s. A confiança da nota é uma estimativa, não uma medição de afinação. Vermelho indica risco, não erro confirmado.';
   };
   height('laneSize','laneAmount','--lane-size');
