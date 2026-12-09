@@ -38,6 +38,7 @@ import {authReadiness,checkAuthRate} from './auth-readiness.mjs';
 // the existing D1 binding must be verified before enabling repository builds.
 import {trustedAuthOrigin,authResponseOrigin,ACCOUNT_ORIGIN} from './auth-origins.mjs';
 import {accountPortal} from './account-portal.mjs';
+import {customerPasswordRecovery,recoveryConfigured,RECOVERY_PAGE,RECOVERY_REQUEST,RECOVERY_COMPLETE} from './customer-password-recovery.mjs';
 import {resolveSession} from './session-guard.mjs';
 import {login} from './login-worker.mjs';
 import logout from './logout-worker.mjs';
@@ -168,9 +169,10 @@ async function dispatch(request,env={},ctx){
     if(!authorize(session,admin?'applications:review':'profile:edit'))return reply(403,{error:'Forbidden'});
     return professionalProfilePortal({admin,inboxEnabled:env.PRIVATE_INBOX_ENABLED==='true'});
   }
+  if([RECOVERY_PAGE,RECOVERY_REQUEST,RECOVERY_COMPLETE].includes(path))return customerPasswordRecovery(request,env,ctx);
   if(['/conta','/conta/'].includes(path)&&request.method==='GET'){
     const readiness=await authReadiness(env);
-    return accountPortal({...env,RUNTIME_READY:readiness.enabled,REGISTRATION_READY:readiness.enabled&&registrationConfigured(env),VISITOR_READY:readiness.enabled&&visitorRegistrationConfigured(env),PROFILE_AREA:Object.hasOwn(SECTORS,new URL(request.url).searchParams.get('area'))?new URL(request.url).searchParams.get('area'):''});
+    return accountPortal({...env,RECOVERY_READY:readiness.enabled&&new URL(request.url).origin===ACCOUNT_ORIGIN&&recoveryConfigured(env),RUNTIME_READY:readiness.enabled,REGISTRATION_READY:readiness.enabled&&registrationConfigured(env),VISITOR_READY:readiness.enabled&&visitorRegistrationConfigured(env),PROFILE_AREA:Object.hasOwn(SECTORS,new URL(request.url).searchParams.get('area'))?new URL(request.url).searchParams.get('area'):''});
   }
   if(path==='/api/auth/status'&&request.method==='GET'){
     const limited=await checkAuthRate(request,env);
