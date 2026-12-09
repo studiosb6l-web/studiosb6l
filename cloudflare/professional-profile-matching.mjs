@@ -4,6 +4,11 @@ export const countryKey=value=>{const n=normalize(value);const aliases={portugal
 const list=v=>(Array.isArray(v)?v:[]).map(normalize).filter(Boolean);
 const common=(a,b)=>list(a).filter(x=>list(b).includes(x));
 export function effectiveProfilePlan(entitlement,now=Date.now()){
+ // Canonical records are built only by the server's paid-membership store.
+ if(entitlement?.paymentVerified===true&&entitlement.disabled===false&&Number.isFinite(entitlement.paidUntil)&&entitlement.paidUntil>now){
+  if(entitlement.plan==='PRO_BUSINESS')return 'master_pro';
+  if(entitlement.plan==='PRO'||entitlement.plan==='MASTER_PRO')return 'pro';
+ }
  if(!entitlement||!Number.isFinite(entitlement.verified_at)||entitlement.verified_at<=0||entitlement.verified_at>now||!Number.isFinite(entitlement.expires_at)||entitlement.expires_at<=now||entitlement.revoked_at||typeof entitlement.provider_reference!=='string'||!entitlement.provider_reference.trim())return 'free';
  if(['master_pro_monthly','master_pro_annual'].includes(entitlement.plan))return 'master_pro';
  return ['pro_monthly','pro_annual'].includes(entitlement.plan)?'pro':'free';

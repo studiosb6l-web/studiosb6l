@@ -175,3 +175,51 @@ test('release bundle renders usable editor, moderation and requests scripts with
   }
  }
 });
+
+test('canonical Business unlocks its summary, Intermédio and PRO do not, and revocation cannot revive a stale legacy plan',async()=>{
+ const {sql,env}=setup();
+ try{
+  Object.assign(env,{PAID_SUBSCRIPTIONS_VERIFIED:'true',PROFESSIONAL_OPPORTUNITIES_ENABLED:'true'});
+  const now=Date.now();
+  sql.exec(`
+   CREATE TABLE account_onboarding(account_id TEXT PRIMARY KEY,email_verified_at INTEGER,paid_at INTEGER,revoked_at INTEGER);
+   CREATE TABLE payhip_admission_payments(account_id TEXT PRIMARY KEY,revoked_at INTEGER);
+   CREATE TABLE paid_subscription_entitlements(account_id TEXT PRIMARY KEY,plan TEXT,paid_until INTEGER,verified_at INTEGER,revoked_at INTEGER);
+   INSERT INTO account_onboarding VALUES('user1',1,1,NULL);
+   INSERT INTO payhip_admission_payments VALUES('user1',NULL);
+  `);
+  assert.equal((await worker.fetch(req('/api/profiles/me',{profile:fixture(),revision:0}),env)).status,200);
+  const local={id:'audit-local',type:'offer',title:'Local fixture',sourceAuthorized:true,public:true,status:'verified',url:'https://example.com/fixture',expiresAt:now+60000,sectors:['musician'],country:'PT',remote:false};
+  const global={...local,id:'audit-global',title:'Commercial fixture',country:'ES',remote:true,commercial:true};
+  for(const entry of [local,global])sql.prepare('INSERT INTO verified_professional_opportunities VALUES(?,?,?)').run(entry.id,JSON.stringify(entry),entry.expiresAt);
+  const response=(kind)=>worker.fetch(req('/api/profiles/'+kind),env);
+  const feed=async()=>await (await response('opportunities')).json();
+  const own=async()=>await(await response('me')).json();
+  sql.prepare('INSERT INTO professional_entitlements VALUES(?,?,?,?,?,NULL)').run('user1','master_pro_monthly','legacy-test',now-2000,now+60000);
+  assert.equal((await feed()).plan,'master_pro');
+  sql.prepare('INSERT INTO paid_subscription_entitlements VALUES(?,?,?,?,NULL)').run('user1','PRO_BUSINESS',now+60000,now-1000);
+  assert.equal((await feed()).subscriptionPlan,'PRO_BUSINESS');
+  assert.equal((await own()).opportunityPlan,'master_pro');
+  assert.deepEqual((await feed()).items.map(x=>x.id).sort(),[global.id,local.id]);
+  assert.equal((await(await response('intelligence')).json()).summary.commercial,1);
+  assert.match(await(await response('opportunities/page')).text(),/Plano: PRO Business/);
+  for(const plan of ['MASTER_PRO','PRO']){
+   sql.prepare('UPDATE paid_subscription_entitlements SET plan=?').run(plan);
+   assert.equal((await feed()).plan,'pro');
+   assert.equal((await feed()).subscriptionPlan,plan);
+   assert.equal((await response('intelligence')).status,403);
+   assert.deepEqual((await feed()).items.map(x=>x.id),[local.id]);
+  }
+  sql.exec("UPDATE paid_subscription_entitlements SET plan='PRO_BUSINESS',revoked_at=1");
+  assert.equal((await feed()).plan,'free');
+  assert.equal((await own()).plan,'free');
+  assert.equal((await response('intelligence')).status,403);
+  sql.prepare('UPDATE paid_subscription_entitlements SET revoked_at=NULL,paid_until=?').run(now-1);
+  assert.equal((await feed()).plan,'free');
+  sql.prepare('UPDATE paid_subscription_entitlements SET paid_until=?').run(now+60000);
+  const noConsent=fixture('musician',{matchingConsent:false});
+  assert.equal((await worker.fetch(req('/api/profiles/me',{profile:noConsent,revision:1}),env)).status,200);
+  assert.equal((await feed()).subscriptionPlan,'PRO_BUSINESS');
+  assert.equal((await feed()).items.length,0);
+ }finally{sql.close();}
+});
