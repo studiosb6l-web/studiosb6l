@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="/assets/internal-opera-backdrop.css"><link rel="stylesheet" href="./landing.css">
 <script src="/assets/platform-desktop-layout.js?v=1" data-b6l-platform-layout></script>
 <script defer src="./landing.js"></script>
+<link rel="stylesheet" href="./structure-preview.css"><script defer src="./structure-preview.js"></script>
 <link rel="stylesheet" href="/assets/studio-previews/explainer.css"><script defer src="/assets/studio-previews/copy.js"></script><script defer src="/assets/studio-previews/explainer.js"></script>
 </head><body><main>
 <header class="landing-header">
@@ -20,12 +21,14 @@
 <p id="landingIntro">Review your mix, separate vocals and instruments, and export in 24-bit stereo WAV.</p>
 <p id="landingQuota">Pro Business: 5 tracks per month.</p>
 <p id="landingPrivacy">In browser mode, audio, mixes and exports are processed on your device. STUDIOSB6L does not receive or store audio, file names or download history. Only the monthly usage count is kept to enforce the plan limit. The files you save stay on your device.</p>
-<section class="studio-preview" data-studio-preview="mesa" data-plans="/conta/?tipo=professional&amp;plan=PRO_BUSINESS&amp;period=monthly#registration-panel"><noscript>Enable JavaScript to watch the interactive studio demo.</noscript></section>
+
 <div class="launch-grid">
- <button class="launch" id="launchReview" type="button" aria-haspopup="dialog"><span class="step" aria-hidden="true">01</span><strong id="stageReview">Review &amp; master</strong><span aria-hidden="true">→</span></button>
+ <button class="launch" id="launchReview" type="button" aria-controls="public-stems-structure"><span class="step" aria-hidden="true">01</span><strong id="stageReview">Review &amp; master</strong><span aria-hidden="true">→</span></button>
  <button class="launch" id="launchSeparate" type="button" aria-haspopup="dialog"><span class="step" aria-hidden="true">02</span><strong id="stageSeparate">Separate &amp; export</strong><span aria-hidden="true">→</span></button>
 </div>
+<section id="public-stems-structure" tabindex="-1"><noscript>Enable JavaScript to explore the first stage of the Stems &amp; Master Desk.</noscript></section>
 <nav id="landingNav" aria-label="Studio access"><a class="private-launch" id="member-enter" href="https://studiosb6l-artists-api.studiosb6l.workers.dev/estudio/stems/">Open the studio →</a><a id="landingPlans" href="/#b6l-membership-preview">View plans</a><a id="landingHome" href="/">Home</a></nav>
+<section class="studio-preview" data-studio-preview="mesa" data-plans="/conta/?tipo=professional&amp;plan=PRO_BUSINESS&amp;period=monthly#registration-panel"><noscript>Enable JavaScript to watch the interactive studio demo.</noscript></section>
 <dialog id="accessDialog" aria-labelledby="gateTitle">
 <form method="dialog"><button class="close" id="closeGate" type="submit" aria-label="Close">×</button></form>
 <p class="brand">STUDIOSB6L · PRO BUSINESS</p>

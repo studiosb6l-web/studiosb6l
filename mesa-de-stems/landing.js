@@ -58,5 +58,8 @@
   const lang=event.currentTarget.value;here.searchParams.set('lang',lang);
   history.replaceState(null,'',here.href);paint(lang);
  });
- for(const id of ['launchReview','launchSeparate'])by(id).addEventListener('click',()=>by('accessDialog').showModal());
+ by('launchReview').addEventListener('click',()=>{
+  const preview=by('public-stems-structure');preview?.focus({preventScroll:true});preview?.scrollIntoView({block:'start'});
+ });
+ by('launchSeparate').addEventListener('click',()=>by('accessDialog').showModal());
 })();
