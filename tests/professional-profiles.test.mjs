@@ -112,3 +112,66 @@ test('approved technical and dance specialties use existing profile validation, 
   assert.deepEqual(matchProfessionalProfiles({...client,id:'client'},{...provider,id:'provider'}).needed,[service]);
  }
 });
+
+test('every professional sector can save privately, publish, edit and withdraw in isolation',async t=>{
+ const roles={dance_school:'company',director:'producer',producer:'producer',audio_engineer:'producer',mastering:'producer',school:'company',conservatory:'company',student:'student',promoter:'promoter',venue:'venue',company:'company'};
+ for(const kind of Object.keys(SECTORS))await t.test(kind,async()=>{
+  const {env,sql}=setup();
+  try{
+   const role=roles[kind]||'artist';
+   sql.prepare("UPDATE accounts SET role=? WHERE id='user1'").run(role);
+   sql.prepare("UPDATE sessions SET role=? WHERE user_id='user1'").run(role);
+   assert.equal((await worker.fetch(req('/perfis/editar/?area='+kind),env)).status,200);
+   const privateProfile=fixture(kind,{publishConsent:false,showcaseConsent:false});
+   const save=async(profile,revision)=>{
+    const result=await worker.fetch(req('/api/profiles/me',{profile,revision}),env);
+    assert.equal(result.status,200);return await result.json();
+   };
+   const mine=async()=>(await (await worker.fetch(req('/api/profiles/me'),env)).json()).profile;
+   const read=id=>worker.fetch(req('/api/profiles/public?id='+id,undefined,null),env);
+   const first=await save(privateProfile,0);
+   assert.equal((await mine()).kind,kind);
+   assert.equal(first.published,false);
+   assert.equal((await read(first.id)).status,404);
+   const second=await save({...privateProfile,publishConsent:true},first.revision);
+   assert.equal(second.id,first.id);
+   assert.equal(second.published,true);
+   assert.equal((await read(first.id)).status,200);
+   const third=await save({...privateProfile,publishConsent:true,name:'Nome de ensaio alterado'},second.revision);
+   const publicPage=await read(first.id);
+   assert.match(await publicPage.text(),/Nome de ensaio alterado/);
+   assert.equal((await mine()).revision,third.revision);
+   await save(privateProfile,third.revision);
+   assert.equal((await read(first.id)).status,404);
+  }finally{sql.close();}
+ });
+});
+
+test('release bundle renders usable editor, moderation and requests scripts with matching CSP',async()=>{
+ const {build}=await import('esbuild');
+ const vm=await import('node:vm');
+ const {outputFiles:[compiled]}=await build({entryPoints:[new URL('../cloudflare/professional-profile-portal.mjs',import.meta.url).pathname],bundle:true,keepNames:true,platform:'node',format:'esm',write:false});
+ const {professionalProfilePortal:profilePortal,professionalRequestsPortal:requestsPortal}=await import('data:text/javascript;base64,'+Buffer.from(compiled.contents).toString('base64'));
+ for(const [role,render] of [['editor',()=>profilePortal()],['moderation',()=>profilePortal({admin:true})],['requests',()=>requestsPortal()]]){
+  const res=await render(),html=await res.text();
+  const script=html.split('<script>')[1].split('</script>')[0];
+  assert.ok(res.headers.get('Content-Security-Policy').includes("sha256-"+createHash('sha256').update(script).digest('base64')),role);
+  const el=()=>({children:[],dataset:{},append(...nodes){this.children.push(...nodes);},replaceChildren(){this.children.length=0;},removeAttribute(key){delete this[key];},addEventListener(key,fn){this[key]=fn;}});
+  const nodes=new Map();
+  const get=id=>{if(!nodes.has(id))nodes.set(id,el());return nodes.get(id);};
+  const calls=[];
+  const id='8191f655-2add-40df-a05e-f3ef5fdb49b2';
+  const docs={getElementById:get,createElement:el,createDocumentFragment:el,createTextNode:v=>v,querySelectorAll:()=>[]};
+  const reply={success:true,items:[],profiles:[],plan:'free',profile:{...fixture('conservatory'),id,status:'approved',revision:4}};
+  vm.runInNewContext(script,{document:docs,location:{href:'https://example.test/perfis/editar/?area=conservatory'},URL,fetch:async path=>{calls.push(path);return {ok:true,json:async()=>reply};}});
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.deepEqual(calls,role==='editor'?['/api/profiles/me']:role==='moderation'?['/api/profiles/admin/list']:['/api/profiles/requests']);
+  if(role==='editor'){
+   assert.equal(get('kind').value,'conservatory');
+   assert.match(get('sector-heading').textContent,/Conservatório/);
+   assert.equal(get('website').required,true);
+   assert.equal(get('public-link').hidden,false);
+   assert.equal(get('public-link').href,'https://www.studiosb6l.com/perfil/?id='+id);
+  }
+ }
+});
