@@ -107,6 +107,29 @@ export function audioFormat(bytes,name) {
     (a[0]===255&&(a[1]&224)===224&&(a[1]&6)===2)))return 'MP3';
  return null;
 }
+// Local processing: verify consecutive MPEG Layer III frames, not only a
+// filename/MIME value or the ID3 tag already handled by audioFormat.
+export function isMp3AnalysisInput(bytes) {
+ const b=new Uint8Array(bytes);
+ let offset=0;
+ while(offset+10<=b.length&&b[offset]===73&&b[offset+1]===68&&b[offset+2]===51){
+  const version=b[offset+3], flags=b[offset+5];
+  if(version<2||version>4||[6,7,8,9].some(i=>b[offset+i]>=128))return false;
+  const length=(b[offset+6]<<21)+(b[offset+7]<<14)+(b[offset+8]<<7)+b[offset+9];
+  offset+=10+length+(version===4&&(flags&16)?10:0);
+ }
+ function frame(at){
+  if(at+4>b.length||b[at]!==255||(b[at+1]&0xe6)!==0xe2)return null;
+  const version=(b[at+1]>>3)&3,rateIndex=(b[at+2]>>2)&3,index=b[at+2]>>4;
+  if(version===1||rateIndex===3||index===0||index===15)return null;
+  const rate=[44100,48000,32000][rateIndex]/(version===3?1:version===2?2:4);
+  const kbps=(version===3?[0,32,40,48,56,64,80,96,112,128,160,192,224,256,320]:
+   [0,8,16,24,32,40,48,56,64,80,96,112,128,144,160])[index];
+  return {version,rate,length:Math.floor((version===3?144000:72000)*kbps/rate)+((b[at+2]>>1)&1)};
+ }
+ const first=frame(offset),second=first&&frame(offset+first.length);
+ return !!second&&second.version===first.version&&second.rate===first.rate&&offset+first.length+second.length<=b.length;
+}
 function cursor(c,w,h,p){c.fillStyle=gold;c.fillRect(clamp(w*p,0,w-2),0,2,h);}
 function poly(c,v,w,h,color,scale=x=>clamp(x)){
  c.beginPath();v.forEach((y,i)=>{const a=i*w/Math.max(1,v.length-1),b=h-2-scale(y)*(h-4);if(i)c.lineTo(a,b);else c.moveTo(a,b);});

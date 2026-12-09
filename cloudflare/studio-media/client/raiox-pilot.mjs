@@ -1,4 +1,4 @@
-import {analysePcm,audioFormat,chartRenderers} from './raiox-dsp.mjs';
+import {analysePcm,audioFormat,isMp3AnalysisInput,chartRenderers} from './raiox-dsp.mjs';
 import {composeAnalysisVideoFrame} from './raiox-compose.mjs';
 import {localVideoFormat,renderLocalRxVideo} from './local-video-renderer.mjs';
 
@@ -84,23 +84,31 @@ const updateControls=()=>{
  somExportButton.hidden=!(allowed&&somEnabled&&somOwner&&somAnalysis?.exportReady);
  somExportButton.disabled=somExportButton.hidden||busy||(!somAnalysis?.video&&!localVideoFormat());
 };
-async function allowance(operation){
- const response=await fetch('./acesso',{method:operation?'POST':'GET',headers:operation?{'X-Studio-Operation':operation}:undefined,credentials:'same-origin',cache:'no-store'});
+let mp3Only=false;
+async function allowance(operation,{format,receipt=false}={}){
+ const headers=operation?{'X-Studio-Operation':operation,...(format?{'X-Studio-Format':format}:{})}:undefined;
+ const response=await fetch('./acesso',{method:operation&&!receipt?'POST':'GET',headers,credentials:'same-origin',cache:'no-store'});
  const data=await response.json();
  if([401,403].includes(response.status)){clearVideoLink();allowed=false;somOwner=somEnabled=false;somPanel?.clear();clearSomGraphs();somHost.hidden=true;remaining=0;quota.textContent='A sessão expirou ou deixou de ter acesso.';updateControls();}
- if(data.reason==='quota_exhausted'){remaining=0;quota.textContent='0 de 10 utilizações disponíveis';updateControls();}
+ if(data.reason==='quota_exhausted'){remaining=0;quota.textContent=mp3Only?'0 de 10 análises MP3 disponíveis':'0 de 10 utilizações disponíveis';updateControls();}
  if(response.ok&&data.ok===true){
-  allowed=true;somOwner=data.unlimited===true;somEnabled=data.som2030===true;
+  allowed=true;somOwner=data.unlimited===true;somEnabled=data.som2030===true;mp3Only=data.mp3Only===true;
   remaining=somOwner?null:data.remaining;
   if(!somEnabled){somPanel?.clear();clearSomGraphs();somHost.hidden=true;}
-  quota.textContent=somOwner?'Administrador · sem limite':`${remaining} de 10 utilizações disponíveis`;
+  const pickerLabel=mp3Only?'Escolher MP3':'Escolher MP3 ou WAV';
+  choose.querySelector('span').textContent=pickerLabel;
+  fileInput.setAttribute('aria-label',pickerLabel);
+  fileInput.accept=mp3Only?'.mp3,audio/mpeg':'.mp3,.wav,audio/mpeg,audio/wav,audio/x-wav,audio/wave';
+  quota.textContent=somOwner?'Administrador · sem limite':mp3Only?`Intermédio · ${remaining} de 10 análises MP3 disponíveis · vídeo incluído`:`${remaining} de 10 utilizações disponíveis`;
   updateControls();
  }
  if(!response.ok||!data.ok)throw new Error(data.reason==='quota_exhausted'?
-  'Já foram usadas as 10 utilizações deste mês.':
+  mp3Only?'Já foram usadas as 10 análises MP3 deste mês.':'Já foram usadas as 10 utilizações deste mês.':
+  data.reason==='mp3_required'?'O plano Intermédio aceita apenas MP3.':
+  ['operation_mismatch','operation_required'].includes(data.reason)&&receipt?'Já não é possível validar esta análise. Abre o ficheiro novamente.':
   [401,403].includes(response.status)?'A sessão terminou ou perdeu acesso. Volta a entrar na tua conta.':
   response.status>=500?'Não foi possível registar a utilização. A faixa fica no dispositivo; tenta novamente.':
-  'O servidor recusou o pedido de exportação. Nenhum ficheiro foi enviado.');
+  'O servidor recusou o pedido. Nenhum ficheiro foi enviado.');
  return data;
 }
 const fileSummary=()=>{
@@ -211,20 +219,32 @@ fileInput.addEventListener('change',async()=>{
   if(!file.size)throw new Error('O ficheiro está vazio.');
   const permission=await allowance();if(remaining===0)throw new Error('Já foram usadas as 10 utilizações deste mês.');
   const longForm=permission.unlimited===true;
-  if(!longForm&&file.size>USER_FILE_MAX)throw new Error('Escolhe um MP3 ou WAV até 20 MB.');
+  if(!longForm&&file.size>USER_FILE_MAX)throw new Error(permission.mp3Only?'Escolhe um MP3 até 20 MB.':'Escolhe um MP3 ou WAV até 20 MB.');
   const format=audioFormat(await file.slice(0,12).arrayBuffer(),file.name);
+  if(permission.mp3Only&&format!=='MP3')throw new Error('O plano Intermédio aceita apenas ficheiros MP3 válidos.');
   if(!format)throw new Error('O ficheiro não é um MP3 ou WAV válido.');
   let bytes;
   try{bytes=await file.arrayBuffer();}
   catch{throw new Error('O navegador não conseguiu abrir este ficheiro. Se for muito grande, tenta num computador.');}
+  const verifiedMp3=format==='MP3'&&isMp3AnalysisInput(bytes);
+  if(permission.mp3Only&&!verifiedMp3)throw new Error('O plano Intermédio aceita apenas ficheiros MP3 válidos.');
   const Offline=globalThis.OfflineAudioContext||globalThis.webkitOfflineAudioContext;
   if(!Offline)throw new Error('Este navegador não permite analisar áudio local.');
   status.textContent='A preparar o áudio…';
   let buffer;try {buffer=await new Offline(1,1,48000).decodeAudioData(bytes);} catch{throw new Error('Não consegui descodificar este áudio. Experimenta outro MP3 ou WAV.');}
   const audio=await analysePcm(buffer,{longForm,signal:controller.signal,onProgress:f=>{const percent=Math.round(f*100);loadProgress.value=percent;status.textContent='A analisar no dispositivo… '+percent+'%';}});
-  await allowance();
-  if(remaining===0)throw new Error('Já foram usadas as 10 utilizações deste mês.');
-  selected={audio,charts:chartRenderers(audio),operation:crypto.randomUUID(),format,name:file.name,video:null};
+  const charts=chartRenderers(audio),operation=crypto.randomUUID();
+  let paidAnalysis=permission.chargeOnAnalysis===true;
+  if(!paidAnalysis){
+   const current=await allowance();
+   paidAnalysis=current.chargeOnAnalysis===true;
+   if(remaining===0&&!paidAnalysis)throw new Error('Já foram usadas as 10 utilizações deste mês.');
+  }
+  if(paidAnalysis){
+   if(!verifiedMp3)throw new Error('O plano Intermédio aceita apenas ficheiros MP3 válidos.');
+   await allowance(operation,{format:'mp3'});
+  }
+  selected={audio,charts,operation,paidAnalysis,format,name:file.name,video:null};
   source=URL.createObjectURL(file);player.src=source;player.hidden=false;
   fileSummary();signalState.textContent='Análise local pronta';
   status.textContent=localVideoFormat()?'Análise pronta. Toca em «Play Original» para acompanhar os 11 gráficos.':'Análise pronta. Podes ouvir o Original; este navegador não permite descarregar vídeo.';
@@ -261,7 +281,7 @@ async function exportAnalysisVideo(variant){
  };
  try{
   if(!result.video){
-   if(!processed&&remaining===0)throw new Error('Já foram usadas as 10 utilizações deste mês.');
+   if(!processed&&!original.paidAnalysis&&remaining===0)throw new Error('Já foram usadas as 10 utilizações deste mês.');
    const mobile=matchMedia('(pointer: coarse)').matches;
    const canvas=document.createElement('canvas');canvas.width=mobile?960:1280;canvas.height=mobile?540:720;
    const compositor=composeAnalysisVideoFrame({charts,duration:buffer.duration,...(processed?{title:'STUDIOSB6L RAIO-X · Som 2030'}:{})});
@@ -270,18 +290,19 @@ async function exportAnalysisVideo(variant){
    // Metrics use the same local PCM; instantiate AudioBuffer only when encoding the video.
    const audioBuffer=processed?new AudioBuffer({length:Math.round(buffer.duration*buffer.sampleRate),numberOfChannels:buffer.numberOfChannels,sampleRate:buffer.sampleRate}):buffer;
    if(processed)for(let i=0;i<buffer.numberOfChannels;i++)audioBuffer.copyToChannel(buffer.getChannelData(i),i);
-   result.video=await renderLocalRxVideo({canvas,audioBuffer,fps:mobile?18:24,beforeRecording:processed?requireSom:async()=>{await allowance();if(remaining===0)throw new Error('Já foram usadas as 10 utilizações deste mês.');},draw:(time,target)=>{compositor(time,target);setProgress(time);},signal});
+   result.video=await renderLocalRxVideo({canvas,audioBuffer,fps:mobile?18:24,beforeRecording:processed?requireSom:async()=>{if(original.paidAnalysis){await allowance(original.operation,{format:'mp3',receipt:true});return;}await allowance();if(mp3Only||remaining===0)throw new Error('O acesso mudou. Abre o ficheiro novamente para continuar.');},draw:(time,target)=>{compositor(time,target);setProgress(time);},signal});
   }
   cancel.disabled=true;
   if(signal.aborted)throw new DOMException('Cancelado','AbortError');
   if(processed)await requireSom();
+  else if(original.paidAnalysis)await allowance(original.operation,{format:'mp3',receipt:true});
   else await allowance(original.operation);
   showVideoLink(result.video,variant);
   ready.click();
   status.textContent=(processed?'Som 2030 · ':'')+'Descarga pedida automaticamente. Se não arrancar, toca em «Guardar vídeo no dispositivo».';
  }catch(error){
   if(!allowed&&selected)selected.video=null;
-  status.textContent=error.name==='AbortError'?'Exportação cancelada. Nenhuma utilização foi debitada pela preparação cancelada.':error.message==='local_video_tab_hidden'?
+  status.textContent=error.name==='AbortError'?'Exportação cancelada. Não foi debitado nenhum crédito adicional.':error.message==='local_video_tab_hidden'?
    'O vídeo foi interrompido. Mantém este separador aberto e tenta outra vez.':
    error.message?.startsWith('local_')?'Não foi possível exportar vídeo neste navegador.':error.message||'Não foi possível descarregar.';
  }finally{exporting=exportingSom=false;player.inert=false;job.hidden=true;busy=false;controller=null;updateControls();draw();}

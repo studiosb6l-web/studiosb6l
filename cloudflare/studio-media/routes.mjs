@@ -6,7 +6,7 @@ import {resolveSession} from '../session-guard.mjs';
 import {som2030HandoffSession} from '../som2030-handoff-session.mjs';
 import {verifiedStudioOwner} from '../stems/admin.mjs';
 import {STUDIO_ASSET_PREFIX,stemsEnabled} from '../stems/routes.mjs';
-import {BUSINESS_LIMIT, businessUses, monthlyWindow, reserveBusinessUse} from './allowance.mjs';
+import {BUSINESS_LIMIT, businessUses, monthlyWindow, reserveBusinessUse, readMp3AnalysisReceipt} from './allowance.mjs';
 
 const lobby = '/estudio/';
 const studios = {
@@ -91,10 +91,24 @@ async function emptyBody(request) {
   } finally { reader.releaseLock(); }
 }
 
+const intermediateRxActive = env => env.RAIO_X_INTERMEDIATE_ENABLED==='true';
+
+export async function studioAccountAvailability(env, session, {owner=false}={}) {
+  if (!owner && (!authorize(session,'profile:read') || ['visitor','owner'].includes(session.role))) return [];
+  const available=Object.keys(studios).filter(id=>active(env,studios[id],owner));
+  const mesa=stemsEnabled(env) && (owner || env.STEMS_PILOT_ONLY!=='true' || env.STEMS_PILOT_ACCOUNT_ID===session.userId);
+  if (!available.length && !mesa) return [];
+  if (!owner) {
+    const membership=await loadPaidMembership(session.userId,env,Date.now(),{studio:true});
+    if (membership?.plan==='MASTER_PRO'&&intermediateRxActive(env)) return available.includes('raio-x')?['raio-x']:[];
+    if (membership?.plan!=='PRO_BUSINESS') return [];
+  }
+  return mesa ? [...available,'stems'] : available;
+}
 export function studioAccountLinks(env) {
-  return Object.entries(studios).filter(([,studio])=>active(env,studio))
-    .map(([id,studio])=>`<p><a href="${lobby}${id}/">${studio.title}</a></p>`).join('')+
-    (stemsEnabled(env)?'<p><a href="/estudio/stems/">Mesa de Stems &amp; Master · PRO BUSINESS</a></p>':'');
+  return Object.entries(studios).filter(([,studio])=>active(env,studio,true))
+    .map(([id,studio])=>`<p hidden data-account-tool="${id}"><a href="${lobby}${id}/">${studio.title}</a></p>`).join('')+
+    (stemsEnabled(env)?'<p hidden data-account-tool="stems"><a href="/estudio/stems/">Mesa de Stems &amp; Master</a></p>':'');
 }
 
 export async function studioMedia(request,env) {
@@ -141,7 +155,8 @@ export async function studioMedia(request,env) {
     if((somShared||somLabel)&&!somAllowed(env,studioOwner))return json(404,'not_available');
     const now = Date.now();
     const membership = studioOwner?null:await loadPaidMembership(session.userId,env,now,{studio:true});
-    if (!studioOwner&&membership?.plan!=='PRO_BUSINESS') {
+    const mp3Only = !studioOwner&&membership?.plan==='MASTER_PRO'&&id==='raio-x'&&intermediateRxActive(env);
+    if (!studioOwner&&!mp3Only&&membership?.plan!=='PRO_BUSINESS') {
       const otherPlan = ['PRO','MASTER_PRO'].includes(membership?.plan);
       const message = otherPlan ? 'A regra de utilização do teu plano ainda está por definir.'
         : 'É necessária a inscrição profissional paga e uma subscrição confirmada.';
@@ -153,12 +168,22 @@ export async function studioMedia(request,env) {
         if(request.method==='POST'&&!await emptyBody(request))return json(400,'invalid_operation');
         return Response.json({ok:true,unlimited:true,remaining:null,endsAt:null,...await somFlags(env,request,studio,true)},{headers});
       }
-      if (request.method==='GET') return Response.json({...businessQuotaPanel(await businessUses(env.DB,session.userId,now),now),...await somFlags(env,request,studio)},{headers});
+      const operation=request.headers.get('X-Studio-Operation');
+      const format=request.headers.get('X-Studio-Format');
+      const policy=mp3Only?{mp3Only:true,chargeOnAnalysis:true}:{};
+      const status = {quota_exhausted:409,operation_required:409,operation_mismatch:409,try_later:503,paid_subscription_required:403};
+      if (request.method==='GET') {
+        if(id==='raio-x'&&operation&&format==='mp3'){
+          const receipt=await readMp3AnalysisReceipt(env.DB,session.userId,operation,now,intermediateRxActive(env));
+          return Response.json({...businessQuotaPanel(receipt,now),...policy},{status:receipt.ok?200:(status[receipt.reason]??400),headers});
+        }
+        return Response.json({...businessQuotaPanel(await businessUses(env.DB,session.userId,now),now),...await somFlags(env,request,studio),...policy},{headers});
+      }
       if (!await emptyBody(request)) return json(400,'invalid_operation');
+      if(mp3Only&&format!=='mp3')return json(415,'mp3_required');
       const reservationNow = Date.now();
-      const result = await reserveBusinessUse(env.DB,session.userId,studio.action,request.headers.get('X-Studio-Operation'),reservationNow);
-      const status = {quota_exhausted:409,try_later:503,paid_subscription_required:403};
-      return Response.json({...businessQuotaPanel(result,reservationNow),...await somFlags(env,request,studio)},{status:result.ok?200:(status[result.reason]??400),headers});
+      const result = await reserveBusinessUse(env.DB,session.userId,studio.action,operation,reservationNow,{format:id==='raio-x'&&format==='mp3'?'mp3':'wav',intermediateEnabled:intermediateRxActive(env)});
+      return Response.json({...businessQuotaPanel(result,reservationNow),...await somFlags(env,request,studio),...policy},{status:result.ok?200:(status[result.reason]??400),headers});
     }
     // Reuse the canonical, bundled Mesa engine. This is a private studio asset
     // request after entitlement checks, not a public /__stems_package route.

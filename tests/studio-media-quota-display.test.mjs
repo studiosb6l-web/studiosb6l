@@ -44,10 +44,10 @@ test('RAIO-X and LABEL expose the same consumed and remaining counts and UTC res
   LABEL_RECORDING_ENABLED:'true',RAIO_X_PERSONAL_ENABLED:'true',PAID_SUBSCRIPTIONS_VERIFIED:'true',
   STUDIO_MEDIA_ASSETS:{fetch:async()=>new Response('media')},AUTH_RATE_LIMIT:{limit:async()=>({success:true})}
  };
- const call=(panel,operation)=>studioMedia(new Request(ACCOUNT_ORIGIN+'/estudio/'+panel+'/acesso',{
-  method:operation?'POST':'GET',headers:{
+ const call=(panel,operation,{format,receipt=false}={})=>studioMedia(new Request(ACCOUNT_ORIGIN+'/estudio/'+panel+'/acesso',{
+  method:operation&&!receipt?'POST':'GET',headers:{
    'CF-Connecting-IP':'test-ip',Cookie:SESSION_COOKIE+'='+token.token,
-   ...(operation?{Origin:ACCOUNT_ORIGIN,'X-Studio-Operation':operation}:{})
+   ...(operation?{Origin:ACCOUNT_ORIGIN,'X-Studio-Operation':operation}:{}) ,...(format?{'X-Studio-Format':format}:{})
   }
  }),env);
  const quota=(used,endsAt=reset)=>({ok:true,remaining:10-used,endsAt,limit:10,used});
@@ -74,4 +74,32 @@ test('RAIO-X and LABEL expose the same consumed and remaining counts and UTC res
  assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM media_use_receipts').get().n,10);
  clock.mock.mockImplementation(()=>reset);
  assert.deepEqual(await(await call('label')).json(),quota(0,Date.UTC(2027,1,1)));
+
+ // The same protected browser path now also supports paid Intermédio MP3
+ // analyses. This does not change the existing Business export semantics.
+ sqlite.exec("UPDATE paid_subscription_entitlements SET plan='MASTER_PRO' WHERE account_id='b'");
+ assert.equal((await call('raio-x')).status,403);
+ env.RAIO_X_INTERMEDIATE_ENABLED='true';
+ const policy={mp3Only:true,chargeOnAnalysis:true};
+ const feb=Date.UTC(2027,1,1);
+ assert.deepEqual(await(await call('raio-x')).json(),{...quota(0,feb),...policy});
+ assert.equal((await call('label')).status,403);
+ assert.equal((await call('label',randomUUID(),{format:'mp3'})).status,403);
+ assert.equal((await call('raio-x',randomUUID(),{format:'wav'})).status,415);
+ assert.equal((await call('raio-x',randomUUID(),{format:'mp3',receipt:true})).status,409);
+ assert.deepEqual(await(await call('raio-x')).json(),{...quota(0,feb),...policy});
+ const ids=Array.from({length:11},()=>randomUUID());
+ const responses=await Promise.all(ids.map(operation=>call('raio-x',operation,{format:'mp3'})));
+ assert.equal(responses.filter(r=>r.status===200).length,10);
+ assert.equal(responses.filter(r=>r.status===409).length,1);
+ const latest=ids[responses.findLastIndex(r=>r.status===200)];
+ assert.deepEqual(await(await call('raio-x',latest,{format:'mp3',receipt:true})).json(),{...quota(10,feb),...policy});
+ assert.deepEqual(await(await call('raio-x',latest,{format:'mp3'})).json(),{...quota(10,feb),...policy});
+ assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM media_use_receipts WHERE format='mp3'").get().n,10);
+ clock.mock.mockImplementation(()=>feb);
+ assert.equal((await call('raio-x',latest,{format:'mp3',receipt:true})).status,409);
+ const march=Date.UTC(2027,2,1);
+ assert.deepEqual(await(await call('raio-x')).json(),{...quota(0,march),...policy});
+ sqlite.exec("UPDATE paid_subscription_entitlements SET revoked_at=1 WHERE account_id='b'");
+ assert.equal((await call('raio-x',randomUUID(),{format:'mp3'})).status,403);
 });
