@@ -24,3 +24,9 @@
 
 .som2030-match-volume{display:inline-flex;gap:.45rem;align-items:center;margin:.2rem .4rem;min-height:44px;cursor:pointer}
 .som2030-match-volume input{width:1.15rem;height:1.15rem;accent-color:#e5cc98}
+
+.som2030-levels{border:1px solid #53667c;padding:.65rem;margin:.5rem 0;border-radius:.55rem}
+.som2030-levels p{margin:.25rem 0}
+.som2030-levels div{display:grid;grid-template-columns:minmax(5.5rem,auto) minmax(0,1fr) minmax(4.75rem,auto);align-items:center;gap:.45rem;margin:.38rem 0}
+.som2030-levels progress{width:100%;accent-color:#e5cc98}
+.som2030-levels strong{font-variant-numeric:tabular-nums;text-align:right}
