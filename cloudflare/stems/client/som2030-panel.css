@@ -12,3 +12,8 @@
 .som2030-version+section svg{color:#e5ca91}
 .som2030-panel input[type=range]{display:block;width:100%;margin:.65rem 0;accent-color:#e5cc98}
 .som2030-panel output{min-width:3rem;padding-right:.8rem;font-variant-numeric:tabular-nums}
+
+.som2030-card-head{display:flex;align-items:baseline;justify-content:space-between;gap:.45rem;flex-wrap:wrap}
+.som2030-switch-state{border:1px solid #53667c;border-radius:1rem;padding:.1rem .55rem;font:.75rem/1.5 system-ui,sans-serif;font-weight:700;letter-spacing:.06em;color:#e5eaf5;background:#1a293b}
+.som2030-switch-state[data-on=true]{color:#10231b;border-color:#94d6ad;background:#aee5bf}
+.som2030-sr{position:absolute;height:1px;width:1px;overflow:hidden;white-space:nowrap;clip-path:inset(50%)}

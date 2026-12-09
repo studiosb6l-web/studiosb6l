@@ -49,7 +49,8 @@ export function mountSom2030(host,options={}){
   svg.setAttribute('width','100%');svg.setAttribute('height','96');svg.setAttribute('role','img');
   svg.setAttribute('aria-label',name+' · '+t('Forma de onda real','Measured waveform'));
   const play=make('button',t('Ouvir','Listen'));play.type='button';play.setAttribute('aria-label',t('Ouvir ','Listen to ')+name);
-  card.append(title,svg,text,play);row.append(card);return {card,title,svg,text,play};
+  const mast=make('div',null,'som2030-card-head'),state=make('span','OFF','som2030-switch-state');
+  mast.append(title,state);card.append(mast,svg,text,play);row.append(card);return {card,title,svg,text,play,state};
  };
  const raw=makeCard(t('Original','Original')),fx=makeCard(t('Versão Som 2030','Som 2030 version'));fx.card.hidden=true;
  raw.play.setAttribute('aria-pressed','false');fx.play.setAttribute('aria-pressed','false');
@@ -58,6 +59,14 @@ export function mountSom2030(host,options={}){
  for(const c of [repair,undo,accept]){c.type='button';c.hidden=true;fx.card.insertBefore(c,save);}
  panel.append(heading,toggle,notice,row,toolbar);host.append(panel);
  let source=null,decoded=null,wet=null,worker=null,active=false,epoch=0,ctx=null,nodes=[],timer=0,playing=false,choice=0,base=0,startTime=0,nextFrame=0,outGain=null,playEpoch=0,rejectRender=null,beforeRepair=null,acceptRepair=false;
+ const selection=make('output','','som2030-sr');selection.setAttribute('aria-live','polite');panel.append(selection);
+ function selectVersion(which){
+  choice=which===1?1:0;
+  [raw,fx].forEach((v,i)=>{const enabled=i===choice;v.state.textContent=enabled?'ON':'OFF';v.state.dataset.on=String(enabled);});
+  const summary=t('Escuta ativa: ','Selected for playback: ')+(choice?fx:raw).title.textContent;
+  if(selection.textContent!==summary)selection.textContent=summary;
+ }
+ selectVersion(0);
  const allowed=()=>typeof options.canExport==='function'?options.canExport():options.canExport===true;
  const current=()=>playing?Math.min((decoded?.[0].length||0)/RATE,base+Math.max(0,ctx.currentTime-startTime)):base;
  function renderTime(){const s=current();seek.value=String(s);time.value=Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');options.onPosition?.(s);}
@@ -66,7 +75,7 @@ export function mountSom2030(host,options={}){
   for(const n of nodes){try{n.stop();}catch{}n.disconnect();}nodes=[];
   outGain?.disconnect();outGain=null;renderTime();
  }
- function cancel(){epoch++;worker?.terminate();worker=null;rejectRender?.(Error('Cancelled'));rejectRender=null;stop();wet=null;decoded=null;beforeRepair=null;acceptRepair=false;repair.disabled=false;active=false;fx.card.hidden=true;toolbar.hidden=true;toggle.textContent='Som 2030 · OFF';toggle.setAttribute('aria-pressed','false');options.onClear?.();}
+ function cancel(){epoch++;worker?.terminate();worker=null;rejectRender?.(Error('Cancelled'));rejectRender=null;stop();wet=null;decoded=null;beforeRepair=null;acceptRepair=false;repair.disabled=false;active=false;selectVersion(0);fx.card.hidden=true;toolbar.hidden=true;toggle.textContent='Som 2030 · OFF';toggle.setAttribute('aria-pressed','false');options.onClear?.();}
  function setSource(next){
   cancel();base=0;renderTime();
   const valid=Array.isArray(next?.channels)&&[1,2].includes(next.channels.length)&&Number.isFinite(next.sampleRate)&&next.sampleRate>=8000&&next.sampleRate<=192000&&next.channels.every(v=>v instanceof Float32Array&&v.length===next.channels[0].length)&&next.channels[0]?.length>0&&next.channels[0].length/next.sampleRate<=MAX;
@@ -89,12 +98,12 @@ export function mountSom2030(host,options={}){
  async function start(which){
   if(!active||!wet||!decoded)return;
   const id=epoch;
-  stop();const key=playEpoch;choice=which;if(base>=decoded[0].length/RATE)base=0;
+  stop();const key=playEpoch;if(base>=decoded[0].length/RATE)base=0;
   try{
    ctx||=new (window.AudioContext||window.webkitAudioContext)();
    const resume=ctx.resume();const permitted=options.beforePlayback?await options.beforePlayback():true;
    await resume;if(id!==epoch||key!==playEpoch||!active||!wet||permitted===false)return;
-   host.dispatchEvent(new CustomEvent('som2030-play',{bubbles:true}));
+   selectVersion(which);host.dispatchEvent(new CustomEvent('som2030-play',{bubbles:true}));
    outGain=ctx.createGain();
    const a=wet.info.sourceLevel,b=wet.info.outputLevel;
    const correction=Number.isFinite(a)&&Number.isFinite(b)?Math.max(-24,Math.min(0,Math.min(a,b)-(which?b:a))):0;
@@ -172,7 +181,7 @@ export function mountSom2030(host,options={}){
   acceptRepair=true;refreshResult(source);
   notice.textContent=t('Correção selecionada. Se mudares de ideias, podes desfazê-la.','Correction selected. You can still undo it.');
  };
- keep.onclick=()=>{if(active)toggle.click();toggle.focus();};
+ keep.onclick=()=>{if(!active||!wet)return;if(playing)void start(0);else selectVersion(0);raw.play.focus();};
  raw.play.onclick=()=>void start(0);fx.play.onclick=()=>void start(1);pause.onclick=stop;
  seek.oninput=()=>{const was=playing,target=Number(seek.value);stop();base=target;renderTime();if(was)void start(choice);}; // range uses the same position for both versions
  save.onclick=async()=>{
