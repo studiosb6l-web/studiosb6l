@@ -2,7 +2,10 @@ import {privateInboxApi} from './private-inbox-api.mjs';
 import {musicStoreQuoteApi} from './music-store-quote.mjs';
 import {stripeMusicApi} from './stripe-music-api.mjs';
 import {stemsRoutes,STUDIO_ASSET_PREFIX} from './stems/routes.mjs';
-import {studioMedia} from './studio-media/routes.mjs';
+import {studioMedia,studioAccountAvailability} from './studio-media/routes.mjs';
+import {loadPaidMembership} from './paid-subscription-store.mjs';
+import {loadActiveAmbassadorGrant} from './ambassador-entitlement-store.mjs';
+import {verifiedStudioOwner} from './stems/admin.mjs';
 import {subscriptionAccountApi,SUBSCRIPTION_ACCOUNT_PATH} from './subscription-account-api.mjs';
 import {managedSubscriptionApi,MANAGED_SUBSCRIPTION_CHECKOUT,MANAGED_SUBSCRIPTION_WEBHOOK} from './managed-subscription-api.mjs';
 import {privateInboxPortal} from './private-inbox-portal.mjs';
@@ -33,7 +36,7 @@ import {payhipWebhook} from './payhip-admission.mjs';
 import {authReadiness,checkAuthRate} from './auth-readiness.mjs';
 // Unified entry point for studiosb6l-artists-api. Deployment configuration and
 // the existing D1 binding must be verified before enabling repository builds.
-import {trustedAuthOrigin,authResponseOrigin} from './auth-origins.mjs';
+import {trustedAuthOrigin,authResponseOrigin,ACCOUNT_ORIGIN} from './auth-origins.mjs';
 import {accountPortal} from './account-portal.mjs';
 import {resolveSession} from './session-guard.mjs';
 import {login} from './login-worker.mjs';
@@ -174,6 +177,18 @@ async function dispatch(request,env={},ctx){
     if(limited)return reply(limited,{success:false,error:'Service unavailable'});
     const readiness=await authReadiness(env);
     return reply(200,{success:true,...readiness,registrationEnabled:readiness.enabled&&registrationConfigured(env),visitorRegistrationEnabled:readiness.enabled&&visitorRegistrationConfigured(env),profilesEnabled:env.PROFESSIONAL_PROFILES_ENABLED==='true'});
+  }
+  if(path==='/api/auth/account-overview'&&request.method==='GET'){
+    const url=new URL(request.url),origin=request.headers.get('Origin');
+    if(url.origin!==ACCOUNT_ORIGIN||(origin&&origin!==ACCOUNT_ORIGIN))return reply(403,{success:false});
+    const session=await resolveSession(request,env);
+    if(!session)return reply(401,{success:false});
+    if(session.role==='visitor')return reply(200,{success:true,plan:'VISITOR',tools:[]});
+    const owner=await verifiedStudioOwner(session,env);
+    const paid=owner?null:await loadPaidMembership(session.userId,env);
+    const ambassador=!(owner||paid)&&await loadActiveAmbassadorGrant(env,session.userId);
+    const tools=await studioAccountAvailability(env,session,{owner}).catch(()=>[]);
+    return reply(200,{success:true,plan:owner?'ADMIN':paid?.plan??(ambassador?'AMBASSADOR':null),tools});
   }
   if(path==='/api/auth/session'&&request.method==='GET'){
     const session=await resolveSession(request,env);

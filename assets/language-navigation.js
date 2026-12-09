@@ -57,3 +57,41 @@
     if (['language','lang','b6l-language','b6l-directory-lang'].includes(event.target.id)) render();
   });
 })();
+
+// Give sign-in and registration distinct, direct targets on all homepage variants.
+(() => {
+  if (!/^\/(?:index\.html|(?:en|es|fr|de|pt|ja|zh|ar|ru|uk)\.html)?$/.test(location.pathname)) return;
+  const labels = {
+    en:['Sign in to my account','Create an account'], pt:['Entrar na minha conta','Criar conta'],
+    es:['Entrar en mi cuenta','Crear cuenta'], fr:['Accéder à mon compte','Créer un compte'],
+    de:['Bei meinem Konto anmelden','Konto erstellen'], ja:['マイアカウントにログイン','アカウントを作成'],
+    zh:['登录我的账户','创建账户'], ar:['الدخول إلى حسابي','إنشاء حساب'],
+    ru:['Войти в мой аккаунт','Создать аккаунт'], uk:['Увійти до мого облікового запису','Створити обліковий запис']
+  };
+  const shared = 'https://studiosb6l-artists-api.studiosb6l.workers.dev/conta/';
+  function setup() {
+    const nav = document.querySelector('header .header-shortcuts');
+    if (!nav || !document.documentElement) return;
+    const picker = document.querySelector('#language,#lang,#b6l-language,#b6l-directory-lang');
+    const render = () => {
+      const current = picker?.value || document.documentElement.lang.split('-')[0];
+      const lang = Object.hasOwn(labels,current) ? current : 'en';
+      let sign = nav.querySelector('#b6l-my-account-entry');
+      let register = nav.querySelector('#b6l-create-account-entry');
+      if (!sign || !register) {
+        sign=document.createElement('a'); sign.id='b6l-my-account-entry';
+        register=document.createElement('a'); register.id='b6l-create-account-entry';
+        nav.querySelector('[data-shortcut="account"]')?.remove();
+        nav.prepend(sign,register);
+      }
+      sign.href=shared+'?lang='+encodeURIComponent(lang);
+      register.href='/conta/?tipo=visitor&lang='+encodeURIComponent(lang)+'#registration-panel';
+      sign.textContent=labels[lang][0];
+      register.textContent=labels[lang][1];
+    };
+    render();
+    picker?.addEventListener('change',render);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});
+  else setup();
+})();
