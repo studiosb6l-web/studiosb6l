@@ -618,6 +618,11 @@ async function save(kind){
    download(kind,blob,file.name);
    say('Descarga pedida. Confirma nas transferências do navegador. Se não arrancar, toca em «Guardar ficheiro».');
   }
+  // An authorized owner can optionally make a second copy, but the
+  // completed/requested local download must never depend on that offer.
+  try{
+   if(window.b6lOwnerDriveBackup) void Promise.resolve(window.b6lOwnerDriveBackup.offer({file:blob,name:file.name})).catch(()=>{});
+  }catch{/* A Drive error must not replace the local download status. */}
  }catch(error){say(error.message);}
  finally{busy=false;display();}
 }
