@@ -14,7 +14,7 @@ if(host){
  // The main site keeps its wide layout on phones. Size this control in
  // visual pixels without replacing that layout or intercepting pinch zoom.
  const vv=window.visualViewport;
- const footerDetails=['b6l-commercial-rights-notice','b6l-private-footer','rights-register']
+ const footerDetails=['b6l-commercial-rights-notice','b6l-private-footer','b6l-registration-strip','rights-register']
    .map(id=>document.getElementById(id)).filter(Boolean);
  let pendingFit=0;
  function fitToScreen(){
@@ -35,7 +35,7 @@ if(host){
    const visibleFooter=footerDetails.map(node=>node.getBoundingClientRect())
      .filter(rect=>rect.width>0&&rect.top<edge&&rect.bottom>offset);
    const closest=Math.min(edge,...visibleFooter.map(rect=>rect.top));
-   const lift=Math.max(0,edge-closest);
+   const lift=visibleFooter.length?Math.max(0,edge-closest+8/scale):0;
    host.style.setProperty('--chat-footer-lift',lift+'px');
    host.style.setProperty('--chat-footer-lift-visual',lift*scale+'px');
    // If the legal area fills the viewport, leave it readable and use the
@@ -48,6 +48,11 @@ if(host){
  addEventListener('scroll',queueFit,{passive:true});
  addEventListener('resize',queueFit,{passive:true});
  addEventListener('pageshow',queueFit);
+ if(typeof ResizeObserver==='function'&&footerDetails.length){
+   const reflow=new ResizeObserver(queueFit);
+   reflow.observe(document.body);
+   footerDetails.forEach(node=>reflow.observe(node));
+ }
  fitToScreen();
  const pop=make('section','b6l-support-panel');
  pop.id='b6l-support-panel'; pop.tabIndex=-1;pop.hidden=true;pop.setAttribute('role','dialog');pop.setAttribute('aria-labelledby','b6l-support-heading');
