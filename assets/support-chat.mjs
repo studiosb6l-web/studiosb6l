@@ -14,19 +14,40 @@ if(host){
  // The main site keeps its wide layout on phones. Size this control in
  // visual pixels without replacing that layout or intercepting pinch zoom.
  const vv=window.visualViewport;
+ const footerDetails=['b6l-commercial-rights-notice','b6l-private-footer','rights-register']
+   .map(id=>document.getElementById(id)).filter(Boolean);
+ let pendingFit=0;
  function fitToScreen(){
-   if(!vv||!document.documentElement.hasAttribute('data-b6l-phone-desktop-view'))return;
-   const scale=vv.scale||1;
+   pendingFit=0;
+   const desktopPhone=!!vv&&document.documentElement.hasAttribute('data-b6l-phone-desktop-view');
+   const scale=desktopPhone?vv.scale:1;
    if(!Number.isFinite(scale)||scale<0.1)return;
-   host.style.setProperty('--chat-inverse-zoom',String(1/scale));
-   host.style.setProperty('--chat-left',((vv.offsetLeft||0)+16/scale)+'px');
-   host.style.setProperty('--chat-bottom',(Math.max(0,document.documentElement.clientHeight-vv.height-(vv.offsetTop||0))+16/scale)+'px');
-   host.style.setProperty('--chat-visual-width',(vv.width*scale)+'px');
-   host.style.setProperty('--chat-visual-height',(vv.height*scale)+'px');
+   const offset=vv?.offsetTop||0;
+   const height=vv?.height||window.innerHeight;
+   const edge=offset+height;
+   if(desktopPhone){
+     host.style.setProperty('--chat-inverse-zoom',String(1/scale));
+     host.style.setProperty('--chat-left',((vv.offsetLeft||0)+16/scale)+'px');
+     host.style.setProperty('--chat-bottom',(Math.max(0,document.documentElement.clientHeight-edge)+16/scale)+'px');
+     host.style.setProperty('--chat-visual-width',(vv.width*scale)+'px');
+     host.style.setProperty('--chat-visual-height',(height*scale)+'px');
+   }
+   const visibleFooter=footerDetails.map(node=>node.getBoundingClientRect())
+     .filter(rect=>rect.width>0&&rect.top<edge&&rect.bottom>offset);
+   const closest=Math.min(edge,...visibleFooter.map(rect=>rect.top));
+   const lift=Math.max(0,edge-closest);
+   host.style.setProperty('--chat-footer-lift',lift+'px');
+   host.style.setProperty('--chat-footer-lift-visual',lift*scale+'px');
+   // If the legal area fills the viewport, leave it readable and use the
+   // page's regular help link; never cover it with a closed launcher.
+   host.classList.toggle('b6l-support-out-of-room',lift>0&&(closest-offset)*scale<146);
  }
- vv?.addEventListener('resize',fitToScreen,{passive:true});
- vv?.addEventListener('scroll',fitToScreen,{passive:true});
- addEventListener('pageshow',fitToScreen);
+ function queueFit(){if(!pendingFit)pendingFit=requestAnimationFrame(fitToScreen);}
+ vv?.addEventListener('resize',queueFit,{passive:true});
+ vv?.addEventListener('scroll',queueFit,{passive:true});
+ addEventListener('scroll',queueFit,{passive:true});
+ addEventListener('resize',queueFit,{passive:true});
+ addEventListener('pageshow',queueFit);
  fitToScreen();
  const pop=make('section','b6l-support-panel');
  pop.id='b6l-support-panel'; pop.tabIndex=-1;pop.hidden=true;pop.setAttribute('role','dialog');pop.setAttribute('aria-labelledby','b6l-support-heading');
