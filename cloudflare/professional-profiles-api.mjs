@@ -6,12 +6,10 @@ import {checkAuthRate} from './auth-readiness.mjs';
 import {trustedAuthOrigin,authResponseOrigin} from './auth-origins.mjs';
 import {professionalRequestsPortal} from './professional-profile-portal.mjs';
 import {validateProfile,publicProfile,SECTORS,SERVICES} from './professional-profile-schema.mjs';
-import {loadProfessionalMembership} from './professional-membership.mjs';
 import {loadPaidMembership} from './paid-subscription-store.mjs';
 import {applicationDraftPage,buildApplicationDraft,canPrepareApplication} from './application-draft.mjs';
 import {applicationInput,applicationMessage,applicationReviewMatches,canSendApplication,reviewSeal} from './application-send.mjs';
 import {privateInboxApi} from './private-inbox-api.mjs';
-import {effectivePlan} from './ambassador-session-policy.mjs';
 import {effectiveProfilePlan,rankProfessionalProfiles,countryKey} from './professional-profile-matching.mjs';
 const directId=value=>typeof value==='string'&&/^direct:[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(value);
 const directFields=['title','sector','service','specialty','country','city','workMode','paymentType','budget','deadline','description','languages','rightsConfirmed','acceptReplies'];
@@ -92,21 +90,30 @@ async function directRequests(request,env,session,reply){
  if(Number(result?.meta?.changes)===1)try{await globalThis.caches?.default?.delete(new Request(new URL('/api/profiles/requests/public',request.url)));}catch{}
  return Number(result?.meta?.changes)===1?reply({success:true,status:next.status}):reply({error:'O pedido mudou. Atualiza a lista.'},409);
 }
-// Preserve the existing matching API's free/pro contract for every sector.
-async function matchingPlan(accountId,env){
- const existing=await env.DB.prepare('SELECT plan,provider_reference,verified_at,expires_at,revoked_at FROM professional_entitlements WHERE account_id=?').bind(accountId).first();
- if(effectiveProfilePlan(existing)==='pro')return 'pro';
- const membership=await loadProfessionalMembership(accountId,env);
- if(membership?.paymentVerified===true&&membership.plan==='MASTER_PRO')return 'pro';
- const plan=effectivePlan(membership);
- return plan==='PRO'||plan==='PRO_BUSINESS'?'pro':'free';
+// Keep the matching API's established free/pro shape, using the same verified
+// source as the opportunities page.
+function matchingPlan(entitlement,now=Date.now()){
+ return effectiveProfilePlan(entitlement,now)==='free'?'free':'pro';
+}
+async function opportunityEntitlement(accountId,env,now){
+ if(env.PAID_SUBSCRIPTIONS_VERIFIED==='true'){
+  const paid=await loadPaidMembership(accountId,env,now);
+  if(paid)return paid;
+  // Do not restore an expired or revoked current subscription from a stale
+  // legacy row. Accounts with only the old ledger retain their verified rights.
+  const tracked=await env.DB.prepare('SELECT 1 AS tracked FROM paid_subscription_entitlements WHERE account_id=? LIMIT 1').bind(accountId).first();
+  if(tracked?.tracked===1)return null;
+ }
+ return env.DB.prepare('SELECT plan,provider_reference,verified_at,expires_at,revoked_at FROM professional_entitlements WHERE account_id=?').bind(accountId).first();
 }
 async function allowedDraft(accountId,env,now){
  if(env.APPLICATION_DRAFTS_ENABLED!=='true'||env.PROFESSIONAL_OPPORTUNITIES_ENABLED!=='true'||env.STOP_SERVICE==='true'||env.PREVIEW_ISOLATED==='true')return false;
- const legacy=await env.DB.prepare('SELECT plan,provider_reference,verified_at,expires_at,revoked_at FROM professional_entitlements WHERE account_id=?').bind(accountId).first();
- if(canPrepareApplication(effectiveProfilePlan(legacy,now),null))return true;
- return canPrepareApplication(null,await loadPaidMembership(accountId,env,now));
+ const record=await opportunityEntitlement(accountId,env,now);
+ return record?.paymentVerified===true?canPrepareApplication(null,record):canPrepareApplication(effectiveProfilePlan(record,now),null);
 }
+const opportunityPlanLabel=(plan,subscriptionPlan)=>({
+ PRO:'PRO', MASTER_PRO:'Intermédio', PRO_BUSINESS:'PRO Business'
+})[subscriptionPlan]??(plan==='master_pro'?'PRO BUSINESS':plan==='pro'?'PRO':'Básico');
 const applicationDestination=(db,id,now)=>db.prepare("SELECT o.data AS posting,pub.data AS organizer FROM verified_professional_opportunities o JOIN accounts a ON a.id=json_extract(o.data,'$.ownerAccountId') JOIN professional_profiles p ON p.id=json_extract(o.data,'$.profileId') JOIN professional_publications pub ON pub.profile_id=p.id WHERE o.id=? AND o.expires_at>? AND json_extract(o.data,'$.status')='verified' AND a.verified=1 AND a.disabled=0 AND p.blocked=0 AND p.account_id=a.id AND pub.account_id=a.id").bind(id,now).first();
 const validId=id=>typeof id==='string'&&/^[a-f0-9-]{36}$/i.test(id);
 function response(request,body,status=200,publicRead=false){return new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':publicRead&&status===200?'public, max-age=60':'no-store','X-Content-Type-Options':'nosniff','Access-Control-Allow-Origin':authResponseOrigin(request),'Vary':'Origin','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type'}});}
@@ -189,8 +196,12 @@ export async function professionalProfilesApi(request,env={},ctx){
   }
   if(path==='/api/profiles/me'&&request.method==='GET'){
    const row=await db.prepare('SELECT id,data,revision,status,blocked FROM professional_profiles WHERE account_id=?').bind(session.userId).first();
-   const plan=await matchingPlan(session.userId,env);
-   return reply({success:true,plan,profile:row?{id:row.id,...JSON.parse(row.data),revision:row.revision,status:row.status,blocked:row.blocked===1}:null});
+   const now=Date.now();
+   const entitlement=await opportunityEntitlement(session.userId,env,now);
+   const plan=matchingPlan(entitlement,now);
+   const opportunityPlan=env.PROFESSIONAL_OPPORTUNITIES_ENABLED==='true'?effectiveProfilePlan(entitlement,now):'free';
+   const subscriptionPlan=entitlement?.paymentVerified===true?entitlement.plan:null;
+   return reply({success:true,plan,opportunityPlan,subscriptionPlan,profile:row?{id:row.id,...JSON.parse(row.data),revision:row.revision,status:row.status,blocked:row.blocked===1}:null});
   }
   if(path==='/api/profiles/me'&&request.method==='POST'){
    if(!authorize(session,'profile:edit'))return reply({error:'Forbidden'},403);
@@ -219,26 +230,29 @@ export async function professionalProfilesApi(request,env={},ctx){
    const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
    const showDraft=await allowedDraft(session.userId,env,Date.now()).catch(()=>false);
    const items=(data.items||[]).map(item=>'<li><strong>'+esc(item.title||'Oportunidade')+'</strong> · '+esc(({offer:'Oferta',request:'Procura',news:'Notícia'})[item.type]||'')+(item.request?'<p>'+esc(item.request.budget)+' · '+esc(item.request.deadlineDate)+'</p><a href="https://www.studiosb6l.com/oportunidades/ver/?id='+encodeURIComponent(item.id)+'">Ver pedido e responder</a>'+(showDraft&&directId(item.id)?' · <a href="/api/profiles/application-draft?id='+encodeURIComponent(item.id)+'">Preparar candidatura</a>':''):'')+'</li>').join('');
-   return new Response('<!doctype html><html lang="pt"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Oportunidades | STUDIOSB6L</title><style>body{background:#0a1019;color:#f4f0e8;font:17px/1.6 system-ui;margin:0;padding:24px}main{max-width:720px;margin:auto}a,h1{color:#e1bf78}li{padding:12px;border-bottom:1px solid #75623b}</style><main><a href="/conta/">Voltar à minha conta</a><h1>Oportunidades personalizadas</h1><p>Plano: '+esc(data.plan==='master_pro'?'PRO BUSINESS':data.plan==='pro'?'PRO':'Básico')+'</p>'+(items?'<ul>'+items+'</ul>':'<p>Não existem oportunidades verificadas disponíveis para o teu perfil neste momento.</p>')+'</main></html>',{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"}});
+   return new Response('<!doctype html><html lang="pt"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Oportunidades | STUDIOSB6L</title><style>body{background:#0a1019;color:#f4f0e8;font:17px/1.6 system-ui;margin:0;padding:24px}main{max-width:720px;margin:auto}a,h1{color:#e1bf78}li{padding:12px;border-bottom:1px solid #75623b}</style><main><a href="/conta/">Voltar à minha conta</a><h1>Oportunidades personalizadas</h1><p>Plano: '+esc(opportunityPlanLabel(data.plan,data.subscriptionPlan))+'</p>'+(items?'<ul>'+items+'</ul>':'<p>Não existem oportunidades verificadas disponíveis para o teu perfil neste momento.</p>')+'</main></html>',{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"}});
   }
   if(['/api/profiles/opportunities','/api/profiles/intelligence'].includes(path)&&request.method==='GET'){
    if(env.PROFESSIONAL_OPPORTUNITIES_ENABLED!=='true')return reply({error:'Serviço em preparação.'},503);
    const own=await db.prepare(publicQuery+' AND p.account_id=? LIMIT 1').bind(session.userId).first();
    const viewer=own&&decoded(own);
-   if(!viewer?.matchingConsent)return reply({success:true,items:[]});
-   const entitlement=await db.prepare('SELECT plan,provider_reference,verified_at,expires_at,revoked_at FROM professional_entitlements WHERE account_id=?').bind(session.userId).first();
    const now=Date.now();
-   if(path==='/api/profiles/intelligence'&&effectiveProfilePlan(entitlement,now)!=='master_pro')return reply({error:'Disponível no PRO BUSINESS.'},403);
+   const entitlement=await opportunityEntitlement(session.userId,env,now);
+   const plan=effectiveProfilePlan(entitlement,now);
+   const subscriptionPlan=entitlement?.paymentVerified===true?entitlement.plan:null;
+   if(path==='/api/profiles/intelligence'&&plan!=='master_pro')return reply({error:'Disponível no PRO BUSINESS.'},403);
+   if(!viewer?.matchingConsent)return reply({success:true,plan,subscriptionPlan,items:[]});
    const rows=await db.prepare("SELECT o.data FROM verified_professional_opportunities o WHERE o.expires_at>? AND (o.id NOT LIKE 'direct:%' OR EXISTS(SELECT 1 FROM accounts a JOIN professional_profiles p ON p.account_id=a.id JOIN professional_publications pub ON pub.profile_id=p.id WHERE a.id=json_extract(o.data,'$.ownerAccountId') AND p.id=json_extract(o.data,'$.profileId') AND a.verified=1 AND a.disabled=0 AND p.blocked=0 AND pub.account_id=a.id)) ORDER BY o.expires_at ASC LIMIT 500").bind(now).all();
    const records=(rows.results||[]).flatMap(row=>{try{const r=JSON.parse(row.data);return r.direct===true&&!r.sectors?.includes(viewer.kind)?[]:[r];}catch{return [];}});
    if(path==='/api/profiles/intelligence')return reply({success:true,summary:commercialOpportunitySummary(viewer,records,entitlement,now)});
    const selected=selectProfessionalOpportunities(viewer,records,entitlement,now);
-   return reply({success:true,plan:effectiveProfilePlan(entitlement,now),items:selected.map(item=>{const record=records.find(r=>r.id===item.id);return {...item,title:String(record.title||'').slice(0,200),...(record.direct===true?{request:publicDirectRequest(record)}:{})};})});
+   return reply({success:true,plan,subscriptionPlan,items:selected.map(item=>{const record=records.find(r=>r.id===item.id);return {...item,title:String(record.title||'').slice(0,200),...(record.direct===true?{request:publicDirectRequest(record)}:{})};})});
   }
   if(path==='/api/profiles/matches'&&request.method==='GET'){
    const own=await db.prepare(publicQuery+' AND p.account_id=? LIMIT 1').bind(session.userId).first();const viewer=own&&decoded(own);
    if(!viewer?.matchingConsent)return reply({success:true,items:[],message:'Publica uma ficha aprovada e autoriza os cruzamentos para receber correspondências.'});
-   const plan=await matchingPlan(session.userId,env);
+   const now=Date.now();
+   const plan=matchingPlan(await opportunityEntitlement(session.userId,env,now),now);
    // All approved sectors participate. Bounded reads, no background robot or automatic messages.
    const rows=plan==='pro'?await db.prepare(publicQuery+' AND p.account_id!=? AND p.matching=1 ORDER BY p.approved_at DESC LIMIT 200').bind(session.userId).all():await db.prepare(publicQuery+' AND p.account_id!=? AND p.matching=1 AND p.country=? ORDER BY p.approved_at DESC LIMIT 200').bind(session.userId,countryKey(viewer.country)).all();
    const candidates=(rows.results||[]).map(decoded).filter(Boolean);return reply({success:true,plan,items:rankProfessionalProfiles(viewer,candidates,{plan})});
