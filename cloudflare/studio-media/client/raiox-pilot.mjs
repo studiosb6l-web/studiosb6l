@@ -5,7 +5,7 @@ import {localVideoFormat,renderLocalRxVideo} from './local-video-renderer.mjs';
 const $=id=>document.getElementById(id);
 const choose=$('rx-choose'),fileInput=$('rx-file'),player=$('rx-playback'),exportButton=$('rx-export'),details=$('rx-details');
 const somExportButton=$('rx-som2030-video');
-const USER_FILE_MAX=20_000_000, OWNER_WAV_MAX=104_000_000; // 6 min × 48 kHz × 2 × 3, plus WAV headers.
+const USER_FILE_MAX=20_000_000;
 const ready=$('rx-download-ready'),job=$('rx-video-job'),progress=$('rx-video-progress'),eta=$('rx-video-eta'),cancel=$('rx-video-cancel');
 let exporting=false, exportingSom=false, videoVariant=null;
 const status=$('rx-status'),quota=$('rx-quota'),position=$('rx-position'),signalState=$('rx-signal'),fileInfo=$('rx-file-info');
@@ -73,8 +73,12 @@ else window.addEventListener('resize',()=>drawSomGraphs(),{passive:true});
 player.addEventListener('play',()=>somPanel?.pause?.());
 
 let busy=false, allowed=false, remaining=0, selected=null, source=null, animation=0, controller=null,lastPaint=-Infinity;
+const loadBox=$('rx-file-load'),loadProgress=$('rx-file-progress'),fileName=$('rx-selected-name'),quickPlay=$('rx-quick-play');
 const updateControls=()=>{
- choose.disabled=busy||!allowed||remaining===0;
+ fileInput.disabled=busy||!allowed||remaining===0;
+ choose.setAttribute('aria-disabled',String(fileInput.disabled));
+ quickPlay.hidden=!selected||!allowed;
+ quickPlay.disabled=busy;
  details.disabled=!selected||busy;
  exportButton.disabled=!selected||busy||!allowed||(!selected.video&&!localVideoFormat());
  somExportButton.hidden=!(allowed&&somEnabled&&somOwner&&somAnalysis?.exportReady);
@@ -183,36 +187,47 @@ function showVideoLink(blob,variant){
  ready.download='STUDIOSB6L-Raio-X'+(variant==='som2030'?'-Som2030':'')+'.'+(blob.type.startsWith('video/mp4')?'mp4':'webm');
  ready.hidden=false;
 }
-choose.addEventListener('click',()=>fileInput.click());
+quickPlay.addEventListener('click',async()=>{
+ if(!selected||!allowed||busy)return;
+ if(!player.paused){player.pause();return;}
+ try{if(player.ended)player.currentTime=0;await player.play();}
+ catch{status.textContent='Não consegui iniciar a reprodução. Tenta no leitor de áudio abaixo.';}
+});
+for(const event of ['play','pause','ended'])player.addEventListener(event,()=>{quickPlay.textContent=player.paused||player.ended?'▶ Ouvir Original':'⏸ Pausar Original';});
 details.addEventListener('click',()=>{fileInfo.hidden=!fileInfo.hidden;details.setAttribute('aria-expanded',String(!fileInfo.hidden));});
 genre.addEventListener('change',fileSummary);
 fileInput.addEventListener('change',async()=>{
  const file=fileInput.files[0];fileInput.value='';
  if(!file||busy)return;
- busy=true;updateControls();clearSource();draw();signalState.textContent='Sem sinal';
+ busy=true;clearSource();updateControls();draw();signalState.textContent='A preparar faixa…';
+ fileName.hidden=false;fileName.textContent='Ficheiro selecionado: '+file.name;
+ loadBox.hidden=false;loadProgress.removeAttribute('value');
+ status.textContent='A ler o ficheiro no teu dispositivo…';
  controller=new AbortController();
  try{
-  const largerWav=file.size>USER_FILE_MAX&&/\.wav$/i.test(file.name);
-  if(!file.size||file.size>OWNER_WAV_MAX||(file.size>USER_FILE_MAX&&(!largerWav||!somOwner)))
-   throw new Error(somOwner?'Escolhe um MP3 até 20 MB ou um WAV até 104 MB (máximo seis minutos).':'Escolhe um MP3 ou WAV até 20 MB.');
+  if(!file.size)throw new Error('O ficheiro está vazio.');
   const permission=await allowance();if(remaining===0)throw new Error('Já foram usadas as 10 utilizações deste mês.');
-  if(largerWav&&permission.unlimited!==true)throw new Error('Escolhe um MP3 ou WAV até 20 MB.');
-  if(largerWav&&!audioFormat(await file.slice(0,12).arrayBuffer(),file.name))throw new Error('O ficheiro não é um WAV válido.');
-  const bytes=await file.arrayBuffer(),format=audioFormat(bytes,file.name);
+  const longForm=permission.unlimited===true;
+  if(!longForm&&file.size>USER_FILE_MAX)throw new Error('Escolhe um MP3 ou WAV até 20 MB.');
+  const format=audioFormat(await file.slice(0,12).arrayBuffer(),file.name);
   if(!format)throw new Error('O ficheiro não é um MP3 ou WAV válido.');
+  let bytes;
+  try{bytes=await file.arrayBuffer();}
+  catch{throw new Error('O navegador não conseguiu abrir este ficheiro. Se for muito grande, tenta num computador.');}
   const Offline=globalThis.OfflineAudioContext||globalThis.webkitOfflineAudioContext;
   if(!Offline)throw new Error('Este navegador não permite analisar áudio local.');
+  status.textContent='A preparar o áudio…';
   let buffer;try {buffer=await new Offline(1,1,48000).decodeAudioData(bytes);} catch{throw new Error('Não consegui descodificar este áudio. Experimenta outro MP3 ou WAV.');}
-  const audio=await analysePcm(buffer,{signal:controller.signal,onProgress:f=>{status.textContent='A analisar no dispositivo… '+Math.round(f*100)+'%';}});
+  const audio=await analysePcm(buffer,{longForm,signal:controller.signal,onProgress:f=>{const percent=Math.round(f*100);loadProgress.value=percent;status.textContent='A analisar no dispositivo… '+percent+'%';}});
   await allowance();
   if(remaining===0)throw new Error('Já foram usadas as 10 utilizações deste mês.');
   selected={audio,charts:chartRenderers(audio),operation:crypto.randomUUID(),format,name:file.name,video:null};
   source=URL.createObjectURL(file);player.src=source;player.hidden=false;
   fileSummary();signalState.textContent='Análise local pronta';
-  status.textContent=localVideoFormat()?'Carrega em ▶ para acompanhar os 11 gráficos.':'Análise pronta. Este navegador não permite descarregar vídeo.';
+  status.textContent=localVideoFormat()?'Análise pronta. Toca em «Ouvir Original» para acompanhar os 11 gráficos.':'Análise pronta. Podes ouvir o Original; este navegador não permite descarregar vídeo.';
   draw();void presentSom(selected);
- }catch(error){status.textContent=error.message||'Não foi possível analisar o ficheiro.';}
- finally{busy=false;controller=null;updateControls();}
+ }catch(error){signalState.textContent='Sem sinal';status.textContent=error.message||'Não foi possível analisar o ficheiro.';}
+ finally{loadBox.hidden=true;busy=false;controller=null;updateControls();}
 });
 function somExportCurrent(result){
  return !!result&&somAnalysis===result&&allowed&&somEnabled&&somOwner&&result.exportReady===true;
@@ -279,5 +294,5 @@ window.addEventListener('pagehide',event=>{
  controller?.abort();somPanel?.destroy();clearVideoLink();cancelAnimationFrame(animation);if(source)URL.revokeObjectURL(source);
 });
 draw();allowance().then(()=>{
- status.textContent=(somOwner||remaining>0)?'Escolhe um MP3 ou WAV. O áudio e o vídeo ficam no teu dispositivo.':'Já foram usadas as 10 utilizações deste mês.';
+ status.textContent=somOwner?'Escolhe um MP3 ou WAV. O teu acesso não tem limite mensal nem limite em MB.':remaining>0?'Escolhe um MP3 ou WAV até 20 MB. O áudio e o vídeo ficam no teu dispositivo.':'Já foram usadas as 10 utilizações deste mês.';
 }).catch(error=>{status.textContent=error.message;});
