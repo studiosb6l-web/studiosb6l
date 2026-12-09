@@ -56,6 +56,6 @@ test('portal CSP matches script and renders untrusted content via textContent',a
 });
 test('notification includes safe reply address, shares daily quota and never sends in preview',async()=>{
  const {env,sql}=await setup();Object.assign(env,{REGISTRATION_EMAIL_PROVIDER:'brevo',BREVO_API_KEY:'fixture-private-brevo-key',BREVO_SENDER_VERIFIED:'true',REGISTRATION_FROM_EMAIL:'studiosb6l@gmail.com',EMAIL_BUDGET_VERIFIED:'true',EMAIL_FREE_DAILY_QUOTA:'300',EMAIL_DAILY_BUDGET:'20'});
- const msg={to:'studiosb6l@gmail.com',replyTo:'u1@example.test',ticketId:crypto.randomUUID(),kind:'new',message:'Ajuda',subject:'Acesso'};let sent=0;const send=async(u,o)=>{sent++;assert.equal(JSON.parse(o.body).replyTo.email,'u1@example.test');return new Response('{}',{status:201});};
+ const msg={to:'studiosb6l@gmail.com',replyTo:'u1@example.test',ticketId:crypto.randomUUID(),kind:'new',message:'Ajuda',subject:'Acesso'};let sent=0;const send=async(u,o)=>{sent++;const email=JSON.parse(o.body);assert.equal(email.replyTo.email,'u1@example.test');assert.ok(email.textContent.includes('/ajuda/#ticket='+msg.ticketId));assert.ok(!email.textContent.includes('Mensagem: Ajuda'));return new Response('{}',{status:201});};
  assert.equal(await supportEmail(env,msg,send),true);assert.equal(await supportEmail({...env,PREVIEW_ISOLATED:'true'},msg,send),false);sql.prepare('UPDATE registration_email_budget SET used=20').run();assert.equal(await supportEmail(env,msg,send),false);assert.equal(sent,1);
 });
