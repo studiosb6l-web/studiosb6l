@@ -63,8 +63,8 @@ test('biography translations and linked English profile preserve the approved se
   assert.match(translations.pt[3], /propriedade intelectual.*execução pública.*submetidas a festivais internacionais de cinema/);
   assert.match(html, /b6lFounderBiography\[lang\]/);
   const profile = read('benvindo-da-silva/index.html');
-  assert.match(profile, /born on 20 December 1974 in Olhal… \(Alenquer\), Portugal.*lives in Barcelona, Spain.*learned music with his father.*S\.F\.O\..*Escola de Música de Alverca do Ribatejo/);
-  assert.match(profile, /protecting his catalogue.*rights.*submitted to international film festivals/);
+  assert.match(profile, /born on 20 December 1974 in Olhalvo \(Alenquer\), Portugal.*lives in Barcelona, Spain.*learned music with his father.*S\.F\.O\..*Escola de Música Jorge Nascimento/);
+  assert.match(profile, /protects his intellectual property.*AllTrack.*public performance rights/);
 });
 
 test('official portraits and reciprocal localized profiles use a single Person identity', () => {
@@ -99,7 +99,10 @@ test('official portraits and reciprocal localized profiles use a single Person i
   assert.match(read(routes.es+'index.html'),/se han presentado a festivales internacionales/);
   assert.match(read(routes.fr+'index.html'),/ont été soumises à des festivals internationaux/);
   assert.match(en,/Composer/);
-  assert.match(pt,/nasceu a 20 de dezembro de 1974 em Olhal… \(Alenquer\), Portugal.*vive em Barcelona, Espanha.*Aprendeu música com o pai.*S\.F\.O\..*Escola de Música de Alverca do Ribatejo/);
-  assert.match(pt,/propriedade intelectual.*execução pública.*submetidas a festivais internacionais de cinema/);
+  assert.match(pt,/nasceu a 20 de dezembro de 1974 em Olhalvo \(Alenquer\), Portugal.*vive em Barcelona, Espanha.*Aprendeu música com o pai.*S\.F\.O\..*Escola de Música Jorge Nascimento/);
+  assert.match(pt,/propriedade intelectual.*AllTrack.*direitos de execução pública/);
+  assert.ok(pt.indexOf('id="biography"')<pt.indexOf('id="interview"'));
+  assert.ok(pt.indexOf('id="interview"')<pt.indexOf('id="history"'));
+  assert.match(pt,/<dt><span>Arthur Storch<\/span>/);
   assert.match(html,/id="b6l-founder-profile-link" href="\/benvindo-da-silva\//);
 });

@@ -31,7 +31,7 @@ test('the original signup appears once and the new panel is next to it, hidden u
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  assert.equal((html.match(/sibforms\.com\/v2\/serve/g)||[]).length,1);
  assert.match(html,/<div class="b6l-news-split">\s*<section id="newsletter-entry"[\s\S]*?<\/section>\s*<aside class="b6l-featured">\s*<section[^>]*data-featured-opportunities hidden/);
- assert.match(html,/src="\/assets\/newsletter-featured\.mjs\?v=film-festivals-1"/);
+ assert.match(html,/src="\/assets\/newsletter-featured\.mjs\?v=founder-2"/);
  assert.match(html,/newsletter-featured\.css/);
 });
 
@@ -103,12 +103,19 @@ test('Universal, FOX and BBC get their own slot only with matching official prov
  assert.deepEqual(buildFeaturedRotation(rows).map(x=>x.brand),['Universal','FOX','BBC']);
 });
 
-test('the public film highlight sits below the offers and exposes only the approved submission details',()=>{
- const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
- const block=html.match(/<section class="b6l-festivals"[\s\S]*?<\/section>/)?.[0];
- assert.ok(block);
- assert.equal((block.match(/<li>/g)||[]).length,4);
- assert.match(html,/<\/nav>\s*<\/section>\s*<section class="b6l-festivals"/);
- for(const label of ['Barcelona Indie Awards','Capri Special Contest','Bristol Independent Film Festival','Best Experimental Short'])assert.ok(block.includes(label),label);
- assert.doesNotMatch(block,/official selection|award winner|tracking number|BIA14492|BIFF184|THBFF204891|receipt|[€$]/i);
+test('festival displays only on founder pages and links to the official events',()=>{
+ for (const name of ['index.html','catalogue.html','ru.html','uk.html']){
+  const html=readFileSync(new URL('../'+name,import.meta.url),'utf8');
+  assert.doesNotMatch(html,/Bristol Independent Film Festival|Capri Special Contest|class="b6l-festivals"/);
+ }
+ for (const prefix of ['', 'pt/','es/','fr/','de/','ja/','zh/','ar/','ru/','uk/']){
+  const html=readFileSync(new URL('../'+prefix+'benvindo-da-silva/index.html',import.meta.url),'utf8');
+  const block=html.match(/<section class="story founder-festivals"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(block,prefix);
+  assert.equal((block.match(/class="festival-card"/g)||[]).length,4);
+  assert.equal((block.match(/<time datetime=/g)||[]).length,8);
+  for(const label of ['Barcelona Indie Awards','Capri Special Contest','Bristol Independent Film Festival','Best Experimental Short'])assert.ok(block.includes(label),label);
+  assert.doesNotMatch(block,/official selection|award winner|tracking number|BIA14492|BIFF184|THBFF204891|receipt|[€$]/i);
+  for(const [,src] of block.matchAll(/src="(\/assets\/founder-festivals\/[^"]+)"/g))assert.ok(readFileSync(new URL('..'+src,import.meta.url)).length>0,src);
+ }
 });
