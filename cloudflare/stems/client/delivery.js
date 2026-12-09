@@ -162,7 +162,7 @@ async function sample(r,compare=false){
 }
 function stop(){auditionRequest?.abort();auditionRequest=null;if(source){try{source.stop()}catch{};source=null;}compareAudition=null;compareUi();$('stopPreview').disabled=true;}
 function back(){stop();$('delivery').hidden=true;$('review').hidden=false;window.scrollTo(0,0);$('advance').focus();}
-$('back').onclick=back;
+$('back').onclick=()=>{back();window.dispatchEvent(new Event('b6l-mesa-view-changed'));};
 const compareControls=$('seek').parentElement;
 const mk=(tag,id=null,text=null)=>{const a=document.createElement(tag);if(id)a.id=id;if(text)a.textContent=tDelivery(text);return a;};
 const exportMetadata=mk('details','exportMetadata'),metadataSummary=mk('summary',null,'Metadados da exportação');
@@ -256,7 +256,7 @@ $('advance').onclick=()=>{
  $('approvedName').textContent=$('audio').files[0]?.name||tDelivery('Áudio aprovado');
  $('approvedInfo').textContent='Versão '+approved.rev+' · '+(approved.length/approved.rate).toFixed(2)+' s · estéreo 24 bits / '+rateName(approved.rate)+' kHz · '+approved.stems.length+' pistas'+(approved.eqBands?.length?' · EQ aplicado':' · Sem alterações de EQ');
  renderEQSummary($('eqDeliverySummary'),approved);$('seek').max=Math.max(0,Math.floor((approved.length/approved.rate-.1)*10)/10);rangeUI();
- $('review').hidden=true;$('delivery').hidden=false;window.scrollTo(0,0);renderDelivery();$('deliveryTitle').focus();
+ $('review').hidden=true;$('delivery').hidden=false;window.scrollTo(0,0);renderDelivery();$('deliveryTitle').focus();window.dispatchEvent(new Event('b6l-mesa-view-changed'));
 };
 function makeFiles(){
  const state=packageVersion,m=state.snapshot;

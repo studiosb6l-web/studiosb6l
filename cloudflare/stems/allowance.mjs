@@ -33,7 +33,7 @@ export const deny=(error,extra={})=>({ok:false,error,...extra});
 export async function accountStemsAllowance(db,accountId,{now=Date.now(),operationId=null,mode='status',browserOnly=false}={}) {
   if(mode!=='status'&&!UUID_V4.test(operationId??''))return deny('invalid_operation');
   const [start,end]=month(now);
-  if(browserOnly&&mode!=='status'&&mode!=='use')return deny('operation_required');
+  if(browserOnly&&mode!=='status'&&mode!=='use'&&mode!=='receipt')return deny('operation_required');
   const state=db.prepare(browserOnly?browserStateSQL:stateSQL).bind(accountId,now,now,accountId,start,accountId,operationId);
   let row;
   if(mode==='use') {
@@ -50,7 +50,7 @@ export async function accountStemsAllowance(db,accountId,{now=Date.now(),operati
   if(!row||!Number.isInteger(row.used)||row.used<0||row.used>LIMIT)return deny('try_later');
   if(!row.eligible)return deny('pro_business_required');
   if(row.receipt!=null&&row.receipt!==start)return deny('operation_expired');
-  if(row.receipt==null&&mode==='separate')return deny('operation_required');
+  if(row.receipt==null&&(mode==='separate'||mode==='receipt'))return deny('operation_required');
   if(row.receipt==null&&mode==='use')return deny('quota_exhausted',{remaining:0,limit:LIMIT,endsAt:end});
   return {ok:true,plan:'PRO_BUSINESS',remaining:LIMIT-row.used,limit:LIMIT,endsAt:end,unlimited:false};
 }

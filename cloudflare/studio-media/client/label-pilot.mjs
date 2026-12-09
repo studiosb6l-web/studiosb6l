@@ -103,8 +103,11 @@ const formats={
  video:['video/webm;codecs=vp8,opus','video/mp4','video/webm'],
 };
 const supported=(kind)=>formats[kind].find(type=>globalThis.MediaRecorder?.isTypeSupported?.(type));
+const ownerSomHost=el('label-som2030-owner'),handoff=el('label-som2030-handoff'),openMesa=el('label-open-mesa'),mesaReady=el('label-mesa-ready');
+let somOwner=false,somEnabled=false,somMesa=false,somPanel=null,somLoading=null,somTake=null;
+player.addEventListener('play',()=>somPanel?.pause?.());
 let remaining=null,busy=false,active=null,take=null,playerUrl,zoom=1,manual=false,opener,expanded,expandedKind;
-const available=()=>Number.isInteger(remaining)&&remaining>0;
+const available=()=>somOwner||Number.isInteger(remaining)&&remaining>0;
 const say=message=>{status.textContent=message;if(exportDialog.open)exportStatus.textContent=message;};
 function signal(on,kind=''){
  const text=on?'Entrada: sinal detetado'+kind:'Entrada: sem sinal'+kind;
@@ -125,23 +128,35 @@ function display(){
  saveBoth.disabled=saveVideo.disabled=!take?.video||busy||!!active;
  saveCredits.disabled=openExport.disabled=continueDownload.disabled=!take?.audio||busy||!!active;
  if(!take?.video)saveWav.checked=true;
+ handoff.hidden=!somMesa;
+ openMesa.disabled=!somMesa||!take?.audio||busy||!!active;
+ ownerSomHost.hidden=!somEnabled||!somOwner||!take?.audio;
+ if(!somOwner||!somEnabled){somPanel?.destroy();somPanel=null;somTake=null;}
+
 }
-async function allow(operation){
+async function allow(operation,{quotaOptional=false}={}){
  const options=operation?{method:'POST',headers:{'X-Studio-Operation':operation}}:{};
  const response=await fetch('./acesso',{...options,cache:'no-store',credentials:'same-origin'});
  const data=await response.json();
- if(data.ok&&Number.isInteger(data.remaining))remaining=data.remaining;
+ if(response.ok&&data.ok===true){
+  somOwner=data.unlimited===true;
+  somEnabled=data.som2030===true;
+  somMesa=data.som2030Mesa===true;
+  remaining=Number.isInteger(data.remaining)?data.remaining:null;
+ }
  else if(data.reason==='quota_exhausted')remaining=0;
  else if([401,403].includes(response.status)) {
-  remaining=null;
+  remaining=null;somOwner=somEnabled=somMesa=false;
+  mesaReady.hidden=true;mesaReady.removeAttribute('href');
   for(const kind of Object.keys(saveLinks))clearDownload(kind);
  }
- el('label-quota').textContent=remaining===null?'Acesso indisponível':remaining+' de 10 utilizações disponíveis';
+ display();
+ el('label-quota').textContent=somOwner?'Administrador · sem limite':remaining===null?'Acesso indisponível':remaining+' de 10 utilizações disponíveis';
  if(!response.ok||data.ok!==true) {
   throw new Error(data.reason==='quota_exhausted'?'As 10 utilizações deste mês foram usadas.':
    response.status===503?'O estúdio está temporariamente indisponível. Tenta novamente.':'Acesso indisponível. Volta a entrar na tua conta.');
  }
- if(!operation&&!available())throw new Error('As 10 utilizações deste mês foram usadas.');
+ if(!operation&&!quotaOptional&&!available())throw new Error('As 10 utilizações deste mês foram usadas.');
  return data;
 }
 function clearTake(){
@@ -149,7 +164,9 @@ function clearTake(){
  if(playerUrl)URL.revokeObjectURL(playerUrl);
  playerUrl=null;
  player.removeAttribute('src');player.hidden=true;
- take=null;
+ take=null;somTake=null;
+ somPanel?.clear();
+ mesaReady.hidden=true;mesaReady.removeAttribute('href');
  isrcInput.value='';isrcOptions.querySelector('[value=skip]').checked=true;showIsrc();
  for(const kind of Object.keys(saveLinks))clearDownload(kind);
 }
@@ -482,6 +499,7 @@ async function finish(){
   try {video=s.video?await s.video.result:null;}catch{}
   take={audio,video,recordedAt:s.recordedAt,operation:crypto.randomUUID()};
   showTake();
+  void presentOwnerSom(take);
   const clip=s.firstClip;
   el('label-analysis').textContent=Number.isFinite(clip)?'Pico junto a 0 dBFS aos '+clock(clip)+'; reduz o ganho se ouvires distorção.':'Não foi detetado um pico a 0 dBFS durante a medição disponível.';
   say(s.video&&!video?'Áudio pronto. O navegador não conseguiu guardar o vídeo.':'Gravação pronta para ouvir e descarregar.');
@@ -575,6 +593,53 @@ async function wavFromAudio(blob){
   return new Blob([bytes],{type:'audio/wav'});
  }finally{void context.close().catch(()=>{});}
 }
+const verifySomOwner=async()=>{
+ try{const data=await allow(null,{quotaOptional:true});return data.som2030===true&&data.unlimited===true;}
+ catch{return false;}
+};
+async function presentOwnerSom(expectedTake){
+ if(!somEnabled||!somOwner||!expectedTake||somTake===expectedTake)return;
+ somTake=expectedTake;
+ let ctx;
+ try{
+  somLoading??=import('./som2030-panel.mjs').finally(()=>{somLoading=null;});
+  const api=await somLoading;
+  if(take!==expectedTake||!somEnabled||!somOwner)return;
+  ctx=new AudioCtx();
+  const buffer=await ctx.decodeAudioData(await expectedTake.audio.arrayBuffer());
+  if(take!==expectedTake||!somEnabled||!somOwner)return;
+  somPanel??=api.mountSom2030(ownerSomHost,{lang:'pt',canExport:()=>somOwner,authorizeExport:verifySomOwner,onStart:verifySomOwner,beforePlayback:async()=>{if(!await verifySomOwner())return false;player.pause();return true;}});
+  somPanel.setSource({
+   channels:Array.from({length:Math.min(2,buffer.numberOfChannels)},(_,i)=>buffer.getChannelData(i)),
+   sampleRate:buffer.sampleRate,title:'STUDIOSB6L LABEL',
+  });
+ }catch{if(take===expectedTake){somTake=null;say('O Som 2030 ficou indisponível. A gravação original está intacta.');}}
+ finally{if(ctx)void ctx.close().catch(()=>{});}
+}
+openMesa.onclick=async()=>{
+ if(!somMesa||!take?.audio||busy||active)return;
+ const expectedTake=take;
+ // Open synchronously under the explicit user gesture. The new tab is kept
+ // separate so the original recording remains available here.
+ let tab;
+ try{tab=window.open('about:blank','_blank');if(tab)tab.opener=null;}
+ catch{try{tab?.close();}catch{}tab=null;}
+ busy=true;display();
+ try{
+  const permission=await allow(null,{quotaOptional:true});
+  if(permission.som2030Mesa!==true||!permission.som2030HandoffSession||take!==expectedTake)throw new Error('A Mesa não está disponível nesta sessão.');
+  const {publishLabelTake}=await import('./som2030-label-transfer.mjs');
+  expectedTake.wav??=await wavFromAudio(expectedTake.audio);
+  if(take!==expectedTake||!somMesa)throw new Error('A gravação mudou antes de abrir a Mesa.');
+  const url=await publishLabelTake(expectedTake.wav,{sessionKey:permission.som2030HandoffSession});
+  if(tab&&!tab.closed){tab.location.replace(url);say('Gravação preparada para abrir na Mesa, neste navegador.');}
+  else{
+   mesaReady.href=url;mesaReady.hidden=false;mesaReady.focus();
+   say('Escolhe «Abrir passagem local» para continuar na Mesa.');
+  }
+ }catch(error){try{tab?.close();}catch{}say(error.message||'Não foi possível abrir a Mesa. A gravação não mudou.');}
+ finally{busy=false;display();}
+};
 function exportFile(kind,s){
  if(kind==='both')return {name:'studiosb6l-label.zip',mime:'application/zip',extension:'.zip'};
  if(kind==='wav')return {name:'studiosb6l-label.wav',mime:'audio/wav',extension:'.wav'};
@@ -636,7 +701,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)voi
 window.addEventListener('pagehide',()=>{
  const s=active;
  if(s){if(s.audio?.r.state==='recording')s.audio.r.stop();if(s.video?.r.state==='recording')s.video.r.stop();clean(s);}
- clearTake();
+ clearTake();somPanel?.destroy();somPanel=null;
 });
 for(const [kind,c] of canvases)paint(c,kind,null);
 showIsrc();display();

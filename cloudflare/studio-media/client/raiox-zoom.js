@@ -1,8 +1,8 @@
 (() => {
   'use strict';
-  document.addEventListener('DOMContentLoaded', mount, {once:true});
-  function mount(){
-  const analysis = document.getElementById('work-analysis');
+  let instance=0;
+  document.addEventListener('DOMContentLoaded',()=>mount(document.getElementById('work-analysis')),{once:true});
+  function mount(analysis){
   if (!analysis || typeof HTMLDialogElement === 'undefined' || !HTMLDialogElement.prototype.showModal) return;
 
   const names = {
@@ -14,11 +14,12 @@
   const [enlarge,close] = names[pageLang] || names.en;
   const dialog = document.createElement('dialog');
   dialog.className = 'rx-chart-dialog';
-  dialog.setAttribute('aria-labelledby','rx-chart-dialog-title');
+  const dialogTitle='rx-chart-dialog-title-'+(++instance);
+  dialog.setAttribute('aria-labelledby',dialogTitle);
   dialog.lang = pageLang;
   const head = document.createElement('header');
   const title = document.createElement('h2');
-  title.id = 'rx-chart-dialog-title';
+  title.id = dialogTitle;
   const dismiss = document.createElement('button');
   dismiss.type = 'button';
   dismiss.textContent = close;
@@ -93,17 +94,24 @@
   });
   for (const entry of entries) {
     const {heading} = entry;
-    const row = document.createElement('div');
-    row.className = 'rx-chart-heading';
+    const row=heading.parentElement?.classList.contains('rx-chart-heading')
+      ?heading.parentElement:document.createElement('div');
+    if(!row.isConnected){row.className='rx-chart-heading';heading.before(row);row.append(heading);}
+    row.querySelector('.rx-chart-enlarge')?.remove();
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'rx-chart-enlarge';
     button.textContent = enlarge;
     button.setAttribute('aria-label',enlarge + ': ' + heading.textContent.trim());
     button.setAttribute('aria-haspopup','dialog');
-    heading.before(row);
-    row.append(heading,button);
+    row.append(button);
     button.addEventListener('click',()=>show(entry,button));
   }
+  return ()=>{
+    if(dialog.open)dialog.close();
+    cancelAnimationFrame(frame);
+    dialog.remove();
+  };
   }
+  globalThis.B6LRaioZoomMount=mount;
 })();

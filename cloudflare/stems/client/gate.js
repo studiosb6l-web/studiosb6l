@@ -2,7 +2,10 @@ let quotaState=null,studioOp=null,confirmedOp=null,requiresFreshDelivery=false;
 let quotaReadGeneration=0,quotaWrites=0,quotaTimer=null;
 const tt=s=>(globalThis.stemT?.(s)??s);
 function quotaBox(){return document.getElementById('quotaNotice')||document.getElementById('qaQuota');}
+let som2030Load=null;
 function quotaMsg(d){
+ if(d.ok===true&&d.som2030===true&&!som2030Load)
+  som2030Load=import('./som2030-mesa.mjs').catch(()=>{som2030Load=null;});
  quotaState=d;const out=quotaBox();if(!out)return;out.hidden=false;out.replaceChildren();if(quotaTimer){clearTimeout(quotaTimer);quotaTimer=null;}
  if(d.ok||d.error==='quota_exhausted'){
   const title=document.createElement('strong');

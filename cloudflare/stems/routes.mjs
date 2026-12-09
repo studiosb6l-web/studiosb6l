@@ -3,6 +3,7 @@ import {authorize} from '../authorization-policy.mjs';
 import {ACCOUNT_ORIGIN,WEBSITE_ORIGIN} from '../auth-origins.mjs';
 import {checkAuthRate} from '../auth-readiness.mjs';
 import {accountStemsAllowance,adminAllowance,deny,UUID_V4,beginSeparation,finishSeparation} from './allowance.mjs';
+import {som2030HandoffSession} from '../som2030-handoff-session.mjs';
 import {verifiedStudioOwner} from './admin.mjs';
 
 export const upgradeUrl=WEBSITE_ORIGIN+'/#b6l-membership-preview';
@@ -16,7 +17,8 @@ const codes={invalid_operation:400,sign_in_required:401,pro_business_required:40
 const json=(status,obj)=>Response.json(obj,{status,headers});
 const notAvailable=()=>json(503,deny('try_later'));
 const links=[['/estudio/raio-x/','RAIO-X'],['/estudio/label/','LABEL'],['/estudio/stems/','Mesa de Stems &amp; Master']];
-const assetNames=new Set(['index.html','ui.js','engine.js','delivery.js','integration.js','console.js','gate.js','auto-eq.js','style-metadata.js','ui-locale.js','wav-formats.js','zip-transport.js','export-init.js','main.css','console.css','raiox-opera-house.webp']);
+const assetNames=new Set(['index.html','true-peak.js','som2030-mesa.mjs','som2030-panel.mjs','som2030-panel.css','som2030-dsp.mjs','som2030-worker.mjs','som2030-tonal-qa.mjs','ui.js','engine.js','delivery.js','integration.js','console.js','gate.js','auto-eq.js','style-metadata.js','ui-locale.js','wav-formats.js','zip-transport.js','export-init.js','main.css','console.css','raiox-opera-house.webp']);
+const privateSomAsset=path=>/^\/estudio\/stems\/(?:som2030-(?:mesa\.mjs|panel\.(?:mjs|css)|dsp\.mjs|worker\.mjs|tonal-qa\.mjs)|true-peak\.js)$/.test(path);
 const browserAssets=new Map([
   ['local-mode.js','text/javascript; charset=utf-8'],
   ['local-encoding-lame.js','text/javascript; charset=utf-8'],
@@ -81,11 +83,13 @@ export async function stemsRoutes(request,env) {
       ||(zipDownload&&url.searchParams.size===1&&UUID_V4.test(url.searchParams.get('op')??''));
   if(url.origin!==ACCOUNT_ORIGIN||request.headers.has('Authorization')||!safeQuery)return json(404,deny('not_available'));
   if(origin&&origin!==ACCOUNT_ORIGIN||request.method==='POST'&&origin!==ACCOUNT_ORIGIN)return json(403,deny('origin_not_allowed'));
-  const api=path==='/api/stems/status'?'status':path==='/api/stems/use'?'use':path==='/api/stems/separate'?'separate':path==='/api/stems/mp3'?'mp3':bridge?'bridge':null;
+  const somAccess=path==='/api/stems/som2030-access';
+  const api=somAccess?'som-access':path==='/api/stems/status'?'status':path==='/api/stems/use'?'use':path==='/api/stems/separate'?'separate':path==='/api/stems/mp3'?'mp3':bridge?'bridge':null;
   const browserOnly=env.STEMS_MODE==='browser';
   const acceptsWav=api==='separate'||api==='mp3';
   // In browser mode these endpoints do not exist; reject before reading a body,
   // resolving a session, charging an allowance or making any upstream request.
+  if((somAccess||privateSomAsset(path))&&(!browserOnly||env.SOM2030_PRIVATE_PILOT!=='true'))return json(404,deny('not_available'));
   if(browserOnly&&(acceptsWav||bridge))return json(404,deny('not_available'));
   const privateAsset=path.startsWith('/estudio/stems/')?(path.slice('/estudio/stems/'.length)||'index.html'):null;
   const browserAssetType=browserOnly?browserAssets.get(privateAsset):null;
@@ -110,18 +114,23 @@ export async function stemsRoutes(request,env) {
         notAvailable();
     }
     const operationId=zipDownload?url.searchParams.get('op'):request.headers.get('X-Studio-Operation');
-    if((api==='use'||acceptsWav||bridge)&&!UUID_V4.test(operationId??''))return json(400,deny('invalid_operation'));
+    if((api==='use'||acceptsWav||bridge||somAccess&&operationId!==null)&&!UUID_V4.test(operationId??''))return json(400,deny('invalid_operation'));
     if(api==='use'&&!await emptyBody(request))return json(400,deny('invalid_operation'));
     if(acceptsWav&&(request.headers.get('Content-Type')!=='audio/wav'||!request.body))return json(415,deny('wav_required'));
     // Preview fixtures are not usable in this production Worker. A real entitlement
     // comes from the existing verified payment/admission D1 ledger.
     const entitlement=owner?adminAllowance():session.role==='owner'||env.PAID_SUBSCRIPTIONS_VERIFIED!=='true'?
-      deny('pro_business_required'):await accountStemsAllowance(env.DB,session.userId,{mode:(api==='mp3'||bridge)?'separate':(api??'status'),operationId,browserOnly});
+      deny('pro_business_required'):await accountStemsAllowance(env.DB,session.userId,{mode:somAccess?(operationId?'receipt':'status'):(api==='mp3'||bridge)?'separate':(api??'status'),operationId,browserOnly});
     if(!entitlement.ok){
       const upgrade=entitlement.error==='pro_business_required';
       return privateAsset==='index.html'&&upgrade?information(403,url.searchParams.get('lang')):json(codes[entitlement.error]??503,upgrade?{...entitlement,upgradeUrl}:entitlement);
     }
-    if(api==='status'||api==='use')return json(200,browserOnly?{...entitlement,mode:'browser'}:entitlement);
+    if(somAccess){
+      if(operationId)return json(200,{ok:true,som2030:true});
+      const binding=await som2030HandoffSession(request);
+      return binding?json(200,{ok:true,som2030:true,som2030HandoffSession:binding}):json(401,deny('sign_in_required'));
+    }
+    if(api==='status'||api==='use')return json(200,browserOnly?{...entitlement,mode:'browser',...(env.SOM2030_PRIVATE_PILOT==='true'?{som2030:true}:{})}:entitlement);
     if(api==='bridge'){
       // The private binding must authenticate the Worker and bind temporary handles
       // to the trusted principal. No browser cookie or incoming identity header is copied.
@@ -187,7 +196,7 @@ export async function stemsRoutes(request,env) {
     const asset=await selectedAssets(env).fetch(new Request(ACCOUNT_ORIGIN+sourcePath));
     const out=new Headers(browserOnly?browserHeaders:headers);
     const type=browserAssetType??(privateAsset.endsWith('.html')?'text/html; charset=utf-8':privateAsset.endsWith('.css')?'text/css; charset=utf-8':
-      privateAsset.endsWith('.js')?'text/javascript; charset=utf-8':'image/webp');
+      (privateAsset.endsWith('.js')||privateAsset.endsWith('.mjs'))?'text/javascript; charset=utf-8':'image/webp');
     out.set('Content-Type',type);
     // These are pinned, immutable tool files, not user data. Allow the local
     // browser's HTTP cache to avoid fetching the model again on every visit.
