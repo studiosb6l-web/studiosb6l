@@ -43,15 +43,16 @@ if(host){
  const perch=make('div','b6l-support-perch');perch.append(makeSupportRobot());
  const bye=make('span','b6l-support-bye');bye.hidden=true;bye.setAttribute('role','status');
  host.append(perch,bye,pop,toggle);
- let override='', topicId='', timer=0, t;
+ let override='', topicId='', timer=0, renderedLanguage='', t;
  const defaultLang=()=>safeLang(document.querySelector('#language')?.value||document.documentElement.lang||new URLSearchParams(location.search).get('lang')||'en');
+ const resolveLang=()=>{const code=override||defaultLang();return Object.hasOwn(supportCopy,code)?code:'en';};
  function bubble(s,who){
    const el=make('div','b6l-support-bubble b6l-support-'+who), name=label(make('small'),who==='guest'?t.you:t.bot);
    el.append(name,label(make('p'),s));return el;
  }
  function render(){
-   const code=override||defaultLang();t=supportCopy[code]||supportCopy.en;
-   host.lang=code in supportCopy?code:'en';pop.dir=code==='ar'?'rtl':'ltr';
+   const code=resolveLang();t=supportCopy[code];renderedLanguage=code;
+   host.lang=code;pop.dir=code==='ar'?'rtl':'ltr';
    lang.value=host.lang;lang.setAttribute('aria-label',t.language);
    label(toggle,t.title);label(heading,t.title);close.setAttribute('aria-label',t.close);label(back,t.back);label(human,t.human);
    topics.setAttribute('aria-label',t.topicsLabel);topics.setAttribute('role','group');topics.replaceChildren();
@@ -88,9 +89,10 @@ if(host){
  host.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden){e.preventDefault();shut();}});
  back.addEventListener('click',()=>{topicId='';render();topics.querySelector('button')?.focus({preventScroll:true});body.scrollTop=0;});
  lang.addEventListener('change',()=>{override=lang.value;render();});
- document.querySelector('#language')?.addEventListener('change',()=>{override='';render();});
- new MutationObserver(()=>{if(!override)render();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- addEventListener('pageshow',()=>{if(!override)render();});
+ function syncLanguage(){if(resolveLang()!==renderedLanguage)render();}
+ document.querySelector('#language')?.addEventListener('change',()=>{override='';syncLanguage();});
+ new MutationObserver(syncLanguage).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ addEventListener('pageshow',syncLanguage);
  render();
  if(fallback)fallback.hidden=true;
 }
