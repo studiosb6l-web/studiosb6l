@@ -1,7 +1,39 @@
 {
-  "updated": "2026-12-09T15:22:07.002388+00:00",
+  "updated": "2026-12-09T17:04:38.124403+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "m8BMF8aqsn4",
+        "title": "If you ever sent one of these from your work email, happy holidays.",
+        "source": "Disney",
+        "published": "2026-12-09T17:00:04Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=m8BMF8aqsn4"
+      },
+      {
+        "youtubeId": "VokhjVeEYvE",
+        "title": "Make The Holidays Magic",
+        "source": "Disney",
+        "published": "2026-12-09T16:29:55Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=VokhjVeEYvE"
+      },
+      {
+        "youtubeId": "QL5ZtBwYeoM",
+        "title": "Make The Holidays Magic",
+        "source": "Disney",
+        "published": "2026-12-09T16:28:15Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=QL5ZtBwYeoM"
+      },
+      {
+        "youtubeId": "8LBnXf2nCBI",
+        "title": "Make The Holidays Magic",
+        "source": "Disney",
+        "published": "2026-12-09T16:26:32Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=8LBnXf2nCBI"
+      },
       {
         "youtubeId": "LsMrCTn_vYE",
         "title": "NYC families were surprised, only to discover Disney holiday magic around every corner! 🎁✨ #MTHM",
@@ -65,38 +97,6 @@
         "published": "2026-12-05T18:00:01Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=E_CRTsLYifA"
-      },
-      {
-        "youtubeId": "9Cxddxzuvk8",
-        "title": "Join the Fun with D23: The Official Disney Fan Club",
-        "source": "Disney",
-        "published": "2026-12-05T00:00:22Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=9Cxddxzuvk8"
-      },
-      {
-        "youtubeId": "VuOFRZBsf3Q",
-        "title": "Make The Holidays Magic",
-        "source": "Disney",
-        "published": "2026-12-04T21:51:13Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=VuOFRZBsf3Q"
-      },
-      {
-        "youtubeId": "zvwgYaSnSco",
-        "title": "Make The Holidays Magic",
-        "source": "Disney",
-        "published": "2026-12-04T21:49:19Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=zvwgYaSnSco"
-      },
-      {
-        "youtubeId": "X-WCiaIGCSg",
-        "title": "Make The Holidays Magic",
-        "source": "Disney",
-        "published": "2026-12-04T21:47:11Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=X-WCiaIGCSg"
       }
     ],
     "warner": [
