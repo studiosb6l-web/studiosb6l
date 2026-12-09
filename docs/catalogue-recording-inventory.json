@@ -1,9 +1,9 @@
 {
   "source": "music-store.html",
   "statusNotes": {
-    "pages": "Mapped the six psalms, four Romeo and Juliet scenes and four separate Vivaldi and Beethoven reworkings. Other published routes are not yet fully reconciled.",
+    "pages": "Mapped six psalms, nine Romeo and Juliet scenes and four separate Vivaldi and Beethoven reworkings. Other published routes are not yet fully reconciled.",
     "unmapped": "An absent page mapping is not a rights rejection or proof that a page is missing. Reconcile existing listening pages before creating new ones.",
-    "artwork": "Psalmus III and Psalmus XXIV share one official image. The Four Seasons and Summer Tempest Parts 1 and 2 also share the artwork returned by each official upload."
+    "artwork": "Psalmus III and Psalmus XXIV share one official image. The Four Seasons and Summer Tempest Parts 1 and 2 also share the artwork returned by each official upload. The new Romeo and Juliet pages for Act I, Scenes II and IV use the same official image, also used by Scene I."
   },
   "recordings": [
     {
@@ -430,15 +430,28 @@
     },
     {
       "title": "ACT II, SCENE IV",
-      "recording": "https://soundcloud.com/banda6latinos/act-ii-scene-iv"
+      "recording": "https://soundcloud.com/banda6latinos/act-ii-scene-iv",
+      "editorialPending": "Official track metadata does not yet establish its parent opera; do not infer from act and scene numbering alone."
     },
     {
       "title": "ACT III , SCENE. I",
-      "recording": "https://soundcloud.com/banda6latinos/act-iii-scene-i"
+      "recording": "https://soundcloud.com/banda6latinos/act-iii-scene-i",
+      "pages": {
+        "pt": "/obras/romeu-e-julieta-ato-iii-cena-i/",
+        "en": "/en/works/romeo-and-juliet-act-iii-scene-i/"
+      },
+      "collection": "romeo-and-juliet",
+      "editorialSource": "Official BANDA 6 LATINOS SoundCloud track description and metadata"
     },
     {
       "title": "ACT III, SCENE II",
-      "recording": "https://soundcloud.com/banda6latinos/act-iii-scene-ii"
+      "recording": "https://soundcloud.com/banda6latinos/act-iii-scene-ii",
+      "pages": {
+        "pt": "/obras/romeu-e-julieta-ato-iii-cena-ii/",
+        "en": "/en/works/romeo-and-juliet-act-iii-scene-ii/"
+      },
+      "collection": "romeo-and-juliet",
+      "editorialSource": "Official BANDA 6 LATINOS SoundCloud track description and metadata"
     },
     {
       "title": "ACT III. SCENE III",
@@ -891,11 +904,23 @@
     },
     {
       "title": "ACT I, SCENE. II",
-      "recording": "https://soundcloud.com/banda6latinos/act-i-scene-ii"
+      "recording": "https://soundcloud.com/banda6latinos/act-i-scene-ii",
+      "pages": {
+        "pt": "/obras/romeu-e-julieta-ato-i-cena-ii/",
+        "en": "/en/works/romeo-and-juliet-act-i-scene-ii/"
+      },
+      "collection": "romeo-and-juliet",
+      "editorialSource": "Official BANDA 6 LATINOS SoundCloud track description and metadata"
     },
     {
       "title": "ACT I, SCENE IV",
-      "recording": "https://soundcloud.com/banda6latinos/act-i-scene-iv"
+      "recording": "https://soundcloud.com/banda6latinos/act-i-scene-iv",
+      "pages": {
+        "pt": "/obras/romeu-e-julieta-ato-i-cena-iv/",
+        "en": "/en/works/romeo-and-juliet-act-i-scene-iv/"
+      },
+      "collection": "romeo-and-juliet",
+      "editorialSource": "Official BANDA 6 LATINOS SoundCloud track description and metadata"
     },
     {
       "title": "ACT IV. SCENE  V",
@@ -1055,7 +1080,13 @@
     },
     {
       "title": "ACT II , SCENE  I",
-      "recording": "https://soundcloud.com/banda6latinos/ato-ii-cena-i"
+      "recording": "https://soundcloud.com/banda6latinos/ato-ii-cena-i",
+      "pages": {
+        "pt": "/obras/romeu-e-julieta-ato-ii-cena-i/",
+        "en": "/en/works/romeo-and-juliet-act-ii-scene-i/"
+      },
+      "collection": "romeo-and-juliet",
+      "editorialSource": "Official BANDA 6 LATINOS SoundCloud track description and metadata"
     },
     {
       "title": "ACT II, SCENE. II.                   Romeo and Juliet",
@@ -1072,11 +1103,13 @@
     },
     {
       "title": "ACT V,  SCENE II",
-      "recording": "https://soundcloud.com/banda6latinos/ato-v-cena-ii"
+      "recording": "https://soundcloud.com/banda6latinos/ato-v-cena-ii",
+      "editorialPending": "Official track metadata does not yet establish its parent opera; do not infer from act and scene numbering alone."
     },
     {
       "title": "Act V, Scene III - ( The End )",
-      "recording": "https://soundcloud.com/banda6latinos/act-v-scene-iii"
+      "recording": "https://soundcloud.com/banda6latinos/act-v-scene-iii",
+      "editorialPending": "Official track metadata does not yet establish its parent opera; do not infer from act and scene numbering alone."
     },
     {
       "title": "ACT III, SCENE V",
