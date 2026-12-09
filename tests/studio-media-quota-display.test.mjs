@@ -18,13 +18,13 @@ test('RAIO-X and LABEL expose the same consumed and remaining counts and UTC res
  CREATE TABLE paid_subscription_entitlements(account_id TEXT PRIMARY KEY,plan TEXT,paid_until INTEGER,verified_at INTEGER,revoked_at INTEGER);
  CREATE TABLE ambassador_invites(id TEXT PRIMARY KEY,revoked_at INTEGER,redeemed_by TEXT,redeemed_at INTEGER);
  CREATE TABLE ambassador_grants(account_id TEXT PRIMARY KEY,invite_id TEXT,revoked_at INTEGER);
-   CREATE TABLE ambassador_studio_exceptions(invite_id TEXT PRIMARY KEY,granted_at INTEGER,revoked_at INTEGER);
  CREATE TABLE sessions(token_hash TEXT PRIMARY KEY,user_id TEXT,role TEXT,verified INTEGER,mfa_verified INTEGER,disabled INTEGER,expires_at INTEGER);
  INSERT INTO accounts VALUES('b','artist',1,0);
  INSERT INTO account_onboarding VALUES('b',1,1,NULL);
  INSERT INTO payhip_admission_payments VALUES('b',NULL);
  INSERT INTO paid_subscription_entitlements VALUES('b','PRO_BUSINESS',${Date.UTC(2027,2,1)},1,NULL);
  `);
+ sqlite.exec(readFileSync(new URL('../cloudflare/migrations/015_ambassador_studio_exceptions.sql',import.meta.url),'utf8'));
  sqlite.exec(readFileSync(new URL('../cloudflare/studio-media/allowance.sql',import.meta.url),'utf8'));
  const token=await createSessionToken();
  sqlite.prepare("INSERT INTO sessions VALUES(?,'b','artist',1,0,0,?)").run(token.hash,Date.UTC(2027,2,1));

@@ -319,7 +319,7 @@ test('both studios use the normal paid account, share the Business limit and blo
   t.mock.method(Date,'now',()=>timestamp*1000);
   f.sql.exec(`CREATE TABLE ambassador_invites(id TEXT PRIMARY KEY,revoked_at INTEGER,redeemed_by TEXT,redeemed_at INTEGER);
     CREATE TABLE ambassador_grants(account_id TEXT PRIMARY KEY,invite_id TEXT,revoked_at INTEGER);`);
-  for(const name of ['migrations/001_sessions.sql','studio-media/allowance.sql']){
+  for(const name of ['migrations/001_sessions.sql','studio-media/allowance.sql','migrations/015_ambassador_studio_exceptions.sql']){
     f.sql.exec(readFileSync(new URL('../cloudflare/'+name,import.meta.url),'utf8'));
   }
   async function cookieFor(user){
