@@ -108,3 +108,13 @@ button {border-color:#5b6070}
 .graph-detail-legend .key{margin:0}
 
 .local-zip-actions:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:12px 0}
+
+.source .native-picker{display:block;position:relative;max-width:100%;min-width:0}
+.source .native-picker .file{display:block;max-width:100%;min-height:44px}
+.source .native-picker input[type=file]{display:block;position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.native-picker:focus-within{outline:2px solid #fff;outline-offset:3px;border-radius:6px}
+.source-status{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:9px 0 15px}
+.source-status output{min-width:0;overflow-wrap:anywhere;flex:1}
+.red-play,.red-play:not(:disabled):hover{background:#bd152c;color:white;border:2px solid #ff8192;font-weight:800;min-height:46px;padding:8px 16px}
+.red-play[aria-pressed=true]{background:#8c1022}
+.red-play:disabled{background:#49222a;color:#eee;border-color:#945762;opacity:1}

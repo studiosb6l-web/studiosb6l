@@ -4,11 +4,17 @@
 <p class="studio-privacy" id="studioPrivacy">No modo navegador, o áudio, a mistura e os ficheiros exportados são processados no teu dispositivo. A STUDIOSB6L não recebe nem guarda áudio, nomes de ficheiros ou histórico de descargas. Para o limite do plano, fica apenas o contador mensal de utilizações. Os ficheiros que guardas ficam no teu dispositivo.</p>
 <nav class="stepbar" aria-label="Etapas"><span class="step on">01 · Configuração</span><span class="step">02 · Revisão</span><span class="step">03 · Versão confirmada</span></nav>
 <section class="controls" aria-label="Configuração">
-<label class="source"><span>Ficheiro de áudio</span><span id="choose" tabindex="0" role="button" class="file">Escolher ficheiro…</span><input id="audio" type="file" accept="audio/*,.wav,.mp3"></label>
+<label class="source" for="audio"><span>Ficheiro de áudio</span><span class="native-picker"><span id="choose" class="file" aria-hidden="true">Escolher ficheiro…</span><input id="audio" type="file" accept="audio/*,.wav,.mp3" aria-label="Ficheiro de áudio"></span></label>
+<label><span>Modo de revisão</span><select id="reviewMode"><option value="manual">Manual</option><option value="auto">Automático</option></select></label>
 <label><span>Modo</span><select id="mode"><option value="std">Padrão · até 10 pistas</option><option value="orch">Orquestral · até 14 pistas</option></select></label>
 <label><span>Nível de camadas</span><select id="count"><option value="4">Essencial</option><option value="7">Equilibrado</option><option value="10" selected>Completo</option></select></label>
 <label><span>Formato WAV estéreo</span><select id="rate"><option value="48000">24 bits · 48 kHz</option><option value="44100">24 bits · 44,1 kHz</option><option value="44100-16">16 bits · 44,1 kHz</option></select></label><label><span>Mistura / master</span><select id="profile"><option value="faithful" selected>Fiel à gravação · sem camadas novas</option><option value="film">Cinema</option><option value="natural">Natural</option><option value="clean">Equilibrado</option></select></label>
 <button id="process" class="primary" disabled>Processar áudio</button></section>
+<div class="source-status" aria-label="Pré-escuta do original">
+  <button id="sourcePlay" class="red-play" type="button" disabled>▶ Play original</button>
+  <progress id="sourceLoading" aria-label="A carregar áudio" hidden></progress>
+  <output id="sourceStatus" role="status">Escolhe um WAV ou MP3.</output>
+</div>
 <section id="genreSetup" class="eq-panel" hidden aria-labelledby="genreQuestion">
 <div class="eq-head"><div><div class="kicker">EQ DE FINALIZAÇÃO</div><h2 id="genreQuestion">Que estilo tem esta faixa?</h2></div><label class="eq-toggle"><input type="checkbox" id="autoEQ"> EQ automático</label></div>
 <div class="eq-controls"><label for="musicStyle">Estilo musical</label><select id="musicStyle" aria-label="Estilo musical"></select><button id="eqBefore" type="button" disabled>▷ Ouvir sem EQ</button><button id="eqAfter" type="button" disabled>▷ Ouvir com EQ</button></div>
@@ -33,7 +39,7 @@
 <div class="chart"><small>Dinâmica · diferença entre pico e RMS</small><canvas id="dynamics" width="270" height="66" role="img" aria-label="Gráfico do fator de crista do áudio original e do master"></canvas><div class="key"><i></i>Antes <i></i>Depois</div></div>
 <div class="chart"><small>Espectro do trecho · 50 Hz–20 kHz</small><canvas id="spectrum" width="270" height="66" role="img" aria-label="Gráfico da energia por frequência no trecho selecionado"></canvas><div class="key"><i></i>Antes <i></i>Depois</div></div>
 <div class="chart"><small>Confiança da nota · estimativa</small><canvas id="conf" width="270" height="66" role="img" aria-label="Gráfico da confiança estimada da nota ao longo do áudio"></canvas></div><p class="note" id="graphNote">Carrega um ficheiro para visualizar os dados.</p></aside></div>
-<div id="som2030ReviewSlot"></div><div id="eqReviewSummary" class="eq-panel" role="status" hidden></div><div id="invalid" class="invalid" role="status" hidden></div><footer><span id="status" role="status">A preparar…</span><button id="play" disabled>▷ Ouvir mistura</button><button id="confirm" disabled>Confirmo correção</button><button id="advance" class="primary" disabled>Avançar para separação →</button></footer>
+<div id="som2030ReviewSlot"></div><div id="eqReviewSummary" class="eq-panel" role="status" hidden></div><div id="invalid" class="invalid" role="status" hidden></div><footer><span id="status" role="status">A preparar…</span><button id="play" class="red-play" disabled>▶ Play mistura</button><button id="confirm" disabled>Confirmo correção</button><button id="advance" class="primary" disabled>Avançar para separação →</button></footer>
 <dialog id="reviewModal"><div class="kicker">REVISÃO</div><h2>Há pontos por rever</h2><p id="remaining"></p><div class="row"><button id="reviewBack">Voltar à revisão</button><button class="primary" id="reviewAnyway">Confirmar mesmo assim</button></div></dialog>
 </main>
 <main id="delivery" hidden>

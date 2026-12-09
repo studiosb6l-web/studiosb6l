@@ -3,7 +3,44 @@ const steps=(n)=>document.querySelectorAll('.step').forEach((el,i)=>el.classList
 const report=(s)=>$('status').textContent=s;
 const pointT=pt=>globalThis.stemT?.(pt)??pt;
 const ctxAudio=()=>ctx??=new AudioContext();
-$('choose').onclick=e=>{e.preventDefault();$('audio').click();};$('choose').onkeydown=e=>{if(['Enter',' '].includes(e.key))$('audio').click();};
+const reviewMode=$('reviewMode');
+let modeChanged=false,guidePreview=null,sourceURL='',sourceFile=null;
+const player=new Audio();
+player.preload='none';
+function setPlay(button,active,original){
+ button.setAttribute('aria-pressed',String(active));
+ button.textContent=tt(active?'Ⅱ Pause':original?'▶ Play original':'▶ Play mistura');
+}
+function sourceReport(s){$('sourceStatus').textContent=tt(s);}
+player.addEventListener('play',()=>setPlay($('sourcePlay'),true,true));
+for(const event of ['pause','ended'])player.addEventListener(event,()=>setPlay($('sourcePlay'),false,true));
+$('sourcePlay').onclick=async()=>{
+ if(!inputBuffer||!sourceURL)return;
+ if(!player.paused){player.pause();return;}
+ window.dispatchEvent(new Event('b6l-mesa-playback'));stopStageAudio();
+ try{if(player.getAttribute('src')!==sourceURL)player.src=sourceURL;if(player.ended)player.currentTime=0;await player.play();}
+ catch{sourceReport('O leitor não abriu este formato. Processa a faixa e usa Play mistura.');}
+};
+window.addEventListener('b6l-mesa-playback',()=>player.pause());
+window.addEventListener('pagehide',event=>{if(!event.persisted){player.removeAttribute('src');player.load();if(sourceURL)URL.revokeObjectURL(sourceURL);}});
+reviewMode.onchange=()=>{
+ modeChanged=true;
+ const on=reviewMode.value==='auto';
+ $('autoEQ').checked=on;
+ $('autoEQ').dispatchEvent(new Event('change'));
+ if(on&&inputBuffer&&!result&&!processing&&quotaState?.ok&&quotaState.unlimited===true)void processMesa();
+ if(inputBuffer&&!result&&!processing)sourceReport(on?'Carregado. Processa o áudio para aplicar a análise automática.':'Carregado. Carrega em Processar áudio para editar manualmente.');
+};
+function previewGuide(buf){
+ const n=Math.min(buf.raw?buf.raw.length/6:buf.length,Math.round((buf.raw?buf.rate:buf.sampleRate)*12));
+ const rate=buf.raw?buf.rate:buf.sampleRate;
+ const l=buf.raw?unpack24(buf.raw,0,n,0):buf.getChannelData(0).subarray(0,n);
+ const r=buf.raw?unpack24(buf.raw,0,n,1):buf.getChannelData(Math.min(1,buf.numberOfChannels-1)).subarray(0,n);
+ const lane={name:'Áudio original · pré-escuta',data:l,right:r,rate,gain:1,flags:[]};
+ lane.bins=waveBins(lane);
+ const tracks=[lane];
+ return {tracks,eqTracks:tracks,gain:1,graphAnalysis:displayAnalysis([l,r],rate)};
+}
 function invalidate(reason){if(approved){requiresFreshDelivery=true;invalidReason=reason;approved=null;window.dispatchEvent(new Event("b6l-invalidate"));} }
 const eqEnabled=()=>$('autoEQ').checked;
 const currentTracks=(r=result)=>eqEnabled()?r.eqTracks:r.tracks;
@@ -32,21 +69,55 @@ $('autoEQ').onchange=()=>{
 };
 function native24(buf){if(buf.byteLength<44)return null;const v=new DataView(buf),tag=(o,l)=>String.fromCharCode(...new Uint8Array(buf,o,l));if(tag(0,4)!=='RIFF'||tag(8,4)!=='WAVE')return null;let rate=0;for(let p=12;p+8<=v.byteLength;){const k=tag(p,4),n=v.getUint32(p+4,true);if(p+8+n>v.byteLength)return null;if(k==='fmt '&&n>=16){const f=v.getUint16(p+8,true),r=v.getUint32(p+12,true);if((f===1||(f===65534&&n>=40&&v.getUint32(p+32,true)===1))&&v.getUint16(p+10,true)===2&&v.getUint16(p+22,true)===24&&[44100,48000].includes(r))rate=r;}if(k==='data'&&rate&&n>=6&&n%6===0)return {raw:new Uint8Array(buf,p+8,n),rate,duration:n/6/rate};p+=8+n+(n%2);}return null;}
 function wavDuration(buf){if(buf.byteLength<44)return null;const v=new DataView(buf),tag=(o,l)=>String.fromCharCode(...new Uint8Array(buf,o,l));if(tag(0,4)!=='RIFF'||tag(8,4)!=='WAVE')return null;let align=0,rate=0;for(let p=12;p+8<=v.byteLength;){const k=tag(p,4),n=v.getUint32(p+4,true);if(p+8+n>v.byteLength)return null;if(k==='fmt '&&n>=16&&[1,3,65534].includes(v.getUint16(p+8,true))){rate=v.getUint32(p+12,true);align=v.getUint16(p+20,true);}if(k==='data'&&rate&&align&&n%align===0)return n/align/rate;p+=8+n+(n%2);}return null;}
-async function loadMesaAudio(file){if(!file)return false;const ticket=++loadId;mesaAudioFilename=file.name;stopStageAudio();studioOp=null;confirmedOp=null;invalidate('Novo áudio carregado. A entrega anterior deixou de estar disponível.');requiresFreshDelivery=false;scannedMeta={info:{},genre:null};result=null;x=null;inputBuffer=null;choice=null;settingsDirty=false;history=[];future=[];update();steps(0);report('A abrir ficheiro…');$('choose').textContent=file.name;try{if(file.size>250*1024*1024)throw Error('Esta prévia aceita ficheiros até 250 MB.');const bytes=await file.arrayBuffer();const detected=B6LMetadata.inspect(bytes);const fileDuration=wavDuration(bytes);const buf=native24(bytes)??await ctxAudio().decodeAudioData(bytes);if(ticket!==loadId)return;const duration=fileDuration??buf.duration;if(duration>LIMIT)throw Error('Esta prévia aceita até 6 minutos.');inputBuffer=buf;inputDuration=duration;scannedMeta=detected;styleOption.value=detected.genre||'none';$('genreHint').textContent=detected.genre?tt('Sugestão dos metadados. Podes escolher outro estilo.'):tt('Sem género reconhecido nos metadados. A opção neutra não adivinha o estilo.');report('Guia carregada · '+duration.toFixed(1)+' s. Escolhe o estilo musical ou mantém a opção neutra.');}catch(e){if(ticket===loadId)report('Não foi possível abrir o áudio. '+(e.message||''));}update();return ticket===loadId&&!!inputBuffer;}
+async function loadMesaAudio(file){
+ if(!file||processing)return false;
+ const ticket=++loadId;mesaAudioFilename=file.name;stopStageAudio();player.removeAttribute('src');player.load();
+ if(sourceURL)URL.revokeObjectURL(sourceURL);
+ sourceURL='';sourceFile=file;guidePreview=null;studioOp=null;confirmedOp=null;
+ invalidate('Novo áudio carregado. A entrega anterior deixou de estar disponível.');
+ requiresFreshDelivery=false;scannedMeta={info:{},genre:null};result=null;x=null;inputBuffer=null;
+ inputDuration=0;choice=null;settingsDirty=false;history=[];future=[];
+ update();steps(0);report('A abrir ficheiro…');sourceReport('A carregar áudio…');
+ $('sourceLoading').hidden=false;$('choose').textContent=file.name;
+ try{
+  if(file.size>250*1024*1024)throw Error('Esta prévia aceita ficheiros até 250 MB.');
+  const bytes=await file.arrayBuffer();if(ticket!==loadId)return false;
+  const detected=B6LMetadata.inspect(bytes),fileDuration=wavDuration(bytes);
+  const buf=native24(bytes)??await ctxAudio().decodeAudioData(bytes);
+  if(ticket!==loadId)return false;
+  const duration=fileDuration??buf.duration;
+  if(duration>LIMIT)throw Error('Esta prévia aceita até 6 minutos.');
+  if(!(duration>0))throw Error('O ficheiro não contém áudio.');
+  guidePreview=previewGuide(buf);inputBuffer=buf;inputDuration=duration;scannedMeta=detected;
+  sourceURL=URL.createObjectURL(sourceFile);styleOption.value=detected.genre||'none';
+  $('genreHint').textContent=detected.genre?tt('Sugestão dos metadados. Podes escolher outro estilo.'):tt('Sem género reconhecido nos metadados. A opção neutra não adivinha o estilo.');
+  sourceReport('Áudio pronto · '+duration.toFixed(1)+' s. Usa Play original ou começa a revisão.');
+  report('Áudio pronto · Play original disponível. Processa para rever, confirmar e separar.');
+  update();
+  if(!quotaState)await statusQuota();
+  if(ticket!==loadId)return false;
+  if(quotaState?.ok&&quotaState.unlimited===true&&!modeChanged){reviewMode.value='auto';$('autoEQ').checked=true;}
+  if(reviewMode.value==='auto'&&quotaState?.ok&&quotaState.unlimited===true)void processMesa(true);
+ }catch(e){if(ticket===loadId){inputBuffer=null;guidePreview=null;sourceReport('Não foi possível abrir o áudio. '+(e.message||''));report($('sourceStatus').textContent);}}
+ finally{if(ticket===loadId){$('sourceLoading').hidden=true;update();}}
+ return ticket===loadId&&!!inputBuffer;
+}
 $('audio').onchange=()=>loadMesaAudio($('audio').files[0]);
 for(const id of ['mode','count','profile','rate','musicStyle'])$(id).onchange=()=>{if(result){cancelRegion();settingsDirty=true;invalidate('Configuração alterada: exportação e separação anteriores invalidadas. Processa e confirma de novo.');report('Configuração alterada · processa de novo para aplicar.');steps(0);update()}};
 let processing=false;
-$('process').onclick=async()=>{if(!inputBuffer||processing)return;stopStageAudio();const ticket=loadId,buf=inputBuffer,style=styleOption.value,format=$('rate').value,rate=parseInt(format,10),pcmBits=format.endsWith('-16')?16:24,mode=$('mode').value,count=Number($('count').value),profile=$('profile').value;processing=true;update();try{if(!await reserveQuota()){report('Processamento não autorizado. Consulta o aviso de acesso.');return;}report('A analisar a guia e a preparar as camadas…');
+async function processMesa(automatic=false){if(!inputBuffer||processing)return;if(!automatic)stopStageAudio();const ticket=loadId,buf=inputBuffer,style=styleOption.value,format=$('rate').value,rate=parseInt(format,10),pcmBits=format.endsWith('-16')?16:24,mode=$('mode').value,count=Number($('count').value),profile=$('profile').value;processing=true;update();sourceReport('A analisar… O original continua disponível.');try{if(!await reserveQuota()){sourceReport('Não foi possível confirmar o acesso. Verifica a sessão e tenta Processar áudio.');report($('sourceStatus').textContent);return;}report('A analisar a guia e a preparar as camadas…');
  let pair;if(buf.raw&&buf.rate===rate){pair=[unpack24(buf.raw,0,buf.raw.length/6,0),unpack24(buf.raw,0,buf.raw.length/6,1)];}else{const rr=new OfflineAudioContext(2,Math.round(inputDuration*rate),rate),n=rr.createBufferSource();if(buf.raw){const c=ctxAudio().createBuffer(2,buf.raw.length/6,buf.rate);for(let j=0;j<2;j++)c.copyToChannel(unpack24(buf.raw,0,buf.raw.length/6,j),j);n.buffer=c;}else n.buffer=buf;n.connect(rr.destination);n.start();const rendered=await rr.startRendering();pair=[rendered.getChannelData(0),rendered.getChannelData(1)];}
  await new Promise(r=>setTimeout(r,25));if(ticket!==loadId)return;
  S=rate;result=null;x=null;allPoints();
  const r=process(pair,mode,count,profile);r.eqBands=B6LAutoEQ.analyze(r.tracks,channel,level,style);r.eqTracks=B6LAutoEQ.materialize(r.tracks,r.eqBands);r.gain=Math.min(headroom(r.tracks),r.eqTracks===r.tracks?1:headroom(r.eqTracks));r.style=style;r.pcmBits=pcmBits;for(const lane of r.tracks)lane.bins=waveBins(lane);result=r;x=pair[0];choice=null;invalidate('Sessão reprocessada: é preciso confirmar a nova mistura.');approved=null;history=[];future=[];
  settingsDirty=format!==$('rate').value||mode!==$('mode').value||count!==Number($('count').value)||profile!==$('profile').value||style!==styleOption.value;
  let flags=r.tracks.reduce((acc,t)=>acc+t.flags.length,0);report(settingsDirty?'Configuração alterada durante o processamento. Processa de novo.':r.tracks.length+' pistas alinhadas · '+flags+' pontos a rever · recuo automático ativo');steps(settingsDirty?0:1);
-}catch(e){report('Não foi possível processar a guia. '+String(e.message||e));}
-finally{processing=false;update();}};
-function stopStageAudio(){cancelRegion();if(source){source.onended=null;try{source.stop();}catch{}source=null;}}
-function audition(data,rate=S){window.dispatchEvent(new Event('b6l-mesa-playback'));stopStageAudio();const pair=data instanceof Float32Array?[data]:data,c=ctxAudio();c.resume();if(source)try{source.stop()}catch{};source=c.createBufferSource();const b=c.createBuffer(pair.length,pair[0].length,rate);pair.forEach((v,i)=>b.copyToChannel(v,i));source.buffer=b;source.connect(c.destination);source.start();}
+ sourceReport('Análise pronta. Ouve a mistura ou revê um trecho manualmente antes de separar.');
+}catch(e){sourceReport('Não foi possível processar a guia. '+String(e.message||e));report($('sourceStatus').textContent);}
+finally{processing=false;update();}}
+$('process').onclick=()=>processMesa();
+function stopStageAudio(){cancelRegion();player.pause();if(source){source.onended=null;try{source.stop();}catch{}source.disconnect();source=null;}setPlay($('play'),false,false);}
+function audition(data,rate=S){window.dispatchEvent(new Event('b6l-mesa-playback'));stopStageAudio();const pair=data instanceof Float32Array?[data]:data,c=ctxAudio();c.resume();if(source)try{source.stop()}catch{};source=c.createBufferSource();const b=c.createBuffer(pair.length,pair[0].length,rate);pair.forEach((v,i)=>b.copyToChannel(v,i));source.buffer=b;source.connect(c.destination);source.start();return source;}
 // Region auditions are queued in short stereo buffers, rather than copying an
 // entire multi-minute mark into memory. Both modes use the exact same frames.
 let regionJob=null;
@@ -61,7 +132,7 @@ function previewRegion(withContext){
  const a=regionFrame(choice.q.start,rate,n),end=regionFrame(choice.q.end,rate,n);
  if(k<0||end<=a)return;
  window.dispatchEvent(new Event('b6l-mesa-playback'));cancelRegion();if(source){source.onended=null;try{source.stop();}catch{}source=null;}
- const c=ctxAudio();const resume=c.resume();
+ setPlay($('play'),false,false);const c=ctxAudio();const resume=c.resume();
  const job=regionJob={nodes:new Set(),cursor:a,when:c.currentTime+.035,timer:null};
  resume.catch(()=>{if(regionJob===job){cancelRegion();report(pointT('Pré-escuta parada'));}});
  const toPlay=withContext?rows:[rows[k]],gain=result.gain,chunk=Math.round(rate*1.5);
@@ -92,7 +163,15 @@ $('solo').onclick=()=>previewRegion(false);
 $('context').onclick=()=>previewRegion(true);
 $('stopRegion').onclick=()=>{cancelRegion();report(pointT('Pré-escuta parada'));};
 $('advance').addEventListener('click',stopStageAudio);
-$('play').onclick=()=>{audition(approved?.master??mix(currentTracks(),result.gain));report('A ouvir a mistura com as correções atuais.');};
+$('play').onclick=()=>{
+ if(!result||settingsDirty||processing)return;
+ if($('play').getAttribute('aria-pressed')==='true'){stopStageAudio();report('Reprodução em pausa.');return;}
+ try{
+  const node=audition(approved?.master??mix(currentTracks(),result.gain),result.tracks[0].rate);
+  setPlay($('play'),true,false);node.onended=()=>{if(source===node){source=null;node.disconnect();setPlay($('play'),false,false);}};
+  report('A ouvir a mistura com as correções atuais.');
+ }catch(e){setPlay($('play'),false,false);report('Não foi possível ouvir a mistura. '+String(e.message||e));}
+};
 const totals=()=>{const flags=result?.tracks.flatMap(r=>r.flags)??[],alerts=flags.filter(q=>!q.manual);return {total:alerts.length,done:alerts.filter(q=>q.action).length,edits:flags.filter(q=>q.action==='silenciar'||q.action==='cortar').length};};
 function pointTime(sec){
  const ms=Math.round(sec*1000),m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60;
@@ -193,12 +272,12 @@ function renderEQSummary(box,snapshot){
  const title=document.createElement('strong');title.textContent=tt(snapshot.eqBands.length?'EQ automático aplicado ao master':snapshot.eqEnabled?'Análise de EQ: não houve ajustes':'EQ desligado na versão confirmada');box.append(title);
  for(const b of snapshot.eqBands){const node=document.createElement('span');node.textContent=tt(b.title)+' · '+b.hz+' Hz · '+(b.gain>0?'+':'')+b.gain.toFixed(1)+' dB';box.append(document.createTextNode(' '),node);}
 }
-function update(){syncEQ();renderEQSummary($('eqReviewSummary'),approved);const valid=result&&!settingsDirty&&!processing, t=$('tracks'),scroll=t.scrollTop; $('process').disabled=!inputBuffer||processing;$('invalid').hidden=!invalidReason;$('invalid').textContent=invalidReason;$('confirm').disabled=!valid||processing;$('advance').disabled=!valid||!approved;$('play').disabled=!valid;for(let id of ['solo','context','mute','cut','keep','revert'])$(id).disabled=!valid||!choice||(id==='revert'&&!choice.q.action);
+function update(){syncEQ();renderEQSummary($('eqReviewSummary'),approved);const valid=result&&!settingsDirty&&!processing, shown=result||guidePreview,t=$('tracks'),scroll=t.scrollTop; $('audio').disabled=processing;$('sourcePlay').disabled=!inputBuffer;$('process').disabled=!inputBuffer||processing;$('invalid').hidden=!invalidReason;$('invalid').textContent=invalidReason;$('confirm').disabled=!valid||processing;$('advance').disabled=!valid||!approved;$('play').disabled=!valid;for(let id of ['solo','context','mute','cut','keep','revert'])$(id).disabled=!valid||!choice||(id==='revert'&&!choice.q.action);
 $('undo').disabled=!valid||!history.length;$('redo').disabled=!valid||!future.length;
 const counts=totals();$('reviewed').textContent=counts.done+' revistos';$('pending').textContent=(counts.total-counts.done)+' pendentes';$('progress').max=counts.total||1;$('progress').value=counts.done;
 updatePointControls(valid);updateManualControls(valid);
-$('scope').textContent=choice?'TRECHO':'GERAL';$('bpm').textContent=result?.graphAnalysis?.bpm?result.graphAnalysis.bpm+' BPM':'—';$('root').textContent=result?.graphAnalysis?.root!=null?['Dó','Dó♯','Ré','Mi♭','Mi','Fá','Fá♯','Sol','Lá♭','Lá','Si♭','Si'][result.graphAnalysis.root]:'—' ;if(typeof drawWorkbench==='function')drawWorkbench();$('ticks').replaceChildren();if(!result){if(!t.firstElementChild?.classList.contains('empty'))t.replaceChildren(el('div','empty','Seleciona o áudio para começar.'));return;}
-const dur=x.length/S;for(let j=0;j<9;j++)$('ticks').append(el('span','',(dur*j/8).toFixed(dur<8?1:0)+' s'));t.replaceChildren();
-result.tracks.forEach((r,j)=>{let lane=el('div','lane'+(choice?.r===r?' hot':'')),name=el('div','name'), w=el('div','wave'), c=el('canvas');name.append(el('i'), document.createTextNode(r.name));lane.append(name,w);w.append(c);t.append(lane);c.width=640;c.height=24;c.setAttribute('aria-label','Forma de onda '+r.name);let g=c.getContext('2d'),raw=r.bins, max=j===0?.48:.45;g.fillStyle=j===0?'#d8b478':['#59bda9','#76a2bf','#8ca8dc'][j%3];for(let u=0;u<c.width;u++){let p=raw[u]||0;const at=(u+.5)/c.width*dur;if(r.flags.some(q=>q.action&&q.action!=='manter'&&at>=q.start&&at<q.end))p=0;let h=Math.min(11,p/max*11);g.fillRect(u,12-h,1,Math.max(1,2*h));}
+$('scope').textContent=choice?'TRECHO':'GERAL';$('bpm').textContent=shown?.graphAnalysis?.bpm?shown.graphAnalysis.bpm+' BPM':'—';$('root').textContent=shown?.graphAnalysis?.root!=null?['Dó','Dó♯','Ré','Mi♭','Mi','Fá','Fá♯','Sol','Lá♭','Lá','Si♭','Si'][shown.graphAnalysis.root]:'—' ;if(typeof drawWorkbench==='function')drawWorkbench();$('ticks').replaceChildren();if(!shown){if(!t.firstElementChild?.classList.contains('empty'))t.replaceChildren(el('div','empty','Seleciona o áudio para começar.'));return;}
+const dur=shown.tracks[0].data.length/shown.tracks[0].rate;for(let j=0;j<9;j++)$('ticks').append(el('span','',(dur*j/8).toFixed(dur<8?1:0)+' s'));t.replaceChildren();
+shown.tracks.forEach((r,j)=>{let lane=el('div','lane'+(choice?.r===r?' hot':'')),name=el('div','name'), w=el('div','wave'), c=el('canvas');name.append(el('i'), document.createTextNode(r.name));lane.append(name,w);w.append(c);t.append(lane);c.width=640;c.height=24;c.setAttribute('aria-label','Forma de onda '+r.name);let g=c.getContext('2d'),raw=r.bins, max=j===0?.48:.45;g.fillStyle=j===0?'#d8b478':['#59bda9','#76a2bf','#8ca8dc'][j%3];for(let u=0;u<c.width;u++){let p=raw[u]||0;const at=(u+.5)/c.width*dur;if(r.flags.some(q=>q.action&&q.action!=='manter'&&at>=q.start&&at<q.end))p=0;let h=Math.min(11,p/max*11);g.fillRect(u,12-h,1,Math.max(1,2*h));}
 for(let q of (j===0&&manualDraft?[...r.flags,manualDraft]:r.flags)){let b=el('button','flag'+(q.manual?' manual-flag':'')+(choice?.q===q?' active':'')+(q.action==='manter'?' reviewed':q.action?' fixed':'')+(q.action==='cortar'?' cut':''),q.action?'✓':'');b.type='button';b.style.left=q.start/dur*100+'%';b.style.width=(q.end-q.start)/dur*100+'%';b.title=pointT(r.name)+' · '+pointTime(q.start)+'–'+pointTime(q.end)+' · '+reviewState(q.action)+' · '+pointT(q.kind);b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(choice?.q===q));b.onclick=()=>choosePoint(r,q,document.activeElement===b);w.append(b);}});t.scrollTop=scroll;}
 report(globalThis.B6L_BROWSER_ONLY !== false ? 'No modo navegador, o áudio, a mistura e os ficheiros exportados são processados no teu dispositivo. A STUDIOSB6L não recebe nem guarda áudio, nomes de ficheiros ou histórico de descargas. Para o limite do plano, fica apenas o contador mensal de utilizações. Os ficheiros que guardas ficam no teu dispositivo.' : 'A revisão é processada no navegador. A separação e a conversão para MP3 enviam a mistura aprovada ao servidor.');update();
