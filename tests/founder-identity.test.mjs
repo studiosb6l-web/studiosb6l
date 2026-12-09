@@ -103,6 +103,6 @@ test('official portraits and reciprocal localized profiles use a single Person i
   assert.match(pt,/propriedade intelectual.*AllTrack.*direitos de execução pública/);
   assert.ok(pt.indexOf('id="biography"')<pt.indexOf('id="interview"'));
   assert.ok(pt.indexOf('id="interview"')<pt.indexOf('id="history"'));
-  assert.match(pt,/<dt><span>Arthur Vance<\/span>/);
+  assert.match(pt,/<dt><span>Arthur Storch<\/span>/);
   assert.match(html,/id="b6l-founder-profile-link" href="\/benvindo-da-silva\//);
 });
