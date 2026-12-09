@@ -41,17 +41,24 @@ export async function supportApi(request,env,ctx){
   if(request.method!=='POST')return respond(405,{error:'Method not allowed'});
   const data=await readBody(request);if(!data||typeof data!=='object'||Array.isArray(data))return respond(400,{error:'Pedido inválido ou demasiado longo.'});
   if(!id){
-   if(!uuid.test(data.id)||typeof data.subject!=='string'||data.subject.trim().length<3||data.subject.length>120||typeof data.body!=='string'||!data.body.trim()||data.body.length>3000||!Object.hasOwn(autoReplies,data.category))return respond(400,{error:'Preenche assunto, categoria e mensagem (máximo 3000 caracteres).'});
+   const answer=(value,max)=>typeof value==='string'&&value.length<=max&&value.trim().length>=2?value.trim():null;
+   const page=answer(data.page,120),attempted=answer(data.attempted,500),happened=answer(data.happened,1500),expected=answer(data.expected,800);
+   if(!uuid.test(data.id)||typeof data.category!=='string'||!Object.hasOwn(autoReplies,data.category)||!page||!attempted||!happened||!expected)return respond(400,{error:'Responde às cinco perguntas: tema, página, passo tentado, o que aconteceu e o que precisas que a equipa resolva.'});
+   const topic={access:'Acesso à conta',payment:'Pagamento',profile:'Perfil',other:'Outro assunto'}[data.category];
+   const subject=topic+' · '+page.slice(0,100);
+   const summary='Tema: '+topic+'\nPágina ou ferramenta: '+page+'\nPasso tentado: '+attempted+'\nO que aconteceu: '+happened+'\nO que precisas que resolvamos: '+expected;
    const existing=await env.DB.prepare('SELECT account_id FROM support_tickets WHERE id=?').bind(data.id).first();
    if(existing)return existing.account_id===session.userId?respond(200,{success:true,id:data.id}):respond(409,{error:'Pedido já existente.'});
    if(!await reserve(env,session.userId))return respond(429,{error:'Limite diário de mensagens atingido. Contacta studiosb6l@gmail.com.'});
    const now=Date.now();await env.DB.batch([
-    env.DB.prepare('INSERT INTO support_tickets VALUES(?,?,?,?,?,?,?)').bind(data.id,session.userId,data.subject.trim(),data.category,'open',now,now),
-    env.DB.prepare('INSERT INTO support_messages VALUES(?,?,?,?,?)').bind(crypto.randomUUID(),data.id,'user',data.body.trim(),now),
+    env.DB.prepare('INSERT INTO support_tickets VALUES(?,?,?,?,?,?,?)').bind(data.id,session.userId,subject,data.category,'open',now,now),
+    env.DB.prepare('INSERT INTO support_messages VALUES(?,?,?,?,?)').bind(crypto.randomUUID(),data.id,'user',summary,now),
     env.DB.prepare('INSERT INTO support_messages VALUES(?,?,?,?,?)').bind(crypto.randomUUID(),data.id,'system','Resposta automática: '+autoReplies[data.category],now+1)
    ]);
-   const account=await env.DB.prepare('SELECT email FROM accounts WHERE id=?').bind(session.userId).first();
-   const pending=supportEmail(env,{to:'studiosb6l@gmail.com',replyTo:account?.email,ticketId:data.id,kind:'new',subject:data.subject.trim(),message:data.body.trim()});if(ctx?.waitUntil)ctx.waitUntil(pending);else await pending;
+   if(session.role!=='visitor'||env.SUPPORT_VISITOR_EMAIL_CONFIRMED_FREE==='true'){
+    const account=await env.DB.prepare('SELECT email FROM accounts WHERE id=?').bind(session.userId).first();
+    const pending=supportEmail(env,{to:'studiosb6l@gmail.com',replyTo:account?.email,ticketId:data.id,kind:'new',subject,message:summary});if(ctx?.waitUntil)ctx.waitUntil(pending);else await pending;
+   }
    return respond(201,{success:true,id:data.id});
   }
   const ticket=await env.DB.prepare('SELECT * FROM support_tickets WHERE id=?').bind(id).first();
@@ -67,9 +74,10 @@ export async function supportApi(request,env,ctx){
   const prior=await env.DB.prepare('SELECT id FROM support_messages WHERE id=? AND ticket_id=?').bind(data.id,id).first();if(prior)return respond(200,{success:true,id});
   if(!await reserve(env,session.userId))return respond(429,{error:'Limite diário de mensagens atingido.'});
   const now=Date.now();await env.DB.batch([env.DB.prepare('INSERT INTO support_messages VALUES(?,?,?,?,?)').bind(data.id,id,staff?'staff':'user',data.body.trim(),now),env.DB.prepare('UPDATE support_tickets SET updated_at=? WHERE id=?').bind(now,id)]);
-  const sender=await env.DB.prepare('SELECT email FROM accounts WHERE id=?').bind(session.userId).first();
-  let to='studiosb6l@gmail.com';if(staff){const account=await env.DB.prepare('SELECT email FROM accounts WHERE id=?').bind(ticket.account_id).first();to=account?.email;}
-  const pending=supportEmail(env,{to:to||'',replyTo:staff?'studiosb6l@gmail.com':sender?.email,ticketId:id,kind:staff?'reply':'new',subject:ticket.subject,message:data.body.trim()});if(ctx?.waitUntil)ctx.waitUntil(pending);else await pending;
+  const account=await env.DB.prepare('SELECT email,role FROM accounts WHERE id=?').bind(ticket.account_id).first();
+  if(account&&(account.role!=='visitor'||env.SUPPORT_VISITOR_EMAIL_CONFIRMED_FREE==='true')){
+   const pending=supportEmail(env,{to:staff?account.email:'studiosb6l@gmail.com',replyTo:staff?'studiosb6l@gmail.com':account.email,ticketId:id,kind:staff?'reply':'new',subject:ticket.subject,message:data.body.trim()});if(ctx?.waitUntil)ctx.waitUntil(pending);else await pending;
+  }
   return respond(201,{success:true,id});
  }catch{return respond(503,{error:'Não foi possível guardar o pedido. Tenta novamente ou contacta studiosb6l@gmail.com.'});}
 }

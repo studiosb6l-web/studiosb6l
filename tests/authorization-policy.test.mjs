@@ -10,8 +10,9 @@ test('missing session denied',()=>{assert.equal(authorize(null,'profile:read'),f
 test('disabled accounts denied',()=>{assert.equal(authorize({...valid('artist'),disabled:true},'profile:read'),false)});
 test('requireCapability denies with no-store',()=>{const r=requireCapability(valid('student'),'admin:read');assert.equal(r.status,403);assert.equal(r.headers.get('Cache-Control'),'no-store')});
 
-test('visitor is not a public editable profile and has only opportunity access',()=>{
+test('visitor is not a public editable profile and can access private support',()=>{
  assert.equal(authorize(valid('visitor'),'opportunities:read'),true);
- for(const capability of ['profile:read','profile:edit','support:create','admin:read','applications:review','support:reply','emergency:control']) assert.equal(authorize(valid('visitor'),capability),false);
+ assert.equal(authorize(valid('visitor'),'support:create'),true);
+ for(const capability of ['profile:read','profile:edit','admin:read','applications:review','support:reply','emergency:control']) assert.equal(authorize(valid('visitor'),capability),false);
  assert.equal(authorize({...valid('visitor'),verified:false},'opportunities:read'),false);
 });
