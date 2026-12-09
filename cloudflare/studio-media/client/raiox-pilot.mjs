@@ -13,7 +13,7 @@ const genre=$('rx-track-genre'), canvases=[...document.querySelectorAll('#work-a
 const peakReading=document.querySelector('[data-peak-reading]');
 const duration=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const somHost=$('rx-som2030'), somGraphs=$('rx-som2030-graphs');
-let somOwner=false,somEnabled=false,somPanel=null,somLoading=null;
+let somPanelOwner=null,somOwner=false,somEnabled=false,somPanel=null,somLoading=null;
 let somGraphJob=null,somAnalysis=null,somPosition=0,somZoomClose=null;
 function clearSomGraphs(){
  somGraphJob?.abort();somGraphJob=null;
@@ -122,10 +122,13 @@ async function presentSom(expected){
   const api=await somLoading;
   if(selected!==expected||!allowed||!somEnabled)return;
   const {buffer}=expected.audio;
+  if(somPanel&&somPanelOwner!==somOwner){somPanel.destroy();somPanel=null;}
+  somPanelOwner=somOwner;
   somPanel??=api.mountSom2030(somHost,{
+   masterPair:somPanelOwner,
    lang:'pt',canExport:()=>allowed&&somEnabled&&somOwner,
-   authorizeExport:()=>verifySom(true),onStart:()=>verifySom(),
-   beforePlayback:async()=>{if(!await verifySom())return false;player.pause();return true;},
+   authorizeExport:()=>verifySom(true),onStart:()=>verifySom(somPanelOwner),
+   beforePlayback:async()=>{if(!await verifySom(somPanelOwner))return false;player.pause();return true;},
    onRendered:matchSomGraphs,onClear:clearSomGraphs,onPosition:drawSomGraphs,
   });
   somPanel.setSource({

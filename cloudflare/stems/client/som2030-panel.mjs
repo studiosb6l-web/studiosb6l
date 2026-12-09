@@ -30,6 +30,7 @@ async function resample(src){
  const out=await offline.startRendering();return channels.map((_,i)=>out.getChannelData(i));
 }
 export function mountSom2030(host,options={}){
+ const pair=options.masterPair===true;
  const css=new URL('./som2030-panel.css',import.meta.url).href;
  if(!Array.from(document.querySelectorAll('link[rel=stylesheet]')).some(x=>x.href===css)){const link=document.createElement('link');link.rel='stylesheet';link.href=css;document.head.append(link);}
  const pt=String(options.lang||document.documentElement.lang||'pt').toLowerCase().startsWith('pt');
@@ -51,7 +52,7 @@ export function mountSom2030(host,options={}){
  const time=make('output','0:00'),pause=make('button',t('Pausar','Pause'));pause.type='button';
  const volumeOptions=make('label',null,'som2030-match-volume'),matchVolume=make('input');
  matchVolume.type='checkbox';
- volumeOptions.append(matchVolume,make('span',t('Igualar volume para comparar','Match volume for comparison')));
+ volumeOptions.append(matchVolume,make('span',t(pair?'Igualar volume entre os masters':'Igualar volume para comparar',pair?'Match volume between the masters':'Match volume for comparison')));
  const toolbar=make('div');toolbar.append(seek,time,pause,volumeOptions);toolbar.hidden=true;
  const makeCard=(name)=>{
   const card=make('section',null,'som2030-version'),title=make('h3',name),text=make('p');
@@ -64,25 +65,45 @@ export function mountSom2030(host,options={}){
   mast.append(title,state);card.append(mast,svg,text,play);row.append(card);return {card,title,svg,text,play,state};
  };
  const raw=makeCard(typeof options.baseLabel==='string'&&options.baseLabel?options.baseLabel:t('Original','Original')),fx=makeCard(t('Versão Som 2030','Som 2030 version'));fx.card.hidden=true;
+ const master=pair?makeCard(t('Master','Master')):null;
+ const masterSave=pair?make('button',t('Descarregar WAV Master','Download Master WAV')):null;
+ const masterNotice=pair?make('p'):null;
+ if(master){master.card.hidden=true;masterSave.type='button';masterSave.hidden=true;masterNotice.setAttribute('role','status');master.card.append(masterNotice,masterSave);row.insertBefore(master.card,fx.card);raw.card.hidden=true;}
  raw.play.setAttribute('aria-pressed','false');fx.play.setAttribute('aria-pressed','false');
- const keep=make('button',typeof options.keepLabel==='string'&&options.keepLabel?options.keepLabel:t('Manter original','Keep original'));keep.type='button';const save=make('button',t('Descarregar WAV Som 2030','Download Som 2030 WAV'));save.type='button';fx.card.append(keep,save);save.hidden=true;
+ const keep=make('button',typeof options.keepLabel==='string'&&options.keepLabel?options.keepLabel:t('Manter original','Keep original'));keep.type='button';const save=make('button',t('Descarregar WAV Som 2030','Download Som 2030 WAV'));save.type='button';fx.card.append(keep,save);keep.hidden=pair;save.hidden=true;
  const repair=make('button',t('Experimentar redução do tom','Preview tone reduction')),undo=make('button',t('Desfazer redução','Undo tone reduction')),accept=make('button',t('Usar esta correção','Keep this correction'));
  for(const c of [repair,undo,accept]){c.type='button';c.hidden=true;fx.card.insertBefore(c,save);}
- panel.append(heading,toggle,intensityRow,notice,row,toolbar);host.append(panel);
- let source=null,decoded=null,wet=null,worker=null,active=false,epoch=0,ctx=null,nodes=[],timer=0,playing=false,choice=0,base=0,startTime=0,nextFrame=0,outGain=null,playEpoch=0,rejectRender=null,beforeRepair=null,acceptRepair=false;
+ const meter=make('div',null,'som2030-levels');meter.hidden=true;
+ panel.append(heading,toggle,intensityRow,notice,meter,row,toolbar);host.append(panel);
+ function showLevels(original,m,som){
+  if(!pair)return;meter.replaceChildren();meter.hidden=false;
+  meter.append(make('p',t('Volume medido · LUFS estimados','Measured loudness · estimated LUFS')));
+  for(const [name,value] of [[t('Ficheiro de cima','Source file'),original],['Master',m],['Som 2030',som]]){
+   const line=make('div'), label=make('span',name), bar=make('progress'), measurement=make('strong',Number.isFinite(value)?fmt(value)+' LUFS':'—');
+   bar.max=32;bar.value=Number.isFinite(value)?Math.max(0,Math.min(32,value+36)):0;bar.setAttribute('aria-label',name+' · '+measurement.textContent);
+   line.append(label,bar,measurement);meter.append(line);
+  }
+  if(Number.isFinite(original)&&Number.isFinite(som)){
+   const delta=som-original;
+   const difference=(delta>=0?'+':'')+fmt(delta)+' LU';
+   meter.append(make('p','Som 2030: '+difference+t(' em relação ao ficheiro de cima.',' compared with the source file.')));
+  }
+ }
+ let source=null,decoded=null,wet=null,masterResult=null,worker=null,active=false,epoch=0,ctx=null,nodes=[],timer=0,playing=false,choice=0,base=0,startTime=0,nextFrame=0,outGain=null,playEpoch=0,rejectRender=null,beforeRepair=null,acceptRepair=false;
  const selection=make('output','','som2030-sr');selection.setAttribute('aria-live','polite');panel.append(selection);
+ const versions=[raw,fx,master];
  function selectVersion(which){
-  choice=which===1?1:0;
-  [raw,fx].forEach((v,i)=>{const enabled=i===choice;v.state.textContent=enabled?'ON':'OFF';v.state.dataset.on=String(enabled);});
-  const summary=t('Escuta ativa: ','Selected for playback: ')+(choice?fx:raw).title.textContent;
+  choice=which===2&&master?2:which===1?1:0;
+  versions.forEach((v,i)=>{if(!v)return;const enabled=i===choice;v.state.textContent=enabled?'ON':'OFF';v.state.dataset.on=String(enabled);});
+  const summary=t('Escuta ativa: ','Selected for playback: ')+(choice===0&&pair?t('Nenhuma','None'):versions[choice].title.textContent);
   if(selection.textContent!==summary)selection.textContent=summary;
  }
  selectVersion(0);
  const allowed=()=>typeof options.canExport==='function'?options.canExport():options.canExport===true;
  function playbackGain(which){
   if(!matchVolume.checked||!wet)return 1;
-  const a=wet.info.sourceLevel,b=wet.info.outputLevel;
-  const correction=Number.isFinite(a)&&Number.isFinite(b)?Math.max(-24,Math.min(0,Math.min(a,b)-(which?b:a))):0;
+  const a=pair?masterResult?.info.outputLevel:wet.info.sourceLevel,b=wet.info.outputLevel;
+  const correction=Number.isFinite(a)&&Number.isFinite(b)?Math.max(-24,Math.min(0,Math.min(a,b)-(which===1?b:a))):0;
   return 10**(correction/20);
  }
  matchVolume.addEventListener('change',()=>{
@@ -91,21 +112,21 @@ export function mountSom2030(host,options={}){
  const current=()=>playing?Math.min((decoded?.[0].length||0)/RATE,base+Math.max(0,ctx.currentTime-startTime)):base;
  function renderTime(){const s=current();seek.value=String(s);time.value=Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');options.onPosition?.(s);}
  function stop(){
-  playEpoch++;base=current();playing=false;raw.play.setAttribute('aria-pressed','false');fx.play.setAttribute('aria-pressed','false');clearInterval(timer);timer=0;
+  playEpoch++;base=current();playing=false;for(const v of versions)v?.play.setAttribute('aria-pressed','false');if(pair)selectVersion(0);clearInterval(timer);timer=0;
   for(const n of nodes){try{n.stop();}catch{}n.disconnect();}nodes=[];
   outGain?.disconnect();outGain=null;renderTime();
  }
- function cancel(){epoch++;worker?.terminate();worker=null;rejectRender?.(Error('Cancelled'));rejectRender=null;stop();wet=null;decoded=null;beforeRepair=null;acceptRepair=false;repair.disabled=false;active=false;intensity.disabled=true;intensityRow.hidden=true;selectVersion(0);fx.card.hidden=true;toolbar.hidden=true;toggle.textContent='Som 2030 · OFF';toggle.setAttribute('aria-pressed','false');options.onClear?.();}
+ function cancel(){epoch++;worker?.terminate();worker=null;rejectRender?.(Error('Cancelled'));rejectRender=null;stop();wet=null;masterResult=null;meter.hidden=true;if(master){master.card.hidden=true;masterSave.hidden=true;}decoded=null;beforeRepair=null;acceptRepair=false;repair.disabled=false;active=false;intensity.disabled=true;intensityRow.hidden=true;selectVersion(0);fx.card.hidden=true;toolbar.hidden=true;toggle.textContent='Som 2030 · OFF';toggle.setAttribute('aria-pressed','false');options.onClear?.();}
  function setSource(next){
   cancel();intensity.value='3';base=0;renderTime();
   const valid=Array.isArray(next?.channels)&&[1,2].includes(next.channels.length)&&Number.isFinite(next.sampleRate)&&next.sampleRate>=8000&&next.sampleRate<=192000&&next.channels.every(v=>v instanceof Float32Array&&v.length===next.channels[0].length)&&next.channels[0]?.length>0&&next.channels[0].length/next.sampleRate<=MAX;
   source=valid?next:null;toggle.disabled=!source;row.hidden=!source;raw.play.hidden=true;
   notice.textContent=source?t('Fonte preservada. Liga para analisar e comparar.','Source preserved. Enable to analyse and compare.'):t('Seleciona uma fonte de até seis minutos.','Select a source up to six minutes long.');
-  raw.text.textContent=source?.title||'';if(source)draw(raw.svg,waveEnvelope(source.channels));
+  raw.text.textContent=source?.title||'';if(source&&!pair)draw(raw.svg,waveEnvelope(source.channels));
  }
  function schedule(){
   if(!playing)return;
-  const [l,r=l]=choice===1?wet.channels:decoded,n=l.length,begin=Math.round(base*RATE);
+  const [l,r=l]=choice===2?masterResult.channels:choice===1?wet.channels:decoded,n=l.length,begin=Math.round(base*RATE);
   for(;nextFrame<n && startTime+(nextFrame-begin)/RATE<ctx.currentTime+3;){
    const j=nextFrame,size=Math.min(2*RATE,n-j),buffer=ctx.createBuffer(2,size,RATE);
    buffer.copyToChannel(l.subarray(j,j+size),0);buffer.copyToChannel(r.subarray(j,j+size),1);
@@ -116,7 +137,7 @@ export function mountSom2030(host,options={}){
   renderTime();if(current()>=n/RATE){stop();base=0;renderTime();}
  }
  async function start(which){
-  if(!active||!wet||!decoded)return;
+  if(!active||!wet||!decoded||(which===2&&!masterResult))return;
   const id=epoch;
   stop();const key=playEpoch;if(base>=decoded[0].length/RATE)base=0;
   try{
@@ -127,14 +148,23 @@ export function mountSom2030(host,options={}){
    outGain=ctx.createGain();
    outGain.gain.value=playbackGain(which);outGain.connect(ctx.destination);
    startTime=ctx.currentTime+.04;base=Math.floor(base*RATE)/RATE;nextFrame=Math.round(base*RATE);
-   playing=true;(choice?fx:raw).play.setAttribute('aria-pressed','true');schedule();timer=setInterval(schedule,170);
+   playing=true;versions[choice].play.setAttribute('aria-pressed','true');schedule();timer=setInterval(schedule,170);
   }catch{if(id===epoch)notice.textContent=t('Não foi possível iniciar a reprodução.','Could not begin playback.');}
  }
  function refreshResult(src){
    const i=wet.info;
    intensity.disabled=false;
    fx.card.hidden=false;toolbar.hidden=false;raw.play.hidden=false;seek.max=String(decoded[0].length/RATE);const hasIssue=Boolean(wet.tonalIssues?.length);
-   const exportReady=!hasIssue&&!(wet.correction&&!acceptRepair);
+   const safePeak=result=>!pair||result.info.truePeakDbtp<=-1.5+1e-4;
+   const exportReady=safePeak(wet)&&!hasIssue&&!(wet.correction&&!acceptRepair);
+   if(master&&masterResult){
+    const m=masterResult.info,blocked=!safePeak(masterResult)||!!masterResult.tonalIssues?.length;
+    master.card.hidden=false;masterSave.hidden=!allowed()||blocked;
+    draw(master.svg,masterResult.waveform);
+    master.text.textContent=t('Master equilibrado · 24 bits / 48 kHz · Pico verdadeiro estimado ','Balanced master · 24 bit / 48 kHz · Estimated true peak ')+fmt(m.truePeakDbtp)+' dBTP';
+    masterNotice.textContent=blocked?t('WAV indisponível: revê o tom persistente ou o pico assinalado.','WAV unavailable: check the flagged tone or peak.'):'';
+    showLevels(i.sourceLevel,m.outputLevel,i.outputLevel);
+   }
    save.hidden=!allowed()||!exportReady;
    repair.hidden=!hasIssue||!!beforeRepair;undo.hidden=!beforeRepair;accept.hidden=!beforeRepair||hasIssue||acceptRepair;
    draw(fx.svg,wet.waveform);options.onRendered?.({channels:wet.channels,sampleRate:RATE,exportReady});
@@ -145,8 +175,10 @@ export function mountSom2030(host,options={}){
    if(issue){
     const channel=issue.channel===0?t('esquerdo','left'):t('direito','right');
     notice.textContent=t('Atenção: foi detetado um tom persistente no canal ','Caution: a persistent tone was detected in the ')+channel+' · '+issue.frequencyHz+' Hz · '+t('desde cerca de ','from around ')+issue.fromSeconds+' s. '+t('Ouve a comparação e experimenta a redução localizada. Pode tratar-se de uma nota musical. Por segurança, esta versão não pode ser exportada enquanto o alerta persistir; o original continua intacto.','Compare the audio and preview local reduction. This could be a musical note. Export of this version is blocked while the alert remains; the original is untouched.');
-   }else if(wet.correction)notice.textContent=t('Redução localizada em pré-escuta. Ouve antes de aceitar.','Localised tone reduction in preview. Listen before accepting.');
+   }else if(!safePeak(wet))notice.textContent=t('Pico acima do teto de exportação. A descarga não está disponível.','Peak above export ceiling. Download is not available.');
+   else if(wet.correction)notice.textContent=t('Redução localizada em pré-escuta. Ouve antes de aceitar.','Localised tone reduction in preview. Listen before accepting.');
    else if(i.intensity>=4&&i.gainDb<=-2)notice.textContent=t('Atenção: foi necessário baixar o nível para proteger os picos. Compara com o nível 3 antes de exportar.','Caution: the level was reduced to keep peaks safe. Compare with level 3 before exporting.');
+   else if(pair)notice.textContent=i.loudnessLimited?t('Esta faixa já chega muito alta. Protegi os picos; o Som 2030 não ficou mais alto que a fonte.','This file is already very loud. Peaks were protected; Som 2030 did not get louder than the source.'):t('Compara o Master e o Som 2030. O ficheiro carregado continua intacto no leitor de cima.','Compare Master and Som 2030. The uploaded file remains untouched in the player above.');
    else notice.textContent=wet.unchanged?t('Não foi necessário alterar a faixa.','No changes were needed.'):t('ON · ','ON · ')+selected.join(' · ')+'. '+t('A escuta mantém o volume de cada ficheiro, salvo se ligares «Igualar volume».','Playback keeps each file’s level unless you enable Match volume.');
  }
  async function renderLevel(preserve=false){
@@ -154,7 +186,7 @@ export function mountSom2030(host,options={}){
   const was=preserve&&playing,which=choice;
   stop();const keepPosition=preserve?base:0;
   active=true;const id=++epoch,src=source;
-  wet=null;beforeRepair=null;acceptRepair=false;save.hidden=true;repair.hidden=true;undo.hidden=true;accept.hidden=true;
+  wet=null;masterResult=null;meter.hidden=true;if(master){master.card.hidden=true;masterSave.hidden=true;}beforeRepair=null;acceptRepair=false;save.hidden=true;repair.hidden=true;undo.hidden=true;accept.hidden=true;
   options.onClear?.();intensityRow.hidden=false;intensity.disabled=true;
   toggle.textContent='Som 2030 · ON';toggle.setAttribute('aria-pressed','true');
   notice.textContent=t('A analisar o equilíbrio e a dinâmica…','Analysing balance and dynamics…');
@@ -173,9 +205,9 @@ export function mountSom2030(host,options={}){
     };
     worker.onerror=()=>reject(Error('Render unavailable'));
     // Structured clone preserves the reference audio for A/B; none of the caller's buffers are detached.
-    worker.postMessage({channels:pcm,intensity:Number(intensity.value)});
+    worker.postMessage({channels:pcm,intensity:Number(intensity.value),...(pair?{masterPair:true}:{})});
    });
-   if(id!==epoch)return;worker.terminate();worker=null;rejectRender=null;wet=reply;
+   if(id!==epoch)return;worker.terminate();worker=null;rejectRender=null;wet=pair?reply.impact:reply;masterResult=pair?reply.master:null;
    base=Math.min(keepPosition,decoded[0].length/RATE);renderTime();
    refreshResult(src);if(was)void start(which);
   }catch{if(id===epoch){cancel();notice.textContent=t('Não foi possível criar a versão. A fonte continua intacta.','Could not render the version. The source remains intact.');}}
@@ -213,21 +245,25 @@ export function mountSom2030(host,options={}){
   notice.textContent=t('Correção selecionada. Se mudares de ideias, podes desfazê-la.','Correction selected. You can still undo it.');
  };
  keep.onclick=()=>{if(!active||!wet)return;if(playing)void start(0);else selectVersion(0);raw.play.focus();};
- raw.play.onclick=()=>void start(0);fx.play.onclick=()=>void start(1);pause.onclick=stop;
- seek.oninput=()=>{const was=playing,target=Number(seek.value);stop();base=target;renderTime();if(was)void start(choice);}; // range uses the same position for both versions
- save.onclick=async()=>{
-  const id=epoch;if(!active||!wet||wet.tonalIssues?.length||(wet.correction&&!acceptRepair)||!allowed())return;
+ const playVersion=which=>{if(pair&&playing&&choice===which)stop();else void start(which);};
+ raw.play.onclick=()=>playVersion(0);fx.play.onclick=()=>playVersion(1);if(master)master.play.onclick=()=>playVersion(2);pause.onclick=stop;
+ seek.oninput=()=>{const was=playing,which=choice,target=Number(seek.value);stop();base=target;renderTime();if(was)void start(which);}; // range uses the same position for both versions
+ async function download(button,isMaster){
+  const id=epoch,result=isMaster?masterResult:wet;
+  const available=()=>active&&result&&(isMaster?masterResult:wet)===result&&!result.tonalIssues?.length&&!(result.correction&&!acceptRepair)&&(!pair||result.info.truePeakDbtp<=-1.5+1e-4)&&allowed();
+  if(!available())return;
   try{
-   save.disabled=true;
+   button.disabled=true;
    if(options.authorizeExport&&await options.authorizeExport()===false)return;
-   if(id!==epoch||!active||!wet||wet.tonalIssues?.length||(wet.correction&&!acceptRepair)||!allowed())return;
-   const url=URL.createObjectURL(wav(wet.channels)),anchor=make('a');
+   if(id!==epoch||!available())return;
+   const url=URL.createObjectURL(wav(result.channels)),anchor=make('a');
    const title=(source.title||'faixa').replace(/[^a-zA-Z0-9._-]+/g,'-').slice(0,110);
-   anchor.href=url;anchor.download=title+'-Som2030-24bit-48kHz.wav';
+   anchor.href=url;anchor.download=title+(isMaster?'-Master':'-Som2030')+'-24bit-48kHz.wav';
    panel.append(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),20000);
   }catch{if(id===epoch)notice.textContent=t('Não foi possível descarregar.','Download was unavailable.');}
-  finally{save.disabled=false;}
- };
+  finally{button.disabled=false;}
+ }
+ save.onclick=()=>void download(save,false);if(masterSave)masterSave.onclick=()=>void download(masterSave,true);
  setSource(null);
  return {setSource,pause:stop,clear:()=>setSource(null),destroy(){setSource(null);ctx?.close().catch(()=>{});ctx=null;panel.remove();}};
 }

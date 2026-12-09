@@ -118,7 +118,8 @@ export async function studioMedia(request,env) {
   if (!id || url.search) return json(404,'not_available');
   const studio = studios[id];
   const api = file==='acesso';
-  const somShared=somEnabled(env)&&somAssets.has(file);
+  const somPair=somEnabled(env)&&id==='raio-x'&&file==='master-pair-dsp.mjs';
+  const somShared=somEnabled(env)&&(somAssets.has(file)||somPair);
   const somLabel=somEnabled(env)&&id==='label'&&file==='som2030-label-transfer.mjs';
   if (!api && file && !studio.files.includes(file) && !somShared && !somLabel) return json(404,'not_available');
   if (request.method!=='GET' && !(api && request.method==='POST')) return json(405,'method_not_allowed');
@@ -136,6 +137,7 @@ export async function studioMedia(request,env) {
       return !file ? page(401,studio.title,`<p>Entra com a tua conta profissional.</p><p>${account} · ${register}</p>`)
         : json(401,'sign_in_required');
     }
+    if(somPair&&!studioOwner)return json(404,'not_available');
     if((somShared||somLabel)&&!somAllowed(env,studioOwner))return json(404,'not_available');
     const now = Date.now();
     const membership = studioOwner?null:await loadPaidMembership(session.userId,env,now,{studio:true});
