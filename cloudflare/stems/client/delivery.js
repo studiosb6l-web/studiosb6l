@@ -423,9 +423,18 @@ $('runSep').onclick=async()=>{
 async function mp3ForExport(r,signal){
  if(browserOnly()){
   if(!localMp3Ready())throw Error(tDelivery(mp3LocalNotice));
-  const result=await globalThis.B6LLocalMp3.encode(r.snapshot,{signal,range:B6LFormats.range(r.snapshot)});
-  if(!(result instanceof Blob)||result.type!=='audio/mpeg'||!result.size)throw Error(tDelivery('Não foi possível converter o master para MP3. Tenta novamente ou descarrega em WAV.'));
-  return result;
+  const {enforceMp3TruePeak}=await import('./mp3-truepeak.mjs');
+  try{
+   const result=await enforceMp3TruePeak({
+    snapshot:r.snapshot,signal,range:B6LFormats.range(r.snapshot),
+    encode:globalThis.B6LLocalMp3.encode,
+    measure:(channels,rate,opts)=>B6LTruePeakClient.measure(channels,rate,{...opts,transfer:true})
+   });
+   return result.blob;
+  }catch(e){
+   if(signal?.aborted)throw signal.reason;
+   throw Error(tDelivery('Não foi possível verificar o pico verdadeiro do MP3. A descarga em WAV continua disponível.'));
+  }
  }
  const input=B6LFormats.masterForMP3(r.snapshot,softwareWav);
  const bytes=new Uint8Array(await input.arrayBuffer());

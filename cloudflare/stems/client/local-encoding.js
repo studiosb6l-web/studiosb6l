@@ -38,10 +38,10 @@
   head.set([delay>>4,((delay&15)<<4)|(pad>>8),pad&255],l+21);
   return head;
  }
- async function encode(snapshot,{signal,range=[0,snapshot.length]}={}){
+ async function encode(snapshot,{signal,range=[0,snapshot.length],gain=1}={}){
   const [a,b]=range,rate=snapshot.rate;
   const encoder=globalThis.lamejs?.Mp3Encoder;
-  if(typeof encoder!=='function'||![44100,48000].includes(rate)||a<0||b<=a||b>snapshot.length)throw Error(text('MP3 indisponível neste navegador sem enviar áudio. O WAV continua disponível.'));
+  if(typeof encoder!=='function'||![44100,48000].includes(rate)||a<0||b<=a||b>snapshot.length||!Number.isFinite(gain)||gain<=0||gain>1)throw Error(text('MP3 indisponível neste navegador sem enviar áudio. O WAV continua disponível.'));
   const enc=new encoder(2,rate,320),step=1152,L=new Int16Array(step),R=new Int16Array(step);
   let yieldAt=performance.now()+50;
   // LAME emits complete frames per caller block. Accumulate in 256 KiB
@@ -52,7 +52,7 @@
   for(let i=a;i<b;i+=step){
    if(signal?.aborted)throw new DOMException('Aborted','AbortError');
    const n=Math.min(step,b-i);
-   for(let j=0;j<n;j++){L[j]=pcm16(snapshot.master[0][i+j]);R[j]=pcm16(snapshot.master[1][i+j]);}
+   for(let j=0;j<n;j++){L[j]=pcm16(snapshot.master[0][i+j]*gain);R[j]=pcm16(snapshot.master[1][i+j]*gain);}
    push(enc.encodeBuffer(L.subarray(0,n),R.subarray(0,n)));
    if(performance.now()>=yieldAt){await new Promise(r=>setTimeout(r,0));yieldAt=performance.now()+50;}
   }
