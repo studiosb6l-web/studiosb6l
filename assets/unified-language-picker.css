@@ -1,0 +1,9 @@
+/* Larger native controls preserve keyboard, screen reader and mobile select behaviour. */
+select.b6l-unified-language-picker{
+  box-sizing:border-box;appearance:auto;min-block-size:48px;min-inline-size:min(11.25rem,100%);max-inline-size:100%;max-width:100%;
+  padding:.55rem .85rem;color:#fff4d8;background:#11263d;border:1.5px solid #e1bf7a;
+  border-radius:9px;font:700 1rem/1.3 system-ui,sans-serif;cursor:pointer;color-scheme:dark
+}
+select.b6l-unified-language-picker:focus-visible{outline:2px solid #f9dfa4;outline-offset:3px}
+select.b6l-unified-language-picker option{color:#fff4d8;background:#11263d;font:inherit}
+.b6l-unified-language-nav a[hidden]{display:none!important}
