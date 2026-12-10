@@ -98,7 +98,8 @@
 
 // Share the language picker with public pages without changing their locale routing.
 (() => {
-  const selector='script[data-b6l-unified-language-loader]';
+  const selector='script#b6l-unified-language-loader';
+  if(typeof document.head?.append !== 'function')return;
   if(document.querySelector(selector))return;
   const script=document.createElement('script');
   script.src='/assets/unified-language-picker.js?v=1';
