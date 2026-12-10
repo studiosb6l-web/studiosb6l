@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10T14:49:02.644170+00:00",
+  "updated": "2026-12-10T16:25:45.540470+00:00",
   "channels": {
     "disney": [
       {
@@ -101,6 +101,14 @@
     ],
     "warner": [
       {
+        "youtubeId": "qyJ7uvMK_Ns",
+        "title": "Ever. Made. Experience Dune: Part Three - only in theaters and IMAX December 18. Get tickets now.",
+        "source": "Warner Bros.",
+        "published": "2026-12-10T15:04:11Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=qyJ7uvMK_Ns"
+      },
+      {
         "youtubeId": "HJS9lLayD3Y",
         "title": "The only three sentences you need to know.",
         "source": "Warner Bros.",
@@ -187,14 +195,6 @@
         "published": "2026-12-07T18:00:20Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=OHL_fhyJGQk"
-      },
-      {
-        "youtubeId": "bWsfm-myzro",
-        "title": "Showing love to the fans. Experience Dune: Part Three only in theaters and IMAX December 18.",
-        "source": "Warner Bros.",
-        "published": "2026-12-06T17:00:34Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=bWsfm-myzro"
       }
     ]
   }
