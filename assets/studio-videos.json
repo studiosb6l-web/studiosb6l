@@ -1,7 +1,23 @@
 {
-  "updated": "2026-12-10T16:25:45.540470+00:00",
+  "updated": "2026-12-10T18:00:43.708741+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "YXS0JTT81kU",
+        "title": "Frozen 2 | Elsa vs the Ocean | Side by Side",
+        "source": "Disney",
+        "published": "2026-12-10T18:00:05Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=YXS0JTT81kU"
+      },
+      {
+        "youtubeId": "FVDaSrqI0zU",
+        "title": "Unwrap some fun with us this Christmas morning! 🎁",
+        "source": "Disney",
+        "published": "2026-12-10T17:00:27Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=FVDaSrqI0zU"
+      },
       {
         "youtubeId": "_zesfNYzQ7M",
         "title": "Spinning into the holidays like... 🎄✨",
@@ -81,25 +97,25 @@
         "published": "2026-12-07T21:30:20Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=9qdsgubghuo"
-      },
-      {
-        "youtubeId": "-V_IF8Ljls4",
-        "title": "Hans Betrayal | Frozen | Official Clip",
-        "source": "Disney",
-        "published": "2026-12-07T19:30:16Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=-V_IF8Ljls4"
-      },
-      {
-        "youtubeId": "mbkjiQ4JYnw",
-        "title": "The Simpsons will Return to Theaters | September 2027",
-        "source": "Disney",
-        "published": "2026-12-07T17:00:28Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=mbkjiQ4JYnw"
       }
     ],
     "warner": [
+      {
+        "youtubeId": "A9jA6T5ORpE",
+        "title": "The 4DX experience. Witness Dune: Part Three only in theaters and IMAX December 18.",
+        "source": "Warner Bros.",
+        "published": "2026-12-10T17:00:23Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=A9jA6T5ORpE"
+      },
+      {
+        "youtubeId": "Fh-iYCfMxz0",
+        "title": "Dune: Part Three | \"The Final Vision\" BTS | Get Tickets Now",
+        "source": "Warner Bros.",
+        "published": "2026-12-10T16:28:30Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=Fh-iYCfMxz0"
+      },
       {
         "youtubeId": "qyJ7uvMK_Ns",
         "title": "Ever. Made. Experience Dune: Part Three - only in theaters and IMAX December 18. Get tickets now.",
@@ -179,22 +195,6 @@
         "published": "2026-12-08T01:16:08Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=gJ8zrpvkSws"
-      },
-      {
-        "youtubeId": "UT8VnsyIzTI",
-        "title": "The evolution of Paul Atreides.",
-        "source": "Warner Bros.",
-        "published": "2026-12-07T18:26:35Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=UT8VnsyIzTI"
-      },
-      {
-        "youtubeId": "OHL_fhyJGQk",
-        "title": "\"Godzilla x Kong: Supernova | Teaser Trailer Tomorrow \"",
-        "source": "Warner Bros.",
-        "published": "2026-12-07T18:00:20Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=OHL_fhyJGQk"
       }
     ]
   }
