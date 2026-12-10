@@ -1,0 +1,8 @@
+.b6l-account-entry{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(.65rem,2vw,1.5rem);width:min(calc(100% - 2rem),72rem);margin:clamp(.65rem,1.8vw,1.4rem) auto;padding:clamp(.85rem,2vw,1.5rem);border:2px solid #89c8e5;border-radius:16px;background:linear-gradient(112deg,#112439,#1a3b54 60%,#0d1e30);box-shadow:0 6px 24px #020a15b8;color:#f6fbff;text-align:start}
+.b6l-account-entry .b6l-account-entry-copy h2{color:#f6fbff;font-size:clamp(1.45rem,3vw,2.1rem);line-height:1.15;margin:0 0 .35rem;letter-spacing:normal}
+.b6l-account-entry .b6l-account-entry-copy p{color:#d8eaf5;line-height:1.45;margin:0;max-width:36rem}
+.b6l-account-entry a.b6l-account-entry-button{display:inline-flex;justify-content:center;align-items:center;gap:.7em;min-height:52px;padding:.7rem 1.15rem;border:2px solid #a9def3;border-radius:9px;background:#d7f0ff;color:#0c243b;font:800 clamp(.94rem,1.9vw,1.15rem)/1.2 system-ui,sans-serif;text-align:center;text-decoration:none}
+.b6l-account-entry a.b6l-account-entry-button:hover{background:#fff}
+.b6l-account-entry a.b6l-account-entry-button:focus-visible{outline:3px solid #ffe2a0;outline-offset:3px}
+[dir=rtl] .b6l-account-entry-arrow{transform:rotate(180deg)}
+@media(max-width:600px){.b6l-account-entry{grid-template-columns:minmax(0,1fr)}.b6l-account-entry a.b6l-account-entry-button{width:100%;box-sizing:border-box}}
