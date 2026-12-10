@@ -10,3 +10,14 @@
   document.documentElement.setAttribute('data-b6l-phone-desktop-view', '');
   if (size > 600) document.documentElement.setAttribute('data-b6l-wide-tablet', '');
 })();
+
+// Share the language picker with public pages without changing their locale routing.
+(() => {
+  const selector='script#b6l-unified-language-loader';
+  if(typeof document.head?.append !== 'function')return;
+  if(document.querySelector(selector))return;
+  const script=document.createElement('script');
+  script.src='/assets/unified-language-picker.js?v=1';
+  script.setAttribute('data-b6l-unified-language-loader','');
+  document.head.append(script);
+})();
