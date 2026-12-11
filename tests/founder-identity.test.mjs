@@ -63,7 +63,7 @@ test('biography translations and linked English profile preserve the approved se
   assert.match(translations.pt[3], /propriedade intelectual.*execução pública.*submetidas a festivais internacionais de cinema/);
   assert.match(html, /b6lFounderBiography\[lang\]/);
   const profile = read('benvindo-da-silva/index.html');
-  assert.match(profile, /born on 20 December 1974 in Olhalvo \(Alenquer\), Portugal.*lives in Barcelona, Spain.*learned music with his father.*S\.F\.O\..*Escola de Música Jorge Nascimento/);
+  assert.match(profile, /Born in Olhal… \(Alenquer\), Portugal.*first learned music with his father.*S\.F\.O\..*Escola de Música Jorge Nascimento/);
   assert.match(profile, /protects his intellectual property.*AllTrack.*public performance rights/);
 });
 
@@ -99,10 +99,35 @@ test('official portraits and reciprocal localized profiles use a single Person i
   assert.match(read(routes.es+'index.html'),/se han presentado a festivales internacionales/);
   assert.match(read(routes.fr+'index.html'),/ont été soumises à des festivals internationaux/);
   assert.match(en,/Composer/);
-  assert.match(pt,/nasceu a 20 de dezembro de 1974 em Olhalvo \(Alenquer\), Portugal.*vive em Barcelona, Espanha.*Aprendeu música com o pai.*S\.F\.O\..*Escola de Música Jorge Nascimento/);
+  assert.match(pt,/nasceu a 20 de dezembro de 1974 em Olhal… \(Alenquer\), Portugal.*vive em Barcelona, Espanha.*Aprendeu música com o pai.*S\.F\.O\..*Escola de Música Jorge Nascimento/);
   assert.match(pt,/propriedade intelectual.*AllTrack.*direitos de execução pública/);
   assert.ok(pt.indexOf('id="biography"')<pt.indexOf('id="interview"'));
   assert.ok(pt.indexOf('id="interview"')<pt.indexOf('id="history"'));
   assert.match(pt,/<dt><span>Arthur Storch<\/span>/);
   assert.match(html,/id="b6l-founder-profile-link" href="\/benvindo-da-silva\//);
+});
+
+test('founder profile uses consistent English metadata and keeps the birthplace abbreviated across languages', () => {
+  const page = read('benvindo-da-silva/index.html');
+  assert.match(page, /<title>Benvindo da Silva \| Portuguese Composer &amp; STUDIOSB6L Founder<\/title>/);
+  assert.match(page, /<h1 id="artist-name"><bdi>Benvindo da Silva<\/bdi><\/h1>/);
+  assert.match(page, /Official biography of Benvindo da Silva, a Portuguese composer and producer based in Barcelona/);
+  const bio = page.match(/<section class="panel bio founder-longform" id="biography"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(bio);
+  assert.match(bio, /full name Benvindo Pereira da Silva Ferreira/);
+  assert.match(bio, /including through distance learning/);
+  assert.match(bio, /href="https:\/\/www\.qobuz\.com\/be-fr\/album\/timeline-banda-6-latinos\/vjk992pit1ifb"/);
+  assert.match(bio, /href="https:\/\/classical\.music\.apple\.com\/gb\/album\/6766611695"/);
+  const abbreviations = {
+    '': 'Olhal…', pt: 'Olhal…', es: 'Olhal…', fr: 'Olhal…', de: 'Olhal…',
+    ja: 'オリャル…', zh: '奥利亚尔…', ar: 'أوليال…', ru: 'Олаль…', uk: 'Олял…'
+  };
+  for (const [locale, shortened] of Object.entries(abbreviations)) {
+    const localized = read((locale ? locale + '/' : '') + 'benvindo-da-silva/index.html');
+    assert.ok(localized.includes(shortened), 'abbreviated locality on ' + (locale || 'en'));
+    assert.doesNotMatch(localized, /\bOlhal[a-z]+\b/i);
+  }
+  const person = JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]).mainEntity;
+  assert.equal(person['@id'], root + '#founder');
+  assert.deepEqual(person.sameAs, ['https://filmfreeway.com/BenvindoSilva']);
 });
