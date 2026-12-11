@@ -1,3 +1,4 @@
+import {vocalistOpportunities,VOCALIST_OPPORTUNITIES,VOCALIST_APPLICATIONS,LEGACY_APPLICATION} from './vocalist-opportunities.mjs';
 import {privateInboxApi} from './private-inbox-api.mjs';
 import {musicStoreQuoteApi} from './music-store-quote.mjs';
 import {stripeMusicApi} from './stripe-music-api.mjs';
@@ -156,6 +157,7 @@ async function dispatch(request,env={},ctx){
     }
     return ambassadorPortal({admin});
   }
+  if(path===VOCALIST_OPPORTUNITIES||path===VOCALIST_APPLICATIONS||path===LEGACY_APPLICATION)return vocalistOpportunities(request,env);
   if(path==='/api/hive/opportunities')return privateOpportunityApi(request,env);
   if(path.startsWith('/api/interests/')||path==='/interests/')return interestsApi(request,env);
   if(path.startsWith('/api/inbox/'))return privateInboxApi(request,env);
@@ -163,6 +165,7 @@ async function dispatch(request,env={},ctx){
     if(env.PRIVATE_INBOX_ENABLED!=='true')return reply(503,{error:'Mensagens em preparação.'});
     const session=await resolveSession(request,env);
     if(!authorize(session,'profile:read'))return Response.redirect(new URL('/conta/',request.url).href,302);
+    if(new URL(request.url).searchParams.has('opportunity')&&(session.role==='visitor'||!(await loadPaidMembership(session.userId,env))?.paymentVerified))return reply(403,{error:'Subscrição ativa necessária.'});
     return privateInboxPortal();
   }
   if(path==='/pedidos/'&&request.method==='GET'){

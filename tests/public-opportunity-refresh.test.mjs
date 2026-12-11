@@ -6,12 +6,14 @@ const now=Date.parse('2026-12-03T13:00:00Z');
 const job=(id,changes={})=>({id,removed:false,headline:'Musician '+id,occupation:{label:'Musiker'},webpage_url:'https://arbetsformedlingen.se/platsbanken/annonser/'+id,application_deadline:'2027-01-05T00:00:00',workplace_address:{country:'Sverige',municipality:'Stockholm'},...changes});
 const editorial={id:'official-au-audition',title:'Audition',country:'Austrália',countryCode:'AU',city:'Perth',source:'WASO',sourceUrl:'https://www.waso.com.au/jobs/one',url:'/oportunidades/ver/?id=official-au-audition',role:'Violinista',description:'Orquestra procura violinista.',expiresAt:'2026-12-30T00:00:00Z',verifiedAt:'2026-12-03T12:00:00Z',verified:true,verificationMethod:'editorial_primary_source'};
 const sources=[{name:'Arbetsförmedlingen JobSearch',origin:'https://arbetsformedlingen.se',apiOrigin:'https://jobsearch.api.jobtechdev.se',authorized:true,license:'CC0'},{name:'WASO',origin:'https://www.waso.com.au',authorized:true}];
-const previous={enabled:true,updatedAt:'2026-12-02T00:00:00Z',items:[{...normalizeJobtech({hits:[job('1')]}, now-4000).items[0],role:'Músico'}]};
+const {sourceUrl,...preview}=normalizeJobtech({hits:[job('1')]}, now-4000).items[0];
+const previous={enabled:true,updatedAt:'2026-12-02T00:00:00Z',items:[{...preview,role:'Músico'}]};
 const refresh=(jobtech, extra={})=>refreshPublicFeed({feed:previous,sources,jobtech,now,...extra});
 test('identical listings do not generate fake freshness',()=>assert.deepEqual(refresh({total:{value:1},hits:[job('1')]}),{feed:previous,changed:false,added:0,removed:0}));
 test('verified addition preserves editorial records from other regions and known roles',()=>{
  const r=refresh({total:{value:2},hits:[job('1'),job('2')]},{editorial:[editorial]});
  assert.equal(r.changed,true); assert.equal(r.added,2);
+ assert.ok(r.feed.items.every(x=>!Object.hasOwn(x,'sourceUrl')));
  assert.equal(r.feed.items.find(r=>r.id==='jobtech-1').role,'Músico');
  assert.equal(r.feed.items.find(r=>r.id===editorial.id).countryCode,'AU');
 });
