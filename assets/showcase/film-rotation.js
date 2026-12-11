@@ -2,9 +2,8 @@
   'use strict';
   const area = document.querySelector('[data-b6l-film-rotation]');
   if (!area) return;
-  const clips = [...area.querySelectorAll('video[data-rotation-clip]')];
   const button = area.querySelector('[data-rotation-toggle]');
-  if (clips.length !== 2 || !button) return;
+  if (!button) return;
   const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
   const copy = {
     en: ['Play videos', 'Pause videos'],
@@ -20,18 +19,26 @@
   };
   const row = area.querySelector('.b6l-screen-row');
   const middle = area.querySelector('#return-to-atlantis-film');
+  if (!row || !middle) return;
+  const extraCard = area.querySelector('[data-rotation-extra]')?.content.firstElementChild?.cloneNode(true);
+  if (extraCard) {
+    extraCard.hidden = true;
+    row.append(extraCard);
+  }
+  const clips = [...row.querySelectorAll('video[data-rotation-clip]')];
   const cards = clips.map(clip => clip.closest('article'));
-  if (!row || !middle || cards.some(card => !card)) return;
+  if (clips.length < 2 || cards.some(card => !card)) return;
   const plaques = [...(area.closest('.b6l-screen-wrap') || area).querySelectorAll('[data-ad-plaque]')];
   const adLabel = { en:'Advertising', pt:'Publicidade', es:'Publicidad', fr:'Publicité', de:'Werbung', ja:'広告', zh:'广告', ar:'إعلانات', ru:'Реклама', uk:'Реклама' };
   let enabled = !preference.matches;
   let visible = false;
-  let swapped = false;
+  let first = 0;
   let requested = 0;
   let starting = false;
   const centerVideo = middle.querySelector('video');
   if (!centerVideo) return;
   const allVideos = [...clips, centerVideo];
+  const activeClips = () => [clips[first], clips[(first + 1) % clips.length]];
   const internalPause = new WeakSet();
   const finished = new Set();
   const canPlay = () => visible && !document.hidden;
@@ -62,7 +69,7 @@
     if (!enabled || !canPlay()) return;
     startFeature();
     if (starting) return;
-    const pending = allVideos.filter(clip => clip.paused && !finished.has(clip));
+    const pending = [...activeClips(), centerVideo].filter(clip => clip.paused && !finished.has(clip));
     if (!pending.length) return;
     const request = ++requested;
     starting = true;
@@ -78,14 +85,16 @@
   }
   clips.forEach(clip => {
     clip.addEventListener('ended', () => {
-      if (!enabled) return;
+      if (!enabled || !activeClips().includes(clip)) return;
       finished.add(clip);
-      if (finished.size !== clips.length) return;
+      if (!activeClips().every(video => finished.has(video))) return;
       finished.clear();
-      swapped = !swapped;
-      row.insertBefore(cards[swapped ? 1 : 0], middle);
-      row.append(cards[swapped ? 0 : 1]);
-      clips.forEach(video => { video.currentTime = 0; video.muted = true; });
+      first = (first + 1) % clips.length;
+      const second = (first + 1) % clips.length;
+      cards.forEach((card, index) => { card.hidden = index !== first && index !== second; });
+      row.insertBefore(cards[first], middle);
+      row.append(cards[second]);
+      activeClips().forEach(video => { video.currentTime = 0; video.muted = true; });
       starting = false;
       start();
     });
@@ -140,7 +149,7 @@
       if (featureVideo.ended) featureVideo.currentTime = 0;
       featureVideo.muted = true;
       return featureVideo.play();
-    }).catch(() => { /* The other three films can play even if this one is unavailable. */ })
+    }).catch(() => { /* The showcase can still play if this film is unavailable. */ })
       .finally(() => { featureStarting = false; });
   }
   featurePlay?.addEventListener('click', async () => {
