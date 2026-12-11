@@ -1,0 +1,8 @@
+.b6l-official-socials{margin:0 auto 24px;max-width:760px;padding:0 4px}
+.b6l-official-socials h2{color:#ecd091;font:700 1rem/1.35 system-ui,sans-serif;margin:0 0 12px}
+.b6l-official-socials ul{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0;padding:0;list-style:none}
+.b6l-official-socials li{max-width:100%}
+.b6l-official-socials a{box-sizing:border-box;min-height:44px;display:inline-flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;max-width:100%;padding:7px 12px;background:#132238;border:1px solid #b4995c;border-radius:10px;color:#fff;text-decoration:none}
+.b6l-official-socials a:hover{background:#1b304a}
+.b6l-official-socials a:focus-visible{outline:2px solid #f6d990;outline-offset:3px}
+.b6l-official-socials small{font-size:.68rem;color:#debe7f}
