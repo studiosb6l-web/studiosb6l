@@ -1,7 +1,7 @@
 import {readFileSync, writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {normalizeJobtech} from './normalize-jobtech-opportunities.mjs';
-import {validateFeed} from './validate-music-opportunities.mjs';
+import {validateFeed,validatePublicFeed} from './validate-music-opportunities.mjs';
 
 const JOBTECH='Arbetsförmedlingen JobSearch';
 const LIMIT=40;
@@ -18,7 +18,8 @@ function assertSnapshot(payload){
 
 export function refreshPublicFeed({feed,sources,jobtech,editorial=[],now=Date.now()}){
  if(!Number.isSafeInteger(now)||!Array.isArray(feed?.items)||!Array.isArray(sources)||!Array.isArray(editorial))throw Error('Invalid inputs');
- let items=feed.items.filter(x=>Date.parse(x?.expiresAt)>now);
+ const preview=({sourceUrl,...item})=>item;
+ let items=feed.items.filter(x=>Date.parse(x?.expiresAt)>now).map(preview);
  if(jobtech!==undefined){
   const approval=sources.find(x=>x.name===JOBTECH&&x.authorized===true&&x.license==='CC0'&&x.apiOrigin==='https://jobsearch.api.jobtechdev.se');
   if(!approval)throw Error('JobSearch not approved');
@@ -26,7 +27,8 @@ export function refreshPublicFeed({feed,sources,jobtech,editorial=[],now=Date.no
   const old=new Map(items.filter(x=>x.source===JOBTECH).map(x=>[x.id,x]));
   for(const row of jobtech.hits) if(row.removed===true) old.delete('jobtech-'+row.id);
   const rows=normalizeJobtech(jobtech,now).items;
-  const fresh=new Map(rows.map(row=>{
+  validateFeed({enabled:rows.length>0,items:rows},sources,now);
+  const fresh=new Map(rows.map(preview).map(row=>{
    const previous=old.get(row.id);
    if(previous?.role)row.role=previous.role;
    if(previous&&Object.entries(row).every(([k,v])=>k==='verifiedAt'||JSON.stringify(v)===JSON.stringify(previous[k])))return [row.id,previous];
@@ -35,20 +37,21 @@ export function refreshPublicFeed({feed,sources,jobtech,editorial=[],now=Date.no
   items=items.filter(x=>x.source!==JOBTECH).concat([...fresh.values()],complete?[]:[...old.values()].filter(x=>!fresh.has(x.id)));
  }
  const byId=new Map(items.map(x=>[x.id,x]));
+ validateFeed({enabled:editorial.length>0,items:editorial},sources,now);
  for(const row of editorial){
   if(!row||!/^official-[a-z0-9-]{5,100}$/.test(row.id)||row.url!=='/oportunidades/ver/?id='+row.id||
    row.verificationMethod!=='editorial_primary_source'||row.source===JOBTECH||
    !/^[A-Z]{2}$/.test(row.countryCode)||!row.city||!row.role||!row.description||
    Date.parse(row.expiresAt)>now+DATE_WINDOW || !(Date.parse(row.verifiedAt)<=now&&Date.parse(row.verifiedAt)>=now-86400000))
    throw Error('Invalid editorial entry');
-  if(!byId.has(row.id))byId.set(row.id,row);
+  if(!byId.has(row.id))byId.set(row.id,preview(row));
  }
  const oldById=new Map(feed.items.map(x=>[x.id,x]));
  const ordered=[...byId.values()].sort((a,b)=>a.id.localeCompare(b.id,'en'));
  const oldOrdered=[...oldById.values()].sort((a,b)=>a.id.localeCompare(b.id,'en'));
  const changed=JSON.stringify(ordered)!==JSON.stringify(oldOrdered)||ordered.length!==feed.items.length;
  const next=changed?{...feed,enabled:ordered.length>0,updatedAt:new Date(now).toISOString(),collection:'verified_mixed_snapshot',items:ordered}:feed;
- validateFeed(next,sources,now);
+ validatePublicFeed(next,sources,now);
  return {feed:next,changed,added:next.items.filter(x=>!oldById.has(x.id)).length,removed:feed.items.filter(x=>!byId.has(x.id)).length};
 }
 
