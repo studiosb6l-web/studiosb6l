@@ -17,6 +17,7 @@ import marketingCampaigns from '../config/marketing-campaigns.json' with { type:
 import marketingCopy from '../config/marketing-launch-copy.json' with { type: 'json' };
 import {readVerifiedFinanceLedger,readFinanceHistory} from './finance-ledger-read.mjs';
 import {financeOwnerPanel} from './finance-owner-panel.mjs';
+import {ownerTrafficPanel} from './owner-traffic.mjs';
 import {privateFinanceSnapshot} from './hive-finance-dashboard.mjs';
 import {privateOpportunityApi} from './hive-private-opportunities.mjs';
 import {professionalProfilesApi} from './professional-profiles-api.mjs';
@@ -61,6 +62,15 @@ async function dispatch(request,env={},ctx){
     return reply(503,{success:false,error:'Preview operations are disabled'});
   }
   if(['/administracao','/administracao/'].includes(path)&&request.method==='GET')return ownerPortal(env);
+  if(['/administracao/visitas','/administracao/visitas/'].includes(path)){
+    if(request.method!=='GET')return reply(405,{error:'Method not allowed'});
+    if(env.STOP_SERVICE==='true'||env.OWNER_ADMIN_ENABLED!=='true')return reply(503,{error:'Unavailable'});
+    const origin=request.headers.get('Origin');
+    if(origin&&!trustedAuthOrigin(origin))return reply(403,{error:'Forbidden'});
+    const session=await resolveSession(request,env);
+    if(!authorize(session,'admin:read'))return reply(403,{error:'Forbidden'});
+    return ownerTrafficPanel(env);
+  }
   if(['/api/admin/finance','/administracao/financas/'].includes(path)){
     if(request.method!=='GET')return reply(405,{error:'Method not allowed'});
     const origin=request.headers.get('Origin');
