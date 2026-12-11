@@ -71,3 +71,23 @@ test('verified international snapshot rotates all eight available countries and 
  }
  assert.equal(new Set(countries).size,8);
 });
+
+test('home features the nearest active choir and only links to public previews', async()=>{
+ const now=Date.parse('2026-12-11T16:45:00Z');
+ const h=harness([],[],now);
+ const card=(title,location,expires)=>({dataset:{expires},querySelector:k=>({textContent:k==='.location'?location:title}),href:'https://example.test/never-copy'});
+ h.context.DOMParser=class{parseFromString(){return {querySelectorAll:()=>[
+  {id:'voice',querySelectorAll:()=>[card('Coro expirado','🇫🇷 Paris','2026-12-10'),card('Coro de Ópera','🇸🇪 Gotemburgo','2026-12-13'),card('Cantor pop','🇪🇸 Barcelona','2027-01-20')]},
+  {id:'cruise',querySelectorAll:()=>[card('Trompetista','🌐 A bordo','2026-12-27')]}]};}};
+ const fetchLegacy=h.context.fetch;
+ h.context.fetch=async path=>path==='/oportunidades/musica/pt/'?{ok:true,text:async()=>''}:fetchLegacy(path);
+ await vm.runInContext(preview,h.context);
+ const panel=h.body.children[0],feature=panel.children[2];
+ assert.match(feature.textContent,/Coro em destaque.+Gotemburgo/);
+ assert.equal(feature.href,'/oportunidades/musica/pt/#voice');
+ h.advance();h.advance();h.advance();
+ const cards=panel.children[1].children;
+ assert.equal(cards.length,3);
+ assert.ok(cards.flatMap(c=>c.children).some(c=>c.textContent==='Trompetista'));
+ for(const link of cards.flatMap(c=>c.children).filter(c=>c.tag==='a'))assert.match(link.href,/^\/oportunidades\/musica\/pt\/#/);
+});
