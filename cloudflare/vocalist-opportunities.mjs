@@ -19,7 +19,7 @@ const vocals=[
  ['barcelona','ES','Barcelona','Barcelona','Celebrity Cruises: production vocalists','Celebrity Cruises: vocalistas de espetáculo','Pop/rock, R&B and musical theatre. Registration required. Fee not listed.','Pop/rock, R&B e teatro musical. Inscrição obrigatória. Remuneração não indicada.','Audition: 20 Jan / Audição: 20 jan. 2027','2027-01-20T11:00:00Z'],
 ];
 const posts=[...vocals,...instruments];
-const sections=[['voice','Vocalists','Vocalistas'],['db','String double bass','Contrabaixo de cordas'],['cl','Clarinet','Clarinete'],['tb','Trombone','Trombone'],['pno','Piano for venues and events','Piano para espaços e eventos']];
+const sections=[['voice','Vocalists','Vocalistas'],['db','String double bass','Contrabaixo de cordas'],['cl','Clarinet','Clarinete'],['tb','Trombone','Trombone'],['pno','Piano for venues and events','Piano para espaços e eventos'],['aud','Sound and technical production','Som e produção técnica'],['teach','Music teaching','Ensino de música'],['cond','Conducting and music direction','Maestros e direção musical']];
 const escape=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const flag=code=>String.fromCodePoint(...[...code].map(c=>127397+c.charCodeAt(0)));
 function respond(body,status=200,privatePage=false) {
