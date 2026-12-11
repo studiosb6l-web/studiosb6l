@@ -28,9 +28,10 @@ test('one artist profile row has the official platforms and release links remain
     'https://music.amazon.com/artists/B0GLXT7SHK/banda-6-latinos',
     'https://music.apple.com/es/artist/banda-6-latinos/1875143007',
     'https://music.youtube.com/channel/UCv80-gCR302MrimEjoGNmbQ',
+    'https://www.deezer.com/artist/371701511',
     'https://tidal.com/artist/banda-6-latinos/74099516'
   ]) assert.ok(links.includes(`href="${url}"`));
-  assert.equal((links.match(/<a href=|<a class=/g) || []).length, 5);
+  assert.equal((links.match(/<a href=|<a class=/g) || []).length, 6);
   const releases = catalogue.match(/<section[^>]* id="b6l-discography"[^>]*>(.*?)<\/section>/s)[1];
   assert.match(releases, /deezer\.com\/album\//);
   assert.match(releases, /listen\.tidal\.com\/album\//);
