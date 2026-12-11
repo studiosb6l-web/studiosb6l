@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'cloudflare/artists-api-entry.mjs'
+      - 'cloudflare/vocalist-opportunities.mjs'
+      - 'cloudflare/instrument-opportunities.mjs'
       - 'cloudflare/opportunity-preference-filter.mjs'
       - 'cloudflare/professional-opportunity-delivery.mjs'
       - 'cloudflare/professional-opportunity-ingestion.mjs'
