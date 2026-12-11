@@ -361,7 +361,34 @@ html:lang(uk) .b6l-release-label [data-release-lang="en"]{display:none}html:lang
  </div>
 <div class="b6l-home-entry" id="b6l-home-entry">
 <section id="b6l-visitor-entry" class="b6l-visitor-entry"><p class="entry-brand">STUDIOSB6L</p><h2 data-entry-copy="0">International music and creative opportunities</h2><p data-entry-copy="2">Explore public opportunities and professional profiles across music, dance, theatre, film and education. Join STUDIOSB6L with a free VISITOR account.</p><nav class="entry-actions" aria-label="STUDIOSB6L"><a data-entry-link="0" class="entry-primary" href="/conta/?tipo=visitor&amp;lang=en#registration-panel"><span data-entry-copy="3">Create a free VISITOR account</span></a><a data-entry-link="1" class="" href="/oportunidades/?lang=en"><span data-entry-copy="4">Browse opportunities</span></a><a data-entry-link="2" class="" href="/artistas/?lang=en"><span data-entry-copy="5">Discover professionals</span></a><a data-entry-link="3" class="" href="/educacao/?lang=en"><span data-entry-copy="6">Schools and education</span></a></nav><p class="entry-free" data-entry-copy="9">Free VISITOR registration. No card required.</p><details><summary data-entry-copy="7">Start with VISITOR</summary><p data-entry-copy="8">Register your email, choose a password and confirm your email. VISITOR registration is free; professional profiles and paid plans have separate conditions.</p></details></section>
-<div id="b6l-opportunity-inline" hidden></div>
+<div class="b6l-opportunity-panel">
+ <a id="b6l-opportunities-cta" href="/oportunidades/musica/"><span>Browse opportunities</span><span aria-hidden="true">→</span></a>
+ <div id="b6l-opportunity-inline" hidden></div>
+</div>
+<style>
+.b6l-opportunity-panel{display:grid;align-content:start;gap:12px;min-width:0}
+#b6l-opportunities-cta{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:.45em;min-height:54px;padding:.65em .8em;border:1px solid #ffe4a3;border-radius:12px;background:#f2d594;color:#152239;font:850 clamp(1.2rem,2.1vw,1.7rem)/1.15 system-ui,sans-serif;letter-spacing:.025em;text-transform:uppercase;text-align:center;text-decoration:none}
+#b6l-opportunities-cta span:first-child{min-width:0;overflow-wrap:anywhere}
+#b6l-opportunities-cta:hover{background:#ffebb9}
+#b6l-opportunities-cta:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#b6l-opportunity-inline #b6l-opportunity-alerts .choir-feature{font-size:clamp(1.125rem,1.8vw,1.55rem);line-height:1.2;gap:.65em;padding:.5em;overflow-wrap:anywhere}
+#b6l-opportunity-inline #b6l-opportunity-alerts .choir-feature span{min-width:0}
+html[data-b6l-phone-desktop-view] #b6l-opportunities-cta{font-size:clamp(2rem,3.55vw,3.2rem)}
+html[data-b6l-phone-desktop-view] #b6l-opportunity-inline #b6l-opportunity-alerts .choir-feature{font-size:clamp(1.6rem,2.85vw,2.6rem)}
+</style>
+<script>
+(() => {
+ const cta=document.getElementById('b6l-opportunities-cta');
+ const copy={en:'Browse opportunities',pt:'Consultar oportunidades',es:'Consultar oportunidades',fr:'Voir les opportunités',de:'Chancen entdecken',ja:'募集情報を見る',zh:'查看机会',ar:'تصفّح الفرص',ru:'Смотреть вакансии',uk:'Переглянути можливості'};
+ const refresh=()=>{
+  const lang=(document.documentElement.lang||'en').split('-')[0];
+  cta.firstElementChild.textContent=Object.hasOwn(copy,lang)?copy[lang]:copy.en;
+  cta.href=lang==='pt'?'/oportunidades/musica/pt/':'/oportunidades/musica/';
+ };
+ new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ refresh();
+})();
+</script>
 </div>
 <div class="b6l-featured-row">
 
