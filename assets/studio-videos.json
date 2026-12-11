@@ -1,7 +1,15 @@
 {
-  "updated": "2026-12-11T02:29:38.893587+00:00",
+  "updated": "2026-12-11T04:09:47.588581+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "sOqoTo8o9NQ",
+        "title": "KINGDOM HEARTS IV - TGA 2026 Trailer",
+        "source": "Disney",
+        "published": "2026-12-11T04:00:22Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=sOqoTo8o9NQ"
+      },
       {
         "youtubeId": "zOCTTXItpQc",
         "title": "Oh what fun! 🎁",
@@ -89,14 +97,6 @@
         "published": "2026-12-08T15:00:37Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=vuNOb3QmnSQ"
-      },
-      {
-        "youtubeId": "fm6Dpt32Ubw",
-        "title": "Military Family Reunion at Walt Disney World | The Wonderful World of Disney: Holiday Spectacular",
-        "source": "Disney",
-        "published": "2026-12-08T00:00:25Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=fm6Dpt32Ubw"
       }
     ],
     "warner": [
