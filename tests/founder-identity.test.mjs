@@ -126,6 +126,9 @@ test('founder profile uses consistent English metadata and keeps the birthplace 
     const localized = read((locale ? locale + '/' : '') + 'benvindo-da-silva/index.html');
     assert.ok(localized.includes(shortened), 'abbreviated locality on ' + (locale || 'en'));
     assert.doesNotMatch(localized, /\bOlhal[a-z]+\b/i);
+    assert.ok(localized.includes('/catalogue.html?lang=' + (locale || 'en') + '#where-to-listen'));
+    assert.doesNotMatch(localized, /https:\/\/soundcloud\.com\/banda6latinos/);
+    assert.ok(localized.includes('href="https://www.youtube.com/@banda6latinos"'));
   }
   const person = JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]).mainEntity;
   assert.equal(person['@id'], root + '#founder');
