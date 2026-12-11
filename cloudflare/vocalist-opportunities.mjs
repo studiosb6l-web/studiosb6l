@@ -19,9 +19,9 @@ const vocals=[
  ['barcelona','ES','Barcelona','Barcelona','Celebrity Cruises: production vocalists','Celebrity Cruises: vocalistas de espetáculo','Pop/rock, R&B and musical theatre. Registration required. Fee not listed.','Pop/rock, R&B e teatro musical. Inscrição obrigatória. Remuneração não indicada.','Audition: 20 Jan / Audição: 20 jan. 2027','2027-01-20T11:00:00Z'],
 ];
 const posts=[...vocals,...instruments];
-const sections=[['voice','Vocalists','Vocalistas'],['db','String double bass','Contrabaixo de cordas'],['cl','Clarinet','Clarinete'],['tb','Trombone','Trombone'],['pno','Piano for venues and events','Piano para espaços e eventos'],['aud','Sound and technical production','Som e produção técnica'],['teach','Music teaching','Ensino de música'],['cond','Conducting and music direction','Maestros e direção musical']];
+const sections=[['voice','Vocalists','Vocalistas'],['db','String double bass','Contrabaixo de cordas'],['cl','Clarinet','Clarinete'],['tb','Trombone','Trombone'],['pno','Piano for venues and events','Piano para espaços e eventos'],['aud','Sound and technical production','Som e produção técnica'],['teach','Music teaching','Ensino de música'],['cond','Conducting and music direction','Maestros e direção musical'],['film','Film, television and games','Cinema, televisão e jogos'],['stu','Studio and recording','Estúdio e gravação'],['stage','Stage and touring','Palco e digressões']];
 const escape=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const flag=code=>String.fromCodePoint(...[...code].map(c=>127397+c.charCodeAt(0)));
+const flag=code=>code==='UN'?'🌐':String.fromCodePoint(...[...code].map(c=>127397+c.charCodeAt(0)));
 function respond(body,status=200,privatePage=false) {
  return new Response(body,{status,headers:{
   'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store',
@@ -52,7 +52,7 @@ export async function vocalistOpportunities(request,env={},now=Date.now()){
  const title=tr('Music jobs and auditions worldwide','Vagas e audições de música no mundo');
  const directory=WEBSITE_ORIGIN+'/oportunidades/musica/'+(pt?'pt/':'');
  const back=apply?directory:WEBSITE_ORIGIN+(pt?'/oportunidades/pt/':'/oportunidades/');
- const shell=body=>'<!doctype html><html lang="'+(pt?'pt':'en')+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+' | STUDIOSB6L</title><style>body{background:#101827;color:#eee;font:16px/1.5 system-ui;margin:0}main{max-width:820px;margin:auto;padding:20px}a,h1{color:#f4d18c}article{padding:14px 18px;margin:12px 0;border:1px solid #6d5835;border-radius:12px;background:#172132}h2,p{margin:5px 0}h2{font-size:1.15rem}nav{display:flex;justify-content:space-between;gap:12px}.cta{display:inline-block;margin:12px 0;padding:9px 16px;border:1px solid #c5a468;border-radius:8px}</style><main><nav><a href="'+escape(back)+'">STUDIOSB6L</a><a href="'+url.pathname+(pt?'':'?lang=pt')+'">'+(pt?'English':'Português')+'</a></nav><h1>'+title+'</h1>'+body+'</main></html>';
+ const shell=body=>'<!doctype html><html lang="'+(pt?'pt':'en')+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+' | STUDIOSB6L</title><style>body{background:#101827;color:#eee;font:16px/1.5 system-ui;margin:0}main{max-width:820px;margin:auto;padding:20px}a,h1{color:#f4d18c}article{padding:14px 18px;margin:12px 0;border:1px solid #6d5835;border-radius:12px;background:#172132}h2,p{margin:5px 0}h2{font-size:1.15rem}nav{display:flex;justify-content:space-between;gap:12px}.cta{display:inline-block;margin:12px 0;padding:9px 16px;border:1px solid #c5a468;border-radius:8px}.location{font-size:clamp(1.3rem,3vw,1.7rem);font-weight:850;color:#f4d18c;line-height:1.2;margin:0 0 .45rem}.job-title{font-size:1.2rem;font-weight:800;margin:0 0 .45rem}.prominent{font-size:1.06rem;font-weight:750}.details{margin:.35rem 0}.deadline{font-size:1.05rem}.urgent-badge{display:inline-block;background:#5d141b;color:#fff4e8;font-size:.95rem;font-weight:900;padding:.2rem .55rem;border-radius:.32rem;margin:0 0 .5rem;letter-spacing:.04em}</style><main><nav><a href="'+escape(back)+'">STUDIOSB6L</a><a href="'+url.pathname+(pt?'':'?lang=pt')+'">'+(pt?'English':'Português')+'</a></nav><h1>'+title+'</h1>'+body+'</main></html>';
  let destinations=null;
  if(apply){
   try{
@@ -76,11 +76,17 @@ export async function vocalistOpportunities(request,env={},now=Date.now()){
    if(!destinations||typeof destinations!=='object'||Array.isArray(destinations))return respond(shell('<p>'+tr('Application links are temporarily unavailable.','Links de candidatura temporariamente indisponíveis.')+'</p>'),503,true);
   }catch{return respond(shell('<p>'+tr('Application links are temporarily unavailable.','Links de candidatura temporariamente indisponíveis.')+'</p>'),503,true);}
  }
+ const urgent=new Set(posts.filter(row=>/^\d/.test(row[8])&&Date.parse(row[9])>now&&Date.parse(row[9])-now<15*86400000).sort((a,b)=>Date.parse(a[9])-Date.parse(b[9])).slice(0,3).map(row=>row[0]));
  const groups=sections.map(([key,en,port])=>{
  const cards=posts.filter(row=>(row[10]||'voice')===key&&Date.parse(row[9])>now).map(row=>{
   const [id,code,city,cityPt,job,jobPt,summary,summaryPt,date]=row;
   const destination=apply?secureDestination(destinations,id):null;
-  return '<article data-expires="'+escape(row[9])+'"><h3>'+flag(code)+' '+escape(tr(city,cityPt))+' · '+escape(tr(job,jobPt))+'</h3><p>'+escape(tr(summary,summaryPt))+'</p><small>'+escape(date)+'</small>'+(destination?'<p><a rel="noopener noreferrer" href="'+escape(destination)+'">'+tr('Official application','Candidatura oficial')+'</a></p>':'')+'</article>';
+  const description=tr(summary,summaryPt);
+  const knownPay=/(?:[£€]|[$]|\bPLN\s?\d|\bAUD\s?\d)/.test(description);
+  const close=Date.parse(row[9]);
+  const hasDeadline=/^\d/.test(date);
+  const badge=urgent.has(id)?'<p class="urgent-badge">'+tr('URGENT','URGENTE')+'</p>':'';
+  return '<article data-expires="'+escape(row[9])+'"'+(hasDeadline?' data-deadline="'+close+'"':'')+'><p class="location">'+flag(code)+' '+escape(tr(city,cityPt))+'</p>'+badge+'<h3 class="job-title">'+escape(tr(job,jobPt))+'</h3>'+(description?'<p class="details">'+(knownPay?'<strong class="prominent">'+escape(description)+'</strong>':escape(description))+'</p>':'')+'<p class="deadline"><strong>'+escape(date)+'</strong></p>'+(destination?'<p><a rel="noopener noreferrer" href="'+escape(destination)+'">'+tr('Official application','Candidatura oficial')+'</a></p>':'')+'</article>';
  });
  return !cards.length?'':'<section id="'+key+'"><h2>'+tr(en,port)+'</h2>'+cards.join('')+'</section>';
  }).join('');

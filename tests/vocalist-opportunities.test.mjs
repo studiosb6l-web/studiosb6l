@@ -20,7 +20,7 @@ test('public page shows flags and cities and never reads or sends application de
  const res=await vocalistOpportunities(request(VOCALIST_OPPORTUNITIES),{get VOCALIST_APPLICATION_LINKS(){throw Error('secret accessed');}},now);
  assert.equal(res.status,200);
  const html=await res.text();
- assert.equal([...html.matchAll(/<article /g)].length,47);
+ assert.equal([...html.matchAll(/<article /g)].length,59);
  assert.match(html,/🇪🇸 Barcelona/);
  assert.doesNotMatch(html,/Official application|opera\.varbi|example\.test/);
 });
