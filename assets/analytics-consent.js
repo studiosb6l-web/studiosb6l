@@ -5,21 +5,9 @@ if(window.b6lAnalyticsConsentInitialized)return;
 window.b6lAnalyticsConsentInitialized=true;
 const origin='https://www.studiosb6l.com';
 const path=location.pathname;
-const rxWorks=new Set([
-  'antiquus-hymnus-kyrie-lucis', 'before-forever', 'clash-of-armor', 'die-decima-tertia-maii',
-  'dominus-tecum', 'kingdom-of-ash-and-stone', 'miserere-meii', 'moyo-wa-afrika',
-  'o-fortuna', 'pater-noster', 'psalmus-xviii-caeli-enarrant-gloriam-dei', 'psalmus-xxii-deus-meus-ut-quid-dereliquisti',
-  'realm-of-poseidon', 'return-to-atlantis', 'romeo-e-julieta', 'romeu-e-julieta-ato-iv-cena-ii',
-  'salve-regina', 'siegfrieds-funeral-march', 'the-brothers-betrayal', 'the-last-gate-of-europe',
-  'the-ring-of-destiny', 'the-sentence', 'theatrical-vicious-circle',
-]);
-const publicWork=path.match(/^\/obras\/([a-z0-9-]+)\/$/)?.[1];
-const trackSlug=rxWorks.has(publicWork)?publicWork:path==='/en/works/romeo-and-juliet/'?'romeu-e-julieta-ato-iv-cena-ii':null;
-const artistPage=path==='/artistas/en/';
-const licensingPage=path==='/film-tv-music-licensing.html';
 const originalAnalyticsPages=new Set(['/', '/catalogue.html', '/obras/salve-regina/', '/obras/vivaldi/',
  '/en/works/salve-regina/', '/en/works/vivaldi/', '/instrumentos/', '/concertos/', '/concertos/barcelona/', '/concertos/lisboa/']);
-const approvedPage=location.origin===origin && (originalAnalyticsPages.has(path) || trackSlug || artistPage || licensingPage);
+const approvedPage=location.origin===origin&&originalAnalyticsPages.has(path);
 const disableKey='ga-disable-'+id;
 function disable(){window[disableKey]=true;}
 if(choice()!=='yes')disable();
@@ -34,12 +22,13 @@ de:['Datenschutz und Statistiken','Wir verwenden optionale Google-Analytics-Cook
 };
 function lang(){var v=document.documentElement.lang||'es';return strings[v]?v:'es'}
 function load(){
-  if(!approvedPage||choice()!=='yes')return;
+  if(!approvedPage||!originalAnalyticsPages.has(path)||choice()!=='yes')return;
   window[disableKey]=false;
   if(window.b6lAnalyticsLoaded)return;
   window.b6lAnalyticsLoaded=true;
   window.dataLayer=window.dataLayer||[];
   window.gtag=function(){window.dataLayer.push(arguments)};
+  window.gtag('consent','default',{ad_user_data:'denied',ad_personalization:'denied'});
   window.gtag('js',new Date());
   window.gtag('config',id,{page_location:origin+path,page_referrer:'',send_page_view:originalAnalyticsPages.has(path)});
   var s=document.createElement('script');s.async=true;
@@ -47,33 +36,17 @@ function load(){
   document.head.appendChild(s);
 }
 function report(name,fields){
-  if(!approvedPage||choice()!=='yes'||window[disableKey]||!window.b6lAnalyticsLoaded||typeof window.gtag!=='function')return;
-  window.gtag('event',name,{send_to:id,page_location:origin+path,page_referrer:'',...fields});
+ if(!approvedPage||choice()!=='yes'||window[disableKey]||!window.b6lAnalyticsLoaded||typeof window.gtag!=='function')return;
+ window.gtag('event',name,{send_to:id,page_location:origin+path,page_referrer:'',...fields});
 }
 function choice(){try{return localStorage.getItem(key)}catch(e){return null}}
 function panel(){if(document.getElementById('b6l-consent-panel'))return;var t=strings[lang()],p=document.createElement('section');p.id='b6l-consent-panel';p.setAttribute('role','dialog');p.setAttribute('aria-label',t[0]);p.style.cssText='position:fixed;bottom:16px;left:16px;right:16px;max-width:490px;margin:auto;z-index:2147483647;background:linear-gradient(145deg,#182536,#0d1522);color:#f7f4ec;border:1px solid #c3a36b;border-radius:14px;padding:22px;box-sizing:border-box;font:14px/1.6 Arial,sans-serif;box-shadow:0 12px 36px #0009';
 var title=document.createElement('strong');title.textContent='STUDIOSB6L · '+t[0];title.style.cssText='display:block;font-size:16px;color:#e6c78b;margin-bottom:9px';p.appendChild(title);
 var desc=document.createElement('p');desc.textContent=t[1];desc.style.cssText='margin:0 0 10px';p.appendChild(desc);
 var link=document.createElement('a');link.href='https://policies.google.com/privacy';link.target='_blank';link.rel='noopener noreferrer';link.textContent=t[2];link.style.cssText='color:#e6c78b;text-decoration:underline;display:inline-block;margin-bottom:16px';p.appendChild(link);
-var buttons=document.createElement('div');buttons.style.cssText='display:flex;gap:12px;flex-wrap:wrap';[['no',t[3]],['yes',t[4]]].forEach(function(pair){var b=document.createElement('button');b.type='button';b.textContent=pair[1];b.style.cssText='flex:1;min-width:110px;padding:11px 20px;border:1px solid #c3a36b;border-radius:7px;cursor:pointer;font-weight:700;background:'+(pair[0]==='yes'?'#c3a36b':'transparent')+';color:'+(pair[0]==='yes'?'#101722':'#f7f4ec');b.addEventListener('click',function(){try{localStorage.setItem(key,pair[0])}catch(e){}p.remove();if(pair[0]==='yes'){if(!artistPage)load();}else{disable();if(window.b6lAnalyticsLoaded)location.reload()}});buttons.appendChild(b)});p.appendChild(buttons);document.body.appendChild(p)}
-function init(){if(!approvedPage)return;if(choice()==='yes'){if(!artistPage)load();}else if(choice()!=='no')panel();var b=document.createElement('button');b.type='button';b.id='b6l-privacy-settings';b.style.cssText='display:block;margin:16px auto;padding:9px 15px;background:transparent;color:#e6c78b;border:1px solid #b99b62;border-radius:7px;cursor:pointer;font:13px Arial,sans-serif';function translate(){b.textContent=strings[lang()][5];var p=document.getElementById('b6l-consent-panel');if(p){p.remove();panel()}}translate();b.addEventListener('click',panel);document.body.appendChild(b);var selector=document.getElementById('language');if(selector)selector.addEventListener('change',function(){setTimeout(translate,0)})}
+var buttons=document.createElement('div');buttons.style.cssText='display:flex;gap:12px;flex-wrap:wrap';[['no',t[3]],['yes',t[4]]].forEach(function(pair){var b=document.createElement('button');b.type='button';b.textContent=pair[1];b.style.cssText='flex:1;min-width:110px;padding:11px 20px;border:1px solid #c3a36b;border-radius:7px;cursor:pointer;font-weight:700;background:'+(pair[0]==='yes'?'#c3a36b':'transparent')+';color:'+(pair[0]==='yes'?'#101722':'#f7f4ec');b.addEventListener('click',function(){try{localStorage.setItem(key,pair[0])}catch(e){}p.remove();if(pair[0]==='yes'&&choice()==='yes'){window[disableKey]=false;load();}else{disable();if(window.b6lAnalyticsLoaded)location.reload()}});buttons.appendChild(b)});p.appendChild(buttons);document.body.appendChild(p)}
+function init(){if(!approvedPage)return;if(choice()==='yes')load();else if(choice()!=='no')panel();var b=document.createElement('button');b.type='button';b.id='b6l-privacy-settings';b.style.cssText='display:block;margin:16px auto;padding:9px 15px;background:transparent;color:#e6c78b;border:1px solid #b99b62;border-radius:7px;cursor:pointer;font:13px Arial,sans-serif';function translate(){b.textContent=strings[lang()][5];var p=document.getElementById('b6l-consent-panel');if(p){p.remove();panel()}}translate();b.addEventListener('click',panel);document.body.appendChild(b);var selector=document.getElementById('language');if(selector)selector.addEventListener('change',function(){setTimeout(translate,0)})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-
-// Playback is dispatched only after the verified work widget advances following Play.
-let playReported=false;
-document.addEventListener('b6l:raiox-playback-start',()=>{
-  if(!trackSlug||playReported)return;
-  playReported=true;
-  report('raiox_play_start',{track_slug:trackSlug});
-});
-
-// Receive only the fixed signal after the public artist form has prepared its mailto.
-// No analytics library is loaded on this form before this valid prepare action.
-document.addEventListener('b6l:artist-enquiry-prepared',()=>{
-  if(!artistPage||choice()!=='yes')return;
-  load();
-  report('artist_enquiry_intent_click');
-});
 
 const approvedPlatforms=new Map([
   ['https://open.spotify.com/artist/4K6J65P6kux1MGx7n5KKtm','spotify'],
@@ -100,9 +73,7 @@ document.addEventListener('click',event=>{
     const platform=approvedPlatforms.get(destination.origin+destination.pathname);
     if(platform){report('official_listening_click',{platform});return;}
   }
-  if(destination.protocol==='mailto:' &&
-      (licensingPage && anchor.matches?.('[data-b6l-licensing-enquiry]') ||
-       (path==='/'||path==='/catalogue.html') && anchor.matches?.(licensingSelector))){
+  if(destination.protocol==='mailto:' && (path==='/'||path==='/catalogue.html') && anchor.matches?.(licensingSelector)){
     report('licensing_enquiry_intent_click');return;
   }
   // Existing artist-release routes retain their event names, never their href.

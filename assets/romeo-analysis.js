@@ -3,17 +3,6 @@
 const $=id=>document.getElementById(id);
 const root=$('work-analysis'),frame=document.querySelector('[data-rx-player]'),status=$('analysis-state');
 if(!root||!frame||!status)return;
-// Share the established public consent UI and measurement ID without loading the vendor before consent.
-if(location.pathname.startsWith('/obras/')||location.pathname==='/en/works/romeo-and-juliet/'){
- const consentScript='/assets/analytics-consent.js';
- if(!document.querySelector('script[src^="'+consentScript+'"]')){
-  const consent=document.createElement('script');
-  consent.src=consentScript+'?v=public-intent-1';
-  consent.defer=true;
-  document.head.append(consent);
- }
-}
-
 const gold='#f3cc83',cyan='#76c2c6',line='#3b5067',base='#0d1622';
 const ids=['wave','map','level','spectrum','spectrogram','dynamics','balance','pulse'];
 const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
@@ -66,16 +55,6 @@ function connect(){
  if(typeof window.SC?.Widget!=='function'){fallback();return;}
  player=window.SC.Widget(frame);
  const E=window.SC.Widget.Events;
- let wantsPlay=false, previousProgress=null, playReported=false;
- function resetProgress(){previousProgress=null;}
- function stopProgress(){wantsPlay=false;resetProgress();}
- function observePlayback(ms){
-  if(playReported||!wantsPlay||!verified||!Number.isFinite(ms))return;
-  if(previousProgress===null||ms<previousProgress||ms-previousProgress>2500){previousProgress=ms;return;}
-  if(ms-previousProgress<140)return;
-  playReported=true;
-  document.dispatchEvent(new Event('b6l:raiox-playback-start'));
- }
  function sync(ms){
   if(!verified||!Number.isFinite(ms))return;
   position=Math.min(data.duration,Math.max(0,ms/1000));
@@ -99,22 +78,20 @@ function connect(){
   });
  }
  player.bind(E.READY,validate);
- player.bind(E.PLAY,()=>{wantsPlay=true;resetProgress();validate();});
- if(E.PAUSE)player.bind(E.PAUSE,stopProgress);
+ player.bind(E.PLAY,validate);
  player.bind(E.SEEK,e=>{
-  resetProgress();
   const ms=e?.currentPosition;sync(ms);
   if(!clip||!Number.isFinite(ms))return;
   if(ms>=clip.start-600&&ms<clip.end)clip.armed=true;
   else if(clip.armed)clearClip();
  });
  player.bind(E.PLAY_PROGRESS,e=>{
-  const ms=e?.currentPosition;sync(ms);observePlayback(ms);
+  const ms=e?.currentPosition;sync(ms);
   if(!clip||!Number.isFinite(ms))return;
   if(ms>=clip.start-600&&ms<clip.end)clip.armed=true;
   else if(clip.armed&&ms>=clip.end){clearClip();player.pause();say('Fim do excerto. Escolhe A ou B para comparar.');}
  });
- player.bind(E.FINISH,()=>{stopProgress();sync(data.duration*1000);});
+ player.bind(E.FINISH,()=>sync(data.duration*1000));
 }
 if(typeof window.SC?.Widget==='function'){connect();return;}
 const sdk=document.createElement('script');
