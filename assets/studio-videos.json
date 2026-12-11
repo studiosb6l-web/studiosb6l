@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11T20:17:02.972629+00:00",
+  "updated": "2026-12-11T21:30:12.394894+00:00",
   "channels": {
     "disney": [
       {
@@ -101,6 +101,14 @@
     ],
     "warner": [
       {
+        "youtubeId": "xgM7azP8Zgc",
+        "title": "The future is calling.",
+        "source": "Warner Bros.",
+        "published": "2026-12-11T21:13:13Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=xgM7azP8Zgc"
+      },
+      {
         "youtubeId": "E0jdGy43VaE",
         "title": "She’s hard to figure out. #RemainMovie comes to theaters February 5.",
         "source": "Warner Bros.",
@@ -187,14 +195,6 @@
         "published": "2026-12-08T19:12:52Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=DC8LYmFn3TY"
-      },
-      {
-        "youtubeId": "7-H5jiGZeTM",
-        "title": "Godzilla x Kong: Supernova | Official Teaser Trailer",
-        "source": "Warner Bros.",
-        "published": "2026-12-08T16:59:10Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=7-H5jiGZeTM"
       }
     ]
   }
