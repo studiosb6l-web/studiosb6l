@@ -524,6 +524,7 @@ html[dir=rtl] .b6l-music-path-arrow{transform:scaleX(-1)}
 .b6l-screen-scroll{overflow-x:auto;padding:3px 3px .5rem;scrollbar-color:#ad873f #0a1019;overscroll-behavior-inline:contain}
 .b6l-screen-row{display:grid;grid-template-columns:minmax(178px,1fr) minmax(320px,2.1fr) minmax(178px,1fr);gap:clamp(.65rem,1.3vw,1.15rem);min-width:704px;max-width:1180px;margin-inline:auto;direction:ltr}
 .b6l-screen-card{box-sizing:border-box;min-width:0;display:grid;grid-template-rows:minmax(2.6em,auto) auto auto 1fr auto;align-content:start;padding:.8rem;border:1px solid #907343;border-radius:14px;background:#111b2b;color:#f4e3bf;scroll-margin-top:5rem}
+.b6l-screen-card[hidden]{display:none}
 .b6l-screen-main{border-color:#d6ad61}
 .b6l-screen-feature{width:min(100%,720px);margin:1rem auto 0;grid-template-rows:auto auto 1fr auto}
 .b6l-screen-feature .b6l-screen-stage{min-height:0;aspect-ratio:16/9}
@@ -575,6 +576,16 @@ html[data-b6l-phone-desktop-view] .b6l-ad-plaque-row .b6l-ad-plaque{font-size:1.
 </video></div>
 </article>
 </div>
+<template data-rotation-extra>
+<article class="b6l-screen-card">
+<h2 id="wonderland-film-title">Wonderland</h2>
+<p>BANDA 6 LATINOS · 2:00</p>
+<div class="b6l-ad-plaque-row"><span class="b6l-ad-plaque" data-ad-plaque>Advertising</span></div>
+<div class="b6l-screen-stage"><video data-rotation-clip controls playsinline muted preload="none" width="540" height="960" poster="/assets/showcase/wonderland-film.webp" aria-labelledby="wonderland-film-title">
+<source src="/assets/showcase/wonderland-web.mp4" type="video/mp4">
+</video></div>
+</article>
+</template>
 </section>
 <article class="b6l-screen-card b6l-screen-main b6l-screen-feature" id="afrika-mama-yangu-video" aria-labelledby="afrika-mama-yangu-title">
 <h2 id="afrika-mama-yangu-title">Afrika, Mama Yangu</h2>
@@ -582,7 +593,7 @@ html[data-b6l-phone-desktop-view] .b6l-ad-plaque-row .b6l-ad-plaque{font-size:1.
 <div class="b6l-screen-stage"><video id="b6l-afrika-player" playsinline muted loop preload="none" width="640" height="360" poster="/assets/showcase/afrika-mama-yangu-web.webp" aria-labelledby="afrika-mama-yangu-title"></video><button type="button" class="b6l-feature-play" data-feature-play aria-controls="b6l-afrika-player">▶ <span>Play film</span></button></div>
 <a href="https://www.youtube.com/watch?v=s6ytbLXeAdg">▶ YouTube · 4K</a>
 </article>
-<script defer src="/assets/showcase/film-rotation.js?v=6-all-muted"></script>
+<script defer src="/assets/showcase/film-rotation.js?v=7-wonderland"></script>
 </div>
 
 <aside id="b6l-listening-lab" class="wrap b6l-listening-lab" aria-labelledby="b6l-listening-heading" data-rx-localize><div class="b6l-lab-inner">
