@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11T22:40:24.505048+00:00",
+  "updated": "2026-12-11T23:45:24.844073+00:00",
   "channels": {
     "disney": [
       {
@@ -101,6 +101,14 @@
     ],
     "warner": [
       {
+        "youtubeId": "z4MpSLQWECo",
+        "title": "Your vision, your #duneedit, your Dune. Search Dune: Part Three on TikTok to see more.",
+        "source": "Warner Bros.",
+        "published": "2026-12-11T23:00:32Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=z4MpSLQWECo"
+      },
+      {
         "youtubeId": "xgM7azP8Zgc",
         "title": "The future is calling.",
         "source": "Warner Bros.",
@@ -187,14 +195,6 @@
         "published": "2026-12-08T19:58:13Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=tMHQYhn46Ss"
-      },
-      {
-        "youtubeId": "DC8LYmFn3TY",
-        "title": "THE SPIRAL | Official Trailer",
-        "source": "Warner Bros.",
-        "published": "2026-12-08T19:12:52Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=DC8LYmFn3TY"
       }
     ]
   }
