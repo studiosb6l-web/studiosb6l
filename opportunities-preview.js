@@ -13,9 +13,26 @@ const choirSymbol='';
 const shown=new Set(),countryTurns=new Map();let turn=0;
 const countryKey=row=>String(row.countryCode||row.country).trim().toUpperCase();
 const panel=document.createElement('aside');panel.id='b6l-opportunity-alerts';panel.setAttribute('aria-label',t()[0]);
-const style=document.createElement('style');style.textContent='#b6l-opportunity-alerts{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:166px;width:min(320px,calc(100vw - 24px));max-height:calc(100dvh - 196px);overflow:auto;z-index:900;display:grid;gap:8px;pointer-events:none;font:14px/1.4 system-ui;color:#fff}#b6l-opportunity-alerts button,#b6l-opportunity-alerts article{pointer-events:auto;background:#102239;color:#fff;border:1px solid #d5b477;border-radius:10px;padding:12px}#b6l-opportunity-alerts button{justify-self:end;cursor:pointer}#b6l-opportunity-alerts strong{display:block;color:#f1d398;font-size:16px;margin:4px 0}#b6l-opportunity-alerts p{margin:5px 0}#b6l-opportunity-alerts a{color:#f1d398;display:inline-block;margin:4px 12px 0 0;text-decoration:underline}#b6l-opportunity-alerts small{font-size:12px}#b6l-opportunity-alerts [hidden]{display:none!important}@media(max-width:600px){#b6l-opportunity-alerts{bottom:max(196px,calc(env(safe-area-inset-bottom) + 186px));width:min(218px,calc(100vw - 32px));max-height:min(48dvh,calc(100dvh - 256px));font-size:11px}#b6l-opportunity-alerts article{padding:7px 9px}#b6l-opportunity-alerts article p{margin:2px 0}#b6l-opportunity-alerts article small{font-size:10px}#b6l-opportunity-alerts article a{margin:2px 6px 0 0}#b6l-opportunity-alerts strong{font-size:14px}}@keyframes b6l-alert-in{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}#b6l-opportunity-alerts article{animation:b6l-alert-in .25s ease-out}#b6l-opportunity-alerts article.leaving{opacity:0;transform:translateX(12px);transition:opacity .25s,transform .25s}@media(prefers-reduced-motion:reduce){#b6l-opportunity-alerts article{animation:none!important;transition:none!important}}body:has(#b6l-more-tools[open]) #b6l-opportunity-alerts{display:none!important}';style.textContent+='#b6l-opportunity-alerts .choir-feature{order:-2;background:#162942;border:1px solid #d5b477;border-radius:10px;padding:8px 12px;font-weight:800;pointer-events:auto;margin:0}#b6l-opportunity-alerts .curated-location{font-weight:850;font-size:1.15em;color:#f1d398}#b6l-opportunity-alerts .curated-deadline{font-weight:750}#b6l-opportunity-alerts .curated-urgent{color:#ffd9d9}';document.head.append(style);
+const style=document.createElement('style');style.textContent='#b6l-opportunity-alerts{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:166px;width:min(320px,calc(100vw - 24px));max-height:calc(100dvh - 196px);overflow:auto;z-index:900;display:grid;gap:8px;pointer-events:none;font:14px/1.4 system-ui;color:#fff}#b6l-opportunity-alerts button,#b6l-opportunity-alerts article{pointer-events:auto;background:#102239;color:#fff;border:1px solid #d5b477;border-radius:10px;padding:12px}#b6l-opportunity-alerts button{justify-self:end;cursor:pointer}#b6l-opportunity-alerts strong{display:block;color:#f1d398;font-size:16px;margin:4px 0}#b6l-opportunity-alerts p{margin:5px 0}#b6l-opportunity-alerts a{color:#f1d398;display:inline-block;margin:4px 12px 0 0;text-decoration:underline}#b6l-opportunity-alerts small{font-size:12px}#b6l-opportunity-alerts [hidden]{display:none!important}@media(max-width:600px){#b6l-opportunity-alerts{bottom:max(196px,calc(env(safe-area-inset-bottom) + 186px));width:min(218px,calc(100vw - 32px));max-height:min(48dvh,calc(100dvh - 256px));font-size:11px}#b6l-opportunity-alerts article{padding:7px 9px}#b6l-opportunity-alerts article p{margin:2px 0}#b6l-opportunity-alerts article small{font-size:10px}#b6l-opportunity-alerts article a{margin:2px 6px 0 0}#b6l-opportunity-alerts strong{font-size:14px}}@keyframes b6l-alert-in{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}#b6l-opportunity-alerts article{animation:b6l-alert-in .25s ease-out}#b6l-opportunity-alerts article.leaving{opacity:0;transform:translateX(12px);transition:opacity .25s,transform .25s}@media(prefers-reduced-motion:reduce){#b6l-opportunity-alerts article{animation:none!important;transition:none!important}}body:has(#b6l-more-tools[open]) #b6l-opportunity-alerts{display:none!important}';style.textContent+='#b6l-opportunity-alerts .choir-feature{order:-2;background:#162942;border:1px solid #d5b477;border-radius:10px;padding:8px 12px;font-weight:800;pointer-events:auto;margin:0;display:flex;align-items:center;gap:8px}#b6l-opportunity-alerts .choir-guide{width:clamp(72px,36%,124px);height:auto;aspect-ratio:1;flex:none;display:block;border-radius:6px;pointer-events:none}#b6l-opportunity-alerts .curated-location{font-weight:850;font-size:1.15em;color:#f1d398}#b6l-opportunity-alerts .curated-deadline{font-weight:750}#b6l-opportunity-alerts .curated-urgent{color:#ffd9d9}';document.head.append(style);
 const pause=document.createElement('button');pause.type='button';pause.textContent=t()[1];const stack=document.createElement('div');stack.style.cssText='display:grid;gap:8px';panel.append(pause,stack);
 const featured=document.createElement('a');featured.className='choir-feature';featured.hidden=true;panel.append(featured);
+const featureText=mount?document.createElement('span'):featured;
+if(mount){
+ const guide=document.createElement('video');guide.className='choir-guide';
+ guide.poster='/assets/atlantis-choir-guide.webp';guide.preload='none';
+ guide.muted=true;guide.defaultMuted=true;guide.playsInline=true;
+ guide.setAttribute('aria-hidden','true');guide.setAttribute('disablepictureinpicture','');
+ featured.append(guide,featureText);
+ if(typeof IntersectionObserver==='function'){
+  const observer=new IntersectionObserver(([entry])=>{
+   if(!entry.isIntersecting||reduceMotion.matches||guide.ended){guide.pause();return;}
+   if(!guide.getAttribute('src'))guide.src='/assets/atlantis-choir-guide.mp4';
+   guide.play().catch(()=>{});
+  },{threshold:.55});
+  observer.observe(featured);
+ }
+ reduceMotion.addEventListener('change',()=>{if(reduceMotion.matches)guide.pause()});
+}
 const labels={pt:['Coro em destaque','Ver anúncio'],en:['Featured choir opening','View notice'],es:['Coro destacado','Ver anuncio']};
 const cataloguePath=lang=>lang==='pt'?'/oportunidades/musica/pt/':'/oportunidades/musica/';
 function updateFeatured(){
@@ -24,7 +41,7 @@ function updateFeatured(){
  featured.hidden=paused||!top;
  if(!top)return;
  featured.href=cataloguePath(language())+'#voice';
- featured.textContent=[choirSymbol,labels[language()][0],'·',top.location].filter(Boolean).join(' ');
+ featureText.textContent=[choirSymbol,labels[language()][0],'·',top.location].filter(Boolean).join(' ');
 }
 async function loadCurated(lang){
  try{
