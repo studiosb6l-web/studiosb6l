@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "updatedAt": "2026-12-08T07:39:15.298Z",
+  "updatedAt": "2026-12-11T07:36:22.878Z",
   "collection": "verified_mixed_snapshot",
   "items": [
     {
@@ -182,28 +182,6 @@
       "verifiedAt": "2026-12-02T12:41:08.935Z",
       "city": "Falun",
       "role": "Músico de igreja"
-    },
-    {
-      "id": "official-au-waso-tutti-viola-2026",
-      "title": "Tutti Viola — West Australian Symphony Orchestra (max-term contract)",
-      "role": "Violetista",
-      "country": "Austrália",
-      "countryCode": "AU",
-      "city": "Perth",
-      "languages": [
-        "en"
-      ],
-      "category": "audicao",
-      "source": "West Australian Symphony Orchestra",
-      "sourceUrl": "https://www.waso.com.au/about/work-with-us/tutti-viola-max-term-contract",
-      "url": "/oportunidades/ver/?id=official-au-waso-tutti-viola-2026",
-      "description": "Manifestação de interesse para contrato de duração determinada. Candidaturas até 11 de dezembro de 2026. Apenas cidadãos ou residentes permanentes australianos e cidadãos neozelandeses, conforme a fonte.",
-      "deadlineDate": "2026-12-11",
-      "expiresAt": "2026-12-11T00:00:00.000Z",
-      "verified": true,
-      "verifiedAt": "2026-12-02T18:11:59.605Z",
-      "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
     },
     {
       "id": "official-fr-opera-paris-chorus-2027",
