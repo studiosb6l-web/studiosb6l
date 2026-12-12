@@ -22,9 +22,10 @@
       button.addEventListener('click', () => copy(button.dataset.copy));
     }
     const native = section.querySelector('[data-native-share]');
-    if (typeof navigator.share === 'function') {
+    if (native && (typeof navigator.share === 'function' || native.hasAttribute('data-allow-copy-fallback'))) {
       native.hidden = false;
       native.addEventListener('click', async () => {
+        if (typeof navigator.share !== 'function') return copy('');
         try {
           await navigator.share({ title: document.title, url: link.value });
         } catch (error) {
