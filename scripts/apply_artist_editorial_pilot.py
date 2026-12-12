@@ -57,6 +57,13 @@ def main():
     for slug in PILOT:
         path = ROOT / 'concertos' / 'artistas' / slug / 'index.html'
         current = path.read_text(encoding='utf-8')
+        # The three hand-reviewed long-form profiles now own their HTML.
+        if '<meta name="b6l-artist-editorial" content="original-profile">' in current:
+            if ('<meta name="robots" content="index,follow">' not in current
+                    or 'name="b6l-editorial-review" content="approved"' in current
+                    or 'adsbygoogle' in current):
+                raise ValueError('Unexpected search or advertising settings on original profile')
+            continue
         updated = render(current, records[slug], records)
         if current == updated:
             continue
