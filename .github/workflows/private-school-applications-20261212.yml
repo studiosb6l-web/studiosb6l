@@ -1,0 +1,64 @@
+name: Link private school applications (one batch)
+on:
+  push:
+    branches: [ops/private-school-applications-20261212]
+    paths: ['.github/workflows/private-school-applications-20261212.yml']
+permissions:
+  contents: read
+jobs:
+  import:
+    if: github.repository == 'studiosb6l-web/studiosb6l' && github.ref == 'refs/heads/ops/private-school-applications-20261212'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Validate and insert only the pre-approved opportunity identifiers
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          node --input-type=module - <<'JS'
+          import {createHash,generateKeyPairSync,privateDecrypt,createDecipheriv,constants} from 'node:crypto';
+          const token=process.env.CLOUDFLARE_API_TOKEN;
+          if(!token)throw Error('Existing Cloudflare service credential is unavailable. Nothing written.');
+          const endpoint='https://api.cloudflare.com/client/v4/accounts/8ada1c4a636906c35b369d4d682f6d4e/d1/database/f53175d9-50a7-4b6a-a868-1b10c997efc8/query';
+          const ids=["official-fr-cnsmdp-2027-acustica", "official-fr-cnsmdp-2027-contrabaixo", "official-fr-cnsmdp-2027-escrita", "official-fr-cnsmdp-2027-estudos-vocais", "official-fr-cnsmdp-2027-flauta", "official-fr-cnsmdp-2027-culturas", "official-fr-cnsmdp-2027-camara", "official-fr-cnsmdp-2027-tecnologias", "official-fr-cnsmdp-2027-piano", "official-fr-cnsmdp-2027-tecnica-vocal", "official-es-musikene-2027-oboe", "official-es-musikene-2027-txistu", "official-es-musikene-2027-luteria", "official-at-mdw-122-piano", "official-us-tcu-501437-piano", "official-nz-marist-1hb24f-voz", "official-nz-gisborne-1hb24d-musica"];
+          const inSql=ids.map(()=>'?').join(',');
+          const hash=b=>createHash('sha256').update(b).digest('hex');
+          const expected='640fd6907fff516f1efb4b6e8338d7a8b7f2818ccffa379f685ef10c2928ee65';
+          async function send(sql,params=[]){
+            const res=await fetch(endpoint,{method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({sql,params:params.map(String)}),redirect:'error',signal:AbortSignal.timeout(15000)});
+            let doc=null;try{doc=await res.json();}catch{};
+            if(!res.ok||!doc?.success||!doc.result?.[0]?.success)throw Error('D1 did not confirm the requested operation (HTTP '+res.status+'); check readback before retrying.');
+            return doc.result[0];
+          }
+          const live=(await send('SELECT count(*) AS n FROM opportunity_application_links WHERE expires_at > ?',[Date.now()])).results?.[0]?.n;
+          if(!Number.isSafeInteger(live)||live+ids.length>150)throw Error('Application table availability or capacity not verified. Nothing written.');
+          const before=(await send('SELECT id FROM opportunity_application_links WHERE id IN ('+inSql+')',ids)).results;
+          if(!Array.isArray(before))throw Error('Unexpected D1 readback. Nothing written.');
+          const {publicKey,privateKey}=generateKeyPairSync('rsa',{modulusLength:2048});
+          const publicDer=publicKey.export({format:'der',type:'spki'});
+          console.log('READY_FOR_SEALED_BATCH '+publicDer.toString('base64'));
+          const url='https://raw.githubusercontent.com/studiosb6l-web/studiosb6l/ops/private-school-applications-20261212/private-import/20261212.enc.json';
+          let envelope;
+          for(let i=0;i<60;i++){
+            const r=await fetch(url+'?poll='+i,{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(6000)}).catch(()=>null);
+            if(r?.ok){const body=await r.text();if(body.length>30000)throw Error('Envelope too large. Nothing written.');envelope=JSON.parse(body);break;}
+            await new Promise(resolve=>setTimeout(resolve,4000));
+          }
+          if(!envelope)throw Error('No approved sealed batch received. Nothing written.');
+          const key=privateDecrypt({key:privateKey,padding:constants.RSA_PKCS1_OAEP_PADDING,oaepHash:'sha256'},Buffer.from(envelope.key,'base64'));
+          const decipher=createDecipheriv('aes-256-gcm',key,Buffer.from(envelope.iv,'base64'));
+          decipher.setAuthTag(Buffer.from(envelope.tag,'base64'));
+          const data=Buffer.concat([decipher.update(Buffer.from(envelope.data,'base64')),decipher.final()]);
+          if(hash(data)!==expected)throw Error('Sealed batch hash mismatch. Nothing written.');
+          const rows=JSON.parse(data.toString('utf8'));
+          if(!Array.isArray(rows)||JSON.stringify(rows.map(r=>r[0]))!==JSON.stringify(ids))throw Error('Unexpected opportunity batch. Nothing written.');
+          const hosts=new Set(['cnsmdp.plateformecandidature.com','musikene.eus','www.mdw.ac.at','jobs.tcu.edu','gazette.education.govt.nz']);
+          for(const [id,dest,expires] of rows){const u=new URL(dest);if(!/^official-[a-z0-9-]+$/.test(id)||u.protocol!=='https:'||!hosts.has(u.hostname)||u.username||u.password||u.port||!Number.isSafeInteger(expires)||expires<=Date.now()||expires>Date.now()+90*86400000)throw Error('Invalid row. Nothing written.');}
+          const request='INSERT INTO opportunity_application_links (id,destination,expires_at) VALUES '+rows.map(()=>'(?,?,?)').join(',')+' ON CONFLICT(id) DO NOTHING';
+          await send(request,rows.flat());
+          const got=(await send('SELECT id,destination,expires_at FROM opportunity_application_links WHERE id IN ('+inSql+')',ids)).results;
+          const byId=new Map(got.map(i=>[i.id,i]));
+          const matched=rows.filter(([id,dest,expiry])=>{const have=byId.get(id);return have?.destination===dest&&have?.expires_at===expiry;}).length;
+          if(matched!==rows.length)throw Error('Private destination readback mismatch; do not publish. Existing records were not replaced.');
+          console.log('PRIVATE_APPLICATIONS_VERIFIED '+matched+' of '+rows.length+'; existing '+before.length);
+          JS
