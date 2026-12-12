@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "updatedAt": "2026-12-11T07:36:22.878Z",
+  "updatedAt": "2026-12-12T00:31:47.458Z",
   "collection": "verified_mixed_snapshot",
   "items": [
     {
@@ -175,6 +175,355 @@
       "role": "Músico de igreja"
     },
     {
+      "id": "official-at-mdw-122-piano",
+      "title": "Professor universitário de piano de câmara · mdw",
+      "country": "Áustria",
+      "countryCode": "AT",
+      "languages": [
+        "de"
+      ],
+      "category": "contratacao",
+      "source": "Universität für Musik und darstellende Kunst Wien",
+      "url": "/oportunidades/ver/?id=official-at-mdw-122-piano",
+      "description": "Contrato sem termo a tempo inteiro. Exige formação superior adequada ou equivalência artística e experiência de ensino. Há prova pedagógica. Remuneração mínima anunciada: 6 800,60 € brutos mensais, em 14 pagamentos.",
+      "expiresAt": "2027-01-15T23:00:00.000Z",
+      "deadlineDate": "2027-01-15",
+      "verified": true,
+      "verifiedAt": "2026-12-12T00:31:47.458Z",
+      "city": "Viena",
+      "role": "Professor de música",
+      "verificationMethod": "editorial_primary_source"
+    },
+    {
+      "id": "official-de-tanz-giessen-dancers-2027",
+      "title": "TANZ GIEßEN — bailarinos de dança contemporânea",
+      "role": "Bailarinos e bailarinas",
+      "country": "Alemanha",
+      "countryCode": "DE",
+      "city": "Gießen",
+      "languages": [
+        "de",
+        "en"
+      ],
+      "category": "danca",
+      "source": "Stadttheater Gießen",
+      "description": "Contrato a tempo inteiro, por dois anos, a partir de agosto de 2027. Procura profissionais com pelo menos três anos de experiência, base de ballet e inglês; audições por convite a 29 e 30 de janeiro. Candidaturas até 15 de dezembro de 2026.",
+      "deadlineDate": "2026-12-15",
+      "expiresAt": "2026-12-15T23:00:00Z",
+      "url": "/oportunidades/ver/?id=official-de-tanz-giessen-dancers-2027",
+      "verified": true,
+      "verifiedAt": "2026-12-05T20:02:00.000Z",
+      "verificationMethod": "editorial_primary_source",
+      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
+    },
+    {
+      "id": "official-es-ballet-barcelona-auditions-2027",
+      "title": "Ballet de Barcelona — audições 2027",
+      "role": "Bailarinos e bailarinas",
+      "country": "Espanha",
+      "countryCode": "ES",
+      "city": "Barcelona",
+      "languages": [
+        "es",
+        "en"
+      ],
+      "category": "danca",
+      "source": "Ballet de Barcelona",
+      "description": "Audições por convite para os programas Junior e de Verão, com possibilidade de lugar de aprendiz e, para candidatos elegíveis, de contrato no corpo de baile masculino. A inscrição não garante convite nem contrato. Prazo até 31 de janeiro de 2027.",
+      "deadlineDate": "2027-01-31",
+      "expiresAt": "2027-01-31T23:00:00Z",
+      "url": "/oportunidades/ver/?id=official-es-ballet-barcelona-auditions-2027",
+      "verified": true,
+      "verifiedAt": "2026-12-05T20:02:00.000Z",
+      "verificationMethod": "editorial_primary_source",
+      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
+    },
+    {
+      "id": "official-es-musikene-2027-luteria",
+      "title": "Professor de fundamentos de luteria de guitarra · Musikene",
+      "country": "Espanha",
+      "countryCode": "ES",
+      "languages": [
+        "es",
+        "eu"
+      ],
+      "category": "contratacao",
+      "source": "Musikene – Centro Superior de Música do País Basco",
+      "url": "/oportunidades/ver/?id=official-es-musikene-2027-luteria",
+      "description": "Lugar docente definitivo no centro superior de música. A inscrição é feita online com a documentação exigida nas bases da disciplina.",
+      "expiresAt": "2027-01-08T23:00:00.000Z",
+      "deadlineDate": "2027-01-08",
+      "verified": true,
+      "verifiedAt": "2026-12-12T00:31:47.458Z",
+      "city": "San Sebastián",
+      "role": "Professor de música",
+      "verificationMethod": "editorial_primary_source"
+    },
+    {
+      "id": "official-es-musikene-2027-oboe",
+      "title": "Professor de oboé · Musikene",
+      "country": "Espanha",
+      "countryCode": "ES",
+      "languages": [
+        "es",
+        "eu"
+      ],
+      "category": "contratacao",
+      "source": "Musikene – Centro Superior de Música do País Basco",
+      "url": "/oportunidades/ver/?id=official-es-musikene-2027-oboe",
+      "description": "Lugar docente definitivo no centro superior de música. A inscrição é feita online com a documentação exigida nas bases da disciplina.",
+      "expiresAt": "2027-01-30T23:00:00.000Z",
+      "deadlineDate": "2027-01-30",
+      "verified": true,
+      "verifiedAt": "2026-12-12T00:31:47.458Z",
+      "city": "San Sebastián",
+      "role": "Professor de música",
+      "verificationMethod": "editorial_primary_source"
+    },
+    {
+      "id": "official-es-musikene-2027-txistu",
+      "title": "Professor de txistu · Musikene",
+      "country": "Espanha",
+      "countryCode": "ES",
+      "languages": [
+        "es",
+        "eu"
+      ],
+      "category": "contratacao",
+      "source": "Musikene – Centro Superior de Música do País Basco",
+      "url": "/oportunidades/ver/?id=official-es-musikene-2027-txistu",
+      "description": "Lugar docente definitivo no centro superior de música. A inscrição é feita online com a documentação exigida nas bases da disciplina.",
+      "expiresAt": "2027-01-08T23:00:00.000Z",
+      "deadlineDate": "2027-01-08",
+      "verified": true,
+      "verifiedAt": "2026-12-12T00:31:47.458Z",
+      "city": "San Sebastián",
+      "role": "Professor de música",
+      "verificationMethod": "editorial_primary_source"
+    },
+    {
+      "id": "official-fr-cnsmdp-2027-acustica",
+      "title": "Professor de acústica · Conservatório de Paris",
+      "country": "França",
+      "countryCode": "FR",
+      "languages": [
+        "fr"
+      ],
+      "category": "contratacao",
+      "source": "Conservatoire national supérieur de musique et de danse de Paris",
+      "url": "/oportunidades/ver/?id=official-fr-cnsmdp-2027-acustica",
+      "description": "1 lugar, 3 h semanais, no departamento de música, som e imagem. Seleção por avaliação do dossier e audição perante um júri. A instituição só aceita candidaturas no seu portal.",
+      "expiresAt": "2027-01-05T23:00:00.000Z",
+      "deadlineDate": "2027-01-05",
+      "verified": true,
+      "verifiedAt": "2026-12-12T00:31:47.458Z",
+      "city": "Paris",
+      "role": "Professor de música",
+      "verificationMethod": "editorial_primary_source"
+    },
+    {
+      "id": "official-fr-cnsmdp-2027-camara",
+      "title": "Professor de música de câmara, perfil pianista · Conservatório de Paris",
+      "country": "França",
+      "countryCode": "FR",
+      "languages": [
+        "fr"
+      ],
+      "category": "contratacao",
+      "source": "Conservatoire national supérieur de musique et de danse de Paris",
+      "url": "/oportunidades/ver/?id=official-fr-cnsmdp-2027-camara",
+      "description": "1 lugar, 12 h semanais. O perfil procurado é de pianista. Seleção por avaliação do dossier e audição perante um júri. A instituição só aceita candidaturas no seu portal.",
+      "expiresAt": "2027-01-05T23:00:00.000Z",
+      "deadlineDate": "2027-01-05",
+      "verified": true,
+      "verifiedAt": "2026-12-12T00:31:47.458Z",
+      "city": "Paris",
+      "role": "Professor de música",
+      "verificationMethod": "editorial_primary_source"
+    },
+    {
+      "id": "official-fr-cnsmdp-2027-contrabaixo",
+      "title": "Professor de contrabaixo · Conservatório de Paris",
+      "country": "França",
+      "countryCode": "FR",
+      "languages": [
+        "fr"
+      ],
+      "category": "contratacao",
+      "source": "Conservatoire national supérieur de musique et de danse de Paris",
+      "url": "/oportunidades/ver/?id=official-fr-cnsmdp-2027-contrabaixo",
+      "description": "1 lugar, 6 h semanais, no departamento de disciplinas instrumentais. Seleção por avaliação do dossier e audição perante um júri. A instituição só aceita candidaturas no seu portal.",
+      "expiresAt": "2027-01-05T23:00:00.000Z",
+      "deadlineDate": "2027-01-05",
+      "verified": true,
+      "verifiedAt": "2026-12-12T00:31:47.458Z",
+      "city": "Paris",
+      "role": "Professor de música",
+      "verificationMethod": "editorial_primary_source"
+    },
+    {
+      "id": "official-fr-cnsmdp-2027-culturas",
+      "title": "Professor de música, culturas e sociedades · Conservatório de Paris",
+      "country": "França",
+      "countryCode": "FR",
+      "languages": [
+        "fr"
+      ],
+      "category": "contratacao",
+      "source": "Conservatoire national supérieur de musique et de danse de Paris",
+      "url": "/oportunidades/ver/?id=official-fr-cnsmdp-2027-culturas",
+      "description": "1 lugar, 3 h semanais, na área de musicologia. Seleção por avaliação do dossier e audição perante um júri. A instituição só aceita candidaturas no seu portal.",
+      "expiresAt": "2027-01-05T23:00:00.000Z",
+      "deadlineDate": "2027-01-05",
+      "verified": true,
+      "verifiedAt": "2026-12-12T00:31:47.458Z",
+      "city": "Paris",
+      "role": "Professor de música",
+      "verificationMethod": "editorial_primary_source"
+    },
+    {
+      "id": "official-fr-cnsmdp-2027-escrita",
+      "title": "Professor de escrita musical avançada · Conservatório de Paris",
+      "country": "França",
+      "countryCode": "FR",
+      "languages": [
+        "fr"
+      ],
+      "category": "contratacao",
+      "source": "Conservatoire national supérieur de musique et de danse de Paris",
+      "url": "/oportunidades/ver/?id=official-fr-cnsmdp-2027-escrita",
+      "description": "1 lugar, 8 h semanais, no departamento de escrita, composição e direção. Seleção por avaliação do dossier e audição perante um júri. A instituição só aceita candidaturas no seu portal.",
+      "expiresAt": "2027-01-05T23:00:00.000Z",
+      "deadlineDate": "2027-01-05",
+      "verified": true,
+      "verifiedAt": "2026-12-12T00:31:47.458Z",
+      "city": "Paris",
+      "role": "Professor de música",
+      "verificationMethod": "editorial_primary_source"
+    },
+    {
+      "id": "official-fr-cnsmdp-2027-estudos-vocais",
+      "title": "Professor de preparação de papéis vocais · Conservatório de Paris",
+      "country": "França",
+      "countryCode": "FR",
+      "languages": [
+        "fr"
+      ],
+      "category": "contratacao",
+      "source": "Conservatoire national supérieur de musique et de danse de Paris",
+      "url": "/oportunidades/ver/?id=official-fr-cnsmdp-2027-estudos-vocais",
+      "description": "2 lugares, 7 h semanais por lugar, no departamento de canto. Seleção por avaliação do dossier e audição perante um júri. A instituição só aceita candidaturas no seu portal.",
+      "expiresAt": "2027-01-05T23:00:00.000Z",
+      "deadlineDate": "2027-01-05",
+      "verified": true,
+      "verifiedAt": "2026-12-12T00:31:47.458Z",
+      "city": "Paris",
+      "role": "Professor de música",
+      "verificationMethod": "editorial_primary_source"
+    },
+    {
+      "id": "official-fr-cnsmdp-2027-flauta",
+      "title": "Professor de flauta · Conservatório de Paris",
+      "country": "França",
+      "countryCode": "FR",
+      "languages": [
+        "fr"
+      ],
+      "category": "contratacao",
+      "source": "Conservatoire national supérieur de musique et de danse de Paris",
+      "url": "/oportunidades/ver/?id=official-fr-cnsmdp-2027-flauta",
+      "description": "1 lugar, 12 h semanais, no departamento de disciplinas instrumentais. Seleção por avaliação do dossier e audição perante um júri. A instituição só aceita candidaturas no seu portal.",
+      "expiresAt": "2027-01-05T23:00:00.000Z",
+      "deadlineDate": "2027-01-05",
+      "verified": true,
+      "verifiedAt": "2026-12-12T00:31:47.458Z",
+      "city": "Paris",
+      "role": "Professor de música",
+      "verificationMethod": "editorial_primary_source"
+    },
+    {
+      "id": "official-fr-cnsmdp-2027-piano",
+      "title": "Professor de piano · Conservatório de Paris",
+      "country": "França",
+      "countryCode": "FR",
+      "languages": [
+        "fr"
+      ],
+      "category": "contratacao",
+      "source": "Conservatoire national supérieur de musique et de danse de Paris",
+      "url": "/oportunidades/ver/?id=official-fr-cnsmdp-2027-piano",
+      "description": "1 lugar, 8 h semanais, no departamento de disciplinas instrumentais. Seleção por avaliação do dossier e audição perante um júri. A instituição só aceita candidaturas no seu portal.",
+      "expiresAt": "2027-01-05T23:00:00.000Z",
+      "deadlineDate": "2027-01-05",
+      "verified": true,
+      "verifiedAt": "2026-12-12T00:31:47.458Z",
+      "city": "Paris",
+      "role": "Professor de música",
+      "verificationMethod": "editorial_primary_source"
+    },
+    {
+      "id": "official-fr-cnsmdp-2027-tecnica-vocal",
+      "title": "Professor associado de técnica vocal para instrumentistas · Conservatório de Paris",
+      "country": "França",
+      "countryCode": "FR",
+      "languages": [
+        "fr"
+      ],
+      "category": "contratacao",
+      "source": "Conservatoire national supérieur de musique et de danse de Paris",
+      "url": "/oportunidades/ver/?id=official-fr-cnsmdp-2027-tecnica-vocal",
+      "description": "1 lugar, 3 h semanais, no departamento de disciplinas vocais. Seleção por avaliação do dossier e audição perante um júri. A instituição só aceita candidaturas no seu portal.",
+      "expiresAt": "2027-01-05T23:00:00.000Z",
+      "deadlineDate": "2027-01-05",
+      "verified": true,
+      "verifiedAt": "2026-12-12T00:31:47.458Z",
+      "city": "Paris",
+      "role": "Professor de música",
+      "verificationMethod": "editorial_primary_source"
+    },
+    {
+      "id": "official-fr-cnsmdp-2027-tecnologias",
+      "title": "Professor de tecnologias aplicadas à composição · Conservatório de Paris",
+      "country": "França",
+      "countryCode": "FR",
+      "languages": [
+        "fr"
+      ],
+      "category": "contratacao",
+      "source": "Conservatoire national supérieur de musique et de danse de Paris",
+      "url": "/oportunidades/ver/?id=official-fr-cnsmdp-2027-tecnologias",
+      "description": "1 lugar, 8 h semanais, no departamento de escrita, composição e direção. Seleção por avaliação do dossier e audição perante um júri. A instituição só aceita candidaturas no seu portal.",
+      "expiresAt": "2027-01-05T23:00:00.000Z",
+      "deadlineDate": "2027-01-05",
+      "verified": true,
+      "verifiedAt": "2026-12-12T00:31:47.458Z",
+      "city": "Paris",
+      "role": "Professor de música",
+      "verificationMethod": "editorial_primary_source"
+    },
+    {
+      "id": "official-fr-opera-lyon-ballet-auditions-2027",
+      "title": "Ballet da Ópera de Lyon — audição para bailarinos",
+      "role": "Bailarinos e bailarinas",
+      "country": "França",
+      "countryCode": "FR",
+      "city": "Lyon",
+      "languages": [
+        "fr",
+        "en"
+      ],
+      "category": "danca",
+      "source": "Opéra National de Lyon",
+      "description": "Seleção de bailarinos experientes para a companhia permanente. Audição presencial a 6 de fevereiro de 2027 em Lyon. A Ópera indica candidaturas até à meia-noite de 13 de dezembro, hora de França.",
+      "deadlineDate": "2026-12-13",
+      "expiresAt": "2026-12-13T23:00:00Z",
+      "url": "/oportunidades/ver/?id=official-fr-opera-lyon-ballet-auditions-2027",
+      "verified": true,
+      "verifiedAt": "2026-12-05T20:02:00.000Z",
+      "verificationMethod": "editorial_primary_source",
+      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
+    },
+    {
       "id": "official-fr-opera-paris-chorus-2027",
       "title": "Artistes des chœurs en résidence — Académie 2027/2028",
       "role": "Vocalistas de ópera",
@@ -238,6 +587,27 @@
       "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
     },
     {
+      "id": "official-gb-northern-ballet-dancers-2027",
+      "title": "Northern Ballet — audições para bailarinos",
+      "role": "Bailarinos e bailarinas",
+      "country": "Reino Unido",
+      "countryCode": "GB",
+      "city": "Leeds",
+      "languages": [
+        "en"
+      ],
+      "category": "danca",
+      "source": "Northern Ballet",
+      "description": "Seleção de bailarinos para a companhia, com candidatura online que inclui currículo, fotografias de dança e vídeo. Prazo: 22 de dezembro de 2026 às 13h, hora do Reino Unido.",
+      "deadlineDate": "2026-12-22",
+      "expiresAt": "2026-12-22T13:00:00Z",
+      "url": "/oportunidades/ver/?id=official-gb-northern-ballet-dancers-2027",
+      "verified": true,
+      "verifiedAt": "2026-12-05T20:02:00.000Z",
+      "verificationMethod": "editorial_primary_source",
+      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
+    },
+    {
       "id": "official-hk-phil-share-stage-2027",
       "title": "Share the Stage — Hong Kong Philharmonic 2026/27",
       "role": "Instrumentistas de orquestra",
@@ -256,6 +626,28 @@
       "expiresAt": "2026-12-21T00:00:00.000Z",
       "verified": true,
       "verifiedAt": "2026-12-02T18:11:59.605Z",
+      "verificationMethod": "editorial_primary_source",
+      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
+    },
+    {
+      "id": "official-it-teatro-scala-principal-trumpet-2027",
+      "title": "Teatro alla Scala — trompete principal",
+      "role": "Trompetista",
+      "country": "Itália",
+      "countryCode": "IT",
+      "city": "Milão",
+      "languages": [
+        "it",
+        "en"
+      ],
+      "category": "audicao",
+      "source": "Teatro alla Scala",
+      "description": "Concurso internacional para um lugar permanente de trompete principal, com funções de tutti, corneta e instrumentos especiais. Candidaturas até 21 de março de 2027; condições no aviso oficial.",
+      "deadlineDate": "2027-03-21",
+      "expiresAt": "2027-03-21T23:00:00Z",
+      "url": "/oportunidades/ver/?id=official-it-teatro-scala-principal-trumpet-2027",
+      "verified": true,
+      "verifiedAt": "2026-12-05T20:02:00.000Z",
       "verificationMethod": "editorial_primary_source",
       "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
     },
@@ -299,6 +691,68 @@
       "expiresAt": "2026-12-13T00:00:00.000Z",
       "verified": true,
       "verifiedAt": "2026-12-02T18:11:59.605Z",
+      "verificationMethod": "editorial_primary_source",
+      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
+    },
+    {
+      "id": "official-nz-gisborne-1hb24d-musica",
+      "title": "Professor de música · Gisborne Girls’ High School",
+      "country": "Nova Zelândia",
+      "countryCode": "NZ",
+      "languages": [
+        "en"
+      ],
+      "category": "contratacao",
+      "source": "Gisborne Girls’ High School · Education Gazette",
+      "url": "/oportunidades/ver/?id=official-nz-gisborne-1hb24d-musica",
+      "description": "Contrato a prazo e a tempo parcial em 2027. Exige registo docente na Nova Zelândia e autorização de trabalho já válida. São valorizadas competências em composição, gravação digital e gestão de grupos. Prazo às 13h locais.",
+      "expiresAt": "2026-12-21T00:00:00.000Z",
+      "deadlineDate": "2026-12-21",
+      "verified": true,
+      "verifiedAt": "2026-12-12T00:31:47.458Z",
+      "city": "Gisborne",
+      "role": "Professor de música",
+      "verificationMethod": "editorial_primary_source"
+    },
+    {
+      "id": "official-nz-marist-1hb24f-voz",
+      "title": "Professor itinerante de canto · Marist College",
+      "country": "Nova Zelândia",
+      "countryCode": "NZ",
+      "languages": [
+        "en"
+      ],
+      "category": "contratacao",
+      "source": "Marist College · Education Gazette",
+      "url": "/oportunidades/ver/?id=official-nz-marist-1hb24f-voz",
+      "description": "Contrato a prazo e a tempo parcial. Ensino de canto do nível de iniciação ao NCEA 3. Exige registo docente ou autorização limitada para ensinar. Prazo ao meio-dia local.",
+      "expiresAt": "2027-01-19T23:00:00.000Z",
+      "deadlineDate": "2027-01-20",
+      "verified": true,
+      "verifiedAt": "2026-12-12T00:31:47.458Z",
+      "city": "Auckland",
+      "role": "Professor de música",
+      "verificationMethod": "editorial_primary_source"
+    },
+    {
+      "id": "official-pt-festival-opera-obidos-auditions-2027",
+      "title": "Festival de Ópera de Óbidos — audições para cantores",
+      "role": "Cantor lírico",
+      "country": "Portugal",
+      "countryCode": "PT",
+      "city": "Porto",
+      "languages": [
+        "pt",
+        "en"
+      ],
+      "category": "audicao",
+      "source": "Festival de Ópera de Óbidos",
+      "description": "Seleção de cantores para futuras edições do festival. Audições no Porto a 4 e 5 de janeiro de 2027, após pré-seleção. A organização indica taxa de inscrição de 40 € e prazo até às 23h59 de 13 de dezembro, hora de Portugal continental.",
+      "deadlineDate": "2026-12-13",
+      "expiresAt": "2026-12-13T23:59:00Z",
+      "url": "/oportunidades/ver/?id=official-pt-festival-opera-obidos-auditions-2027",
+      "verified": true,
+      "verifiedAt": "2026-12-05T20:02:00.000Z",
       "verificationMethod": "editorial_primary_source",
       "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
     },
@@ -387,6 +841,26 @@
       "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
     },
     {
+      "id": "official-us-tcu-501437-piano",
+      "title": "Professor e coordenador de pedagogia do piano · TCU",
+      "country": "Estados Unidos",
+      "countryCode": "US",
+      "languages": [
+        "en"
+      ],
+      "category": "contratacao",
+      "source": "TCU School of Music",
+      "url": "/oportunidades/ver/?id=official-us-tcu-501437-piano",
+      "description": "Tempo inteiro e presencial, em via de titularização. Exige doutoramento ou equivalente em pedagogia ou interpretação de piano e experiência docente de nível superior.",
+      "expiresAt": "2027-01-16T06:00:00.000Z",
+      "deadlineDate": "2027-01-15",
+      "verified": true,
+      "verifiedAt": "2026-12-12T00:31:47.458Z",
+      "city": "Fort Worth",
+      "role": "Professor de música",
+      "verificationMethod": "editorial_primary_source"
+    },
+    {
       "id": "official-us-universal-hollywood-163605409",
       "title": "Universal Studios Hollywood: estágio em design de áudio e vídeo",
       "role": "Design audiovisual",
@@ -404,137 +878,6 @@
       "url": "/oportunidades/ver/?id=official-us-universal-hollywood-163605409",
       "verified": true,
       "verifiedAt": "2026-12-03T19:56:42.969350Z",
-      "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
-    },
-    {
-      "id": "official-pt-festival-opera-obidos-auditions-2027",
-      "title": "Festival de Ópera de Óbidos — audições para cantores",
-      "role": "Cantor lírico",
-      "country": "Portugal",
-      "countryCode": "PT",
-      "city": "Porto",
-      "languages": [
-        "pt",
-        "en"
-      ],
-      "category": "audicao",
-      "source": "Festival de Ópera de Óbidos",
-      "description": "Seleção de cantores para futuras edições do festival. Audições no Porto a 4 e 5 de janeiro de 2027, após pré-seleção. A organização indica taxa de inscrição de 40 € e prazo até às 23h59 de 13 de dezembro, hora de Portugal continental.",
-      "deadlineDate": "2026-12-13",
-      "expiresAt": "2026-12-13T23:59:00Z",
-      "url": "/oportunidades/ver/?id=official-pt-festival-opera-obidos-auditions-2027",
-      "verified": true,
-      "verifiedAt": "2026-12-05T20:02:00.000Z",
-      "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
-    },
-    {
-      "id": "official-es-ballet-barcelona-auditions-2027",
-      "title": "Ballet de Barcelona — audições 2027",
-      "role": "Bailarinos e bailarinas",
-      "country": "Espanha",
-      "countryCode": "ES",
-      "city": "Barcelona",
-      "languages": [
-        "es",
-        "en"
-      ],
-      "category": "danca",
-      "source": "Ballet de Barcelona",
-      "description": "Audições por convite para os programas Junior e de Verão, com possibilidade de lugar de aprendiz e, para candidatos elegíveis, de contrato no corpo de baile masculino. A inscrição não garante convite nem contrato. Prazo até 31 de janeiro de 2027.",
-      "deadlineDate": "2027-01-31",
-      "expiresAt": "2027-01-31T23:00:00Z",
-      "url": "/oportunidades/ver/?id=official-es-ballet-barcelona-auditions-2027",
-      "verified": true,
-      "verifiedAt": "2026-12-05T20:02:00.000Z",
-      "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
-    },
-    {
-      "id": "official-fr-opera-lyon-ballet-auditions-2027",
-      "title": "Ballet da Ópera de Lyon — audição para bailarinos",
-      "role": "Bailarinos e bailarinas",
-      "country": "França",
-      "countryCode": "FR",
-      "city": "Lyon",
-      "languages": [
-        "fr",
-        "en"
-      ],
-      "category": "danca",
-      "source": "Opéra National de Lyon",
-      "description": "Seleção de bailarinos experientes para a companhia permanente. Audição presencial a 6 de fevereiro de 2027 em Lyon. A Ópera indica candidaturas até à meia-noite de 13 de dezembro, hora de França.",
-      "deadlineDate": "2026-12-13",
-      "expiresAt": "2026-12-13T23:00:00Z",
-      "url": "/oportunidades/ver/?id=official-fr-opera-lyon-ballet-auditions-2027",
-      "verified": true,
-      "verifiedAt": "2026-12-05T20:02:00.000Z",
-      "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
-    },
-    {
-      "id": "official-it-teatro-scala-principal-trumpet-2027",
-      "title": "Teatro alla Scala — trompete principal",
-      "role": "Trompetista",
-      "country": "Itália",
-      "countryCode": "IT",
-      "city": "Milão",
-      "languages": [
-        "it",
-        "en"
-      ],
-      "category": "audicao",
-      "source": "Teatro alla Scala",
-      "description": "Concurso internacional para um lugar permanente de trompete principal, com funções de tutti, corneta e instrumentos especiais. Candidaturas até 21 de março de 2027; condições no aviso oficial.",
-      "deadlineDate": "2027-03-21",
-      "expiresAt": "2027-03-21T23:00:00Z",
-      "url": "/oportunidades/ver/?id=official-it-teatro-scala-principal-trumpet-2027",
-      "verified": true,
-      "verifiedAt": "2026-12-05T20:02:00.000Z",
-      "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
-    },
-    {
-      "id": "official-de-tanz-giessen-dancers-2027",
-      "title": "TANZ GIEßEN — bailarinos de dança contemporânea",
-      "role": "Bailarinos e bailarinas",
-      "country": "Alemanha",
-      "countryCode": "DE",
-      "city": "Gießen",
-      "languages": [
-        "de",
-        "en"
-      ],
-      "category": "danca",
-      "source": "Stadttheater Gießen",
-      "description": "Contrato a tempo inteiro, por dois anos, a partir de agosto de 2027. Procura profissionais com pelo menos três anos de experiência, base de ballet e inglês; audições por convite a 29 e 30 de janeiro. Candidaturas até 15 de dezembro de 2026.",
-      "deadlineDate": "2026-12-15",
-      "expiresAt": "2026-12-15T23:00:00Z",
-      "url": "/oportunidades/ver/?id=official-de-tanz-giessen-dancers-2027",
-      "verified": true,
-      "verifiedAt": "2026-12-05T20:02:00.000Z",
-      "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
-    },
-    {
-      "id": "official-gb-northern-ballet-dancers-2027",
-      "title": "Northern Ballet — audições para bailarinos",
-      "role": "Bailarinos e bailarinas",
-      "country": "Reino Unido",
-      "countryCode": "GB",
-      "city": "Leeds",
-      "languages": [
-        "en"
-      ],
-      "category": "danca",
-      "source": "Northern Ballet",
-      "description": "Seleção de bailarinos para a companhia, com candidatura online que inclui currículo, fotografias de dança e vídeo. Prazo: 22 de dezembro de 2026 às 13h, hora do Reino Unido.",
-      "deadlineDate": "2026-12-22",
-      "expiresAt": "2026-12-22T13:00:00Z",
-      "url": "/oportunidades/ver/?id=official-gb-northern-ballet-dancers-2027",
-      "verified": true,
-      "verifiedAt": "2026-12-05T20:02:00.000Z",
       "verificationMethod": "editorial_primary_source",
       "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
     }
