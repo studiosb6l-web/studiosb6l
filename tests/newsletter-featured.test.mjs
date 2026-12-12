@@ -27,10 +27,12 @@ test('expired, unverified, misleading hosts and malformed or duplicate IDs canno
  assert.deepEqual(rows.map(x=>x.id),[base.id]);
  assert.deepEqual(selectFeatured({enabled:false,items:[base]},now),[]);
 });
-test('the original signup appears once and the new panel is next to it, hidden until verified data loads',()=>{
+test('the newsletter appears once near the end and the separate panel stays hidden until verified data loads',()=>{
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  assert.equal((html.match(/sibforms\.com\/v2\/serve/g)||[]).length,1);
- assert.match(html,/<div class="b6l-news-split">\s*<section id="newsletter-entry"[\s\S]*?<\/section>\s*<aside class="b6l-featured">\s*<section[^>]*data-featured-opportunities hidden/);
+ assert.match(html,/<div class="b6l-featured-row">\s*<aside class="b6l-featured">\s*<section[^>]*data-featured-opportunities hidden/);
+ assert.equal((html.match(/id="newsletter-entry"/g)||[]).length,1);
+ assert.ok(html.indexOf('id="newsletter-entry"')>html.indexOf('id="b6l-education"'));
  assert.match(html,/src="\/assets\/newsletter-featured\.mjs\?v=founder-2"/);
  assert.match(html,/newsletter-featured\.css/);
 });
