@@ -1,7 +1,15 @@
 {
-  "updated": "2026-12-12T17:21:38.838188+00:00",
+  "updated": "2026-12-12T18:19:49.089472+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "lhVwXES1Y8U",
+        "title": "Elsa vs the Ocean 🌊",
+        "source": "Disney",
+        "published": "2026-12-12T17:30:01Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=lhVwXES1Y8U"
+      },
       {
         "youtubeId": "sOqoTo8o9NQ",
         "title": "KINGDOM HEARTS IV - TGA 2026 Trailer",
@@ -89,14 +97,6 @@
         "published": "2026-12-08T19:00:38Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=SqHD0bkeOdE"
-      },
-      {
-        "youtubeId": "vuNOb3QmnSQ",
-        "title": "pov you're just minding your business when the Heffleys ask you to take their pic 🥴",
-        "source": "Disney",
-        "published": "2026-12-08T15:00:37Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=vuNOb3QmnSQ"
       }
     ],
     "warner": [
