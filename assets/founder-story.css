@@ -78,3 +78,9 @@ blockquote cite{display:block;font:normal .8rem/1.7 system-ui,sans-serif;color:v
 .festival-date{color:#f7ecdb;font-variant-numeric:tabular-nums;padding-block-start:.6rem;border-block-start:1px solid #d6ac6449}
 @media(max-width:640px){.festival-grid{grid-template-columns:minmax(0,1fr)}}
 .festival-logo{background:#17191e;border:1px solid #d6ac6449}
+
+.globe-listening-country{box-sizing:border-box;min-height:4.7em;margin:0 auto .65rem;padding:.55rem .65rem;text-align:center;border:1px solid #d5ad6766;border-radius:.65rem;background:#12141d;visibility:hidden}
+.globe-listening-country.is-active{visibility:visible}
+.globe-listening-country strong,.globe-listening-country span{display:block}
+.globe-listening-country strong{color:#ffe0a2;font-size:clamp(1.05rem,3.5vw,1.55rem);text-transform:uppercase;letter-spacing:.065em;line-height:1.25}
+.globe-listening-country span{margin-top:.25em;color:#e3ddcf;font-size:clamp(.65rem,2.4vw,.8rem);line-height:1.3}
