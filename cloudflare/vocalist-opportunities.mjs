@@ -19,6 +19,8 @@ const vocals=[
  ['barcelona','ES','Barcelona','Barcelona','Celebrity Cruises: production vocalists','Celebrity Cruises: vocalistas de espetáculo','Pop/rock, R&B and musical theatre. Registration required. Fee not listed.','Pop/rock, R&B e teatro musical. Inscrição obrigatória. Remuneração não indicada.','Audition: 20 Jan / Audição: 20 jan. 2027','2027-01-20T11:00:00Z'],
 ];
 const posts=[...vocals,...instruments];
+// Public catalogue IDs only; keep protected destination data outside this export.
+export const publicOpportunityIds=()=>posts.map(row=>({id:row[0],title:row[5],expires:row[9],section:row[10]||'voice'}));
 const sections=[['voice','Vocalists','Vocalistas'],['db','String double bass','Contrabaixo de cordas'],['cl','Clarinet','Clarinete'],['tb','Trombone','Trombone'],['pno','Piano for venues and events','Piano para espaços e eventos'],['aud','Sound and technical production','Som e produção técnica'],['teach','Music teaching','Ensino de música'],['cond','Conducting and music direction','Maestros e direção musical'],['film','Film, television and games','Cinema, televisão e jogos'],['stu','Studio and recording','Estúdio e gravação'],['stage','Stage and touring','Palco e digressões'],['hot','Hotels and resort events','Hotéis e eventos em resorts'],['air','Airlines and inflight entertainment','Aviação e entretenimento de bordo'],['cruise','Cruise ships','Cruzeiros']];
 const escape=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const flag=code=>code==='UN'?'🌐':String.fromCodePoint(...[...code].map(c=>127397+c.charCodeAt(0)));

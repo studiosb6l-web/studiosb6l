@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict';
+import {readFileSync,readdirSync} from 'node:fs';
+import {test} from 'node:test';
+import {runInNewContext} from 'node:vm';
+import {renderOffer} from '../scripts/render-opportunity-permalinks.mjs';
+import {ACCOUNT_ORIGIN,WEBSITE_ORIGIN} from '../cloudflare/auth-origins.mjs';
+import {vocalistOpportunities,VOCALIST_APPLICATIONS,LEGACY_APPLICATION} from '../cloudflare/vocalist-opportunities.mjs';
+const base='/oportunidades/ofertas/';
+const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+const sitemap=read('sitemap.xml');
+const titles=[...sitemap.matchAll(/<loc>https:\/\/www\.studiosb6l\.com(\/oportunidades\/ofertas\/[a-z0-9-]+\/)\<\/loc>/g)].map(m=>m[1]);
+const index=read('oportunidades/ofertas/index.html');
+
+test('all published offer URLs are unique, canonical, visible in the directory and point solely to an owned gated application route',()=>{
+ assert.ok(titles.length>0);
+ assert.equal(new Set(titles).size,titles.length);
+ assert.equal(new Set(readdirSync(new URL('../oportunidades/ofertas/',import.meta.url),{withFileTypes:true}).filter(x=>x.isDirectory())).size>=titles.length,true);
+ for(const path of titles){
+  const html=read(path.slice(1)+'index.html');
+  assert.ok(index.includes('href="'+path+'"'));
+  assert.ok(html.includes('rel="canonical" href="'+WEBSITE_ORIGIN+path+'"'));
+  assert.match(html,/<h1>[^<]+<\/h1>/);
+  assert.match(html,/unavailable_after: \d{4}-\d{2}-\d{2}T/);
+  assert.doesNotMatch(html,/application\/ld\+json|schema.org\/JobPosting/);
+  for(const [,href] of html.matchAll(/href="(https?:\/\/[^" ]+)"/g)){
+   const url=new URL(href.replaceAll('&amp;','&'));
+   if(url.origin===WEBSITE_ORIGIN){assert.equal(url.pathname,path);continue;}
+   assert.equal(url.origin,ACCOUNT_ORIGIN);assert.ok([VOCALIST_APPLICATIONS,LEGACY_APPLICATION].includes(url.pathname));
+  }
+ }
+ for(const page of ['oportunidades/musica/index.html','oportunidades/musica/pt/index.html']){
+  const links=[...read(page).matchAll(/data-opportunity-detail href="([^"]+)"/g)].map(x=>x[1]);
+  assert.ok(links.length>0);
+  assert.ok(links.every(link=>titles.includes(link)));
+ }
+});
+test('both application entrances reject unauthenticated visits and do not disclose the destination',async()=>{
+ for(const path of [VOCALIST_APPLICATIONS,LEGACY_APPLICATION+'?id=official-au-audition']){
+  const r=await vocalistOpportunities(new Request(ACCOUNT_ORIGIN+path),{},Date.now());
+  assert.equal(r.status,401);assert.equal(r.headers.get('x-robots-tag'),'noindex, nofollow');
+  assert.doesNotMatch(await r.text(),/https:\/\/private\.invalid|Candidatura oficial/);
+ }
+});
+test('external destinations are rejected and HTML from data is escaped',()=>{
+ const bad={slug:'x',title:'<b>unsafe</b>',place:'Lisboa',expires:'2027-01-01T00:00:00Z',cta:'https://outside.invalid/apply'};
+ assert.throws(()=>renderOffer(bad),/Unexpected public application gateway/);
+ const html=renderOffer({...bad,cta:ACCOUNT_ORIGIN+LEGACY_APPLICATION+'?lang=pt&id=official-test'});
+ assert.ok(html.includes('&lt;b&gt;unsafe&lt;/b&gt;'));assert.ok(html.includes('lang=pt&amp;id='));
+});
+test('closing an offer hides its listing and removes its CTA as soon as the page checks expiry',()=>{
+ const active={remove(){this.removed=true}},closed={hidden:true};
+ const row=(x,list=false)=>({dataset:{opportunityExpiry:x},hasAttribute:()=>list,querySelector:s=>s.includes('active')?active:closed});
+ const expired=row('2026-01-01T00:00:00Z'); const indexRow=row('2026-01-01T00:00:00Z',true); const open=row('2027-01-01T00:00:00Z',true);
+ runInNewContext(read('assets/opportunity-permalink.js'),{document:{querySelectorAll:()=>[expired,indexRow,open]},window:{addEventListener(){}},setInterval(){},Date:class extends Date{static now(){return Date.parse('2026-12-12T00:00:00Z')}}});
+ assert.ok(active.removed);assert.equal(closed.hidden,false);assert.equal(indexRow.hidden,true);assert.equal(open.hidden,undefined);
+});
