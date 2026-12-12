@@ -25,7 +25,7 @@
   const links='<nav class="b6l-service-grid" aria-label="Services"></nav><nav class="b6l-service-secondary" aria-label="Professionals"></nav>';
   const searchForm='<form class="b6l-service-search" role="search"><label for="b6l-service-query" data-hub="10"></label><div><input id="b6l-service-query" type="search" maxlength="100"><button type="submit" data-hub="12"></button></div><div class="b6l-service-results" role="status" aria-live="polite" hidden></div></form>';
   root.innerHTML='<div class="b6l-find-inner">'+heading+(compactHome?searchForm+'<details class="b6l-home-directory"><summary data-home-flow="4">Explore all sections</summary>'+links+'</details>':links+searchForm)+'</div>';
-  if(quickPaths)root.querySelector('.b6l-home-directory').before(quickPaths);
+  if(quickPaths)root.querySelector('.b6l-service-search').before(quickPaths);
   const grid=root.querySelector('.b6l-service-grid'), secondaryNav=root.querySelector('.b6l-service-secondary');
   primary.forEach((path,i)=>{const a=document.createElement('a');a.dataset.route=path;a.innerHTML=`<strong data-hub="${2+i*2}"></strong><span data-hub="${3+i*2}"></span>`;grid.append(a);});
   secondary.forEach((path,i)=>{const a=document.createElement('a');a.dataset.route=path;a.dataset.hub=String([13,14,15,16,22][i]);secondaryNav.append(a);});
