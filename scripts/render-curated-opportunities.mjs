@@ -1,3 +1,4 @@
+import { generate } from './render-opportunity-permalinks.mjs';
 import fs from 'node:fs';
 import {ACCOUNT_ORIGIN} from '../cloudflare/auth-origins.mjs';
 import {vocalistOpportunities,VOCALIST_OPPORTUNITIES} from '../cloudflare/vocalist-opportunities.mjs';
@@ -14,3 +15,5 @@ for(const pt of [false,true]){
  fs.writeFileSync(path,old.replace(/(href="#cond">[^<]+<\/a>)(?: · <a href="#film">[\s\S]*?)?<\/p>/,(_,a)=>a+guide+'</p>')
  .replace(/<section[\s\S]+<\/main>/,()=>sections+'</main>'));
 }
+
+await generate();
