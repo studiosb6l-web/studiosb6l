@@ -241,5 +241,41 @@
     "activationRequirements": [
       "No automated collection without source policy review and a verified bounded free request budget"
     ]
+  },
+  {
+    "name": "Conservatoire national supérieur de musique et de danse de Paris",
+    "origin": "https://www.conservatoiredeparis.fr",
+    "authorized": true,
+    "basis": "Resumo editorial factual de uma convocatória da própria entidade; sem ligação externa no feed público."
+  },
+  {
+    "name": "Musikene – Centro Superior de Música do País Basco",
+    "origin": "https://musikene.eus",
+    "authorized": true,
+    "basis": "Resumo editorial factual de uma convocatória da própria entidade; sem ligação externa no feed público."
+  },
+  {
+    "name": "Universität für Musik und darstellende Kunst Wien",
+    "origin": "https://www.mdw.ac.at",
+    "authorized": true,
+    "basis": "Resumo editorial factual de uma convocatória da própria entidade; sem ligação externa no feed público."
+  },
+  {
+    "name": "TCU School of Music",
+    "origin": "https://jobs.tcu.edu",
+    "authorized": true,
+    "basis": "Resumo editorial factual de uma convocatória da própria entidade; sem ligação externa no feed público."
+  },
+  {
+    "name": "Marist College · Education Gazette",
+    "origin": "https://gazette.education.govt.nz",
+    "authorized": true,
+    "basis": "Resumo editorial factual de uma convocatória da própria entidade; sem ligação externa no feed público."
+  },
+  {
+    "name": "Gisborne Girls’ High School · Education Gazette",
+    "origin": "https://gazette.education.govt.nz",
+    "authorized": true,
+    "basis": "Resumo editorial factual de uma convocatória da própria entidade; sem ligação externa no feed público."
   }
 ]
