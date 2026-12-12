@@ -43,3 +43,14 @@ main > .hero#home .lead{max-width:65ch;margin-bottom:16px}
  main > .hero#home .lead{font-size:1rem;line-height:1.4;margin:0 0 12px}
  main > .hero#home .cta{margin-block:0!important;padding:9px 10px!important;font-size:.81rem!important}
 }
+
+/* Three direct routes take priority over search and account entry. */
+#b6l-find .b6l-home-paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,24px);margin:18px 0}
+#b6l-find .b6l-home-paths a{box-sizing:border-box;min-width:0;min-height:84px;display:grid;align-content:center;gap:6px;padding:clamp(14px,2.1vw,28px);border:1px solid #e9c779;border-radius:12px;background:#1a304a;color:#fff0c8;text-decoration:none}
+#b6l-find .b6l-home-paths a:hover,#b6l-find .b6l-home-paths a:focus-visible{background:#294663;outline:2px solid #ffd783;outline-offset:3px}
+#b6l-find .b6l-home-paths strong{font-size:clamp(1.17rem,2.1vw,1.8rem);line-height:1.16;overflow-wrap:anywhere}
+#b6l-find .b6l-home-paths span{color:#e4e9f1;font-size:clamp(.9rem,1.35vw,1.1rem);margin:0}
+html[data-b6l-phone-desktop-view]:not([data-b6l-wide-tablet]) #b6l-find .b6l-home-paths a{min-height:158px}
+html[data-b6l-phone-desktop-view]:not([data-b6l-wide-tablet]) #b6l-find .b6l-home-paths strong{font-size:clamp(38px,3.3vw,49px)}
+html[data-b6l-phone-desktop-view]:not([data-b6l-wide-tablet]) #b6l-find .b6l-home-paths span{display:none}
+@media(max-width:620px){#b6l-find .b6l-home-paths{grid-template-columns:minmax(0,1fr)}#b6l-find .b6l-home-paths a{min-height:54px}}
