@@ -56,7 +56,11 @@
     },
     {
       "title": "Dominus Regnavit",
-      "recording": "https://soundcloud.com/banda6latinos/dominus-regnavit"
+      "recording": "https://soundcloud.com/banda6latinos/dominus-regnavit",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/dominus-regnavit/",
+        "en": "https://www.studiosb6l.com/en/works/dominus-regnavit/"
+      }
     },
     {
       "title": "Je Danse Sous la Lune",
@@ -967,7 +971,11 @@
     },
     {
       "title": "Vidi Aquam",
-      "recording": "https://soundcloud.com/banda6latinos/vidi-aquam"
+      "recording": "https://soundcloud.com/banda6latinos/vidi-aquam",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/vidi-aquam/",
+        "en": "https://www.studiosb6l.com/en/works/vidi-aquam/"
+      }
     },
     {
       "title": "Caminho Sem Retorno",
