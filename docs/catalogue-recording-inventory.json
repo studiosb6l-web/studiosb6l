@@ -40,7 +40,11 @@
     },
     {
       "title": "The Confession",
-      "recording": "https://soundcloud.com/banda6latinos/the-confession"
+      "recording": "https://soundcloud.com/banda6latinos/the-confession",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/the-confession/",
+        "en": "https://www.studiosb6l.com/en/works/the-confession/"
+      }
     },
     {
       "title": "Ela Vem Sambar",
@@ -192,7 +196,11 @@
     },
     {
       "title": "Reclaim the Throne",
-      "recording": "https://soundcloud.com/banda6latinos/reclaim-the-throne"
+      "recording": "https://soundcloud.com/banda6latinos/reclaim-the-throne",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/reclaim-the-throne/",
+        "en": "https://www.studiosb6l.com/en/works/reclaim-the-throne/"
+      }
     },
     {
       "title": "The Weight of Vacuum",
