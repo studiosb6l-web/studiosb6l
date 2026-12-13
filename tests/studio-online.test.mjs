@@ -3,22 +3,29 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-test('home recording link keeps the ONLINE badge when language changes',()=>{
+test('home routes remain localized public guides and do not bypass plans or sign-in',()=>{
  const html=read('index.html');
- assert.match(html,/<a id="b6l-recording-studio" href="\/label\/"><span data-online-studio-label>Enter the studio<\/span> <strong class="b6l-online-badge(?: [^"]*)?"(?: data-home-online)?>ONLINE<\/strong><\/a>/);
- const source=html.match(/<script>(\(\(\)=>\{const t=\{pt:\['Carregar e analisar a minha música'[\s\S]*?)<\/script>/)?.[1];
+ const routes=[...html.matchAll(/<a id="[^"]+" href="(\/guias-estudio\/[^"]+\/)" data-b6l-guide="([^"]+)">([^<]+)<\/a>/g)];
+ assert.deepEqual(routes.map(([,path,name])=>[path,name]),['explorar','analisar','label','planos'].map(name=>['/guias-estudio/'+name+'/',name]));
+ const source=html.match(/<script>(\(\(\)=>\{const labels=\{"en":\["Explore Raio-X"[\s\S]*?)<\/script>/)?.[1];
  assert.ok(source);
  const node={};
- const links=Object.fromEntries(['b6l-own-audio','b6l-recording-studio','b6l-studio-plan-note'].map(id=>[id,{}]));
+ const links=routes.map(([,href,b6lGuide])=>({href,dataset:{b6lGuide}}));
  let rerender;
  const lang={lang:'en'};
- runInNewContext(source,{document:{documentElement:lang,querySelector:()=>node,querySelectorAll:()=>[],getElementById:id=>links[id]},MutationObserver:class{constructor(fn){rerender=fn;}observe(){}}});
- assert.equal(node.textContent,'Enter the studio');
+ runInNewContext(source,{encodeURIComponent,document:{documentElement:lang,querySelectorAll:()=>links,getElementById:()=>node},MutationObserver:class{constructor(fn){rerender=fn;}observe(){}}});
+ assert.equal(links[2].textContent,'Enter the LABEL studio');
+ assert.match(node.textContent,/eligible active paid plan/);
  lang.lang='pt';rerender();
- assert.equal(node.textContent,'Entrar no estúdio');
- assert.equal(links['b6l-recording-studio'].href,'/label/?lang=pt');
- assert.equal(links['b6l-own-audio'].href,'/raio-x/estudio/?lang=pt');
- assert.equal(links['b6l-recording-studio'].textContent,undefined);
+ assert.equal(links[2].textContent,'Entrar no estúdio LABEL');
+ assert.equal(links[2].href,'/guias-estudio/label/?lang=pt');
+ assert.equal(links[1].href,'/guias-estudio/analisar/?lang=pt');
+ assert.match(node.textContent,/plano pago, ativo e compatível/);
+ for (const [,path] of routes.slice(1,3)) {
+  const guide=read(path.slice(1)+'index.html');
+  assert.match(guide, /id="liveTool" href="\/conta\/"/);
+  assert.match(guide, /id="plans"[^>]+href="\/ferramentas\.html\?area=planos"/);
+ }
 });
 test('label preserves the masthead and studio link; motion is optional and plays only twice',()=>{
  const label=read('label/index.html'),css=read('assets/studio-online.css');
