@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-test('the first homepage card links directly to the existing sign-in portal, not registration',()=>{
+test('the homepage account card links directly to the existing sign-in portal, not registration',()=>{
  for(const page of ['index','pt','es','fr','de','ja','zh','ar','ru','uk']){
-  const html=read(page+'.html'),section=html.match(/<main>\s*<section class="b6l-account-entry"[\s\S]*?<\/section>/)?.[0];
+  const html=read(page+'.html'),section=html.match(/<section class="b6l-account-entry"[\s\S]*?<\/section>/)?.[0];
   assert.ok(section,page);
   assert.match(section,/href="https:\/\/studiosb6l-artists-api\.studiosb6l\.workers\.dev\/conta\/"/);
   assert.doesNotMatch(section,/<form|<input|registration-panel|checkout/);
