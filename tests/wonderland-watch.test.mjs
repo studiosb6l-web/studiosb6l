@@ -35,7 +35,8 @@ test('one crawlable home link, canonical video markup and matching video sitemap
   assert.equal(v.url, canonical);
   assert.equal(v.contentUrl, 'https://www.studiosb6l.com' + media);
   assert.equal(v.thumbnailUrl, 'https://www.studiosb6l.com' + thumbnail);
-  assert.equal(v.uploadDate, '2026-12-11');
+  assert.equal(v.uploadDate, '2026-12-11T01:37:08Z');
+  assert.equal(new Date(v.uploadDate).toISOString(), '2026-12-11T01:37:08.000Z');
   assert.equal(v.duration, 'PT2M');
   assert.ok(!Object.hasOwn(v, 'license'));
   assert.equal(sitemap.split(`<loc>${canonical}</loc>`).length - 1, 1);

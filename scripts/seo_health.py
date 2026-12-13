@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Bounded public crawl-readiness audit. Search-engine index counts require the consoles."""
 import json
+import time
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
@@ -11,8 +13,10 @@ from urllib.parse import urlsplit
 
 BASE = 'https://www.studiosb6l.com'
 MAX_BYTES = 2 * 1024 * 1024
-# Keep crawls bounded, with headroom for catalogue releases in both languages.
-MAX_URLS = 250
+# Crawl the full current public sitemap (over 270 URLs) with a hard budget.
+MAX_URLS = 500
+RETRYABLE_STATUS = {502, 503, 504}
+RETRY_DELAYS = (1, 3)
 NS = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
 
 
@@ -46,11 +50,19 @@ def fetch(url):
     if urlsplit(url).scheme != 'https' or urlsplit(url).netloc != 'www.studiosb6l.com':
         raise ValueError('Unexpected sitemap domain')
     request = urllib.request.Request(url, headers={'User-Agent': 'STUDIOSB6L-SEO-Audit/1.0'})
-    with urllib.request.urlopen(request, timeout=20) as response:
-        body = response.read(MAX_BYTES + 1)
-        if len(body) > MAX_BYTES:
-            raise ValueError('Response exceeds bounded audit size')
-        return response.status, response.geturl(), body.decode('utf-8', 'replace')
+    for attempt in range(len(RETRY_DELAYS) + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=20) as response:
+                body = response.read(MAX_BYTES + 1)
+                if len(body) > MAX_BYTES:
+                    raise ValueError('Response exceeds bounded audit size')
+                return response.status, response.geturl(), body.decode('utf-8', 'replace')
+        except urllib.error.HTTPError as error:
+            if error.code not in RETRYABLE_STATUS or attempt == len(RETRY_DELAYS):
+                raise
+            print(f'Transient HTTP {error.code} for {url}; retry {attempt + 1}', flush=True)
+            error.close()
+            time.sleep(RETRY_DELAYS[attempt])
 
 
 def main():
@@ -90,7 +102,7 @@ def main():
             add('Title ' + url, bool(metadata.title.strip()), metadata.title)
             add('Canonical ' + url, metadata.canonical == url and target == url,
                 'Canonical: ' + str(metadata.canonical) + '; final URL: ' + str(target))
-            add('Indexable ' + url, 'noindex' not in metadata.robots and 'none' not in metadata.robots.split(','),
+            add('Indexable ' + url, 'noindex' not in metadata.robots and 'none' not in {directive.strip() for directive in metadata.robots.split(',')},
                 'Public sitemap page must permit indexing; meta robots: ' + (metadata.robots or 'default'))
 
     try:
