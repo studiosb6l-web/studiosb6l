@@ -1,17 +1,42 @@
 name: SEO health monitoring
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - scripts/seo_health.py
+      - tests/seo_health_test.py
+      - tests/wonderland-watch.test.mjs
+      - videos/wonderland/index.html
+      - .github/workflows/seo-health.yml
   push:
     branches: [main]
     paths:
       - scripts/seo_health.py
+      - tests/seo_health_test.py
+      - tests/wonderland-watch.test.mjs
+      - videos/wonderland/index.html
       - .github/workflows/seo-health.yml
   schedule:
     - cron: '17 7 * * *'
 permissions:
   contents: read
 jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p seo_health_test.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/wonderland-watch.test.mjs
   audit:
+    if: github.event_name != 'pull_request'
+    needs: unit
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
