@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13T18:48:36.114470+00:00",
+  "updated": "2026-12-13T20:06:12.287520+00:00",
   "channels": {
     "disney": [
       {
@@ -101,6 +101,14 @@
     ],
     "warner": [
       {
+        "youtubeId": "F43qjP5Fb7w",
+        "title": "Who’s side are you on?",
+        "source": "Warner Bros.",
+        "published": "2026-12-13T20:05:25Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=F43qjP5Fb7w"
+      },
+      {
         "youtubeId": "vlByFhfoiQ0",
         "title": "Fight for the future.",
         "source": "Warner Bros.",
@@ -187,14 +195,6 @@
         "published": "2026-12-08T23:00:32Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=HRFpDjLC2_Y"
-      },
-      {
-        "youtubeId": "CJCers6-SGk",
-        "title": "Legends already. #DuneMovieGet tickets now for Dune: Part Three only in theaters December 18.",
-        "source": "Warner Bros.",
-        "published": "2026-12-08T22:14:34Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=CJCers6-SGk"
       }
     ]
   }
