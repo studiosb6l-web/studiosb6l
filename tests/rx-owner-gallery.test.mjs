@@ -5,7 +5,7 @@ const works=[['theatrical-vicious-circle','Theatrical Vicious Circle',186.804,18
 const home=file('index.html','utf8');
 const promo=home.split('id="b6l-listening-lab"')[1].split('</aside>')[0];
 const gallery=file('raio-x/index.html','utf8').split('<ul class="rx-home-grid">')[1].split('</ul>')[0];
-test('the homepage names eight charts and sends users to the separate catalogue',()=>{
+test('the homepage names eight charts and sends users to the separate guide',()=>{
  assert.ok(promo.includes('STUDIOSB6L - RAIO-X'));
  const charts=[...promo.matchAll(/<li data-rx-copy="([^"]+)">([^<]+)<\/li>/g)].map(([,key,label])=>[key,label]);
  assert.deepEqual(charts,[
@@ -14,8 +14,8 @@ test('the homepage names eight charts and sends users to the separate catalogue'
  ]);
  assert.doesNotMatch(promo,/class="rx-home-card"|href="\/obras\//);
  for(const [,title] of works)assert.ok(!promo.includes(title));
- const links=[...promo.matchAll(/<a href="([^"]+)" data-rx-explore\b/g)].map(([,href])=>href);
- assert.deepEqual(links,['/raio-x/?lang=en']);
+ const links=[...promo.matchAll(/<a id="b6l-guide-explore" href="([^"]+)" data-b6l-guide="explorar"/g)].map(([,href])=>href);
+ assert.deepEqual(links,['/guias-estudio/explorar/']);
 });
 test('the separate catalogue lists distinct analyzed recordings',()=>{
  const links=[...gallery.matchAll(/href="([^"]+)"/g)].map(m=>m[1]);
