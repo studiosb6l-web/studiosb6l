@@ -59,3 +59,5 @@ test('mobile sharing is one deliberate tap; cancel leaves clipboard alone', asyn
   assert.equal(shown, 1);
   assert.equal(copied, 0);
 });
+
+// Reference run only: this comment leaves production and test assertions unchanged.
