@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "updatedAt": "2026-12-12T00:31:47.458Z",
+  "updatedAt": "2026-12-12T07:35:53.388Z",
   "collection": "verified_mixed_snapshot",
   "items": [
     {
@@ -774,27 +774,6 @@
       "expiresAt": "2027-02-14T00:00:00.000Z",
       "verified": true,
       "verifiedAt": "2026-12-02T18:11:59.605Z",
-      "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
-    },
-    {
-      "id": "official-us-disney-live-17148",
-      "title": "Disney Live Entertainment: casting para vocalistas e atores",
-      "role": "Vocalistas e atores",
-      "country": "Estados Unidos",
-      "countryCode": "US",
-      "city": "Orlando",
-      "languages": [
-        "en"
-      ],
-      "category": "audicao",
-      "source": "Disney Live Entertainment — Disney Auditions",
-      "description": "Candidatura inicial online para um espetáculo do Walt Disney World, na Florida. O anúncio oficial é o n.º 17148. Prazo: 11 de dezembro, às 23h30 de Nova Iorque. Exige idade mínima de 18 anos, autorização de trabalho nos EUA e disponibilidade para eventual segunda fase presencial em Orlando.",
-      "deadlineDate": "2026-12-11",
-      "expiresAt": "2026-12-12T04:30:00Z",
-      "url": "/oportunidades/ver/?id=official-us-disney-live-17148",
-      "verified": true,
-      "verifiedAt": "2026-12-03T17:20:44.437Z",
       "verificationMethod": "editorial_primary_source",
       "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
     },
