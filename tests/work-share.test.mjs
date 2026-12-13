@@ -24,7 +24,7 @@ for (const path of ['obras/romeo-e-julieta','obras/salmo-130-de-profundis','obra
   });
 }
 function mount({ share, writeText } = {}) {
-  const button = () => ({ hidden:true, addEventListener(_, fn) { this.click = fn; } });
+  const button = () => ({ hidden:true, hasAttribute() { return false; }, addEventListener(_, fn) { this.click = fn; } });
   const network = Object.assign(button(), {dataset: {copy:'Instagram'}});
   const native = button(), manual = {}, status = {};
   const link = {value:'https://www.studiosb6l.com/obras/romeo-e-julieta/', focus() {this.focused=true;}, select() {this.selected=true;}};

@@ -29,7 +29,8 @@ test('existing portrait is crawlable and identity links do not confuse the band 
   const gateway = html.match(/<section id="founder"[^>]*>[\s\S]*?<\/section>/)?.[0];
   assert.ok(gateway, 'visible homepage founder gateway');
   assert.match(gateway, /<a [^>]*id="b6l-founder-profile-link"[^>]*href="\/benvindo-da-silva\/"/);
-  assert.match(gateway, /<img [^>]*src="\/assets\/benvindo-da-silva-portrait\.webp"/);
+  assert.doesNotMatch(gateway, /<img\b/, 'the homepage founder link intentionally has no thumbnail');
+  assert.match(read('benvindo-da-silva/index.html'), /<img [^>]*src="\/assets\/benvindo-da-silva-portrait\.webp"/);
   const webp = readFileSync(new URL('../assets/benvindo-da-silva-portrait.webp', import.meta.url));
   assert.ok(webp.length > 10000);
   assert.equal(webp.subarray(0,4).toString(), 'RIFF');
