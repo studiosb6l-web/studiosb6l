@@ -45,7 +45,11 @@ test('new Visitor, captured email in a separate context, real master preview and
   EMAIL_BUDGET_VERIFIED:'true',EMAIL_FREE_DAILY_QUOTA:'300',EMAIL_DAILY_BUDGET:'20',
   EMAIL_SERVICE:{fetch:async r=>{emails.push(await r.json());return new Response(null,{status:202});}},
   AUTH_RATE_LIMIT:{limit:async()=>({success:true})},
-  STEMS_TRIAL_ENABLED:'true',STEMS_TRIAL_PUBLIC_ENABLED:'true',STEMS_TRIAL_ENGINE_KEY:privateProcessor.key,STEMS_TRIAL_ENGINE:privateProcessor.binding,
+  STEMS_TRIAL_ENABLED:'true',STEMS_TRIAL_FREE_ADMISSION:'true',STEMS_TRIAL_PUBLIC_ENABLED:'true',
+  STEMS_TRIAL_ENGINE_KEY:privateProcessor.key,STEMS_TRIAL_ENGINE:privateProcessor.binding,
+  REGISTRATION_ENABLED:'true',ADMISSION_REFERENCE_SECRET:'fixture-secret-32-characters-long-value',
+  PAYHIP_ACTIVATION_VERIFIED:'true',PAYHIP_WEBHOOK_API_KEY:'fixture-never-real-32-character-api-key',
+  PAYHIP_ADMISSION_PRODUCT_KEY:'fixture',PAYHIP_ADMISSION_CHECKOUT_URL:'https://payhip.com/b/fixture',
   TRIAL_TRACK_PRICE_CENTS:'499',STEMS_TRIAL_CHECKOUT_MODE:'sandbox',
   STEMS_TRIAL_ASSETS:{fetch:async r=>{
     const a=new URL(r.url).pathname.slice(1);
@@ -59,8 +63,12 @@ test('new Visitor, captured email in a separate context, real master preview and
   assert.match(home,/id="b6l-mesa-trial-action" href="\/conta\/\?tipo=visitor&amp;flow=stems_trial&amp;lang=pt#registration-panel"/);
   const availability=await invoke(request(path+'availability',{origin:WEBSITE_ORIGIN}));
   assert.deepEqual(await availability.json(),{available:true});
+  const authStatus=await(await invoke(request('/api/auth/status',{origin:WEBSITE_ORIGIN}))).json();
+  assert.equal(authStatus.trialFreeAdmission,true);assert.equal(authStatus.registrationEnabled,false);
   const person={email:'mesa-pilot@invalid.example',password:'isolated simulated user password 8491'};
-  const r=await invoke(request('/api/auth/register',{body:{...person,name:'Mesa Pilot',role:'visitor',flow:'stems_trial',flow_lang:'pt',acceptTerms:true},origin:WEBSITE_ORIGIN}));
+  const previous=await invoke(request('/api/auth/resume-admission',{body:person,origin:WEBSITE_ORIGIN}));
+  assert.equal(previous.status,403);assert.doesNotMatch(await previous.text(),/checkoutUrl|payhip|stripe/i);
+  const r=await invoke(request('/api/auth/register',{body:{...person,name:'Mesa Pilot',role:'artist',flow:'stems_trial',flow_lang:'pt',acceptTerms:true},origin:WEBSITE_ORIGIN}));
   assert.equal(r.status,202);assert.doesNotMatch(await r.text(),/checkoutUrl|payhip|stripe/i);
   assert.equal(emails.length,1);
   assert.equal((await invoke(request('/api/auth/login',{body:person}))).status,401);
@@ -105,7 +113,11 @@ test('mobile browser: homepage, separate verification, real playback, refresh, a
   EMAIL_BUDGET_VERIFIED:'true',EMAIL_FREE_DAILY_QUOTA:'300',EMAIL_DAILY_BUDGET:'20',
   EMAIL_SERVICE:{fetch:async r=>{emails.push(await r.json());return new Response(null,{status:202});}},
   AUTH_RATE_LIMIT:{limit:async()=>({success:true})},
-  STEMS_TRIAL_ENABLED:'true',STEMS_TRIAL_PUBLIC_ENABLED:'true',STEMS_TRIAL_ENGINE_KEY:privateProcessor.key,STEMS_TRIAL_ENGINE:privateProcessor.binding,
+  STEMS_TRIAL_ENABLED:'true',STEMS_TRIAL_FREE_ADMISSION:'true',STEMS_TRIAL_PUBLIC_ENABLED:'true',
+  STEMS_TRIAL_ENGINE_KEY:privateProcessor.key,STEMS_TRIAL_ENGINE:privateProcessor.binding,
+  REGISTRATION_ENABLED:'true',ADMISSION_REFERENCE_SECRET:'fixture-secret-32-characters-long-value',
+  PAYHIP_ACTIVATION_VERIFIED:'true',PAYHIP_WEBHOOK_API_KEY:'fixture-never-real-32-character-api-key',
+  PAYHIP_ADMISSION_PRODUCT_KEY:'fixture',PAYHIP_ADMISSION_CHECKOUT_URL:'https://payhip.com/b/fixture',
   TRIAL_TRACK_PRICE_CENTS:'499',STEMS_TRIAL_CHECKOUT_MODE:'sandbox',
   STEMS_TRIAL_ASSETS:{fetch:async r=>{
     const a=new URL(r.url).pathname.slice(1);
@@ -138,6 +150,13 @@ test('mobile browser: homepage, separate verification, real playback, refresh, a
   const top=await a.locator('#b6l-mesa-trial-action').boundingBox();assert.ok(top&&top.y+top.height<=873);
   await a.locator('#b6l-mesa-trial-action').click();
   assert.match(a.url(),/tipo=visitor&flow=stems_trial&lang=pt/);
+  await a.locator('#trial-name').waitFor({state:'visible'});
+  assert.doesNotMatch(await a.locator('body').innerText(),/2[.,]99|Payhip/);
+  const direct=await contextA.newPage();
+  await direct.goto(WEBSITE_ORIGIN+'/conta/',{waitUntil:'domcontentloaded'});
+  await direct.locator('#trial-name').waitFor({state:'visible'});
+  assert.doesNotMatch(await direct.locator('body').innerText(),/2[.,]99|Payhip/);
+  await direct.close();
   const credentials={email:'mesa-browser@invalid.example',password:'isolated simulated user password 8691'};
   await a.locator('#trial-name').fill('Mesa Browser');
   await a.locator('#register-email').fill(credentials.email);
@@ -168,6 +187,8 @@ test('mobile browser: homepage, separate verification, real playback, refresh, a
   assert.match(await b.locator('#trial-modal-title').textContent(),/Desbloqueia a versão final de acordo com o teu plano/);
   assert.match(await b.locator('#trial-purchase-note').textContent(),/4,99/);
   assert.equal(await b.locator('#trial-purchase').isDisabled(),true);
+  assert.match(await b.locator('#trial-subscribe').getAttribute('href'),/guias-estudio\/planos/);
+  assert.doesNotMatch(await b.locator('#trial-modal').innerText(),/2[.,]99|Payhip/);
   assert.equal(sql.prepare('SELECT paid_at FROM account_onboarding').get().paid_at,null);
  }finally{await browser?.close();privateProcessor.child.kill();sql.close();}
 });

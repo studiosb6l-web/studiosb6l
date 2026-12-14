@@ -11,7 +11,7 @@ for(const node of document.querySelectorAll('[data-copy]'))node.textContent=copy
 const banner=get('banner'),message=get('message'),form=get('form'),file=get('file'),run=get('run'),
  audio=get('audio'),preview=get('preview'),modal=get('modal'),purchase=get('purchase'),auth=get('auth');
 get('register').href='https://www.studiosb6l.com/conta/?tipo=visitor&flow=stems_trial&lang='+locale+'#registration-panel';
-get('subscribe').href='https://www.studiosb6l.com/?lang='+locale+'#b6l-membership-preview';
+get('subscribe').href='https://www.studiosb6l.com/guias-estudio/planos/?lang='+locale;
 get('tools').setAttribute('aria-label',copy.tools);
 get('raiox').href='https://www.studiosb6l.com/raio-x/estudio/?lang='+locale;
 get('label').href='https://www.studiosb6l.com/label/?lang='+locale;

@@ -23,3 +23,9 @@ EUR 4.99 is an environment-configurable sandbox quote (TRIAL_TRACK_PRICE_CENTS=4
 3. Upload a short synthetic WAV and check the rendered preview plays. Reload, verify the same preview is available and the credit is zero. Show the real price from Worker status without a real charge.
 4. Verify another account, expired confirmation, full-resolution routes and a second run cannot access protected assets or spend another credit. Verify malformed files and unavailable processing do not consume a credit. Confirm paid users still follow their original entitlement and quota policy.
 5. Advance to a small hosted pilot only after approved private processing/storage and a bounded test-email plan exist. Move to production only after a real mobile acceptance and explicit release approval.
+
+## No admission fee in the isolated pilot
+
+Set STEMS_TRIAL_FREE_ADMISSION=true with STEMS_TRIAL_ENABLED=true only in the isolated trial environment. The Worker then offers verified Visitor signup to every new applicant, irrespective of optional professional interests; it cannot start or resume legacy admission payment. No new credit is allocated to existing accounts. Outside the pilot the current signup, plans, paid entitlements and webhooks are unchanged.
+
+Finishing a plan purchase is not part of this acceptance. Current production monthly checkout requires historical admission entitlement; do not bypass it or send pilot Visitors to an active legacy checkout. The modal links to informational plans and shows a configurable one-off sandbox price without enabling payment. To launch the real free-entry model, a distinct verified-Visitor subscription upgrade must grant the paid feature entitlement without admission, after a signed payment event, while preserving all current subscriptions.

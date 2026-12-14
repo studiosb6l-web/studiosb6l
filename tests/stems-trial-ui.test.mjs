@@ -120,7 +120,7 @@ test('the trial signup submits Name with a free Visitor role and no delivery or 
  el('trial-name').value='  Benvindo Teste  ';el('register-email').value='trial@example.com';
  el('register-password').value='a-long-test-password';el('register-password-confirmation').value='a-long-test-password';el('register-consent').checked=true;
  const win=new Element();
- runInNewContext(accountScript,{document:{documentElement:{lang:'pt'},getElementById:el},window:win,location:{search:'?tipo=visitor&flow=stems_trial&lang=pt',hash:'',pathname:'/conta/'},MutationObserver:class{observe(){}},URLSearchParams,fetch:async(url,request)=>{
+ runInNewContext(accountScript,{document:{documentElement:{lang:'pt',dataset:{}},getElementById:el},window:win,location:{search:'?tipo=visitor&flow=stems_trial&lang=pt',hash:'',pathname:'/conta/'},MutationObserver:class{observe(){}},URLSearchParams,fetch:async(url,request)=>{
    apiCalls.push([url,request]);return {ok:true,status:200,json:async()=>({success:true,visitorRegistrationEnabled:true})};
  }});
  await now();
@@ -141,4 +141,65 @@ test('account portal adds a fixed return only when the trial and locale are enab
  for(const config of [{...reg,STEMS_TRIAL_ENABLED:'false'},{...reg,STEMS_TRIAL_RETURN:'https://example.com'},{...reg,RUNTIME_READY:false}]){
    assert.doesNotMatch(await accountPortal(config).text(),/location\.replace\('\/estudio\/stems\/teste/);
  }
+});
+
+const accountHtml=readFileSync(new URL('../conta/index.html',import.meta.url),'utf8');
+test('admission-fee content is not visible until legacy policy, including incoming verification page',()=>{
+ assert.match(accountHtml,/html:not\(\[data-admission-mode=legacy\]\) \.legacy-admission\{display:none!important\}/);
+ for(const id of ['registration-general-intro','admission-dialog','resume-admission','resume-help','resume-result','admission-checkout','after-checkout']){
+  assert.match(accountHtml.match(new RegExp('<[^>]+id="'+id+'"[^>]*>'))?.[0]??'',/legacy-admission/);
+ }
+ assert.match(accountHtml,/<button id="verify-email" type="button" disabled>/);
+});
+function pilotAccount({allow=true,search='',token='',verify}={}){
+ const elems=new Map(),apiCalls=[],button=new Element(),redirects=[];
+ const el=id=>{if(!elems.has(id)){const value=new Element();value.setCustomValidity=()=>{};value.reportValidity=()=>true;value.querySelector=()=>button;value.value='';value.options=[];elems.set(id,value);}return elems.get(id);};
+ const visitor=new Element();visitor.value='visitor';el('register-role').options=[visitor];
+ el('register-role').value='artist';el('trial-name').value='Pilot Name';el('register-email').value='trial@example.com';
+ el('register-password').value='a-long-test-password';el('register-password-confirmation').value='a-long-test-password';el('register-consent').checked=true;
+ const win=new Element(),doc={documentElement:{lang:'pt',dataset:{}},getElementById:el};
+ const location={search,hash:token?'#verify='+token:'',pathname:'/conta/',replace:url=>redirects.push(url)};
+ runInNewContext(accountScript,{document:doc,window:win,location,history:{replaceState(){}},MutationObserver:class{observe(){}},URLSearchParams,URL,fetch:async(url,request)=>{
+   apiCalls.push([url,request]);return {ok:true,status:200,json:async()=>url.endsWith('verify-email')?verify:({success:true,visitorRegistrationEnabled:true,registrationEnabled:!allow,trialFreeAdmission:allow})};
+ }});
+ return {doc,el,apiCalls,redirects};
+}
+test('direct account signup in the pilot is name, email and password without admission checkout',async()=>{
+ const v=pilotAccount();await now();
+ assert.equal(v.doc.documentElement.dataset.admissionMode,'free');
+ assert.equal(v.el('registration-panel').hidden,false);
+ assert.equal(v.el('resume-help').hidden,true);
+ assert.equal(v.el('register-role').hidden,true);
+ await v.el('registration-form').trigger('submit');
+ const registered=v.apiCalls.find(([url])=>url.endsWith('/api/auth/register'));
+ assert.deepEqual(JSON.parse(registered[1].body),{email:'trial@example.com',password:'a-long-test-password',role:'visitor',acceptTerms:true,flow:'stems_trial',name:'Pilot Name',flow_lang:'pt'});
+ assert.equal(v.el('admission-dialog').open,false);
+});
+test('false flag keeps ordinary professional admission flow without auto-submission',async()=>{
+ const v=pilotAccount({allow:false});await now();
+ assert.equal(v.doc.documentElement.dataset.admissionMode,'legacy');
+ assert.equal(v.el('registration-general-intro').hidden,false);
+ await v.el('registration-form').trigger('submit');
+ assert.equal(v.el('admission-dialog').open,true);
+ assert.equal(v.apiCalls.filter(([url])=>url.endsWith('/api/auth/register')).length,0);
+});
+test('pilot verification can return to Mesa but never renders fee checkout',async()=>{
+ const token='x'.repeat(43),good=pilotAccount({token,verify:{success:true,visitorActive:true,amount:0,flow:'stems_trial'}});
+ await now();await good.el('verify-email').listeners.get('click')({target:good.el('verify-email')});
+ assert.equal(good.redirects[0],ACCOUNT_ORIGIN+'/conta/?flow=stems_trial&lang=pt');
+ assert.equal(good.el('admission-checkout').hidden,true);
+ const stale=pilotAccount({token,verify:{success:true,amount:299,currency:'eur',checkoutUrl:'https://payhip.com/b/test'}});
+ // Initial markup hides the payment action; verify that an unexpected paid reply cannot reveal it.
+ stale.el('admission-checkout').hidden=true;
+ await now();await stale.el('verify-email').listeners.get('click')({target:stale.el('verify-email')});
+ assert.equal(stale.el('admission-checkout').hidden,true);
+ assert.equal(stale.redirects.length,0);
+});
+test('Worker account portal omits legacy fee CTA only when free pilot is enabled',async()=>{
+ const ready={RUNTIME_READY:true,VISITOR_READY:true,REGISTRATION_READY:true,STEMS_TRIAL_ENABLED:'true'};
+ const free=await accountPortal({...ready,STEMS_TRIAL_FREE_ADMISSION:'true'}).text();
+ assert.doesNotMatch(free,/2,99/);
+ assert.match(free,/Criar conta gratuita · sem cartão/);
+ const legacy=await accountPortal({...ready,STEMS_TRIAL_FREE_ADMISSION:'false'}).text();
+ assert.match(legacy,/2,99/);
 });
