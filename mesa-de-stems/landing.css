@@ -14,3 +14,12 @@ dialog .close{float:inline-end;min-width:36px;font-size:1.13rem;cursor:pointer}
 select{appearance:none;padding-inline-end:30px;background:#121d2f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23e3bb79' stroke-width='1.5' d='m3 6 5 5 5-5'/%3E%3C/svg%3E") right 8px center/14px no-repeat;color-scheme:dark}
 [dir=rtl] select{background-position:left 8px center}
 .launch:focus-visible,select:focus-visible{outline:2px solid #ffe4a8;outline-offset:2px}
+
+.mesa-trial-status{border:1px solid #8a7953;border-radius:16px;padding:clamp(16px,3vw,26px);background:#121b29;margin:20px 0}
+.mesa-trial-status h2{color:#f2d394;font-size:clamp(1.14rem,2.4vw,1.52rem);margin-block:0 .4em}
+.mesa-trial-status p{max-width:70ch;margin-block:0 12px}
+.mesa-trial-status button:disabled{opacity:.82;cursor:not-allowed;display:inline-flex}
+.mesa-languages summary{cursor:pointer;color:#f2d394}
+.mesa-languages ul{display:flex;flex-wrap:wrap;gap:.45rem 1rem;margin-block:.6rem 0;padding-inline-start:0;list-style:none}
+.mesa-languages a{color:#f7ecd9}
+.mesa-languages [aria-current]{font-weight:700;color:#f2d394}
