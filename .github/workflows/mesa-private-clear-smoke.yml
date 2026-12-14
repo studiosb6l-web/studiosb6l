@@ -1,0 +1,38 @@
+name: Clear only the synthetic Mesa QA account
+on:
+  push:
+    branches: [dot/private-mesa-hosted-processor-dec14]
+    paths: [.github/workflows/mesa-private-clear-smoke.yml]
+permissions:
+  contents: read
+concurrency: mesa-private-hosted-stage
+jobs:
+  clear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Confirm isolated D1 and clear the synthetic test account only
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: '8ada1c4a636906c35b369d4d682f6d4e'
+        run: |
+          node --input-type=module - <<'JS'
+          const base='https://api.cloudflare.com/client/v4/accounts/'+process.env.CLOUDFLARE_ACCOUNT_ID+'/d1/database/18185fda-f163-45da-ab5b-75e1aa2868cf';
+          async function call(suffix,body){
+            const r=await fetch(base+suffix,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),redirect:'error',signal:AbortSignal.timeout(15000)});
+            if(!r.ok)throw Error('Isolated D1 request returned '+r.status);
+            const d=await r.json();if(!d.success)throw Error('Isolated D1 request failed');return d.result;
+          }
+          if((await call('')).name!=='studiosb6l-mesa-hosted-pilot-qa')throw Error('This is not the isolated Mesa QA database');
+          const email='studiosb6l@gmail.com', marker='Mesa Teste Automático';
+          const target="SELECT a.id FROM accounts a JOIN stems_trial_accounts t ON a.id=t.account_id WHERE a.email=? AND a.role='visitor' AND t.display_name=?";
+          const result=await call('/query',{sql:target,params:[email,marker]});
+          const rows=result[0]?.results;if(rows?.length!==1||!/^[a-f0-9-]{36}$/.test(rows[0].id))throw Error('Expected exactly one labelled synthetic account; no deletion made');
+          for(const [table,column] of [['mesa_hosted_trial_previews','account_id'],['sessions','user_id'],['account_email_verifications','account_id'],['account_email_send_locks','account_id'],['account_onboarding','account_id'],['stems_trial_accounts','account_id']]){
+            await call('/query',{sql:'DELETE FROM '+table+' WHERE '+column+'=?',params:[rows[0].id]});
+          }
+          await call('/query',{sql:'DELETE FROM accounts WHERE id=? AND email=? AND role=?',params:[rows[0].id,email,'visitor']});
+          const after=await call('/query',{sql:'SELECT count(*) AS n FROM accounts WHERE email=?',params:[email]});
+          if(after[0]?.results?.[0]?.n!==0)throw Error('Synthetic account was not cleared');
+          console.log('Synthetic account and its preview cleared. The tester can register for one new credit.');
+          JS
