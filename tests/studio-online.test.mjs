@@ -7,7 +7,7 @@ test('home routes remain localized public guides and do not bypass plans or sign
  const html=read('index.html');
  const routes=[...html.matchAll(/<a id="[^"]+" href="(\/guias-estudio\/[^"]+\/)" data-b6l-guide="([^"]+)">([^<]+)<\/a>/g)];
  assert.deepEqual(routes.map(([,path,name])=>[path,name]),['explorar','analisar','label','planos'].map(name=>['/guias-estudio/'+name+'/',name]));
- const source=html.match(/<script>(\(\(\)=>\{const labels=\{"en":\["Explore Raio-X"[\s\S]*?)<\/script>/)?.[1];
+ const source=html.match(/<script>(\(\(\)=>\{(?=[^<]*?const labels=\{"en":\["Explore Raio-X")[\s\S]*?)<\/script>/)?.[1];
  assert.ok(source);
  const node={};
  const links=routes.map(([,href,b6lGuide])=>({href,dataset:{b6lGuide}}));
