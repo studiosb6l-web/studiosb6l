@@ -5,9 +5,34 @@ const tr=text=>window.b6lAccountText?.(text)??text;
 const areaRoles={conductor:'artist',dancer:'artist',choreographer:'artist',dance_school:'company',director:'producer',actor:'artist',orchestra:'artist',musician:'artist',singer:'artist',band:'artist',composer:'artist',producer:'producer',audio_engineer:'producer',mastering:'producer',teacher:'artist',school:'company',conservatory:'company',student:'student',promoter:'promoter',venue:'venue',company:'company'};
 const accountQuery=new URLSearchParams(location.search);
 const requestedVisitor=accountQuery.get('tipo')==='visitor'||accountQuery.get('plan')==='visitor';
+const trialFlow=accountQuery.get('flow')==='stems_trial';
+const trialRegistration=trialFlow&&requestedVisitor;
+const accountOrigin='https://studiosb6l-artists-api.studiosb6l.workers.dev';
+const trialLocale=()=>document.documentElement.lang?.toLowerCase().startsWith('pt')?'pt':'en';
+const trialText=(pt,en)=>trialLocale()==='pt'?pt:en;
 if(requestedVisitor)byId('register-role').value='visitor';
+if(trialRegistration){
+ byId('trial-registration-intro').hidden=false;
+ byId('trial-registration-title').hidden=false;
+ byId('trial-name-row').hidden=false;
+ byId('trial-name').disabled=false;
+ byId('trial-name').required=true;
+ byId('trial-name').addEventListener('input',()=>byId('trial-name').setCustomValidity(''));
+ byId('registration-general-title').hidden=true;
+ byId('registration-general-intro').hidden=true;
+ byId('register-role').hidden=true;
+ byId('register-role-label').hidden=true;
+ byId('resume-admission').hidden=true;
+ byId('resume-help').hidden=true;
+ const specialized=()=>{byId('trial-name-label').textContent=trialText('Nome','Name');byId('trial-registration-title').textContent=trialText('Testar Grátis a Mesa (Sem Cartão)','Try the Stems Desk Free (No Card)');byId('trial-registration-intro').textContent=trialText('Cria uma conta gratuita e confirma o email. Depois de iniciares sessão, voltas à Mesa para verificar o teu teste.','Create a free account and confirm your email. Once you sign in, you return to the desk to check your trial.');};
+ specialized();new MutationObserver(specialized).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+}
+if(trialFlow){
+ const recovery=byId('verification-recovery');
+ recovery.href='/conta/?tipo=visitor&flow=stems_trial&lang='+trialLocale()+'#registration-panel';
+}
 const requestedArea=new URLSearchParams(location.search).get('area');
-if(Object.hasOwn(areaRoles,requestedArea)){byId('register-role').value=areaRoles[requestedArea];for(const option of (byId('register-role').options||[]))option.selected=option.dataset.area===requestedArea;}
+if(!trialRegistration&&Object.hasOwn(areaRoles,requestedArea)){byId('register-role').value=areaRoles[requestedArea];for(const option of (byId('register-role').options||[]))option.selected=option.dataset.area===requestedArea;}
 // Email links also work when this account page is already open in the same tab.
 window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#verify='))location.reload();});
 let token=location.hash.startsWith('#verify=')?location.hash.slice(8):'';
@@ -20,7 +45,7 @@ async function call(path,payload){
 }
 async function readiness(){
  const retry=byId('retry-registration'),status=byId('registration-readiness');retry.disabled=true;status.textContent=tr('A verificar a disponibilidade das inscrições…');
- try{const d=await call('/api/auth/status');const visitorOption=[...(byId('register-role').options||[])].find(o=>o.value==='visitor');if(visitorOption){visitorOption.disabled=d.visitorRegistrationEnabled!==true;visitorOption.hidden=visitorOption.disabled;}if(requestedVisitor&&d.visitorRegistrationEnabled!==true)throw Error('VISITOR indisponível');const enabled=d.registrationEnabled===true||d.visitorRegistrationEnabled===true;byId('registration-panel').hidden=!enabled||!!token;status.textContent=enabled?tr('Inscrições disponíveis. VISITOR gratuito quando indicado; contas profissionais com entrada única de 2,99 €.'):tr('Novas inscrições temporariamente indisponíveis. Se já tens conta, usa o portal de acesso acima.');retry.hidden=enabled;}
+ try{const d=await call('/api/auth/status');const visitorOption=[...(byId('register-role').options||[])].find(o=>o.value==='visitor');if(visitorOption){visitorOption.disabled=d.visitorRegistrationEnabled!==true;visitorOption.hidden=visitorOption.disabled;}if(requestedVisitor&&d.visitorRegistrationEnabled!==true)throw Error('VISITOR indisponível');const enabled=d.registrationEnabled===true||d.visitorRegistrationEnabled===true;byId('registration-panel').hidden=!enabled||!!token;status.textContent=enabled?(trialRegistration?trialText('Registo gratuito disponível. Não é necessário cartão.','Free registration available. No card required.'):tr('Inscrições disponíveis. VISITOR gratuito quando indicado; contas profissionais com entrada única de 2,99 €.')):tr('Novas inscrições temporariamente indisponíveis. Se já tens conta, usa o portal de acesso acima.');retry.hidden=enabled;}
  catch{byId('registration-panel').hidden=true;status.textContent=tr('Não foi possível verificar a disponibilidade. Tenta novamente ou contacta o apoio.');retry.hidden=false;}
  finally{retry.disabled=false;}
 }
@@ -37,6 +62,7 @@ for(const field of [registrationPassword,registrationConfirmation]){
 }
 registrationEmail.addEventListener('input',()=>registrationEmail.setCustomValidity(''));
 function registrationIsValid(){
+ if(trialRegistration){const name=byId('trial-name');name.value=name.value.trim().normalize('NFC');name.setCustomValidity(name.value.length>=2&&name.value.length<=120?'':trialText('Indica um nome com 2 a 120 caracteres.','Enter a name between 2 and 120 characters.'));}
  registrationEmail.setCustomValidity(/@gmail\.comi$/i.test(registrationEmail.value.trim())?tr('Confirma o endereço de email: querias escrever @gmail.com em vez de @gmail.comi?'):'');
  registrationConfirmation.setCustomValidity(registrationPassword.value===registrationConfirmation.value?'':tr('As palavras-passe não coincidem. Volta a escrever a mesma palavra-passe nos dois campos.'));
  return registrationForm.reportValidity();
@@ -65,7 +91,7 @@ async function submitRegistration(){
  const button=registrationForm.querySelector('button'),status=byId('registration-status');
  if(button.disabled||!registrationIsValid())return;
  button.disabled=true;status.textContent=tr('A enviar confirmação…');
- try{await call('/api/auth/register',{email:byId('register-email').value.trim(),password:byId('register-password').value,role:byId('register-role').value,area:byId('register-role').selectedOptions?.[0]?.dataset.area||(Object.hasOwn(areaRoles,requestedArea)?requestedArea:undefined),acceptTerms:byId('register-consent').checked});status.textContent=tr('Abre a caixa de entrada do teu email e clica na ligação de confirmação para continuares. Se não encontrares a mensagem, verifica as pastas de spam e correio não solicitado.');}
+ try{await call('/api/auth/register',{email:byId('register-email').value.trim(),password:byId('register-password').value,role:trialRegistration?'visitor':byId('register-role').value,area:trialRegistration?undefined:byId('register-role').selectedOptions?.[0]?.dataset.area||(Object.hasOwn(areaRoles,requestedArea)?requestedArea:undefined),acceptTerms:byId('register-consent').checked,...(trialRegistration?{flow:'stems_trial',name:byId('trial-name').value,flow_lang:trialLocale()}:{})});status.textContent=tr('Abre a caixa de entrada do teu email e clica na ligação de confirmação para continuares. Se não encontrares a mensagem, verifica as pastas de spam e correio não solicitado.');}
  catch(error){status.textContent=error.message;}
  finally{resetRegistrationPasswords();button.disabled=false;}
 }
@@ -95,8 +121,14 @@ byId('verify-email').addEventListener('click',async e=>{
  const button=e.target,status=byId('verification-status');button.disabled=true;
  try{
   if(!/^[A-Za-z0-9_-]{43}$/.test(token)){const error=Error(tr('Ligação inválida ou expirada. Pede uma nova confirmação.'));error.status=400;throw error;}
-  const d=await call('/api/auth/verify-email',{token});
-  if(d.visitorActive===true&&d.amount===0&&d.checkoutUrl===undefined){status.textContent=tr('Email confirmado. A tua conta VISITOR gratuita está ativa. Podes entrar no portal de acesso.');byId('visitor-login').hidden=false;byId('admission-checkout').hidden=true;byId('after-checkout').hidden=true;token='';button.hidden=true;return;}
+  const d=await call('/api/auth/verify-email',{token,...(trialFlow?{flow:'stems_trial'}:{})});
+  if(d.visitorActive===true&&d.amount===0&&d.checkoutUrl===undefined){status.textContent=tr('Email confirmado. A tua conta VISITOR gratuita está ativa. Podes entrar no portal de acesso.');const visitorLogin=byId('visitor-login');if(trialFlow&&d.flow==='stems_trial'){
+   visitorLogin.href=accountOrigin+'/conta/?flow=stems_trial&lang='+trialLocale();
+   visitorLogin.textContent=trialText('Entrar e voltar à Mesa','Sign in and return to the desk');
+   // The server validated the single-use token and its stored trial purpose.
+   visitorLogin.hidden=false;byId('admission-checkout').hidden=true;byId('after-checkout').hidden=true;token='';button.hidden=true;
+   location.replace(visitorLogin.href);return;
+  }visitorLogin.hidden=false;byId('admission-checkout').hidden=true;byId('after-checkout').hidden=true;token='';button.hidden=true;return;}
   const url=validatedCheckout(d);
   byId('admission-checkout').href=url.href;byId('admission-checkout').hidden=false;byId('after-checkout').hidden=false;const back=byId('account-return');if(back&&Object.hasOwn(areaRoles,requestedArea))back.href='https://studiosb6l-artists-api.studiosb6l.workers.dev/conta/?area='+requestedArea;
   status.textContent=tr('Email confirmado. Continua para o Payhip e paga uma única vez, com o mesmo email da conta. O acesso ficará disponível após confirmação do pagamento.');token='';button.hidden=true;

@@ -1,0 +1,6 @@
+#b6l-mesa-trial-top[hidden],#b6l-mesa-trial-nav[hidden]{display:none!important}
+#b6l-mesa-trial-top{margin:0 auto;padding:18px 16px 13px;width:min(100%,1180px);text-align:center}
+#b6l-mesa-trial-action,#b6l-mesa-trial-nav:not([hidden]){background:#e8c47e;color:#171923;font-weight:850;text-decoration:none}
+#b6l-mesa-trial-action{display:inline-flex;align-items:center;justify-content:center;max-width:100%;min-height:50px;padding:.65rem 1.1rem;border-radius:.65rem;font-size:clamp(1.05rem,3vw,1.3rem);line-height:1.2}
+#b6l-mesa-trial-line{margin:.45rem 0 0;color:#e8e2d5;font-size:1rem}
+#b6l-mesa-trial-action:focus-visible,#b6l-mesa-trial-nav:focus-visible{outline:2px solid #fff;outline-offset:3px}

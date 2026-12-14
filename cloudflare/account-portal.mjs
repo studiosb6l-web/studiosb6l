@@ -41,6 +41,10 @@ export function accountPortal(env={}){
  new MutationObserver(sync).observe(account,{attributes:true,attributeFilter:['hidden']});sync();
 })();`;
   const withOverview=enabled?withBilling.replace('</body>','<script nonce="'+nonce+'">'+overviewScript+'</script></body>'):withBilling;
-  const output=inviteEnabled?withOverview.replace('</body>','<script nonce="'+nonce+'">'+inviteScript+'</script></body>'):withOverview;
-  return new Response(output,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; script-src 'sha256-vTtvHgirsr2YJ1UuH4IRVMybM21tAgiEaiJ9Io8x/5w=' "+((inviteEnabled||transmissionsEnabled||billingEnabled)?"'nonce-"+nonce+"' ":"")+"; style-src 'unsafe-inline'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"}});
+  const beforeTrialReturn=inviteEnabled?withOverview.replace('</body>','<script nonce="'+nonce+'">'+inviteScript+'</script></body>'):withOverview;
+  const trialLocale=enabled&&env.STEMS_TRIAL_ENABLED==='true'&&['pt','en'].includes(env.STEMS_TRIAL_RETURN)?env.STEMS_TRIAL_RETURN:null;
+  // A fixed relative destination only. Never redirect from an arbitrary query parameter.
+  const trialScript=trialLocale?`(()=>{const account=document.getElementById('account');if(!account)return;function resume(){if(!account.hidden)location.replace('/estudio/stems/teste/?lang=${trialLocale}');}new MutationObserver(resume).observe(account,{attributes:true,attributeFilter:['hidden']});resume();})();`:'';
+  const output=trialLocale?beforeTrialReturn.replace('</body>','<script nonce="'+nonce+'">'+trialScript+'</script></body>'):beforeTrialReturn;
+  return new Response(output,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; script-src 'sha256-vTtvHgirsr2YJ1UuH4IRVMybM21tAgiEaiJ9Io8x/5w=' "+((inviteEnabled||transmissionsEnabled||billingEnabled||trialLocale)?"'nonce-"+nonce+"' ":"")+"; style-src 'unsafe-inline'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"}});
 }
