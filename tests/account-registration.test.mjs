@@ -143,3 +143,30 @@ test('confirmed professional can resume after closing the confirmation page, wit
  sql.exec('UPDATE account_onboarding SET revoked_at=1');
  assert.equal((await resume()).status,401);
 });
+
+test('trial signup verifies across devices, then existing login exposes one credit with no checkout',async()=>{
+ const {env,sql,emails}=visitorFixture();
+ sql.exec(readFileSync('cloudflare/migrations/029_stems_trial.sql','utf8'));
+ env.STEMS_TRIAL_ENABLED='true';env.REGISTRATION_ENABLED='false';
+ delete env.ADMISSION_REFERENCE_SECRET;delete env.PAYHIP_WEBHOOK_API_KEY;
+ const form={...payload,role:'visitor',flow:'stems_trial',name:'Conta de ensaio',flow_lang:'pt',returnTo:'https://example.test/never'};
+ assert.equal((await router.fetch(req({...form,name:''}),env)).status,400);
+ assert.equal((await router.fetch(req(form),env)).status,202);
+ assert.equal(sql.prepare('SELECT display_name,trial_credits FROM stems_trial_accounts').get().display_name,'Conta de ensaio');
+ assert.equal(sql.prepare('SELECT verified FROM accounts').get().verified,0);
+ const url=new URL(emails[0].verificationUrl);
+ assert.equal(url.origin,'https://www.studiosb6l.com');assert.equal(url.pathname,'/conta/');
+ assert.equal(url.search,'?flow=stems_trial&lang=pt');
+ const token=new URLSearchParams(url.hash.slice(1)).get('verify');
+ const verified=await router.fetch(req({token,flow:'stems_trial'},'/api/auth/verify-email'),env);
+ assert.equal(verified.status,200);assert.equal(verified.headers.get('Set-Cookie'),null);
+ const data=await verified.json();assert.equal(data.flow,'stems_trial');assert.equal(data.amount,0);assert.equal(data.checkoutUrl,undefined);
+ assert.equal((await router.fetch(req({token,flow:'stems_trial'},'/api/auth/verify-email'),env)).status,400);
+ const login=await router.fetch(req({email:payload.email,password:payload.password},'/api/auth/login'),env);
+ assert.equal(login.status,200);
+ const cookie=login.headers.get('Set-Cookie').split(';')[0];
+ const status=await router.fetch(new Request(url.origin.replace('www.studiosb6l.com','studiosb6l-artists-api.studiosb6l.workers.dev')+'/api/stems/trial/status',
+   {headers:{Cookie:cookie,'CF-Connecting-IP':'192.0.2.1'}}),env);
+ assert.equal(status.status,200);const info=await status.json();assert.equal(info.trial_credits,1);assert.equal(info.enabled,false);
+ assert.equal(sql.prepare('SELECT COUNT(*) n FROM payhip_admission_payments').get().n,0);
+});

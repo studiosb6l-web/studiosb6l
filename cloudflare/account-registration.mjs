@@ -57,6 +57,8 @@ export async function accountRegistration(request,env={}){
    const token=await env.DB.prepare('SELECT v.account_id,a.role,a.disabled FROM account_email_verifications v JOIN accounts a ON a.id=v.account_id WHERE v.token_hash=? AND v.consumed_at IS NULL AND v.expires_at>?').bind(hash,now).first();
    if(!token)return reply(400,{success:false,error:'Invalid or expired verification'});
    const visitor=token.role==='visitor';
+   const trialResume=visitor&&data.flow==='stems_trial'&&env.STEMS_TRIAL_ENABLED==='true'&&
+    Boolean(await env.DB.prepare('SELECT account_id FROM stems_trial_accounts WHERE account_id=? AND display_name IS NOT NULL LIMIT 1').bind(token.account_id).first());
    if(token.disabled!==0)return reply(400,{success:false,error:'Invalid verification'});
    if(visitor?(!visitorRegistrationConfigured(env)||data.inviteToken!==undefined):!registrationConfigured(env))return reply(503,{success:false,error:'Verification unavailable'});
    // The transaction consumes the token once; it never accepts a client-supplied
@@ -70,7 +72,7 @@ export async function accountRegistration(request,env={}){
     ]:[])
    ]);
    if(Number(results[0]?.meta?.changes)!==1)return reply(400,{success:false,error:'Invalid or expired verification'});
-   if(visitor)return reply(200,{success:true,emailVerified:true,visitorActive:true,amount:0});
+   if(visitor)return reply(200,{success:true,emailVerified:true,visitorActive:true,amount:0,...(trialResume?{flow:'stems_trial'}:{})});
    if(env.AMBASSADOR_ENABLED==='true'&&typeof data.inviteToken==='string'&&/^[a-f0-9]{64}$/.test(data.inviteToken)){
     const redeemed=await redeemAmbassadorInvite(env,token.account_id,data.inviteToken);
     if(redeemed)return reply(200,{success:true,emailVerified:true,ambassadorActive:true,amount:0});
@@ -85,6 +87,9 @@ export async function accountRegistration(request,env={}){
  const email=typeof data.email==='string'?data.email.trim().toLowerCase():'';
  if(!/^[^\s@]{1,100}@[^\s@]{1,100}\.[^\s@]{2,50}$/.test(email)||email.length>254||!roles.has(data.role)||typeof data.password!=='string'||data.password.length<12||data.password.length>128||new TextEncoder().encode(data.password).length>512||data.acceptTerms!==true)return reply(400,{success:false,error:'Invalid registration'});
  const visitor=data.role==='visitor';
+ const trialFlow=data.flow==='stems_trial', displayName=typeof data.name==='string'?data.name.trim().normalize('NFC'):'';
+ if(data.flow!==undefined&&(!trialFlow||!visitor||env.STEMS_TRIAL_ENABLED!=='true'||displayName.length<2||displayName.length>120||/[\u0000-\u001f\u007f]/.test(displayName)))return reply(400,{success:false,error:'Invalid registration'});
+
  if(visitor?(!visitorRegistrationConfigured(env)||data.inviteToken!==undefined):!registrationConfigured(env))return reply(503,{success:false,error:'Registration unavailable'});
  try{
   // Carry invitation intent across devices only after checking its email binding.
@@ -117,13 +122,14 @@ export async function accountRegistration(request,env={}){
    const passwordHash=await hashPassword(data.password);
    await env.DB.batch([
     env.DB.prepare('INSERT INTO accounts(id,email,role,password_hash,verified,disabled,created_at) VALUES(?,?,?,?,0,0,?)').bind(id,email,data.role,passwordHash,now),
+    ...(trialFlow?[env.DB.prepare('UPDATE stems_trial_accounts SET display_name=? WHERE account_id=?').bind(displayName,id)]:[]),
     env.DB.prepare('INSERT INTO account_onboarding(account_id,checkout_reference_hash) VALUES(?,?)').bind(id,referenceHash),
     env.DB.prepare('INSERT INTO account_email_verifications(token_hash,account_id,expires_at,terms_accepted_at) VALUES(?,?,?,?)').bind(hash,id,now+30*60*1000,now)
    ]);
   }
   reservation=reservation||await reserveEmail(env,id,now);
   if(!reservation.allowed)return reply(503,{success:false,error:'Email temporarily unavailable'});
-  const delivered=await sendVerificationEmail(env,{to:email,verificationUrl:(invitation?'https://studiosb6l-artists-api.studiosb6l.workers.dev/conta/':'https://www.studiosb6l.com/conta/')+(Object.hasOwn(SECTORS,data.area)?'?area='+encodeURIComponent(data.area):'')+'#verify='+token+(invitation?'&invite='+data.inviteToken:'')});
+  const delivered=await sendVerificationEmail(env,{to:email,verificationUrl:(invitation?'https://studiosb6l-artists-api.studiosb6l.workers.dev/conta/':'https://www.studiosb6l.com/conta/')+(trialFlow?'?flow=stems_trial&lang='+(data.flow_lang==='pt'?'pt':'en'):Object.hasOwn(SECTORS,data.area)?'?area='+encodeURIComponent(data.area):'')+'#verify='+token+(invitation?'&invite='+data.inviteToken:'')});
   if(!delivered){
    await env.DB.prepare('DELETE FROM account_email_send_locks WHERE account_id=? AND available_after=?').bind(id,reservation.until).run();
    return reply(503,{success:false,error:'Email delivery unavailable'});
