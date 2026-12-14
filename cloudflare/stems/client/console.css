@@ -118,3 +118,6 @@ button {border-color:#5b6070}
 .red-play,.red-play:not(:disabled):hover{background:#bd152c;color:white;border:2px solid #ff8192;font-weight:800;min-height:46px;padding:8px 16px}
 .red-play[aria-pressed=true]{background:#8c1022}
 .red-play:disabled{background:#49222a;color:#eee;border-color:#945762;opacity:1}
+
+/* Navigation cue for available studio entrances and panels. */
+:is(#advance:enabled)::after{content:"Entra aqui →";content:"Entra aqui →" / "";display:inline-block;margin-inline-start:.5em;font:700 .75rem/1.2 system-ui,sans-serif;border-block-end:1px solid currentColor;vertical-align:baseline}

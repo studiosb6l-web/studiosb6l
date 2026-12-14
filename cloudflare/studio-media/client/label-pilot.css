@@ -77,3 +77,7 @@
 #label-camera-large{display:block;width:100%;max-height:76dvh;object-fit:contain;background:#000}
 #label-camera-expand{margin:.4rem;padding:.3rem .6rem}
 .pilot-source-meter{width:100%;height:.65rem;display:block;accent-color:#58d39c}
+
+/* Navigation cue for available studio entrances and panels. */
+:is(.ctrl-actions a[href],#label-open-export:enabled,#label-open-mesa:enabled,#label-mesa-ready[href]:not([hidden]),#label-camera-expand:enabled)::after{content:"Entra aqui →";content:"Entra aqui →" / "";display:inline-block;margin-inline-start:.5em;font:700 .75rem/1.2 system-ui,sans-serif;border-block-end:1px solid currentColor;vertical-align:baseline}
+:root:lang(en) :is(.ctrl-actions a[href],#label-open-export:enabled,#label-open-mesa:enabled,#label-mesa-ready[href]:not([hidden]),#label-camera-expand:enabled)::after{content:"Open here →";content:"Open here →" / ""}
