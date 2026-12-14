@@ -26,6 +26,10 @@ export async function mesaHostedGate(request,env,app,now=Math.floor(Date.now()/1
     typeof app!=='function')return closed();
  const end=Number(env.MESA_QA_EXPIRES_AT);
  if(!Number.isSafeInteger(end)||end<=now||end>now+86400)return closed();
+ // Crawlers may read only this policy; they do not get an app route or session.
+ if(u.pathname==='/robots.txt'&&request.method==='GET'&&!u.search){
+  return new Response('User-agent: *\nDisallow: /\n',{headers:{...privateHeaders,'Content-Type':'text/plain; charset=utf-8'}});
+ }
  const k=await key(env.MESA_QA_SESSION_KEY);
  if(u.pathname==='/api/mesa-qa/unlock'){
   // Invite is pasted on a QA-only page and POSTed, never put in a query/cookie.

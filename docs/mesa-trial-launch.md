@@ -32,3 +32,41 @@ The helper deliberately has **no calls to analytics or storage** while this is a
 - mesa_trial_completed: only after Worker-confirmed processing and one-time credit consumption. Emit once per completed trial in aggregate, not on request start, retry, preview playback or refresh. Keep opt-outs/unattributed separate; do not infer missing users or attribute sales from test events.
 
 Before launch test one arrival and one successful processing under each consent decision; refresh and replay must not increment completion. The test verifies no outbound calls before consent and no personal data in event payloads. Do not install a new tracker or send events from the private hosted trial or payment sandbox.
+
+## International indexing: release-only checklist
+
+The private Cloudflare address stays authenticated and `noindex` even after the
+phone test. Never remove its header, put its URLs in a sitemap, or publish a
+private preview. Its separate robots file denies all crawlers. Authentication
+is the privacy control; robots and crawler headers are only complementary.
+
+- Public only: render the launch text, title, description, links and primary
+  content in UTF-8 HTML before JavaScript, at one stable URL per genuinely
+  translated page. Do not rely on `?lang=` or automatic country redirects.
+  Keep the existing default URL for English. Put reciprocal, self-inclusive
+  `hreflang` with `x-default` in the HTML and use a self-canonical URL without
+  tracking parameters. Include Simplified Chinese as `zh-Hans` (HTML and Google
+  alternates); do not label it as another language or publish placeholders.
+- Add only canonical, public HTTP 200 URLs to `sitemap.xml`. Keep private
+  paths, verification pages, API routes, checkout and audio out. Preserve other
+  sitemap entries. Public `robots.txt` already advertises the sitemap and
+  allows standard crawlers; do not introduce a blanket block or a Baiduspider
+  exception that accidentally overrides rules. Do not use cloaking.
+- For China: test that the Simplified Chinese page, public links and assets
+  render without depending on external fonts, embedded players, analytics,
+  CDN scripts or a client-side translation for essential content. Verify the
+  actual property and crawl in Baidu Search Resource Platform; submit the
+  public sitemap only if the feature is available for that property. Parsing
+  and crawl eligibility are not proof of indexing or accessibility in China.
+- Release gate: check each localized URL, its canonical, title, description,
+  alternate links, sitemap entry and absence of `noindex`. Preview the public
+  social card and test Google Search Console and Baidu's crawl validation.
+  Ensure unauthenticated users and crawlers still cannot load the trial host.
+
+Simplified Chinese launch copy (only when the advertised trial actually works):
+- Title: 免费体验 STUDIOSB6L 音频工作台
+- Description: 上传 WAV 音频，试听处理后的效果，再决定是否升级。每个账户可免费体验一次，无需信用卡。试听不包含下载最终文件。
+
+Sources: [Google Search Central: localized versions](https://developers.google.com/search/docs/specialty/international/localized-versions),
+[Google: sitemap submission](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap),
+[Baidu Search Resource Platform: sitemap and verification](https://ziyuan.baidu.com/college/articleinfo?id=267&page=2).

@@ -28,3 +28,14 @@ test('high-entropy invite is rate-limited and origin-bound; only valid signed co
  assert.equal((await mesaHostedGate(preview(cookie+'0'),env,launch,now+1)).status,404);
  assert.equal((await mesaHostedGate(preview(cookie),env,launch,now+301)).status,404);
 });
+test('private robots excludes every agent and never discloses a sitemap or preview', async()=>{
+ const robots=await mesaHostedGate(new Request(origin+'/robots.txt'),env,()=>assert.fail('protected app called'),now);
+ assert.equal(robots.status,200);
+ assert.equal(await robots.text(),'User-agent: *\nDisallow: /\n');
+ assert.equal(robots.headers.get('X-Robots-Tag'),'noindex, nofollow');
+ for(const path of ['/sitemap.xml','/conta/','/estudio/stems/teste/','/api/stems/trial/preview']){
+  const denied=await mesaHostedGate(new Request(origin+path,{headers:{'User-Agent':'Baiduspider'}}),env,()=>assert.fail('protected app called'),now);
+  assert.equal(denied.status,404);
+  assert.equal(denied.headers.get('X-Robots-Tag'),'noindex, nofollow');
+ }
+});
