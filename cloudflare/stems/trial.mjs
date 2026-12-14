@@ -4,8 +4,10 @@ import {authorize} from '../authorization-policy.mjs';
 import {ACCOUNT_ORIGIN,WEBSITE_ORIGIN} from '../auth-origins.mjs';
 import {checkAuthRate} from '../auth-readiness.mjs';
 import {loadPaidMembership} from '../paid-subscription-store.mjs';
+import {hostedTrialLimits} from './hosted-pilot-contract.mjs';
 
 export const trialLimits = Object.freeze({bytes:50_000_000,seconds:300});
+export const limitsForTrial=env=>env.STEMS_TRIAL_HOSTED_SHORT_PILOT==='true'?hostedTrialLimits:trialLimits;
 export const trialPaths = new Set(['/api/stems/trial/status','/api/stems/trial/process','/api/stems/trial/preview']);
 const securityHeaders={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'no-referrer'};
 const reply=(status,data)=>Response.json(data,{status,headers:securityHeaders});
@@ -21,7 +23,7 @@ export function stemsTrialAvailability(request,env,{visitorReady=false}={}){
  if(url.origin!==ACCOUNT_ORIGIN||url.pathname!=='/api/stems/trial/availability'||url.search||request.headers.has('Authorization'))return Response.json({available:false},{status:404,headers});
  if(origin&&origin!==ACCOUNT_ORIGIN&&origin!==WEBSITE_ORIGIN)return Response.json({available:false},{status:403,headers});
  if(request.method!=='GET')return Response.json({available:false},{status:405,headers});
- return Response.json({available:Boolean(env.STEMS_TRIAL_PUBLIC_ENABLED==='true'&&env.LOGIN_ENABLED==='true'&&visitorReady&&env.DB&&isTrialProcessorReady(env)&&typeof env.AUTH_RATE_LIMIT?.limit==='function')},{headers});
+ return Response.json({available:Boolean(env.STEMS_TRIAL_PUBLIC_ENABLED==='true'&&env.STEMS_TRIAL_HOSTED_SHORT_PILOT!=='true'&&env.LOGIN_ENABLED==='true'&&visitorReady&&env.DB&&isTrialProcessorReady(env)&&typeof env.AUTH_RATE_LIMIT?.limit==='function')},{headers});
 }
 export function trialPurchase(env){
  const raw=env.TRIAL_TRACK_PRICE_CENTS;
@@ -47,7 +49,7 @@ export async function finishTrial(db,id,lease,handle,now=Date.now()){
 const getTrial=(db,id)=>db.prepare("SELECT trial_credits,trial_used_at,lease_until,preview_handle FROM stems_trial_accounts WHERE account_id=? AND "+verifiedVisitor).bind(id).first();
 // Require canonical RIFF PCM. Noncanonical files must be converted before upload;
 // the trusted private decoder must also reject profiles outside this envelope.
-export function parseTrialPcmHeader(buffer,{preview=false}={}){
+export function parseTrialPcmHeader(buffer,{preview=false,bounds=trialLimits}={}){
  if(!(buffer instanceof Uint8Array)||buffer.byteLength<44)throw Error('invalid_wav');
  const dv=new DataView(buffer.buffer,buffer.byteOffset,44);
  const text=(idx,v)=>[...v].every((c,i)=>dv.getUint8(idx+i)===c.charCodeAt(0));
@@ -57,11 +59,12 @@ export function parseTrialPcmHeader(buffer,{preview=false}={}){
  if(![1,2].includes(channels)||![16,24].includes(bits)||rate<8000||rate>48000||block!==channels*bits/8||
     dv.getUint32(28,true)!==rate*block||!data||data%block!==0||dv.getUint32(4,true)!==bytes-8)throw Error('invalid_wav');
  const seconds=data/(rate*block);
- if(bytes>trialLimits.bytes||seconds>trialLimits.seconds)throw Error('limit_exceeded');
+ if(bytes>bounds.bytes||seconds>bounds.seconds)throw Error('limit_exceeded');
+ if(bounds.pcm&&(channels!==bounds.pcm.channels||rate!==bounds.pcm.rate||bits!==bounds.pcm.bits))throw Error('invalid_wav');
  if(preview&&(channels!==1||rate!==16000||bits!==16))throw Error('invalid_preview');
  return {channels,rate,bits,bytes,seconds};
 }
-async function inspectWav(source,preview=false){
+async function inspectWav(source,preview=false,bounds=trialLimits){
  if(!source)throw Error('invalid_wav');
  const r=source.getReader(),head=new Uint8Array(44),parts=[]; let offset=0,readBytes=0,info;
  try{
@@ -70,11 +73,11 @@ async function inspectWav(source,preview=false){
    if(done||!(value instanceof Uint8Array))throw Error('invalid_wav');
    if(!value.length)continue;
    readBytes+=value.length;
-   if(readBytes>trialLimits.bytes)throw Error('limit_exceeded');
+   if(readBytes>bounds.bytes)throw Error('limit_exceeded');
    const n=Math.min(value.length,head.length-offset);
    head.set(value.subarray(0,n),offset);offset+=n;parts.push(value);
   }
-  info=parseTrialPcmHeader(head,{preview});
+  info=parseTrialPcmHeader(head,{preview,bounds});
   if(readBytes>info.bytes)throw Error('invalid_wav');
  }catch(e){void r.cancel().catch(()=>{});throw e;}
  let finished=false,error=null;
@@ -89,7 +92,7 @@ async function inspectWav(source,preview=false){
     }
     if(!(value instanceof Uint8Array))throw Error('invalid_wav');
     readBytes+=value.length;
-    if(readBytes>info.bytes)throw Error(readBytes>trialLimits.bytes?'limit_exceeded':'invalid_wav');
+    if(readBytes>info.bytes)throw Error(readBytes>bounds.bytes?'limit_exceeded':'invalid_wav');
     c.enqueue(value);
    }catch(e){error=e;c.error(e);void r.cancel().catch(()=>{});}
   },
@@ -131,27 +134,27 @@ export async function stemsTrialApi(request,env){
   const paid=await loadPaidMembership(id,env);
   const plan=paid?(paid.plan==='PRO_BUSINESS'?'studio':'pro'):'free';
   const trial=session.role==='visitor'&&!paid&&env.STEMS_TRIAL_ENABLED==='true'?await getTrial(env.DB,id):null;
-  const enabled=isTrialProcessorReady(env), now=Date.now();
+  const enabled=isTrialProcessorReady(env), now=Date.now(), bounds=limitsForTrial(env);
   const reason=paid?'paid_member':session.role!=='visitor'?'visitor_required':!enabled?'processor_unavailable':
    !trial?'not_enrolled':trial.trial_credits===0?'trial_used':trial.lease_until>now?'trial_running':null;
   if(!process&&!preview)return reply(200,{enabled,available:reason===null,preview_available:Boolean(enabled&&trial?.trial_credits===0&&handlePattern.test(trial.preview_handle)),
    trial_credits:trial?.trial_credits??0,trial_used_at:trial?.trial_used_at??null,plan_tier:plan,subscription_status:paid?'active':'inactive',
-   limits:trialLimits,purchase:trialPurchase(env),reason});
+   limits:bounds,purchase:trialPurchase(env),reason});
   if(!trial)return fail(403,reason||'not_enrolled');
   if(preview){
    if(trial.trial_credits!==0||!handlePattern.test(trial.preview_handle))return fail(404,'preview_unavailable');
    const out=await env.STEMS_TRIAL_ENGINE.fetch(new Request('https://stems-trial.internal/v1/trial/preview/'+trial.preview_handle,
     {headers:engineHeaders(env,id),redirect:'manual'}));
    if(!out.ok||out.headers.get('Content-Type')!=='audio/wav')return fail(404,'preview_unavailable');
-   const stream=await inspectWav(out.body,true);
+   const stream=await inspectWav(out.body,true,bounds);
    return new Response(stream.body,{status:200,headers:{...securityHeaders,'Content-Type':'audio/wav','Content-Disposition':'inline','Content-Length':String(stream.info.bytes)}});
   }
   if(reason)return fail(409,reason);
   if(request.headers.get('Content-Type')!=='audio/wav'||!request.body)return fail(415,'wav_required');
   const length=request.headers.get('Content-Length');
-  if(length!==null&&(!/^\d{1,12}$/.test(length)||Number(length)>trialLimits.bytes))return fail(413,'limit_exceeded');
+  if(length!==null&&(!/^\d{1,12}$/.test(length)||Number(length)>bounds.bytes))return fail(413,'limit_exceeded');
   let stream;
-  try { stream=await inspectWav(request.body); }
+  try { stream=await inspectWav(request.body,false,bounds); }
   catch(e){return fail(e.message==='limit_exceeded'?413:400,e.message==='limit_exceeded'?'limit_exceeded':'invalid_wav');}
   const lease=await reserveTrial(env.DB,id);
   if(!lease){stream.dispose();return fail(409,'trial_unavailable');}
