@@ -10,6 +10,8 @@ import {verifiedStudioOwner} from './stems/admin.mjs';
 import {subscriptionAccountApi,SUBSCRIPTION_ACCOUNT_PATH} from './subscription-account-api.mjs';
 import {managedSubscriptionApi,MANAGED_SUBSCRIPTION_CHECKOUT,MANAGED_SUBSCRIPTION_WEBHOOK} from './managed-subscription-api.mjs';
 import {privateInboxPortal} from './private-inbox-portal.mjs';
+import {groupsEnabled,privateGroupsApi} from './private-groups-api.mjs';
+import {privateGroupsPortal} from './private-groups-portal.mjs';
 import {readRecordedSettlements} from './finance-reconciliation.mjs';
 import {interestsApi} from './interests-api.mjs';
 import {buildMarketingDashboard} from '../config/marketing-dashboard.mjs';
@@ -160,13 +162,21 @@ async function dispatch(request,env={},ctx){
   if(path===VOCALIST_OPPORTUNITIES||path===VOCALIST_APPLICATIONS||path===LEGACY_APPLICATION)return vocalistOpportunities(request,env);
   if(path==='/api/hive/opportunities')return privateOpportunityApi(request,env);
   if(path.startsWith('/api/interests/')||path==='/interests/')return interestsApi(request,env);
+  if(path.startsWith('/api/groups/'))return privateGroupsApi(request,env);
+  if(path==='/api/groups')return privateGroupsApi(request,env);
+  if(path==='/grupos/'&&request.method==='GET'){
+    if(!groupsEnabled(env))return reply(503,{error:'Grupos privados em preparação.'});
+    const session=await resolveSession(request,env);
+    if(!authorize(session,'profile:read'))return Response.redirect(new URL('/conta/',request.url).href,302);
+    return privateGroupsPortal();
+  }
   if(path.startsWith('/api/inbox/'))return privateInboxApi(request,env);
   if(path==='/mensagens/'&&request.method==='GET'){
     if(env.PRIVATE_INBOX_ENABLED!=='true')return reply(503,{error:'Mensagens em preparação.'});
     const session=await resolveSession(request,env);
     if(!authorize(session,'profile:read'))return Response.redirect(new URL('/conta/',request.url).href,302);
     if(new URL(request.url).searchParams.has('opportunity')&&(session.role==='visitor'||!(await loadPaidMembership(session.userId,env))?.paymentVerified))return reply(403,{error:'Subscrição ativa necessária.'});
-    return privateInboxPortal();
+    return privateInboxPortal({groups:groupsEnabled(env)});
   }
   if(path==='/pedidos/'&&request.method==='GET'){
     const session=await resolveSession(request,env);
