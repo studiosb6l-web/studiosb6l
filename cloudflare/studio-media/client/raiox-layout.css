@@ -169,3 +169,6 @@ body.rx-work{margin:0;color:#f8eedc;background:#0b1525}.rx-work main{box-sizing:
 .rx-own-player .rx-file-pick[aria-disabled=true]{opacity:.55;cursor:not-allowed}
 .rx-own-player #rx-file-load progress{width:min(100%,24rem);accent-color:#e0bb6b}
 #rx-selected-name{overflow-wrap:anywhere;color:#fce0a7;margin:.4rem 0}
+
+/* Navigation cue for available studio entrances and panels. */
+:is(.rx-own-nav a[href])::after{content:"Entra aqui →";content:"Entra aqui →" / "";display:inline-block;margin-inline-start:.5em;font:700 .75rem/1.2 system-ui,sans-serif;border-block-end:1px solid currentColor;vertical-align:baseline}
