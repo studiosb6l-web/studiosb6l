@@ -13,6 +13,10 @@
   }
   location.replace(target.href);return;
  }
+ if(here.searchParams.has('lang')){
+  here.searchParams.delete('lang');
+  history.replaceState(history.state,'',here.href);
+ }
  by('launchReview').addEventListener('click',()=>{
   const preview=by('public-stems-structure');preview?.focus({preventScroll:true});preview?.scrollIntoView({block:'start'});
  });

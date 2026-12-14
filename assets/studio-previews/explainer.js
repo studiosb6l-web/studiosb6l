@@ -16,7 +16,8 @@
  surface.id='studio-demo-body';toggle.type='button';toggle.setAttribute('aria-controls',surface.id);toggle.setAttribute('aria-expanded','true');
  const video=make('video'),tabs=make('nav','sp-chapters'),card=make('section','sp-card'),title=make('h3'),p=make('p'),controls=make('div','sp-controls');
  const repeat=make('button'),next=make('button'),plans=make('a','sp-plans'), counter=make('p','sp-counter');
- let chapter=0,lang='en', boundary=false,cues=null,seekPending=null;
+ const pageLocale=(document.documentElement.lang||'en').split('-')[0];
+ let chapter=0,lang=kind==='mesa'&&Object.hasOwn(catalog,pageLocale)?pageLocale:'en', boundary=false,cues=null,seekPending=null;
  let directSource='', fullSource=null, fullPending=null, seekSeq=0;
  const dictionary=()=>catalog[lang];
  const selected=()=>previewOnly&&chapter===3
@@ -67,7 +68,7 @@
  for(const [code,name] of Object.entries({en:'English',pt:'Português',es:'Español',fr:'Français',de:'Deutsch',ja:'日本語',zh:'中文',ar:'العربية',ru:'Русский',uk:'Українська'})){
    const a=make('option');a.value=code;a.textContent=name;a.lang=code;select.append(a);
  }
- select.value='en';select.onchange=()=>{lang=select.value;show();changeCues();};
+ select.value=lang;select.onchange=()=>{lang=select.value;show();changeCues();};
  langLabel.append(document.createTextNode('Language '),select);if(!previewOnly)topActions.append(topPlan);topActions.append(toggle);header.append(h,topActions);
  repeat.type=next.type='button';repeat.onclick=()=>pick(chapter,true);next.onclick=()=>pick(Math.min(chapter+1,starts.length-1),true);
  plans.href=topPlan.href=root.dataset.plans||'/conta/?tipo=professional&plan=PRO_BUSINESS&period=monthly#registration-panel';
