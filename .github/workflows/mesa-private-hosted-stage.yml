@@ -1,0 +1,73 @@
+name: Stage the isolated Mesa QA Workers
+on:
+  push:
+    branches: [dot/private-mesa-hosted-processor-dec14]
+    paths: [.github/workflows/mesa-private-hosted-stage.yml]
+permissions:
+  contents: read
+concurrency: mesa-private-hosted-stage
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --test tests/mesa-hosted-pilot-email.test.mjs tests/mesa-hosted-pilot-gateway.test.mjs tests/mesa-hosted-pilot-gate.test.mjs tests/stems-hosted-pilot.test.mjs
+      - name: Stage two QA Workers with both external URLs disabled
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: '8ada1c4a636906c35b369d4d682f6d4e'
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          umask 077
+          bundle="$(mktemp -d)"
+          trap 'rm -rf "$bundle"' EXIT
+          export MESA_BUNDLE="$bundle"
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';
+          import crypto from 'node:crypto';
+          const p=process.env.MESA_BUNDLE,n='studiosb6l-mesa-hosted-pilot-qa';
+          const api='https://api.cloudflare.com/client/v4/accounts/'+process.env.CLOUDFLARE_ACCOUNT_ID;
+          async function call(path,opts={}){
+            const r=await fetch(api+path,{...opts,headers:{Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN,'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.timeout(15000)});
+            if(!r.ok)throw Error(path+' returned '+r.status);
+            const d=await r.json();if(!d.success)throw Error(path+' failed');return d.result;
+          }
+          const prefix='/workers/scripts/studiosb6l-mesa-ensaio';
+          const prior=await call(prefix+'/deployments');
+          if(!prior?.deployments?.[0]?.versions?.[0]?.version_id)throw Error('Missing isolated gateway rollback version');
+          const protect=await call(prefix+'/subdomain');
+          if(protect.enabled!==false||protect.previews_enabled!==false)throw Error('Original QA target unexpectedly reachable');
+          const routes=await call('/workers/domains');if(!Array.isArray(routes)||routes.some(x=>x.service==='studiosb6l-mesa-ensaio'||x.service==='studiosb6l-mesa-processador-ensaio'))throw Error('A custom domain is bound to the QA Worker');
+          const existing=await call('/d1/database?name='+n);
+          if(existing.some(d=>d.name===n))throw Error('A database with the isolated pilot name already exists; inspect before reuse');
+          const db=await call('/d1/database',{method:'POST',body:JSON.stringify({name:n})});
+          if(db.name!==n||!/^[a-f0-9-]{36}$/.test(db.uuid))throw Error('Unexpected isolated database identity');
+          fs.writeFileSync(p+'/d1id',db.uuid);
+          const base='cloudflare/migrations/';
+          const schema=['001_sessions.sql','002_accounts.sql','003_account_onboarding.sql','004_account_email_verifications.sql','005_registration_email_budget.sql','006_payhip_admission.sql','029_stems_trial.sql'].map(f=>fs.readFileSync(base+f,'utf8').replace("'student','owner'","'student','visitor','owner'")).join('\n')+'\n'+fs.readFileSync('cloudflare/stems/hosted-pilot.sql','utf8');
+          fs.writeFileSync(p+'/schema.sql',schema);
+          const secret=crypto.randomBytes(32).toString('hex');
+          fs.writeFileSync(p+'/processor.secrets.json',JSON.stringify({STEMS_TRIAL_ENGINE_KEY:secret}));
+          fs.writeFileSync(p+'/gateway.secrets.json',JSON.stringify({STEMS_TRIAL_ENGINE_KEY:secret,MESA_QA_SESSION_KEY:crypto.randomBytes(32).toString('hex')}));
+          console.log(JSON.stringify({rollback:prior.deployments[0].versions[0].version_id,db:db.uuid}));
+          JS
+          node cloudflare/stems/prepare-isolated-mesa-config.mjs "$bundle" "$(cat "$bundle/d1id")"
+          npm exec --no -- wrangler d1 execute MESA_QA_ACCOUNT_DB --config "$bundle/gateway.toml" --remote --file "$bundle/schema.sql"
+          npm exec --no -- wrangler deploy --config "$bundle/processor.toml" --secrets-file "$bundle/processor.secrets.json" --var MESA_QA_PROCESSOR_ENABLED:true
+          npm exec --no -- wrangler deploy --config "$bundle/gateway.toml" --secrets-file "$bundle/gateway.secrets.json"
+          node --input-type=module - <<'JS'
+          const base='https://api.cloudflare.com/client/v4/accounts/'+process.env.CLOUDFLARE_ACCOUNT_ID;
+          for(const name of ['studiosb6l-mesa-ensaio','studiosb6l-mesa-processador-ensaio']){
+            const r=await fetch(base+'/workers/scripts/'+name+'/subdomain',{headers:{Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN},redirect:'error'});
+            const j=await r.json();if(!r.ok||!j.success||j.result?.enabled!==false||j.result?.previews_enabled!==false)throw Error('Private URL check failed for '+name);
+          }
+          console.log('Both QA Workers are deployed with external and preview URLs disabled. No email was sent.');
+          JS
