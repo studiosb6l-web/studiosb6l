@@ -1,7 +1,15 @@
 {
-  "updated": "2026-12-14T16:11:06.612384+00:00",
+  "updated": "2026-12-14T17:49:03.394397+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "evIumJkQ8c4",
+        "title": "The Prestige | 20th Anniversary Trailer | Returns to Theaters January 29",
+        "source": "Disney",
+        "published": "2026-12-14T17:00:36Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=evIumJkQ8c4"
+      },
       {
         "youtubeId": "lhVwXES1Y8U",
         "title": "Elsa vs the Ocean 🌊",
@@ -89,17 +97,17 @@
         "published": "2026-12-08T19:50:15Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=LsMrCTn_vYE"
-      },
-      {
-        "youtubeId": "SqHD0bkeOdE",
-        "title": "The coldest plot twist we never saw coming! 🥶",
-        "source": "Disney",
-        "published": "2026-12-08T19:00:38Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=SqHD0bkeOdE"
       }
     ],
     "warner": [
+      {
+        "youtubeId": "xzusELQ8lJU",
+        "title": "The Lord of the Rings: The Hunt for Gollum | Official Teaser Trailer",
+        "source": "Warner Bros.",
+        "published": "2026-12-14T17:00:32Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=xzusELQ8lJU"
+      },
       {
         "youtubeId": "Ce5yakNYkG4",
         "title": "Florence Pugh on working with Director Denis Villeneuve. #DuneMovie",
@@ -187,14 +195,6 @@
         "published": "2026-12-10T15:04:11Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=qyJ7uvMK_Ns"
-      },
-      {
-        "youtubeId": "HJS9lLayD3Y",
-        "title": "The only three sentences you need to know.",
-        "source": "Warner Bros.",
-        "published": "2026-12-09T15:00:09Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=HJS9lLayD3Y"
       }
     ]
   }
