@@ -69,3 +69,5 @@ jobs:
           console.log('Invite prompt is noindex; anonymous trial and checkout blocked; robots denies all.');
           JS
           armed=0
+
+# Includes the signed-out mobile and login-route regression fix.

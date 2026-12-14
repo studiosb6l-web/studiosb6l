@@ -26,7 +26,7 @@ function setSource(want){
 function paint(d){
  state=d;
  const limit=get('limit');
- if(limit)limit.textContent=d?.limits?.mode==='mastering_preview'?shortLimit:copy.limit;
+ if(limit)limit.textContent=shortLimit;
  const visible=d?.enabled===true&&d.plan_tier==='free'&&d.subscription_status==='inactive'&&[0,1].includes(d.trial_credits);
  const allowed=visible&&d.trial_credits===1&&d.available===true;
  const paid=d?.enabled===true&&d.subscription_status==='active'&&['pro','studio'].includes(d.plan_tier);

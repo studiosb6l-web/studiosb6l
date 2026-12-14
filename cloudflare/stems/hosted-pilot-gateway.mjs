@@ -18,8 +18,8 @@ const nonce=()=>crypto.randomUUID().replaceAll('-','');
 const shell=(body,code,n)=>'<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Mesa · Ensaio privado</title><style>body{background:#101827;color:#fff;font:17px system-ui;margin:2rem auto;padding:0 1rem;max-width:34rem}label,input,button{display:block;margin:.6rem 0}input,button{font:inherit;padding:.5rem}a{color:#f2ce80}</style><main><h1>Mesa · Ensaio privado</h1>'+body+'</main><script nonce="'+n+'">'+code+'</script>';
 function unlockPage(){
  const n=nonce();
- return new Response(shell('<p>Introduz o código privado do ensaio.</p><form id="enter"><label>Código<input id="code" required maxlength="43" autocomplete="off"></label><button>Continuar</button></form><p id="status" role="status"></p>',`
- document.getElementById('enter').onsubmit=async e=>{e.preventDefault();const s=document.getElementById('status');try{const r=await fetch('/api/mesa-qa/unlock',{method:'POST',headers:{'Content-Type':'text/plain'},body:document.getElementById('code').value.trim(),redirect:'error'});if(r.status!==204)throw Error();location.reload()}catch{s.textContent='Código inválido ou expirado.'}};
+ return new Response(shell('<p>Introduz o código privado do ensaio.</p><form id="enter"><label>Código<input id="code" required maxlength="43" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label><button>Continuar</button></form><p id="status" role="status"></p>',`
+ document.getElementById('enter').onsubmit=async e=>{e.preventDefault();const s=document.getElementById('status'),button=e.submitter;button.disabled=true;s.textContent='A verificar o convite…';try{const r=await fetch('/api/mesa-qa/unlock',{method:'POST',headers:{'Content-Type':'text/plain'},body:document.getElementById('code').value.trim(),credentials:'same-origin',redirect:'error'});if(r.status!==204){s.textContent='Código inválido ou expirado. Confirma que copiaste o código inteiro.';return}if(location.pathname==='/')location.replace('/estudio/stems/teste/?lang=pt');else location.reload()}catch{s.textContent='Não consegui contactar a Mesa. Tenta novamente no Chrome.'}finally{button.disabled=false}};
  `,n),{headers:scripts(n)});
 }
 function accountPage(){
@@ -69,7 +69,7 @@ async function app(req,rawEnv){
  const env=isolatedEnvironment(rawEnv),url=new URL(req.url);
  if(!env)return json({error:'Ensaio indisponível'},503);
  const path=url.pathname;
- const safeQuery=!url.search||/^\?lang=(pt|en)$/.test(url.search)||/^\?tipo=visitor&flow=stems_trial&lang=(pt|en)$/.test(url.search);
+ const safeQuery=!url.search||/^\?lang=(pt|en)$/.test(url.search)||/^\?(?:tipo=visitor&)?flow=stems_trial&lang=(pt|en)$/.test(url.search);
  if(path==='/'&&req.method==='GET'&&!url.search)return new Response(null,{status:302,headers:{Location:trialPath}});
  if(path==='/conta/'&&req.method==='GET'&&safeQuery)return accountPage();
  let request=projectedRequest(req);

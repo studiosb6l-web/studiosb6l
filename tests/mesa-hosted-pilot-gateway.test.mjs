@@ -44,6 +44,8 @@ test('Gateway requires invite, confirms email in fresh context and replays proce
   assert.equal((await send('/api/stems/trial/status')).status,404);
   assert.match(await (await send('/conta/')).text(),/código privado/);
   const a=await gate();assert.equal(a.status,204);const c1=a.headers.get('Set-Cookie').split(';')[0];
+  const loginPage=await send('/conta/?flow=stems_trial&lang=pt',undefined,c1);
+  assert.match(await loginPage.text(),/Iniciar sessão/);
   assert.equal((await send('/api/auth/register',{...registration,email:'else@example.org'},c1)).status,403);
   assert.equal((await send('/api/auth/register',registration,c1)).status,202);
   assert.equal(received.length,1);
