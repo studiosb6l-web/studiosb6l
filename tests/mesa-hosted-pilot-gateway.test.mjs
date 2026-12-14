@@ -33,7 +33,7 @@ test('Gateway requires invite, confirms email in fresh context and replays proce
   MESA_QA_VERIFIED_RECIPIENT:'test@example.org',MESA_QA_SENDER:'mesa@example.org',
   MESA_QA_EMAIL:{send:async m=>received.push(m)},STEMS_TRIAL_ENGINE_KEY:engineKey,
   MESA_QA_PROCESSOR:{fetch:r=>processor.fetch(r,{QA_DB:DB,STEMS_TRIAL_ENGINE_KEY:engineKey,MESA_QA_PROCESSOR_ENABLED:'true'})},
-  MESA_QA_ASSETS:{fetch:async r=>new Response(readFileSync(new URL('../cloudflare/stems/client'+new URL(r.url).pathname,import.meta.url)))}};
+  MESA_QA_ASSETS:{fetch:async r=>new Response(readFileSync(new URL('../cloudflare/stems/hosted-pilot-client'+new URL(r.url).pathname,import.meta.url)))}};
  const req=(path,body,cookie,contentType='application/json',site=origin)=>new Request(site+path,{method:body===undefined?'GET':'POST',
   headers:{...(cookie?{Cookie:cookie}:{}),'CF-Connecting-IP':'192.0.2.1',...(body===undefined?{}:{Origin:site,'Content-Type':contentType})},
   ...(body===undefined?{}:{body:contentType==='application/json'?JSON.stringify(body):body})});
@@ -63,6 +63,6 @@ test('Gateway requires invite, confirms email in fresh context and replays proce
   assert.equal((await send('/api/billing/stripe/checkout',{},session)).status,404);
   assert.equal((await send('/api/stems/trial/export',undefined,session)).status,404);
   const page=await send('/estudio/stems/teste/?lang=pt',undefined,session);
-  assert.match(page.headers.get('X-Robots-Tag'),/noindex/);assert.match(await page.text(),/2 seconds/);
+  assert.match(page.headers.get('X-Robots-Tag'),/noindex/);const html=await page.text();assert.match(html,/2 seconds/);assert.match(html,/PRO Business/);assert.doesNotMatch(html,/one-off purchase|trial-purchase|4,99/);
  }finally{sql.close();}
 });
