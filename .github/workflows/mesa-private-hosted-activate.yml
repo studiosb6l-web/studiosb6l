@@ -1,0 +1,71 @@
+name: Enable the invite gate on the isolated Mesa QA Worker
+on:
+  push:
+    branches: [dot/private-mesa-hosted-processor-dec14]
+    paths: [.github/workflows/mesa-private-hosted-activate.yml]
+permissions:
+  contents: read
+concurrency: mesa-private-hosted-stage
+jobs:
+  activate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Expose only the gated QA endpoint for a bounded rehearsal
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: '8ada1c4a636906c35b369d4d682f6d4e'
+          WRANGLER_SEND_METRICS: 'false'
+          MESA_QA_INVITE_DIGEST: 9017634ed8130eedff6d9e64af4e8e0c3bf09e31424caa0c54abac88c88ab394
+        run: |
+          set -euo pipefail
+          umask 077
+          bundle="$(mktemp -d)"
+          export MESA_BUNDLE="$bundle"
+          armed=0
+          cleanup(){ if [ "$armed" = 1 ]; then node cloudflare/stems/close-private-mesa-origin.mjs; fi; rm -rf "$bundle"; }
+          trap cleanup EXIT
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';
+          const p=process.env.MESA_BUNDLE,n='studiosb6l-mesa-hosted-pilot-qa';
+          const api='https://api.cloudflare.com/client/v4/accounts/'+process.env.CLOUDFLARE_ACCOUNT_ID;
+          async function get(path){
+            const r=await fetch(api+path,{headers:{Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN},redirect:'error',signal:AbortSignal.timeout(15000)});
+            if(!r.ok)throw Error(path+' returned '+r.status);const d=await r.json();if(!d.success)throw Error(path+' failed');return d.result;
+          }
+          for(const name of ['studiosb6l-mesa-ensaio','studiosb6l-mesa-processador-ensaio']){
+            const w=await get('/workers/scripts/'+name+'/subdomain');
+            if(w.enabled!==false||w.previews_enabled!==false)throw Error('Isolation unexpectedly absent for '+name);
+          }
+          const dbs=(await get('/d1/database?name='+n)).filter(x=>x.name===n);
+          if(dbs.length!==1||!/^[a-f0-9-]{36}$/.test(dbs[0].uuid))throw Error('No unique Mesa QA database found');
+          const h=process.env.MESA_QA_INVITE_DIGEST;if(!/^[a-f0-9]{64}$/.test(h))throw Error('No approved invite digest');
+          fs.writeFileSync(p+'/d1id',dbs[0].uuid);
+          fs.writeFileSync(p+'/invite.json',JSON.stringify({MESA_QA_INVITE_HASH:h}));
+          fs.writeFileSync(p+'/expires',String(Math.floor(Date.now()/1000)+12*3600));
+          JS
+          node cloudflare/stems/prepare-isolated-mesa-config.mjs "$bundle" "$(cat "$bundle/d1id")"
+          sed -i 's/^workers_dev = false$/workers_dev = true/' "$bundle/gateway.toml"
+          armed=1
+          npm exec --no -- wrangler deploy --config "$bundle/gateway.toml" --secrets-file "$bundle/invite.json" --var MESA_QA_PRIVATE:true --var MESA_QA_EMAIL_READY:true --var MESA_QA_EXPIRES_AT:"$(cat "$bundle/expires")"
+          node --input-type=module - <<'JS'
+          import assert from 'node:assert/strict';
+          const root='https://studiosb6l-mesa-ensaio.studiosb6l.workers.dev';
+          async function attempt(){
+            const open=await fetch(root+'/',{redirect:'manual',signal:AbortSignal.timeout(10000)});
+            assert.equal(open.status,200);assert.match(await open.text(),/código privado/);assert.match(open.headers.get('X-Robots-Tag')??'',/noindex/);
+            const anonymous=await fetch(root+'/api/stems/trial/status',{redirect:'manual'});assert.equal(anonymous.status,404);
+            const card=await fetch(root+'/api/billing/stripe/checkout',{redirect:'manual'});assert.equal(card.status,404);
+            const robots=await fetch(root+'/robots.txt',{redirect:'manual'});assert.match(await robots.text(),/Disallow: \/\s*$/);
+          }
+          for(let i=0;i<5;i++){try{await attempt();break}catch(e){if(i===4)throw e;await new Promise(r=>setTimeout(r,2000));}}
+          console.log('Invite prompt is noindex; anonymous trial and checkout blocked; robots denies all.');
+          JS
+          armed=0
