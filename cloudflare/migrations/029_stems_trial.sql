@@ -2,6 +2,7 @@
 -- New Visitor registrations get one no-card trial; existing accounts are not backfilled.
 CREATE TABLE IF NOT EXISTS stems_trial_accounts (
  account_id TEXT PRIMARY KEY NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+ display_name TEXT CHECK(display_name IS NULL OR length(display_name) BETWEEN 2 AND 120),
  trial_credits INTEGER NOT NULL DEFAULT 1 CHECK(trial_credits IN (0,1)),
  trial_used_at TEXT DEFAULT NULL,
  lease TEXT DEFAULT NULL,

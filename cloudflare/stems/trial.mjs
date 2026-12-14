@@ -1,7 +1,7 @@
 // Free Mesa preview: this is independent of paid browser assets and the paid engine.
 import {resolveSession} from '../session-guard.mjs';
 import {authorize} from '../authorization-policy.mjs';
-import {ACCOUNT_ORIGIN} from '../auth-origins.mjs';
+import {ACCOUNT_ORIGIN,WEBSITE_ORIGIN} from '../auth-origins.mjs';
 import {checkAuthRate} from '../auth-readiness.mjs';
 import {loadPaidMembership} from '../paid-subscription-store.mjs';
 
@@ -15,10 +15,18 @@ export function isTrialProcessorReady(env){
  return env.STEMS_TRIAL_ENABLED==='true'&&env.STOP_SERVICE!=='true'&&env.PREVIEW_ISOLATED!=='true'&&
   typeof env.STEMS_TRIAL_ENGINE?.fetch==='function'&&typeof env.STEMS_TRIAL_ENGINE_KEY==='string'&&env.STEMS_TRIAL_ENGINE_KEY.length>=32;
 }
+export function stemsTrialAvailability(request,env,{visitorReady=false}={}){
+ const url=new URL(request.url),origin=request.headers.get('Origin');
+ const headers={...securityHeaders,Vary:'Origin',...(origin===WEBSITE_ORIGIN?{'Access-Control-Allow-Origin':WEBSITE_ORIGIN}:{})};
+ if(url.origin!==ACCOUNT_ORIGIN||url.pathname!=='/api/stems/trial/availability'||url.search||request.headers.has('Authorization'))return Response.json({available:false},{status:404,headers});
+ if(origin&&origin!==ACCOUNT_ORIGIN&&origin!==WEBSITE_ORIGIN)return Response.json({available:false},{status:403,headers});
+ if(request.method!=='GET')return Response.json({available:false},{status:405,headers});
+ return Response.json({available:Boolean(env.STEMS_TRIAL_PUBLIC_ENABLED==='true'&&env.LOGIN_ENABLED==='true'&&visitorReady&&env.DB&&isTrialProcessorReady(env)&&typeof env.AUTH_RATE_LIMIT?.limit==='function')},{headers});
+}
 export function trialPurchase(env){
  const raw=env.TRIAL_TRACK_PRICE_CENTS;
  const amount=typeof raw==='string'&&/^[1-9][0-9]{0,4}$/.test(raw)?Number(raw):499;
- return {amount,currency:'EUR',enabled:false};
+ return {amount,currency:'EUR',enabled:false,sandbox:env.STEMS_TRIAL_CHECKOUT_MODE==='sandbox'};
 }
 const verifiedVisitor="EXISTS(SELECT 1 FROM accounts WHERE id=stems_trial_accounts.account_id AND role='visitor' AND verified=1 AND disabled=0)";
 const changed=r=>Number(r?.meta?.changes)===1;

@@ -4,7 +4,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import {createSessionToken,SESSION_COOKIE} from '../cloudflare/session-tokens.mjs';
 import {ACCOUNT_ORIGIN} from '../cloudflare/auth-origins.mjs';
-import {stemsTrialApi,reserveTrial,releaseTrial,finishTrial,parseTrialPcmHeader} from '../cloudflare/stems/trial.mjs';
+import {stemsTrialApi,stemsTrialAvailability,reserveTrial,releaseTrial,finishTrial,parseTrialPcmHeader} from '../cloudflare/stems/trial.mjs';
 
 const schema=readFileSync(new URL('../cloudflare/migrations/029_stems_trial.sql',import.meta.url),'utf8');
 const wav=(rate=16000,channels=1,frames=160)=>{
@@ -94,4 +94,19 @@ test('envelope rejects compressed WAV or high-resolution preview, accepts canoni
  const tooLong=wav(); const d=new DataView(tooLong.buffer);const bytes=301*16000*2; d.setUint32(4,bytes+36,true);d.setUint32(40,bytes,true);
  assert.throws(()=>parseTrialPcmHeader(tooLong),/limit_exceeded/);
  d.setUint16(20,3,true);assert.throws(()=>parseTrialPcmHeader(tooLong),/invalid_wav/);
+});
+
+test('homepage sees anonymous availability only after the public switch and real binding are present',async()=>{
+ const {env}=await setup();env.LOGIN_ENABLED='true';
+ const r=(o='https://www.studiosb6l.com',method='GET')=>new Request(ACCOUNT_ORIGIN+path+'availability',{method,headers:{Origin:o}});
+ assert.equal((await stemsTrialAvailability(r(),env,{visitorReady:true}).json()).available,false);
+ env.STEMS_TRIAL_PUBLIC_ENABLED='true';
+ assert.equal((await stemsTrialAvailability(r(),env,{visitorReady:true}).json()).available,false);
+ env.STEMS_TRIAL_ENGINE={fetch(){throw Error('must not fetch');}};
+ assert.equal((await stemsTrialAvailability(r(),env).json()).available,false);
+ const ready=stemsTrialAvailability(r(),env,{visitorReady:true});
+ assert.equal(ready.headers.get('Access-Control-Allow-Origin'),'https://www.studiosb6l.com');
+ assert.deepEqual(await ready.json(),{available:true});
+ assert.equal(stemsTrialAvailability(r('https://example.test'),env,{visitorReady:true}).status,403);
+ assert.equal(stemsTrialAvailability(r(undefined,'POST'),env,{visitorReady:true}).status,405);
 });
