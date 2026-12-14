@@ -39,3 +39,8 @@ simple = { limit = 10, period = 60 }
 # Set the Cloudflare email binding for the single verified QA destination only.
 # Secrets: MESA_QA_INVITE_HASH, MESA_QA_SESSION_KEY, STEMS_TRIAL_ENGINE_KEY.
 # Set a short MESA_QA_EXPIRES_AT and configure the isolated sender/destination.
+
+[[send_email]]
+name = "MESA_QA_EMAIL"
+allowed_sender_addresses = ["confirmacao@mesa-qa.studiosb6l.com"]
+allowed_destination_addresses = ["studiosb6l@gmail.com"]
