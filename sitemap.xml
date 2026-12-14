@@ -284,4 +284,7 @@
     <video:publication_date>2026-12-13T21:11:25-08:00</video:publication_date>
   </video:video>
 </url>
+  <url><loc>https://www.studiosb6l.com/raio-x/estudio/</loc></url>
+  <url><loc>https://www.studiosb6l.com/educacao/professores/</loc><xhtml:link rel="alternate" hreflang="pt" href="https://www.studiosb6l.com/educacao/professores/"/><xhtml:link rel="alternate" hreflang="en" href="https://www.studiosb6l.com/en/music-teachers/"/></url>
+  <url><loc>https://www.studiosb6l.com/en/music-teachers/</loc><xhtml:link rel="alternate" hreflang="pt" href="https://www.studiosb6l.com/educacao/professores/"/><xhtml:link rel="alternate" hreflang="en" href="https://www.studiosb6l.com/en/music-teachers/"/></url>
 </urlset>
