@@ -3,6 +3,7 @@ import {privateInboxApi} from './private-inbox-api.mjs';
 import {musicStoreQuoteApi} from './music-store-quote.mjs';
 import {stripeMusicApi} from './stripe-music-api.mjs';
 import {stemsRoutes,STUDIO_ASSET_PREFIX} from './stems/routes.mjs';
+import {stemsTrialApi,trialPaths} from './stems/trial.mjs';
 import {studioMedia,studioAccountAvailability} from './studio-media/routes.mjs';
 import {loadPaidMembership} from './paid-subscription-store.mjs';
 import {loadActiveAmbassadorGrant} from './ambassador-entitlement-store.mjs';
@@ -142,6 +143,7 @@ async function dispatch(request,env={},ctx){
     response.headers.set('Vary','Origin');
     return response;
   }
+  if(trialPaths.has(path))return stemsTrialApi(request,env);
   if(path.startsWith('/api/stems/')||path.startsWith('/estudio/stems/')||path==='/administracao/painel-audio/')return stemsRoutes(request,env);
   if(path.startsWith('/estudio/'))return studioMedia(request,env);
   // Fail closed until trusted paid membership and provider availability adapters are wired.
