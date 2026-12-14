@@ -1,0 +1,42 @@
+/* Keep the existing visual hierarchy. The mark is visible without hover. */
+:root{--b6l-entry-copy:"Open here →"}
+:root:lang(pt){--b6l-entry-copy:"Entra aqui →"}
+:root:lang(es){--b6l-entry-copy:"Entra aquí →"}
+:root:lang(fr){--b6l-entry-copy:"Ouvrir ici →"}
+:root:lang(de){--b6l-entry-copy:"Hier öffnen →"}
+:root:lang(ja){--b6l-entry-copy:"ここから開く →"}
+:root:lang(zh){--b6l-entry-copy:"在此打开 →"}
+:root:lang(ar){--b6l-entry-copy:"افتح هنا ←"}
+:root:lang(ru){--b6l-entry-copy:"Открыть здесь →"}
+:root:lang(uk){--b6l-entry-copy:"Відкрити тут →"}
+:root:lang(ko){--b6l-entry-copy:"여기에서 열기 →"}
+[data-b6l-entry-cue]::after{
+  content:var(--b6l-entry-copy);
+  content:var(--b6l-entry-copy) / "";
+  display:inline-block;
+  max-inline-size:100%;
+  margin-inline-start:.55em;
+  font:700 max(.72rem,.72em)/1.2 system-ui,sans-serif;
+  letter-spacing:normal;
+  text-transform:none;
+  text-decoration:none;
+  overflow-wrap:normal;
+  color:inherit;
+  border-block-end:1px solid currentColor;
+  vertical-align:baseline;
+  flex:0 0 auto;
+}
+:is(a.card,a.tile,a.b6l-discovery-card,a.directory-card,a.opportunity-card)[data-b6l-entry-cue]::after{
+  display:block;
+  inline-size:max-content;
+  margin:.45em 0 0;
+}
+.b6l-founder-gateway-link[data-b6l-entry-cue] .b6l-founder-plaque-arrow{display:none}
+#b6l-listening-lab .b6l-guide-grid>a[data-rx-action][data-b6l-entry-cue]::after{
+  content:var(--b6l-entry-copy);
+  content:var(--b6l-entry-copy) / "";
+  margin-inline-start:0;
+}
+@media (max-width:480px){
+  [data-b6l-entry-cue]:is(.cta,.button,.launch,.private-launch)::after{margin-inline-start:.4em}
+}
