@@ -273,4 +273,15 @@
   <url><loc>https://www.studiosb6l.com/guias-estudio/analisar/</loc></url>
   <url><loc>https://www.studiosb6l.com/guias-estudio/label/</loc></url>
   <url><loc>https://www.studiosb6l.com/guias-estudio/planos/</loc></url>
+<url>
+  <loc>https://www.studiosb6l.com/videos/platform-tour/</loc>
+  <video:video>
+    <video:thumbnail_loc>https://i.ytimg.com/vi/b4fZiD5c3r8/maxresdefault.jpg?sqp=-oaymwEmCIAKENAF8quKqQMa8AEB-AHOBYAChAeKAgwIABABGEQgUyhyMA8=&amp;rs=AOn4CLDqoOod9ciAP8PI_-RCJdJ51vyglQ</video:thumbnail_loc>
+    <video:title>Explore STUDIOSB6L | The 3:30 Platform Tour</video:title>
+    <video:description>Watch the 3-minute, 30-second English tour of STUDIOSB6L: listen to the music, browse creative opportunities, and preview the Raio-X audio and LABEL studio tools.</video:description>
+    <video:player_loc>https://www.youtube.com/embed/b4fZiD5c3r8</video:player_loc>
+    <video:duration>211</video:duration>
+    <video:publication_date>2026-12-13T21:11:25-08:00</video:publication_date>
+  </video:video>
+</url>
 </urlset>
