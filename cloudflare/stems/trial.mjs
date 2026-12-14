@@ -25,10 +25,9 @@ export function stemsTrialAvailability(request,env,{visitorReady=false}={}){
  if(request.method!=='GET')return Response.json({available:false},{status:405,headers});
  return Response.json({available:Boolean(env.STEMS_TRIAL_PUBLIC_ENABLED==='true'&&env.STEMS_TRIAL_HOSTED_SHORT_PILOT!=='true'&&env.LOGIN_ENABLED==='true'&&visitorReady&&env.DB&&isTrialProcessorReady(env)&&typeof env.AUTH_RATE_LIMIT?.limit==='function')},{headers});
 }
-export function trialPurchase(env){
- const raw=env.TRIAL_TRACK_PRICE_CENTS;
- const amount=typeof raw==='string'&&/^[1-9][0-9]{0,4}$/.test(raw)?Number(raw):499;
- return {amount,currency:'EUR',enabled:false,sandbox:env.STEMS_TRIAL_CHECKOUT_MODE==='sandbox'};
+// One-off trial purchase is deliberately not offered in this pilot.
+export function trialPurchase(){
+ return {amount:null,currency:'EUR',enabled:false,sandbox:false};
 }
 const verifiedVisitor="EXISTS(SELECT 1 FROM accounts WHERE id=stems_trial_accounts.account_id AND role='visitor' AND verified=1 AND disabled=0)";
 const changed=r=>Number(r?.meta?.changes)===1;
@@ -139,7 +138,7 @@ export async function stemsTrialApi(request,env){
    !trial?'not_enrolled':trial.trial_credits===0?'trial_used':trial.lease_until>now?'trial_running':null;
   if(!process&&!preview)return reply(200,{enabled,available:reason===null,preview_available:Boolean(enabled&&trial?.trial_credits===0&&handlePattern.test(trial.preview_handle)),
    trial_credits:trial?.trial_credits??0,trial_used_at:trial?.trial_used_at??null,plan_tier:plan,subscription_status:paid?'active':'inactive',
-   limits:bounds,purchase:trialPurchase(env),reason});
+   limits:bounds,purchase:trialPurchase(),reason});
   if(!trial)return fail(403,reason||'not_enrolled');
   if(preview){
    if(trial.trial_credits!==0||!handlePattern.test(trial.preview_handle))return fail(404,'preview_unavailable');
