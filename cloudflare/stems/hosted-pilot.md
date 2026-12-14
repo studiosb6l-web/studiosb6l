@@ -44,3 +44,25 @@ Cloudflare references: [Worker limits](https://developers.cloudflare.com/workers
 [D1 limits](https://developers.cloudflare.com/d1/platform/limits/),
 [Wrangler configuration](https://developers.cloudflare.com/workers/wrangler/configuration/),
 and [public workers.dev / preview distinction](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/).
+
+## Access and Cloudflare preflight
+
+The existing non-production Mesa worker has a separate QA D1 binding and no active Internet route. Cloudflare Access is not yet configured; its Free onboarding asks for billing details. Do not start a subscription, provide a card, enable a public route, alter the main site, change production email/DNS, or bind production D1.
+
+The optional hosted-pilot gate is a separate application-level alternative for the exact QA hostname. It is fail-closed until a high-entropy invite digest, distinct signing key, short expiry and limiter are set. The invite is sent as a same-origin POST body, never as a query string. A valid invitation sets a signed Secure/HttpOnly/SameSite=Strict cookie. The gate does not replace the ordinary app login and account ownership checks; do not attach it to the live Worker. Do not log either secret or send an unlock link until a remote anonymous/authorized smoke comparison passes. The processor Worker must stay service-bound only.
+
+Do not deploy the regular gateway bundle unchanged: its current account and confirmation origins are the production host. A true isolated deployment needs an explicit fixed QA-origin account/confirmation configuration and a verified mail sender restricted to an approved test recipient. No recipients are currently verified in this Cloudflare account's free email routing. Do not use a production sender secret as a workaround.
+
+For the phone smoke only, this processor supports mono PCM WAV, 16-bit, 16 kHz, up to 2 seconds. It normalizes sample peaks, stores only a 24-hour limited preview, and does not separate stems or produce a final downloadable master. The broader planned 5-minute/50 MB workflow is not verified on the Free Worker. Show only PRO Business plan information in the modal; the one-off is removed and checkout must remain disabled.
+
+## Standalone gateway package
+
+`hosted-pilot-gateway.mjs` now composes the invitation gate, the isolated
+verification adapter, and the short-preview engine. It has no production
+dispatch path, uses separate binding names, and never opens a checkout route.
+The email link uses the fixed QA origin; a browser without the invite cookie
+receives only a locked prompt, with the verification fragment preserved on
+reload. The test adapter accepts a single configured destination. Keep the
+example deployment URLs and activation flags off until the separate database,
+processor service binding, approved sending domain and verified tester inbox
+are all confirmed. Do not copy production mail or database bindings.
