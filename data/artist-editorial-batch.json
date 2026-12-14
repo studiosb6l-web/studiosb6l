@@ -32,11 +32,11 @@
     "verified": "2026-12-14",
     "headline": "«Irish Tour ’74»: três cidades, vários palcos, um disco",
     "title": "Rory Gallagher: Irish Tour ’74 e o blues ao vivo",
-    "description": "O que torna Irish Tour ’74 uma boa porta de entrada para Rory Gallagher, com arquivos e uma proposta de escuta.",
+    "description": "Onde se gravou Irish Tour ’74, o que ouvir em Cradle Rock e A Million Miles Away e como se distingue o filme de Tony Palmer.",
     "stories": [
       {
         "title": "Onde foi gravado Irish Tour ’74?",
-        "summary": "O disco junta gravações da digressão em Belfast, Dublin e Cork, e não o registo de uma só noite. A edição permite ouvir «Cradle Rock» e depois «A Million Miles Away»: começa pelo ataque do primeiro tema e repara no espaço que a guitarra deixa no segundo.",
+        "summary": "O álbum combina gravações no Ulster Hall (Belfast), no Carlton Cinema (Dublin) e no City Hall (Cork). «Cradle Rock» abre o disco: nota como a guitarra concentra o impulso rítmico. Em «A Million Miles Away», ouve o espaço entre as frases de guitarra. As duas faixas mostram por que vale a pena ouvir o álbum em vez de procurar o registo de uma só noite.",
         "source": {
           "label": "Arquivo oficial de Rory Gallagher: Irish Tour ’74",
           "url": "https://rorygallagher.com/albums/irish-tour-74/"
@@ -48,6 +48,14 @@
         "source": {
           "label": "RTÉ Archives: Rory Gallagher",
           "url": "https://www.rte.ie/archives/profiles/gallagher-rory/"
+        }
+      },
+      {
+        "title": "O filme e o álbum são a mesma experiência?",
+        "summary": "Tony Palmer realizou o filme da digressão. A edição de 40.º aniversário junta gravações adicionais das três cidades e inclui o filme numa edição com DVD. Se já conheces o álbum original, o filme é o passo seguinte para ver como a banda se coordena no palco; as gravações adicionais permitem comparar a banda nas várias salas.",
+        "source": {
+          "label": "Arquivo oficial de Rory Gallagher: edição do 40.º aniversário",
+          "url": "https://rorygallagher.com/albums/irish-tour-74-40th-ann/"
         }
       }
     ],
@@ -359,7 +367,7 @@
     "verified": "2026-12-14",
     "headline": "Da Meat de «We Will Rock You» à Elphaba de «Wicked»",
     "title": "Kerry Ellis: We Will Rock You, Wicked e Elphaba",
-    "description": "Dois papéis para perceber o percurso de Kerry Ellis no teatro musical do West End.",
+    "description": "De Meat e Elphaba ao repertório com Brian May. Datas confirmadas de Kerry Ellis em Manchester, Nova Iorque e Scarborough.",
     "stories": [
       {
         "title": "Quais foram os seus papéis marcantes?",
@@ -367,6 +375,14 @@
         "source": {
           "label": "Westway Music: biografia de Kerry Ellis",
           "url": "https://www.westwaymusic.com/kerry-ellis/"
+        }
+      },
+      {
+        "title": "O que ouvir fora dos musicais?",
+        "summary": "Kerry Ellis gravou Golden Days com Brian May e apresentou Kings and Queens, um álbum de originais de 2023, no Adelphi Theatre. Uma maneira de seguir a mudança é comparar uma gravação de Golden Days com uma canção de Kings and Queens: a primeira abre a porta à colaboração com May, a segunda ao repertório que lançou em nome próprio. No palco, voltou a interpretar Elphaba no Gershwin Theatre, na Broadway.",
+        "source": {
+          "label": "54 Below: biografia e discografia de Kerry Ellis",
+          "url": "https://54below.org/artists/kerry-ellis/"
         }
       }
     ],
@@ -396,6 +412,24 @@
         "source": {
           "label": "Ticketmaster: agenda e elenco",
           "url": "https://www.ticketmaster.ie/kerry-ellis-tickets/artist/1618277"
+        }
+      },
+      {
+        "date": "2027-01-28",
+        "title": "Kerry Ellis · 54 Below",
+        "summary": "Nova Iorque, Estados Unidos, às 19h00 (hora local). Atuações anunciadas em nome próprio; abertura de portas às 17h30.",
+        "source": {
+          "label": "54 Below: datas e agenda de Kerry Ellis",
+          "url": "https://54below.org/artists/kerry-ellis/"
+        }
+      },
+      {
+        "date": "2027-01-29",
+        "title": "Kerry Ellis · 54 Below",
+        "summary": "Nova Iorque, Estados Unidos, às 19h00 (hora local). Atuações anunciadas em nome próprio; abertura de portas às 17h30.",
+        "source": {
+          "label": "54 Below: datas e agenda de Kerry Ellis",
+          "url": "https://54below.org/artists/kerry-ellis/"
         }
       }
     ]

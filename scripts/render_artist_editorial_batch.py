@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render reviewed, attributable artist profiles. Never change robots, sitemap or ads."""
+"""Render factual artist profiles; only the named admissions may enter Search. Never enable ads."""
 import argparse
 from datetime import date, timedelta
 from html import escape
@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 BEGIN, END = '<!-- b6l-editorial-batch:start -->', '<!-- b6l-editorial-batch:end -->'
+SEARCH_ADMITTED = frozenset({'rory-gallagher-q331922', 'kerry-ellis-q463608'})
 ROOT_URL = 'https://www.studiosb6l.com/concertos/artistas/'
 MONTHS = 'jan fev mar abr mai jun jul ago set out nov dez'.split()
 SLUG = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*-q[1-9][0-9]*')
@@ -100,11 +101,21 @@ def update(profile, slug, record, as_of, names=None):
     if not SLUG.fullmatch(slug):
         raise ValueError(f'Invalid artist identity: {slug!r}')
     canonical = f'<link rel="canonical" href="{ROOT_URL}{slug}/">'
-    robots = '<meta name="robots" content="noindex,follow">'
-    if canonical not in profile or robots not in profile or 'name="b6l-editorial-review" content="approved"' in profile:
+    held = '<meta name="robots" content="noindex,follow">'
+    indexable = '<meta name="robots" content="index,follow">'
+    admitted = slug in SEARCH_ADMITTED
+    robots = indexable if admitted else held
+    accepted = (held, indexable) if admitted else (held,)
+    if (canonical not in profile or sum(profile.count(option) for option in accepted) != 1
+            or 'name="b6l-editorial-review" content="approved"' in profile):
         raise ValueError(f'{slug}: not a matching profile on publication hold')
     if f'<h1>{text(record["artist"], 140)}</h1>' not in profile:
         raise ValueError(f'{slug}: artist name does not match the existing profile')
+    if admitted:
+        hosts = {urlsplit(story['source']['url']).hostname for story in record['stories']}
+        summary_words = sum(len(story['summary'].split()) for story in record['stories'])
+        if len(hosts) < 2 or summary_words < 90:
+            raise ValueError(f'{slug}: search admission requires substantial sourced editorial content')
     section = render_section(record, as_of, names)
     pattern = PUBLISHED if BEGIN in profile else PLACEHOLDER
     page, n = pattern.subn('', profile)
@@ -132,6 +143,8 @@ def update(profile, slug, record, as_of, names=None):
         page, n = re.subn(pattern, lambda _: replacement, page)
         if n != 1:
             raise ValueError(f'{slug}: unexpected profile metadata')
+    if admitted:
+        page = page.replace(held, indexable, 1)
     if robots not in page or canonical not in page:
         raise ValueError('Indexing and identity settings must be preserved')
     return page
@@ -158,7 +171,7 @@ def main():
         raise SystemExit('Regenerate these maintained profiles: ' + ', '.join(p.parent.name for p, _ in changes))
     for path, current in changes:
         path.write_text(current, encoding='utf-8')
-    print(f'{len(records)} reviewed source records; {len(changes)} rendered changes; indexing and advertising untouched.')
+    print(f'{len(records)} reviewed source records; {len(changes)} rendered changes; exact search allowlist enforced; advertising untouched.')
 
 
 if __name__ == '__main__':
