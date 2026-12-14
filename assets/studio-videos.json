@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T19:04:53.412533+00:00",
+  "updated": "2026-12-14T20:28:40.220321+00:00",
   "channels": {
     "disney": [
       {
@@ -101,6 +101,14 @@
     ],
     "warner": [
       {
+        "youtubeId": "aApB9rlPxOA",
+        "title": "From the beginning to the end with Florence Pugh. #DuneMovie",
+        "source": "Warner Bros.",
+        "published": "2026-12-14T20:00:31Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=aApB9rlPxOA"
+      },
+      {
         "youtubeId": "sQmxl0_1bgE",
         "title": "From the beginning to the end with Zendaya.",
         "source": "Warner Bros.",
@@ -187,14 +195,6 @@
         "published": "2026-12-10T20:00:12Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=Zv8Y5hNUTu0"
-      },
-      {
-        "youtubeId": "A9jA6T5ORpE",
-        "title": "The 4DX experience. Witness Dune: Part Three only in theaters and IMAX December 18.",
-        "source": "Warner Bros.",
-        "published": "2026-12-10T17:00:23Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=A9jA6T5ORpE"
       }
     ]
   }
