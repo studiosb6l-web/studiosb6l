@@ -57,7 +57,16 @@ test('Gateway requires invite, confirms email in fresh context and replays proce
   const session=c2+'; '+log.headers.get('Set-Cookie').split(';')[0];
   const status='/api/stems/trial/status',process='/api/stems/trial/process',preview='/api/stems/trial/preview';
   assert.equal((await (await send(status,undefined,session)).json()).trial_credits,1);
-  const wav=sample(),processed=await send(process,wav,session,'audio/wav');assert.equal(processed.status,200,await processed.clone().text());
+  const wav=sample();
+  env.MESA_QA_SUSPEND_NEW='true';
+  assert.equal((await send('/api/auth/register',registration,c1)).status,503);
+  assert.equal((await send(process,wav,session,'audio/wav')).status,503);
+  assert.equal((await (await send(status,undefined,session)).json()).trial_credits,1);
+  assert.equal((await send('/api/billing/stripe/checkout',{},session)).status,404);
+  assert.equal(received.length,1);
+  delete env.MESA_QA_SUSPEND_NEW;
+  const processed=await send(process,wav,session,'audio/wav');assert.equal(processed.status,200,await processed.clone().text());
+  env.MESA_QA_SUSPEND_NEW='true';
   const first=await send(preview,undefined,session);assert.equal(first.status,200);
   const play=Buffer.from(await first.arrayBuffer());assert.notDeepEqual(play,wav);
   assert.deepEqual(Buffer.from(await (await send(preview,undefined,session)).arrayBuffer()),play);
