@@ -170,3 +170,54 @@ test('trial signup verifies across devices, then existing login exposes one cred
  assert.equal(status.status,200);const info=await status.json();assert.equal(info.trial_credits,1);assert.equal(info.enabled,false);
  assert.equal(sql.prepare('SELECT COUNT(*) n FROM payhip_admission_payments').get().n,0);
 });
+
+
+function freeAdmissionPilot(){
+ const f=visitorFixture();
+ f.sql.exec(readFileSync('cloudflare/migrations/029_stems_trial.sql','utf8'));
+ f.env.STEMS_TRIAL_ENABLED='true';f.env.STEMS_TRIAL_FREE_ADMISSION='true';
+ return f;
+}
+test('free admission sandbox normalizes professional choices and issues no checkout, even with Payhip configured',async()=>{
+ const {env,sql,emails}=freeAdmissionPilot();
+ assert.equal((await router.fetch(req({...payload,role:'owner'}),env)).status,400);
+ assert.equal((await router.fetch(req({...payload,role:'producer',name:'Conta profissional',area:'teacher',flow_lang:'pt',returnTo:'https://example.test/never'}),env)).status,202);
+ assert.equal(sql.prepare('SELECT role,verified FROM accounts').get().role,'visitor');
+ assert.equal(sql.prepare('SELECT verified FROM accounts').get().verified,0);
+ const url=new URL(emails[0].verificationUrl);
+ assert.equal(url.origin,'https://www.studiosb6l.com');assert.equal(url.searchParams.get('flow'),'stems_trial');
+ assert.equal(url.searchParams.get('area'),'teacher');assert.equal(url.searchParams.has('returnTo'),false);
+ const token=new URLSearchParams(url.hash.slice(1)).get('verify');
+ const response=await router.fetch(req({token,role:'producer',checkoutUrl:'https://example.test/never'},'/api/auth/verify-email'),env);
+ assert.equal(response.status,200);assert.deepEqual(await response.json(),{success:true,emailVerified:true,visitorActive:true,amount:0,flow:'stems_trial'});
+ assert.equal(sql.prepare('SELECT trial_credits FROM stems_trial_accounts').get().trial_credits,1);
+ assert.equal(sql.prepare('SELECT COUNT(*) n FROM payhip_admission_payments').get().n,0);
+});
+test('pilot disables direct paid resume and protects a previously issued paid email token without consuming it',async()=>{
+ const {env,sql,emails}=freeAdmissionPilot();
+ env.STEMS_TRIAL_FREE_ADMISSION='false';
+ assert.equal((await router.fetch(req(),env)).status,202);
+ const token=new URLSearchParams(new URL(emails[0].verificationUrl).hash.slice(1)).get('verify');
+ env.STEMS_TRIAL_FREE_ADMISSION='true';
+ const credentials={email:payload.email,password:payload.password};
+ for(const [data,path] of [[credentials,'/api/auth/resume-admission'],[{token},'/api/auth/verify-email']]){
+  const res=await router.fetch(req(data,path),env);assert.equal(res.status,403);
+  const out=await res.json();assert.equal(out.code,'ADMISSION_NOT_REQUIRED');assert.equal(out.checkoutUrl,undefined);
+ }
+ assert.equal(sql.prepare('SELECT consumed_at FROM account_email_verifications').get().consumed_at,null);
+ assert.equal(sql.prepare('SELECT role,verified FROM accounts').get().role,'artist');
+ assert.equal(sql.prepare('SELECT COUNT(*) n FROM stems_trial_accounts').get().n,0);
+ env.STEMS_TRIAL_FREE_ADMISSION='false';
+ const normal=await router.fetch(req({token},'/api/auth/verify-email'),env);
+ assert.equal(normal.status,200);assert.equal((await normal.json()).amount,299);
+});
+test('free pilot stays fail-closed when no-card verification is unavailable',async()=>{
+ for(const flag of ['VISITOR_ENABLED','STEMS_TRIAL_ENABLED']){
+  const {env,sql}=freeAdmissionPilot();env[flag]='false';
+  for(const path of ['/api/auth/register','/api/auth/resume-admission']){
+   const result=await router.fetch(req(payload,path),env);assert.equal(result.status,503);
+   assert.equal((await result.json()).checkoutUrl,undefined);
+  }
+  assert.equal(sql.prepare('SELECT COUNT(*) n FROM accounts').get().n,0);
+ }
+});
