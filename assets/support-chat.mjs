@@ -107,6 +107,7 @@ if(host){
  function open(){
    clearTimeout(timer);bye.hidden=true;host.classList.remove('support-chat-goodbye');
    host.classList.add('support-chat-open');pop.hidden=false;drawHello(true);toggle.setAttribute('aria-expanded','true');body.scrollTop=0;pop.focus({preventScroll:true});
+   if(getComputedStyle(host).position!=='fixed')pop.scrollIntoView({block:'nearest'});
  }
  function shut(){
    if(pop.hidden)return;
