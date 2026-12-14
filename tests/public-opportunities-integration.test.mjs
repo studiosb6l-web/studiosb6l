@@ -13,11 +13,11 @@ test('classified validation rejects unverified and expired entries',()=>{
  assert.equal(context.validClassified(good),true);
  for(const patch of [{verified:false},{approved:false},{expiresAt:'invalid'},{expiresAt:'2000-01-01'},{source:''}])assert.equal(context.validClassified({...good,...patch}),false);
 });
-function harness(items,direct=[],now=Date.now()){
- class Node{constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.style={};this.hidden=false;this.classList={add(){}};}append(...nodes){for(const n of nodes){n.parent=this;n.isConnected=true;this.children.push(n);}}setAttribute(){}addEventListener(){}remove(){this.parent.children=this.parent.children.filter(n=>n!==this);}get firstElementChild(){return this.children[0];}replaceChildren(){this.children=[];}}
- const body=new Node('body'),head=new Node('head'),timers=[];const document={head,body,hidden:false,documentElement:{lang:'pt'},getElementById:()=>null,createElement:t=>new Node(t)};
+function harness(items,direct=[],now=Date.now(),inline=false){
+ class Node{constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.style={};this.hidden=false;this.classList={add(){}};}append(...nodes){for(const n of nodes){n.parent=this;n.isConnected=true;this.children.push(n);}}setAttribute(){}addEventListener(name,fn){this[name]=fn;} matches(){return true;} contains(node){return this===node||this.children.some(child=>child.contains(node));} getBoundingClientRect(){return {top:0,bottom:400};}remove(){this.parent.children=this.parent.children.filter(n=>n!==this);}get firstElementChild(){return this.children[0];}replaceChildren(){this.children=[];}}
+ const body=new Node('body'),head=new Node('head'),timers=[];const mount=inline?new Node('div'):null;if(mount)body.append(mount);const document={head,body,hidden:false,documentElement:{lang:'pt'},getElementById:id=>id==='b6l-opportunity-inline'?mount:null,createElement:t=>new Node(t)};
  let serial=0;const pending=new Map();const advance=()=>{const item=pending.entries().next().value;assert.ok(item,'scheduled timeout');pending.delete(item[0]);item[1].fn();return item[1].ms;};
- const context=vm.createContext({document,AbortSignal,Date:class extends Date{static now(){return now;}},setTimeout:(fn,ms)=>{const id=++serial;pending.set(id,{fn,ms});return id;},clearTimeout:id=>pending.delete(id),MutationObserver:class{observe(){}},setInterval:(fn,ms)=>timers.push({fn,ms}),fetch:async path=>({ok:true,json:async()=>path.startsWith('https://')?{success:true,items:direct}:{enabled:true,items,opportunities:[]}})});return {context,body,timers,advance};
+ const context=vm.createContext({document,window:{screen:{width:393,height:873},innerHeight:900,matchMedia:q=>({matches:q==='(pointer:coarse)',addEventListener(){}})},AbortSignal,Date:class extends Date{static now(){return now;}},setTimeout:(fn,ms)=>{const id=++serial;pending.set(id,{fn,ms});return id;},clearTimeout:id=>pending.delete(id),MutationObserver:class{observe(){}},setInterval:(fn,ms)=>timers.push({fn,ms}),fetch:async path=>({ok:true,json:async()=>path.startsWith('https://')?{success:true,items:direct}:{enabled:true,items,opportunities:[]}})});return {context,body,mount,timers,advance};
 }
 test('homepage hides invalid feed, and continues polling for future verified opportunities',async()=>{const h=harness([{...good,verified:false}]);await vm.runInContext(preview,h.context);assert.equal(h.body.children.length,0);assert.ok(h.timers.some(t=>t.ms===300000));});
 test('public alerts rotate, never exceed three cards and show real city with PRO CTA',async()=>{const h=harness(Array.from({length:5},(_,i)=>({...good,id:'role-'+i,city:'Lisboa',title:'Músico '+i})));await vm.runInContext(preview,h.context);const panel=h.body.children[0],stack=panel.children[1];assert.equal(stack.children.length,0);assert.equal(h.advance(),1000);assert.equal(stack.children.length,1);assert.equal(h.advance(),3000);assert.equal(h.advance(),3000);assert.equal(stack.children.length,3);const first=stack.children[0].dataset.id;h.advance();assert.equal(h.advance(),250);assert.ok(!stack.children.some(c=>c.dataset.id===first));for(let i=0;i<12;i++){h.advance();assert.ok(stack.children.length<=3);assert.equal(new Set(stack.children.map(c=>c.dataset.id)).size,stack.children.length);}const card=stack.children[0];assert.ok(card.children.some(c=>c.textContent==='Lisboa · 🇵🇹 PT'));assert.ok(card.children.some(c=>c.tag==='a'&&/plan=PRO/.test(c.href||'')));});
@@ -90,4 +90,20 @@ test('home features the nearest active choir and only links to public previews',
  assert.equal(cards.length,3);
  assert.ok(cards.flatMap(c=>c.children).some(c=>c.textContent==='Trompetista'));
  for(const link of cards.flatMap(c=>c.children).filter(c=>c.tag==='a'))assert.match(link.href,/^\/oportunidades\/(?:musica\/pt\/#|ofertas\/[a-z0-9-]+\/$)/);
+});
+
+test('inline alerts rotate on a wide-layout touchscreen, even after tapping Pause/Resume',async()=>{
+ const rows=Array.from({length:3},(_,i)=>({...good,id:'touch-'+i,country:['PT','ES','FR'][i]}));
+ const h=harness(rows,[],Date.now(),true);
+ await vm.runInContext(preview,h.context);
+ const [pause,stack]=h.mount.children[0].children;
+ h.advance(); assert.deepEqual(stack.children.map(c=>c.dataset.id),['touch-0']);
+ h.advance(); assert.deepEqual(stack.children.map(c=>c.dataset.id),['touch-1']);
+ h.context.document.activeElement=pause;
+ pause.click(); assert.equal(stack.hidden,true);
+ h.advance(); assert.deepEqual(stack.children.map(c=>c.dataset.id),['touch-1']);
+ pause.click(); assert.equal(stack.hidden,false);
+ assert.equal(h.advance(),1000); assert.deepEqual(stack.children.map(c=>c.dataset.id),['touch-2']);
+ h.context.document.activeElement=stack.children[0].children.find(node=>node.tag==='a');
+ h.advance(); assert.deepEqual(stack.children.map(c=>c.dataset.id),['touch-2']);
 });
