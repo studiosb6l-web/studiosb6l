@@ -1,18 +1,21 @@
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  if (reduced.matches || !('IntersectionObserver' in window)) return;
-  const selectors = [
+  if (reduced.matches) return;
+  const targetSelector = [
     '#b6l-listening-lab [data-b6l-guide][href]',
     '#b6l-direct-access a[href]',
     '#b6l-founder-profile-link[href]',
-    '#b6l-discography-entry a[href]',
-    'a#b6l-discography-entry[href]',
+    '#b6l-discography-entry[href]',
     '#b6l-music-paths a.b6l-music-path[href]',
     '#b6l-professional-directory article a[href]',
-    'a#b6l-opportunities-cta[href]'
-  ];
-  const targets = [...document.querySelectorAll(selectors.join(','))];
-  if (!targets.length) return;
+    '#b6l-opportunities-cta[href]',
+    '#b6l-opportunity-alerts article a[href]',
+    '#presentation-join-link[href]',
+    '.b6l-artist-discovery-link[href]',
+    'a[data-entry-link][href]',
+    'main a.cta[href]:not([href^="mailto:"]):not([href^="tel:"])',
+    'section a.cta[href]:not([href^="mailto:"]):not([href^="tel:"])'
+  ].join(',');
   const hand = document.createElement('span');
   hand.id = 'b6l-home-tap-hint';
   hand.setAttribute('aria-hidden', 'true');
@@ -37,7 +40,7 @@
   hand.append(svg);
   document.body.append(hand);
 
-  const observed = new Set(), shown = new WeakSet();
+  const shown = new WeakSet();
   let timer = 0, removal = 0, dismissed = false, budget = 2;
   const vv = window.visualViewport;
   const position = () => (vv?.pageTop ?? scrollY) * (vv?.scale ?? 1);
@@ -56,13 +59,23 @@
     const sx = vv?.offsetLeft || 0, sy = vv?.offsetTop || 0;
     const vw = vv?.width || innerWidth, vh = vv?.height || innerHeight;
     const size = Math.min(88, Math.max(26, 34 / (vv?.scale || 1)));
-    for (const a of targets) {
-      if (!observed.has(a) || shown.has(a) || !a.isConnected || a.closest('[hidden], [inert], [aria-disabled="true"]')) continue;
+    for (const a of document.querySelectorAll(targetSelector)) {
+      if (shown.has(a) || a.closest('[hidden], [inert], [aria-disabled="true"], [aria-hidden="true"]')) continue;
       const r = a.getBoundingClientRect();
-      if (r.top < sy + 8 || r.bottom > sy + vh - 22 || r.width < size) continue;
+      // In the desktop-style phone view, a card can be much wider than the
+      // visible (possibly zoomed or panned) screen. Point to its visible area.
+      const left = Math.max(r.left, sx + size * .5);
+      const right = Math.min(r.right, sx + vw - size * .7);
+      const top = Math.max(r.top, sy + 8);
+      const bottom = Math.min(r.bottom, sy + vh - size * .95);
+      if (right - left < Math.min(r.width * .4, size) || bottom - top < Math.min(r.height * .65, 20) ||
+          r.width < size || bottom <= top) continue;
       const rtl = getComputedStyle(a).direction === 'rtl';
-      const x = Math.round(r.left + r.width * (rtl ? .24 : .76)), y = Math.round(r.top + r.height * .57);
-      if (x < sx + size / 2 || x > sx + vw - size / 1.3 || !a.contains(document.elementFromPoint(x, y))) continue;
+      const y = Math.round(top + (bottom - top) * .55);
+      const lane = rtl ? [.26,.53,.76] : [.74,.47,.23];
+      const x = lane.map(n => Math.round(left + (right - left) * n))
+        .find(n => a.contains(document.elementFromPoint(n, y)));
+      if (x === undefined) continue;
       hand.style.width = size + 'px';
       hand.style.height = size + 'px';
       hand.style.left = Math.round(x - size * .4) + 'px';
@@ -74,27 +87,27 @@
       return;
     }
   }
-  const observer = new IntersectionObserver(entries => {
-    for (const e of entries) {
-      if (e.intersectionRatio >= .72) observed.add(e.target);
-      else observed.delete(e.target);
-    }
-    if (!timer && !hand.classList.contains('is-visible')) queue();
-  }, { threshold: [.72] });
-  targets.forEach(a => observer.observe(a));
   const move = () => {
     const current = position();
-    if (Math.abs(current - lastBudgetAt) >= 92) { lastBudgetAt = current; budget = 2; }
-    cancel(); queue();
+    if (Math.abs(current - lastBudgetAt) >= 48) { lastBudgetAt = current; budget = 2; }
+    cancel(); queue(330);
   };
   addEventListener('scroll', move, {passive:true});
   vv?.addEventListener('scroll', move, {passive:true});
   vv?.addEventListener('resize', move, {passive:true});
+  addEventListener('load', () => { if (!timer) queue(); }, {once:true});
+  // New cards can arrive after the initial page render (e.g. opportunities).
+  new MutationObserver(records => {
+    if (timer || hand.classList.contains('is-visible')) return;
+    if (records.some(record => [...record.addedNodes].some(node => node.nodeType === 1 &&
+      (node.matches(targetSelector) || node.querySelector(targetSelector))))) queue();
+  }).observe(document.body, {subtree:true, childList:true});
   addEventListener('pointerdown', cancel, {passive:true});
   addEventListener('keydown', e => { if (e.key === 'Escape') dismissed = true; cancel(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) cancel(); else queue(); });
   reduced.addEventListener('change', () => { if (reduced.matches) cancel(); else queue(); });
   // Re-evaluate once the welcome curtain is removed, without interrupting it.
   const curtain = document.getElementById('b6l-door-intro');
+  queue();
   if (curtain) new MutationObserver((_, o) => { if (curtain.isConnected) return; o.disconnect(); queue(); }).observe(curtain.parentNode, {childList:true});
 })();
