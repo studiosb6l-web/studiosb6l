@@ -1,5 +1,6 @@
 // Standalone QA entry. Do not mount on the public platform.
 // Canonical URLs used by shared handlers are internal Request objects only.
+import {createMesaBrevoBinding} from './hosted-pilot-brevo.mjs';
 import {MESA_PILOT_ORIGIN,pilotVerificationUrl,createPilotVerificationService} from './hosted-pilot-email.mjs';
 import {mesaHostedGate} from './hosted-pilot-gate.mjs';
 import {stemsTrialApi,trialPaths,isTrialProcessorReady} from './trial.mjs';
@@ -46,7 +47,9 @@ function projectedRequest(request){
   ...(request.body ? {body:request.body,duplex:'half'} : {}),redirect:'manual'});
 }
 function isolatedEnvironment(env){
- const service=createPilotVerificationService(env);
+ const brevo=env.MESA_QA_MAIL_PROVIDER==='brevo';
+ const effective=brevo?{...env,MESA_QA_SENDER:env.MESA_QA_BREVO_FROM,MESA_QA_EMAIL:createMesaBrevoBinding(env)}:env;
+ const service=createPilotVerificationService(effective);
  // The sole provider is a QA binding; do not inherit production vars, email,
  // Stripe, Payhip, admin secrets, or the production DB binding named DB.
  if(!env.MESA_QA_ACCOUNT_DB||!env.MESA_QA_AUTH_LIMIT||!env.MESA_QA_ASSETS||!service)return null;
@@ -69,6 +72,11 @@ async function app(req,rawEnv){
  const env=isolatedEnvironment(rawEnv),url=new URL(req.url);
  if(!env)return json({error:'Ensaio indisponível'},503);
  const path=url.pathname;
+ // Scope the emergency gate to new Mesa rehearsal work, not to login,
+ // read-only replays, the public site, or billing.
+ if(req.method==='POST'&&rawEnv.MESA_QA_SUSPEND_NEW==='true'&&
+    ['/api/auth/register','/api/auth/verify-email','/api/stems/trial/process'].includes(path))
+  return json({error:'Novos ensaios temporariamente suspensos'},503);
  const safeQuery=!url.search||/^\?lang=(pt|en)$/.test(url.search)||/^\?(?:tipo=visitor&)?flow=stems_trial&lang=(pt|en)$/.test(url.search);
  if(path==='/'&&req.method==='GET'&&!url.search)return new Response(null,{status:302,headers:{Location:trialPath}});
  if(path==='/conta/'&&req.method==='GET'&&safeQuery)return accountPage();
