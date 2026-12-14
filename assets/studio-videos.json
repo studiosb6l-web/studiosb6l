@@ -1,7 +1,15 @@
 {
-  "updated": "2026-12-14T17:49:03.394397+00:00",
+  "updated": "2026-12-14T19:04:53.412533+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "icmnCrwtS10",
+        "title": "Disney's Hexed | Billie & Beef's MAGICAL Ambiance",
+        "source": "Disney",
+        "published": "2026-12-14T18:00:10Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=icmnCrwtS10"
+      },
       {
         "youtubeId": "evIumJkQ8c4",
         "title": "The Prestige | 20th Anniversary Trailer | Returns to Theaters January 29",
@@ -89,17 +97,25 @@
         "published": "2026-12-09T16:26:32Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=8LBnXf2nCBI"
-      },
-      {
-        "youtubeId": "LsMrCTn_vYE",
-        "title": "NYC families were surprised, only to discover Disney holiday magic around every corner! 🎁✨ #MTHM",
-        "source": "Disney",
-        "published": "2026-12-08T19:50:15Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=LsMrCTn_vYE"
       }
     ],
     "warner": [
+      {
+        "youtubeId": "sQmxl0_1bgE",
+        "title": "From the beginning to the end with Zendaya.",
+        "source": "Warner Bros.",
+        "published": "2026-12-14T19:00:13Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=sQmxl0_1bgE"
+      },
+      {
+        "youtubeId": "adDR1W5Uweg",
+        "title": "From the beginning to the end with Timothée Chalamet.",
+        "source": "Warner Bros.",
+        "published": "2026-12-14T18:08:49Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=adDR1W5Uweg"
+      },
       {
         "youtubeId": "xzusELQ8lJU",
         "title": "The Lord of the Rings: The Hunt for Gollum | Official Teaser Trailer",
@@ -179,22 +195,6 @@
         "published": "2026-12-10T17:00:23Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=A9jA6T5ORpE"
-      },
-      {
-        "youtubeId": "Fh-iYCfMxz0",
-        "title": "Dune: Part Three | \"The Final Vision\" BTS | Get Tickets Now",
-        "source": "Warner Bros.",
-        "published": "2026-12-10T16:28:30Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=Fh-iYCfMxz0"
-      },
-      {
-        "youtubeId": "qyJ7uvMK_Ns",
-        "title": "Ever. Made. Experience Dune: Part Three - only in theaters and IMAX December 18. Get tickets now.",
-        "source": "Warner Bros.",
-        "published": "2026-12-10T15:04:11Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=qyJ7uvMK_Ns"
       }
     ]
   }
