@@ -36,3 +36,5 @@ jobs:
           if(after[0]?.results?.[0]?.n!==0)throw Error('Synthetic account was not cleared');
           console.log('Synthetic account and its preview cleared. The tester can register for one new credit.');
           JS
+
+# Repeat after verified phone-entry and login regression tests.
