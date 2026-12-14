@@ -1,12 +1,11 @@
 // Server-only Checkout policy for an isolated Mesa trial. This module is not a public route.
-const DEFAULT_CENTS = 499;
 const SAFE_ID = /^[a-zA-Z0-9_-]{1,128}$/;
 const PRICE_ID = /^price_[a-zA-Z0-9]+$/;
 const LIVE_CHECKOUT = 'https://checkout.stripe.com';
 
 export function trialTrackPrice(env = {}) {
-  const value = env.TRIAL_TRACK_PRICE_CENTS == null ? String(DEFAULT_CENTS) : String(env.TRIAL_TRACK_PRICE_CENTS);
-  if (!/^[1-9][0-9]{2,5}$/.test(value)) return null;
+  const value = String(env.TRIAL_TRACK_PRICE_CENTS ?? '');
+  if (!['999','1499'].includes(value)) return null;
   return { cents: Number(value), currency: 'eur' };
 }
 

@@ -50,7 +50,7 @@ test('new Visitor, captured email in a separate context, real master preview and
   REGISTRATION_ENABLED:'true',ADMISSION_REFERENCE_SECRET:'fixture-secret-32-characters-long-value',
   PAYHIP_ACTIVATION_VERIFIED:'true',PAYHIP_WEBHOOK_API_KEY:'fixture-never-real-32-character-api-key',
   PAYHIP_ADMISSION_PRODUCT_KEY:'fixture',PAYHIP_ADMISSION_CHECKOUT_URL:'https://payhip.com/b/fixture',
-  TRIAL_TRACK_PRICE_CENTS:'499',STEMS_TRIAL_CHECKOUT_MODE:'sandbox',
+  STEMS_TRIAL_CHECKOUT_MODE:'sandbox',
   STEMS_TRIAL_ASSETS:{fetch:async r=>{
     const a=new URL(r.url).pathname.slice(1);
     if(!['trial.html','trial.js','trial.css'].includes(a))return new Response(null,{status:404});
@@ -94,7 +94,7 @@ test('new Visitor, captured email in a separate context, real master preview and
   const played=Buffer.from(await first.arrayBuffer());assert.notDeepEqual(played,audio);
   assert.equal(played.toString('ascii',0,4),'RIFF');assert.equal(played.readUInt32LE(24),16000);
   status=await(await api('status')).json();assert.equal(status.trial_credits,0);assert.equal(status.preview_available,true);
-  assert.equal(status.purchase.amount,499);assert.equal(status.purchase.sandbox,true);assert.equal(status.purchase.enabled,false);
+  assert.equal(status.purchase.amount,null);assert.equal(status.purchase.sandbox,false);assert.equal(status.purchase.enabled,false);
   const replay=await api('preview');assert.deepEqual(Buffer.from(await replay.arrayBuffer()),played);
   assert.equal((await api('process',{body:audio})).status,409);
   assert.equal((await api('preview',{cookie:null})).status,401);
@@ -118,7 +118,7 @@ test('mobile browser: homepage, separate verification, real playback, refresh, a
   REGISTRATION_ENABLED:'true',ADMISSION_REFERENCE_SECRET:'fixture-secret-32-characters-long-value',
   PAYHIP_ACTIVATION_VERIFIED:'true',PAYHIP_WEBHOOK_API_KEY:'fixture-never-real-32-character-api-key',
   PAYHIP_ADMISSION_PRODUCT_KEY:'fixture',PAYHIP_ADMISSION_CHECKOUT_URL:'https://payhip.com/b/fixture',
-  TRIAL_TRACK_PRICE_CENTS:'499',STEMS_TRIAL_CHECKOUT_MODE:'sandbox',
+  STEMS_TRIAL_CHECKOUT_MODE:'sandbox',
   STEMS_TRIAL_ASSETS:{fetch:async r=>{
     const a=new URL(r.url).pathname.slice(1);
     if(!['trial.html','trial.js','trial.css'].includes(a))return new Response(null,{status:404});
@@ -185,8 +185,8 @@ test('mobile browser: homepage, separate verification, real playback, refresh, a
   await b.locator('.trial-lock').first().click();
   await b.locator('#trial-modal').waitFor({state:'visible'});
   assert.match(await b.locator('#trial-modal-title').textContent(),/Desbloqueia a versão final de acordo com o teu plano/);
-  assert.match(await b.locator('#trial-purchase-note').textContent(),/4,99/);
-  assert.equal(await b.locator('#trial-purchase').isDisabled(),true);
+  assert.equal(await b.locator('#trial-purchase').count(),0);
+  assert.match(await b.locator('#trial-plan-note').textContent(),/PRO Business/);
   assert.match(await b.locator('#trial-subscribe').getAttribute('href'),/guias-estudio\/planos/);
   assert.doesNotMatch(await b.locator('#trial-modal').innerText(),/2[.,]99|Payhip/);
   assert.equal(sql.prepare('SELECT paid_at FROM account_onboarding').get().paid_at,null);

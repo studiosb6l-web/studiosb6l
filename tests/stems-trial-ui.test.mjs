@@ -12,7 +12,7 @@ const markup=readFileSync(new URL('trial.html',root),'utf8');
 const now=()=>new Promise(resolve=>setImmediate(resolve));
 const entry='/estudio/stems/teste/';
 const api='/api/stems/trial/';
-const free={enabled:true,available:true,preview_available:false,trial_credits:1,plan_tier:'free',subscription_status:'inactive',limits:{bytes:50000000,seconds:300},purchase:{amount:499,currency:'EUR',enabled:false,sandbox:true}};
+const free={enabled:true,available:true,preview_available:false,trial_credits:1,plan_tier:'free',subscription_status:'inactive',limits:{bytes:50000000,seconds:300},purchase:{amount:null,currency:'EUR',enabled:false,sandbox:true}};
 class Element{
   attributes=new Map();
   listeners=new Map();
@@ -95,8 +95,8 @@ test('a successful process consumes display credit and offers repeat server prev
  assert.equal(v.calls.filter(x=>x[0]===api+'process').length,1);
  assert.equal(v.el('modal').open,true);
  assert.equal(v.el('modal-title').textContent,'O teu som está pronto. Desbloqueia a versão final de acordo com o teu plano.');
- assert.equal(v.el('purchase').disabled,true);
- assert.match(v.el('purchase-note').textContent,/4,99/);
+ assert.match(v.el('subscribe').href,/guias-estudio\/planos/);
+ assert.doesNotMatch(markup,/trial-purchase|4,99/);
  const returning=mount({...free,available:false,trial_credits:0,preview_available:true});await now();
  assert.equal(returning.el('audio').getAttribute('src'),api+'preview');
 });

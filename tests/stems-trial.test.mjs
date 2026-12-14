@@ -79,7 +79,7 @@ test('HTTP session, origin, private service, retry, and repeat preview enforce a
  s=await response('status');assert.equal((await s.json()).trial_credits,1);
  s=await response('process','one',wav());assert.equal(s.status,200);assert.equal((await s.json()).preview_url,path+'preview');
  s=await response('status');const status=await s.json();assert.ok(status.trial_used_at);assert.equal(status.trial_credits,0);
- assert.equal(status.preview_available,true);assert.equal(status.purchase.amount,499);assert.equal(status.purchase.enabled,false);
+ assert.equal(status.preview_available,true);assert.equal(status.purchase.amount,null);assert.equal(status.purchase.sandbox,false);assert.equal(status.purchase.enabled,false);
  assert.equal((await response('process','one',wav())).status,409);
  assert.equal((await response('preview','two')).status,404);
  for(let i=0;i<2;i++){

@@ -14,13 +14,13 @@ The local process exercises real audio input and mastering in a single sandbox h
 
 ## Payment safety
 
-EUR 4.99 is an environment-configurable sandbox quote (TRIAL_TRACK_PRICE_CENTS=499), not an active offer. Local tests do not write to Stripe. Before real sandbox Checkout, bind a test-only restricted key and matching test Price; add signed webhook and idempotent order-to-job entitlement. Until a final master exists in approved private storage, the route must not be enabled. One-time grants unlock that one track, never a subscription. Subscription eligibility continues to come from the verified existing billing ledger.
+There is no one-off offer or default price in the trial. A later choice of €9.99 or €14.99 would require explicit sandbox configuration and confirmation before activation. Local tests do not write to Stripe. Before real sandbox Checkout, bind a test-only restricted key and matching test Price; add signed webhook and idempotent order-to-job entitlement. Until a final master exists in approved private storage, the route must not be enabled. One-time grants unlock that one track, never a subscription. Subscription eligibility continues to come from the verified existing billing ledger.
 
 ## Required acceptance before public rollout
 
 1. Enable only the isolated Worker/account/processor, with an isolated D1 and captured test email. No live Stripe checkout, real card, external email or production feature flags.
 2. Use the home button to create a fresh Visitor account. Open verification in a different context with no prior storage or cookies. Complete secure sign-in if needed and verify the fixed Mesa handoff plus one available credit.
-3. Upload a short synthetic WAV and check the rendered preview plays. Reload, verify the same preview is available and the credit is zero. Show the real price from Worker status without a real charge.
+3. Upload a short synthetic WAV and check the rendered preview plays. Reload, verify the same preview is available and the credit is zero. Show only the Mesa-compatible PRO Business plan information without starting checkout.
 4. Verify another account, expired confirmation, full-resolution routes and a second run cannot access protected assets or spend another credit. Verify malformed files and unavailable processing do not consume a credit. Confirm paid users still follow their original entitlement and quota policy.
 5. Advance to a small hosted pilot only after approved private processing/storage and a bounded test-email plan exist. Move to production only after a real mobile acceptance and explicit release approval.
 
@@ -28,4 +28,4 @@ EUR 4.99 is an environment-configurable sandbox quote (TRIAL_TRACK_PRICE_CENTS=4
 
 Set STEMS_TRIAL_FREE_ADMISSION=true with STEMS_TRIAL_ENABLED=true only in the isolated trial environment. The Worker then offers verified Visitor signup to every new applicant, irrespective of optional professional interests; it cannot start or resume legacy admission payment. No new credit is allocated to existing accounts. Outside the pilot the current signup, plans, paid entitlements and webhooks are unchanged.
 
-Finishing a plan purchase is not part of this acceptance. Current production monthly checkout requires historical admission entitlement; do not bypass it or send pilot Visitors to an active legacy checkout. The modal links to informational plans and shows a configurable one-off sandbox price without enabling payment. To launch the real free-entry model, a distinct verified-Visitor subscription upgrade must grant the paid feature entitlement without admission, after a signed payment event, while preserving all current subscriptions.
+Finishing a plan purchase is not part of this acceptance. Current production monthly checkout requires historical admission entitlement; do not bypass it or send pilot Visitors to an active legacy checkout. The modal links to informational plans and does not show a one-off price or enable payment. To launch the real free-entry model, a distinct verified-Visitor subscription upgrade must grant the paid feature entitlement without admission, after a signed payment event, while preserving all current subscriptions.
