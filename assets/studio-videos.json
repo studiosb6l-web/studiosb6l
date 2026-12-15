@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T20:28:40.220321+00:00",
+  "updated": "2026-12-15T15:05:00.654663+00:00",
   "channels": {
     "disney": [
       {
@@ -101,6 +101,38 @@
     ],
     "warner": [
       {
+        "youtubeId": "DfLZlgdzT2I",
+        "title": "To theater staff around the world, THANK YOU. 🧡 #DuneMovie",
+        "source": "Warner Bros.",
+        "published": "2026-12-15T14:05:06Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=DfLZlgdzT2I"
+      },
+      {
+        "youtubeId": "H02Q3eYdqMk",
+        "title": "From the beginning to the end with Jason Momoa. #DuneMovie",
+        "source": "Warner Bros.",
+        "published": "2026-12-14T23:00:21Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=H02Q3eYdqMk"
+      },
+      {
+        "youtubeId": "-gQpPPf3wUE",
+        "title": "From the beginning to the end with Anya Taylor-Joy. #DuneMovie",
+        "source": "Warner Bros.",
+        "published": "2026-12-14T22:30:14Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=-gQpPPf3wUE"
+      },
+      {
+        "youtubeId": "hcGIdNJxz28",
+        "title": "From the beginning to the end with Robert Pattinson. #DuneMovie",
+        "source": "Warner Bros.",
+        "published": "2026-12-14T21:00:48Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=hcGIdNJxz28"
+      },
+      {
         "youtubeId": "aApB9rlPxOA",
         "title": "From the beginning to the end with Florence Pugh. #DuneMovie",
         "source": "Warner Bros.",
@@ -163,38 +195,6 @@
         "published": "2026-12-12T15:57:28Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=vlByFhfoiQ0"
-      },
-      {
-        "youtubeId": "z4MpSLQWECo",
-        "title": "Your vision, your #duneedit, your Dune. Search Dune: Part Three on TikTok to see more.",
-        "source": "Warner Bros.",
-        "published": "2026-12-11T23:00:32Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=z4MpSLQWECo"
-      },
-      {
-        "youtubeId": "xgM7azP8Zgc",
-        "title": "The future is calling.",
-        "source": "Warner Bros.",
-        "published": "2026-12-11T21:13:13Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=xgM7azP8Zgc"
-      },
-      {
-        "youtubeId": "E0jdGy43VaE",
-        "title": "She’s hard to figure out. #RemainMovie comes to theaters February 5.",
-        "source": "Warner Bros.",
-        "published": "2026-12-11T17:00:18Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=E0jdGy43VaE"
-      },
-      {
-        "youtubeId": "Zv8Y5hNUTu0",
-        "title": "A message from Robert Pattinson.",
-        "source": "Warner Bros.",
-        "published": "2026-12-10T20:00:12Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=Zv8Y5hNUTu0"
       }
     ]
   }
