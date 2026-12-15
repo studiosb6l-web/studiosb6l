@@ -91,3 +91,20 @@ blockquote cite{display:block;font:normal .8rem/1.7 system-ui,sans-serif;color:v
 .founder-film-track span,.founder-film-note{color:#e3ddcf;font-size:.9rem}
 .founder-film-video{display:block;width:100%;max-width:305px;height:auto;aspect-ratio:9/16;justify-self:center;border:1px solid #d5ad6766;border-radius:12px;background:#0b0f17;box-shadow:0 12px 30px #0007}
 @media(max-width:680px){.founder-film{grid-template-columns:minmax(0,1fr)}.founder-film-video{max-width:275px}}
+
+/* Larger editorial copy without changing the heading scale. */
+main .lead,main .bio p,main .timeline p,main .panel p:not(.kicker):not(.founder-film-track),main .founder-festivals>p:not(.kicker),main .founder-interview :is(dt,dd){
+  font-size:1.125rem;
+  line-height:1.68;
+}
+main .festival-card .festival-category{font-size:1rem}
+main .portrait figcaption,main .globe figcaption,main .credit,main blockquote cite{
+  font-size:.875rem;
+  line-height:1.5;
+}
+@media(max-width:780px){
+  main .lead,main .bio p,main .timeline p,main .panel p:not(.kicker):not(.founder-film-track),main .founder-festivals>p:not(.kicker),main .founder-interview :is(dt,dd){
+    font-size:1.1875rem;
+  }
+  main .festival-card .festival-category{font-size:1.0625rem}
+}
