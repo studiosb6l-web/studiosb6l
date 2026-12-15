@@ -61,7 +61,7 @@ const account = '<a href="/conta/">Entrar na minha conta</a>';
 const plans = `<a href="${WEBSITE_ORIGIN}/#b6l-membership-preview">Ver planos</a>`;
 const register = `<a href="${WEBSITE_ORIGIN}/conta/#registration-panel">Criar conta profissional</a>`;
 
-const navigationStyle = "body{margin:0;background:#081222;color:#faf3e6;font:1rem/1.6 system-ui}main{max-width:38rem;margin:auto;padding:2rem 1.25rem}h1{color:#f4cd82;font:2rem Georgia,serif}a{color:#ffe0a6;text-underline-offset:.2em}a:focus-visible{outline:2px solid #fff;outline-offset:3px}";
+const navigationStyle = "body{margin:0;background:#081222;color:#faf3e6;font:1rem/1.6 system-ui}main{max-width:38rem;margin:auto;padding:2rem 1.25rem}h1{color:#f4cd82;font:2rem Georgia,serif}a{color:#ffe0a6;text-underline-offset:.2em}a:focus-visible{outline:2px solid #fff;outline-offset:3px}main a[href]::after{content:\"Entra aqui →\";content:\"Entra aqui →\" / \"\";display:inline-block;margin-inline-start:.5em;font:700 .75rem/1.2 system-ui,sans-serif;border-block-end:1px solid currentColor;vertical-align:baseline}";
 const navigationHeaders = {
   ...headers,
   'Content-Type':'text/html; charset=utf-8',

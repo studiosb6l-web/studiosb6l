@@ -1,7 +1,23 @@
 {
-  "updated": "2026-12-14T08:15:04.438771+00:00",
+  "updated": "2026-12-14T20:28:40.220321+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "icmnCrwtS10",
+        "title": "Disney's Hexed | Billie & Beef's MAGICAL Ambiance",
+        "source": "Disney",
+        "published": "2026-12-14T18:00:10Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=icmnCrwtS10"
+      },
+      {
+        "youtubeId": "evIumJkQ8c4",
+        "title": "The Prestige | 20th Anniversary Trailer | Returns to Theaters January 29",
+        "source": "Disney",
+        "published": "2026-12-14T17:00:36Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=evIumJkQ8c4"
+      },
       {
         "youtubeId": "lhVwXES1Y8U",
         "title": "Elsa vs the Ocean 🌊",
@@ -81,25 +97,57 @@
         "published": "2026-12-09T16:26:32Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=8LBnXf2nCBI"
-      },
-      {
-        "youtubeId": "LsMrCTn_vYE",
-        "title": "NYC families were surprised, only to discover Disney holiday magic around every corner! 🎁✨ #MTHM",
-        "source": "Disney",
-        "published": "2026-12-08T19:50:15Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=LsMrCTn_vYE"
-      },
-      {
-        "youtubeId": "SqHD0bkeOdE",
-        "title": "The coldest plot twist we never saw coming! 🥶",
-        "source": "Disney",
-        "published": "2026-12-08T19:00:38Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=SqHD0bkeOdE"
       }
     ],
     "warner": [
+      {
+        "youtubeId": "aApB9rlPxOA",
+        "title": "From the beginning to the end with Florence Pugh. #DuneMovie",
+        "source": "Warner Bros.",
+        "published": "2026-12-14T20:00:31Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=aApB9rlPxOA"
+      },
+      {
+        "youtubeId": "sQmxl0_1bgE",
+        "title": "From the beginning to the end with Zendaya.",
+        "source": "Warner Bros.",
+        "published": "2026-12-14T19:00:13Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=sQmxl0_1bgE"
+      },
+      {
+        "youtubeId": "adDR1W5Uweg",
+        "title": "From the beginning to the end with Timothée Chalamet.",
+        "source": "Warner Bros.",
+        "published": "2026-12-14T18:08:49Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=adDR1W5Uweg"
+      },
+      {
+        "youtubeId": "xzusELQ8lJU",
+        "title": "The Lord of the Rings: The Hunt for Gollum | Official Teaser Trailer",
+        "source": "Warner Bros.",
+        "published": "2026-12-14T17:00:32Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=xzusELQ8lJU"
+      },
+      {
+        "youtubeId": "Ce5yakNYkG4",
+        "title": "Florence Pugh on working with Director Denis Villeneuve. #DuneMovie",
+        "source": "Warner Bros.",
+        "published": "2026-12-14T16:00:39Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=Ce5yakNYkG4"
+      },
+      {
+        "youtubeId": "YIWl3qtJxEc",
+        "title": "A message from Anya Taylor Joy and Jason Mamoa 🧡",
+        "source": "Warner Bros.",
+        "published": "2026-12-14T14:00:37Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=YIWl3qtJxEc"
+      },
       {
         "youtubeId": "F43qjP5Fb7w",
         "title": "Who’s side are you on?",
@@ -147,54 +195,6 @@
         "published": "2026-12-10T20:00:12Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=Zv8Y5hNUTu0"
-      },
-      {
-        "youtubeId": "A9jA6T5ORpE",
-        "title": "The 4DX experience. Witness Dune: Part Three only in theaters and IMAX December 18.",
-        "source": "Warner Bros.",
-        "published": "2026-12-10T17:00:23Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=A9jA6T5ORpE"
-      },
-      {
-        "youtubeId": "Fh-iYCfMxz0",
-        "title": "Dune: Part Three | \"The Final Vision\" BTS | Get Tickets Now",
-        "source": "Warner Bros.",
-        "published": "2026-12-10T16:28:30Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=Fh-iYCfMxz0"
-      },
-      {
-        "youtubeId": "qyJ7uvMK_Ns",
-        "title": "Ever. Made. Experience Dune: Part Three - only in theaters and IMAX December 18. Get tickets now.",
-        "source": "Warner Bros.",
-        "published": "2026-12-10T15:04:11Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=qyJ7uvMK_Ns"
-      },
-      {
-        "youtubeId": "HJS9lLayD3Y",
-        "title": "The only three sentences you need to know.",
-        "source": "Warner Bros.",
-        "published": "2026-12-09T15:00:09Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=HJS9lLayD3Y"
-      },
-      {
-        "youtubeId": "oTg0WpHp7KQ",
-        "title": "See you in there. The Dune: Part Three Mission Quest is live on @discord, join the server today.",
-        "source": "Warner Bros.",
-        "published": "2026-12-08T23:30:09Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=oTg0WpHp7KQ"
-      },
-      {
-        "youtubeId": "HRFpDjLC2_Y",
-        "title": "Young royalty. 🧡 #DuneMovie Get tickets now for Dune: Part Three only in theaters December 18.",
-        "source": "Warner Bros.",
-        "published": "2026-12-08T23:00:32Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=HRFpDjLC2_Y"
       }
     ]
   }

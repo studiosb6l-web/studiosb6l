@@ -7,7 +7,10 @@ const language=()=>{const l=(document.documentElement.lang||'en').split('-')[0];
 const mount=document.getElementById('b6l-opportunity-inline');
 const mobile=mount?window.matchMedia('(max-width:760px)'):null;
 const reduceMotion=mount?window.matchMedia('(prefers-reduced-motion: reduce)'):null;
-const cardLimit=()=>mount&&mobile.matches?1:3;
+// The site may present a 1440px layout viewport on a narrow phone.
+const compactTouch=()=>window.matchMedia('(pointer:coarse)').matches &&
+ Math.min(window.screen.width,window.screen.height)<=600;
+const cardLimit=()=>mount&&(mobile.matches||compactTouch())?1:3;
 let entries=[],paused=false,languageShown=language(),timer,refreshVersion=0;
 const choirSymbol='';
 const shown=new Set(),countryTurns=new Map();let turn=0;
@@ -84,7 +87,7 @@ let row;for(const candidate of candidates)if(!row||(countryTurns.get(countryKey(
 if(!row)return;
 shown.add(row.id);countryTurns.set(countryKey(row),++turn);
 const summary=row.curated?row.title:(globalThis.b6lOpportunityTitle?.(row,language())??row.title);const translated=summary!==row.title;const card=document.createElement('article');card.dataset.id=row.id;card.dataset.expires=String(Date.parse(row.expiresAt));const label=document.createElement('small');label.textContent=t()[0];const title=document.createElement('strong');title.textContent=String(translated?summary:(row.role||row.title)).slice(0,180);const offer=document.createElement('p');offer.textContent=!translated&&row.role&&row.title!==row.role?row.title.slice(0,200):'';offer.hidden=!offer.textContent;const place=document.createElement('p');place.textContent=row.location||[row.city,countryLabel(row)].filter(v=>typeof v==='string'&&v.trim()).join(' · ')||t()[7];if(row.curated)place.className='curated-location';const source=document.createElement('small');source.textContent=row.curated?({pt:'Seleção STUDIOSB6L',en:'Selected by STUDIOSB6L',es:'Selección STUDIOSB6L'})[language()]:t()[6]+': '+row.source.slice(0,100);const join=document.createElement('a');join.href='/conta/?plan=PRO&period=monthly&lang='+language()+'#registration-panel';join.textContent=({pt:'Para mais informações sobre este anúncio, subscreva o plano PRO.',en:'For more information about this listing, subscribe to PRO.',es:'Para más información sobre este anuncio, suscríbete al plan PRO.'})[language()];if(row.curated){join.href=row.detailPath||cataloguePath(language())+'#'+row.section;join.textContent=labels[language()][1];card.append(label,place,title,offer);if(row.date){const date=document.createElement('p');date.textContent=row.date;date.className='curated-deadline';card.append(date);}const now=Date.now();const upcoming=entries.filter(item=>item.curated&&item.deadline>now&&item.deadline-now<15*86400000).sort((a,b)=>a.deadline-b.deadline).slice(0,3);if(upcoming.some(item=>item.id===row.id)){const badge=document.createElement('strong');badge.textContent=language()==='en'?'URGENT':'URGENTE';badge.className='curated-urgent';card.append(badge);}}else card.append(label,title,offer,place);if(row.paymentType==='unpaid'){const pay=document.createElement('p');pay.textContent=({pt:'Colaboração gratuita',es:'Colaboración gratuita',en:'Unpaid collaboration'})[language()];card.append(pay);}card.append(source,join);if(mount&&stack.children.length>=cardLimit())stack.firstElementChild?.remove();if(stack.children.length<cardLimit())stack.append(card);}
-pause.addEventListener('click',()=>{paused=!paused;stack.hidden=paused;pause.textContent=t()[paused?2:1];updateFeatured();panel.hidden=false;});
+pause.addEventListener('click',()=>{paused=!paused;stack.hidden=paused;pause.textContent=t()[paused?2:1];updateFeatured();panel.hidden=false;if(!paused)schedule(1000);});
 function schedule(ms){clearTimeout(timer);timer=setTimeout(tick,ms)}
 function tick(){
  if(paused||document.hidden||document.getElementById('b6l-more-tools')?.open){schedule(3000);return;}
@@ -96,7 +99,9 @@ function tick(){
   }
   next();schedule(3000);return;
  }
- if(panel.contains(document.activeElement)||panel.matches(':hover')){schedule(2000);return;}
+ // A tap can leave :hover (and button focus) stuck on a touchscreen.
+ const mouseHover=window.matchMedia('(hover:hover) and (pointer:fine)').matches&&panel.matches(':hover');
+ if(stack.contains(document.activeElement)||mouseHover){schedule(2000);return;}
  if(reduceMotion.matches&&stack.children.length){schedule(8000);return;}
  if(mount&&stack.children.length){
   const box=panel.getBoundingClientRect();

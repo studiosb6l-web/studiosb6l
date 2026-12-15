@@ -9,7 +9,7 @@ test('the first homepage links expose both real visitor paths and a non-overlay 
  assert.match(html,/id="playlists"/);
  assert.equal((html.match(/sibforms\.com\/v2\/serve/g)||[]).length,1);
  assert.match(read('assets/home-reading.css'),/#b6l-opportunity-inline #b6l-opportunity-alerts\{position:static!important/);
- assert.match(read('opportunities-preview.js'),/mount&&mobile\.matches\?1:3/);
+ assert.match(read('opportunities-preview.js'),/mount&&\(mobile\.matches\|\|compactTouch\(\)\)\?1:3/);
 });
 test('the homepage groups live offers below search and the piano, and keeps the newsletter near the end',()=>{
  const html=read('index.html');
