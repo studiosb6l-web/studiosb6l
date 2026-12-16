@@ -144,7 +144,7 @@ export async function accountRegistration(request,env={}){
   }
   reservation=reservation||await reserveEmail(env,id,now);
   if(!reservation.allowed)return reply(503,{success:false,error:'Email temporarily unavailable'});
-  const delivered=await sendVerificationEmail(env,{to:email,verificationUrl:(invitation?'https://studiosb6l-artists-api.studiosb6l.workers.dev/conta/':'https://www.studiosb6l.com/conta/')+(Object.hasOwn(SECTORS,data.area)?'?area='+encodeURIComponent(data.area):'')+'#verify='+token+(invitation?'&invite='+data.inviteToken:'')});
+  const delivered=await sendVerificationEmail(env,{to:email,verificationUrl:(invitation?'https://studiosb6l-artists-api.studiosb6l.workers.dev/conta/':'https://www.studiosb6l.com/conta/')+((visitor&&data.continuation==='mesa-trial')?'?tipo=visitor&flow=mesa-trial':Object.hasOwn(SECTORS,data.area)?'?area='+encodeURIComponent(data.area):'')+'#verify='+token+(invitation?'&invite='+data.inviteToken:'')});
   if(!delivered){
    await env.DB.prepare('DELETE FROM account_email_send_locks WHERE account_id=? AND available_after=?').bind(id,reservation.until).run();
    return reply(503,{success:false,error:'Email delivery unavailable'});

@@ -6,6 +6,7 @@ let professionalRegistrationFree=false;
 const areaRoles={conductor:'artist',dancer:'artist',choreographer:'artist',dance_school:'company',director:'producer',actor:'artist',orchestra:'artist',musician:'artist',singer:'artist',band:'artist',composer:'artist',producer:'producer',audio_engineer:'producer',mastering:'producer',teacher:'artist',school:'company',conservatory:'company',student:'student',promoter:'promoter',venue:'venue',company:'company'};
 const accountQuery=new URLSearchParams(location.search);
 const requestedVisitor=accountQuery.get('tipo')==='visitor'||accountQuery.get('plan')==='visitor';
+const mesaTrial=requestedVisitor&&accountQuery.get('flow')==='mesa-trial';
 if(requestedVisitor)byId('register-role').value='visitor';
 const requestedArea=new URLSearchParams(location.search).get('area');
 if(Object.hasOwn(areaRoles,requestedArea)){byId('register-role').value=areaRoles[requestedArea];for(const option of (byId('register-role').options||[]))option.selected=option.dataset.area===requestedArea;}
@@ -66,7 +67,7 @@ async function submitRegistration(){
  const button=registrationForm.querySelector('button'),status=byId('registration-status');
  if(button.disabled||!registrationIsValid())return;
  button.disabled=true;status.textContent=tr('A enviar confirmação…');
- try{await call('/api/auth/register',{email:byId('register-email').value.trim(),password:byId('register-password').value,role:byId('register-role').value,area:byId('register-role').selectedOptions?.[0]?.dataset.area||(Object.hasOwn(areaRoles,requestedArea)?requestedArea:undefined),acceptTerms:byId('register-consent').checked});status.textContent=tr('Abre a caixa de entrada do teu email e clica na ligação de confirmação para continuares. Se não encontrares a mensagem, verifica as pastas de spam e correio não solicitado.');}
+ try{await call('/api/auth/register',{email:byId('register-email').value.trim(),password:byId('register-password').value,role:byId('register-role').value,area:byId('register-role').selectedOptions?.[0]?.dataset.area||(Object.hasOwn(areaRoles,requestedArea)?requestedArea:undefined),acceptTerms:byId('register-consent').checked,continuation:mesaTrial&&byId('register-role').value==='visitor'?'mesa-trial':undefined});status.textContent=tr('Abre a caixa de entrada do teu email e clica na ligação de confirmação para continuares. Se não encontrares a mensagem, verifica as pastas de spam e correio não solicitado.');}
  catch(error){status.textContent=error.message;}
  finally{resetRegistrationPasswords();button.disabled=false;}
 }
@@ -98,7 +99,9 @@ byId('verify-email').addEventListener('click',async e=>{
  try{
   if(!/^[A-Za-z0-9_-]{43}$/.test(token)){const error=Error(tr('Ligação inválida ou expirada. Pede uma nova confirmação.'));error.status=400;throw error;}
   const d=await call('/api/auth/verify-email',{token});
-  if(d.visitorActive===true&&d.amount===0&&d.checkoutUrl===undefined){status.textContent=tr('Email confirmado. A tua conta VISITOR gratuita está ativa. Podes entrar no portal de acesso.');byId('visitor-login').hidden=false;byId('admission-checkout').hidden=true;byId('after-checkout').hidden=true;token='';button.hidden=true;return;}
+  if(d.visitorActive===true&&d.amount===0&&d.checkoutUrl===undefined){status.textContent=tr('Email confirmado. A tua conta VISITOR gratuita está ativa. Podes entrar no portal de acesso.');byId('visitor-login').hidden=false;byId('admission-checkout').hidden=true;byId('after-checkout').hidden=true;token='';button.hidden=true;
+   if(mesaTrial){const login=byId('visitor-login');login.href=api+'/conta/?flow=mesa-trial';location.replace(login.href);}
+   return;}
   if(d.professionalActive===true&&d.amount===0&&d.checkoutUrl===undefined){
    status.textContent=tr('Email confirmado. A tua conta profissional gratuita está ativa.');
    const login=byId('professional-login');login.hidden=false;
