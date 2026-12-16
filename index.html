@@ -305,6 +305,12 @@ html:lang(uk) .b6l-release-label [data-release-lang="en"]{display:none}html:lang
 <script defer src="/assets/catalogue-share-routes.js?v=1"></script>
 <script defer src="/assets/catalogue-share.js?v=1"></script>
 <style id="b6l-home-mesa-trial-style">
+.b6l-support-floater{position:fixed;z-index:500;display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid #e5c27b;border-radius:50%;background:#102039;box-shadow:0 3px 12px #0008;overflow:hidden;cursor:pointer;transform:scale(var(--b6l-dock-scale,1));transform-origin:top left;box-sizing:border-box}
+.b6l-support-floater[hidden]{display:none!important}
+.b6l-support-floater:focus-visible{outline:2px solid #fff3cc;outline-offset:3px}
+.b6l-support-floater .support-robot{position:absolute;top:50%;left:50%;width:94px;height:81px;transform:translate(-50%,-50%) scale(.48);transform-origin:center}
+.b6l-support-floater .support-robot .support-robot-bot{scale:1;inset:0}
+body:has(.b6l-support-floater:not([hidden])) #b6l-support-robot .b6l-support-perch{visibility:hidden}
 #mesa-free-trial{grid-column:1/-1;justify-self:center;display:inline-flex;align-items:center;justify-content:center;gap:.55rem;width:fit-content;max-width:100%;min-height:48px;box-sizing:border-box;padding:.7rem 1.35rem;margin:.25rem .25rem .45rem;border:2px solid #fff0b0;border-radius:999px;background:#075e48;color:#fff4cd;font-weight:800;text-align:center;text-decoration:none;box-shadow:0 0 0 0 #f6d17780;animation:b6l-free-mesa-glow 2.7s ease-out infinite}
 .b6l-support-chat#b6l-support-robot{margin:.65rem auto;padding-bottom:.65rem}
 #mesa-free-trial[hidden]{display:none!important}
@@ -1180,7 +1186,7 @@ grid.querySelectorAll('.b6l-ecosystem-item').forEach((el,i)=>{el.setAttribute('r
  #founder .founder-mission-row{grid-template-columns:1fr;gap:15px}
 }
 </style>
-<script type="module" src="/assets/support-chat.mjs?v=20261216-robot-assist"></script><script id="b6l-home-mesa-trial-copy">
+<script type="module" src="/assets/support-chat.mjs?v=20261216-robot-assist"></script><script type="module" src="/assets/home-support-follow.mjs?v=20261216"></script><script id="b6l-home-mesa-trial-copy">
 (()=>{const label=document.getElementById('b6l-home-mesa-trial-label');if(!label)return;const languages={en:'Try the Stems Desk for free',pt:'Experimentar a Mesa grátis',es:'Prueba gratis la Mesa de Stems',fr:'Essayer gratuitement la Table de Stems',de:'Stems-Pult kostenlos testen',ja:'ステムデスクを無料で試す',zh:'免费试用分轨工作台',ar:'جرّب منصة فصل المسارات مجانًا',ru:'Попробовать стол стемов бесплатно',uk:'Спробувати стем-стіл безкоштовно'};const root=document.documentElement;const apply=()=>{const lang=root.lang.toLowerCase().split('-')[0];label.textContent=Object.hasOwn(languages,lang)?languages[lang]:languages.en;};apply();new MutationObserver(apply).observe(root,{attributes:true,attributeFilter:['lang']});})();
 </script><script defer src="/mesa-de-stems/free-trial-entry.js"></script>
 </body></html>
