@@ -14,7 +14,7 @@ export const supportCopy = {
     ['Contact support', 'Close chat', 'Hi! Pick a topic to get help with STUDIOSB6L.', 'Help topics', 'Back to topics', 'Contact support', 'Goodbye! See you soon.', 'Choose a topic below.', 'Language', 'You', 'Support'],
     [
       ['Sign in or reset my password', 'Open the account page to sign in. If you have not confirmed your email, check your inbox and spam folder. If you cannot get in or need to reset your password, contact support. Never send your password or a verification code.'],
-      ['Plans and registration', 'Check the plans page for current prices and what each plan includes. The one-time professional registration fee is separate from a subscription.'],
+      ['Plans and registration', 'Check the plans page for current prices and what each plan includes. Check the account page for current registration terms. Creating an account does not start a subscription.'],
       ['Receipt or invoice', 'Check your email and your account billing area. If you cannot find the document, contact support with the order reference if you have it. Do not send card details.'],
       ['Request a refund', 'Contact support with the order reference, if available, and a short explanation. Do not send card details. Support will review your request.'],
       ['I paid but cannot access the service', 'Sign in with the email used for the purchase and check the plan in your account. If access is still missing, contact support with the order reference. Do not pay again.'],
@@ -28,7 +28,7 @@ export const supportCopy = {
     ['Contacte o suporte', 'Fechar conversa', 'Olá! Escolhe um tema para obter ajuda com a STUDIOSB6L.', 'Temas de ajuda', 'Voltar aos temas', 'Falar com uma pessoa', 'Adeus! Até breve.', 'Escolhe um tema abaixo.', 'Idioma', 'Tu', 'Apoio'],
     [
       ['Entrar ou recuperar a palavra-passe', 'Abre a página da conta para entrar. Se ainda não confirmaste o email, vê a caixa de entrada e o spam. Se não consegues entrar ou precisas de recuperar a palavra-passe, fala com o suporte. Nunca envies a palavra-passe nem códigos de verificação.'],
-      ['Planos e inscrição', 'Consulta a página dos planos para veres os preços atuais e o que cada plano inclui. A taxa única de inscrição profissional é separada da subscrição.'],
+      ['Planos e inscrição', 'Consulta a página dos planos para veres os preços atuais e o que cada plano inclui. Consulta as condições de registo na página da conta. Criar uma conta não inicia uma subscrição.'],
       ['Recibo ou fatura', 'Consulta o email e a área de faturação da tua conta. Se não encontrares o documento, contacta o apoio com a referência da encomenda, se a tiveres. Não envies dados do cartão.'],
       ['Pedir um reembolso', 'Contacta o apoio com a referência da encomenda, se a tiveres, e uma breve explicação. Não envies dados do cartão. O apoio vai analisar o pedido.'],
       ['Paguei, mas não tenho acesso', 'Entra com o email usado na compra e verifica o plano na tua conta. Se continuares sem acesso, contacta o apoio com a referência da encomenda. Não voltes a pagar.'],
@@ -42,7 +42,7 @@ export const supportCopy = {
     ['Soporte', 'Cerrar chat', '¡Hola! Elige un tema para obtener ayuda con STUDIOSB6L.', 'Temas de ayuda', 'Volver a los temas', 'Contactar con soporte', 'Gracias por tu visita. Puedes volver a abrir este chat cuando quieras.', 'Elige un tema.', 'Idioma', 'Tú', 'Soporte'],
     [
       ['Iniciar sesión o recuperar la contraseña', 'Abre la página de tu cuenta y sigue las instrucciones para iniciar sesión o recuperar la contraseña. Si aún no has confirmado tu correo, revisa la bandeja de entrada y el correo no deseado. Nunca envíes contraseñas ni códigos.'],
-      ['Planes y registro', 'Consulta la página de planes para ver los precios vigentes y qué incluye cada uno. La cuota única de registro profesional no es una suscripción.'],
+      ['Planes y registro', 'Consulta la página de planes para ver los precios vigentes y qué incluye cada uno. Consulta las condiciones de registro en la página de tu cuenta. Crear una cuenta no inicia una suscripción.'],
       ['Recibo o factura', 'Revisa tu correo y la sección de facturación de tu cuenta. Si no encuentras el documento, contacta con soporte y facilita la referencia del pedido si la tienes. No envíes datos de la tarjeta.'],
       ['Solicitar un reembolso', 'Contacta con soporte con la referencia del pedido, si la tienes, y una breve explicación. No envíes datos de la tarjeta. El equipo revisará tu solicitud.'],
       ['He pagado, pero no tengo acceso', 'Inicia sesión con el correo usado en la compra y revisa el plan en tu cuenta. Si sigues sin acceso, contacta con soporte con la referencia del pedido. No vuelvas a pagar.'],
@@ -56,7 +56,7 @@ export const supportCopy = {
     ['Assistance', 'Fermer le chat', 'Bonjour ! Choisissez un sujet pour obtenir de l’aide avec STUDIOSB6L.', 'Sujets d’aide', 'Retour aux sujets', 'Contacter l’assistance', 'Merci de votre visite. Vous pouvez rouvrir ce chat à tout moment.', 'Choisissez un sujet ci-dessous.', 'Langue', 'Vous', 'Assistance'],
     [
       ['Se connecter ou réinitialiser le mot de passe', 'Ouvrez la page de votre compte et suivez les instructions de connexion ou de réinitialisation. Si votre e-mail n’est pas confirmé, vérifiez votre boîte de réception et vos courriers indésirables. Ne transmettez jamais votre mot de passe ni de code de vérification.'],
-      ['Formules et inscription', 'Consultez la page des formules pour connaître les tarifs en vigueur et les services inclus. Les frais uniques d’inscription professionnelle sont distincts de l’abonnement.'],
+      ['Formules et inscription', 'Consultez la page des formules pour connaître les tarifs en vigueur et les services inclus. Consultez les conditions d’inscription sur la page du compte. Créer un compte ne déclenche pas d’abonnement.'],
       ['Reçu ou facture', 'Vérifiez vos e-mails et la rubrique Facturation de votre compte. Si vous ne trouvez pas le document, contactez l’assistance avec la référence de commande si vous l’avez. Ne transmettez pas vos coordonnées bancaires.'],
       ['Demander un remboursement', 'Contactez l’assistance avec la référence de commande, si disponible, et une courte explication. Ne transmettez pas vos coordonnées bancaires. L’équipe examinera votre demande.'],
       ['J’ai payé, mais je n’ai pas accès', 'Connectez-vous avec l’adresse utilisée lors de l’achat et vérifiez votre formule. Si l’accès reste bloqué, contactez l’assistance avec la référence de commande. Ne payez pas une deuxième fois.'],
@@ -70,7 +70,7 @@ export const supportCopy = {
     ['Hilfe', 'Chat schließen', 'Hallo! Wählen Sie ein Thema, um Hilfe zu STUDIOSB6L zu erhalten.', 'Hilfethemen', 'Zurück zu den Themen', 'Support kontaktieren', 'Danke für Ihren Besuch. Sie können den Chat jederzeit erneut öffnen.', 'Wählen Sie ein Thema.', 'Sprache', 'Sie', 'Support'],
     [
       ['Anmelden oder Passwort zurücksetzen', 'Öffnen Sie die Kontoseite und folgen Sie den Anweisungen. Falls die E-Mail noch nicht bestätigt ist, prüfen Sie Posteingang und Spam-Ordner. Geben Sie keine Passwörter oder Bestätigungscodes weiter.'],
-      ['Tarife und Registrierung', 'Auf der Tarifseite finden Sie aktuelle Preise und Leistungen. Die einmalige Gebühr für die professionelle Registrierung ist vom Abonnement getrennt.'],
+      ['Tarife und Registrierung', 'Auf der Tarifseite finden Sie aktuelle Preise und Leistungen. Die Registrierungsbedingungen stehen auf der Kontoseite. Ein Konto startet kein Abonnement.'],
       ['Beleg oder Rechnung', 'Prüfen Sie Ihre E-Mails und den Abrechnungsbereich im Konto. Wenn der Beleg fehlt, kontaktieren Sie den Support möglichst mit der Bestellnummer. Senden Sie keine Kartendaten.'],
       ['Erstattung anfragen', 'Kontaktieren Sie den Support mit einer kurzen Erklärung und, falls vorhanden, der Bestellnummer. Senden Sie keine Kartendaten. Das Team prüft Ihre Anfrage.'],
       ['Bezahlt, aber kein Zugriff', 'Melden Sie sich mit der beim Kauf verwendeten E-Mail-Adresse an und prüfen Sie Ihren Tarif. Fehlt der Zugriff weiterhin, kontaktieren Sie den Support mit der Bestellnummer. Zahlen Sie nicht erneut.'],
@@ -84,7 +84,7 @@ export const supportCopy = {
     ['サポート', 'チャットを閉じる', 'こんにちは。STUDIOSB6Lでお困りの内容を選んでください。', 'ヘルプ項目', '項目一覧に戻る', 'サポートに問い合わせる', 'ご利用ありがとうございます。このチャットはいつでも開き直せます。', '以下から項目を選んでください。', '言語', 'あなた', 'サポート'],
     [
       ['ログイン・パスワードの再設定', 'アカウントページの案内に従ってください。メールアドレスの確認が済んでいない場合は、受信箱と迷惑メールフォルダをご確認ください。パスワードや認証コードは送らないでください。'],
-      ['プランと登録', '最新の料金と各プランの内容はプランページをご確認ください。プロ登録の初回手数料は、サブスクリプション料金とは別です。'],
+      ['プランと登録', '最新の料金と各プランの内容はプランページをご確認ください。登録条件はアカウントページで確認してください。アカウントを作成しても契約は始まりません。'],
       ['領収書・請求書', 'メールとアカウントの請求情報をご確認ください。見つからない場合は、注文番号があれば添えてサポートにお問い合わせください。カード情報は送らないでください。'],
       ['返金の申請', '注文番号があれば添え、理由を簡潔に書いてサポートにお問い合わせください。カード情報は送らないでください。担当者が内容を確認します。'],
       ['支払い後に利用できない', '購入時のメールアドレスでログインし、アカウントのプランをご確認ください。利用できない場合は注文番号を添えてサポートにお問い合わせください。再度お支払いしないでください。'],
@@ -98,7 +98,7 @@ export const supportCopy = {
     ['帮助中心', '关闭聊天', '你好！请选择需要帮助的 STUDIOSB6L 功能。', '帮助主题', '返回主题', '联系人工客服', '感谢使用，你可以随时重新打开此聊天。', '请从下方选择一个主题。', '语言', '你', '客服'],
     [
       ['登录或重置密码', '打开账户页面，按提示登录或重置密码。如果还未验证邮箱，请检查收件箱和垃圾邮件。不要发送密码或验证码。'],
-      ['套餐与注册', '请在套餐页面查看当前价格和所含服务。专业账户的一次性注册费与订阅费分开收取。'],
+      ['套餐与注册', '请在套餐页面查看当前价格和所含服务。请在账户页面查看注册条件。创建账户不会自动订阅。'],
       ['收据或发票', '请查看邮箱及账户的账单页面。如果找不到文件，可提供订单编号并联系客服。不要发送银行卡信息。'],
       ['申请退款', '请联系客服，简要说明情况，并在有订单编号时提供该编号。不要发送银行卡信息。客服会审核你的申请。'],
       ['已付款但无法使用', '请用购买时的邮箱登录并查看账户中的套餐。如果仍无访问权限，请提供订单编号并联系客服。请不要再次付款。'],
@@ -112,7 +112,7 @@ export const supportCopy = {
     ['الدعم', 'إغلاق المحادثة', 'مرحبًا! اختر موضوعًا للحصول على مساعدة في STUDIOSB6L.', 'مواضيع المساعدة', 'العودة إلى المواضيع', 'التواصل مع فريق الدعم', 'شكرًا لزيارتك. يمكنك فتح هذه المحادثة مجددًا في أي وقت.', 'اختر موضوعًا أدناه.', 'اللغة', 'أنت', 'الدعم'],
     [
       ['تسجيل الدخول أو إعادة تعيين كلمة المرور', 'افتح صفحة حسابك واتبع تعليمات تسجيل الدخول أو إعادة تعيين كلمة المرور. إذا لم تؤكّد بريدك الإلكتروني بعد، فتحقّق من البريد الوارد والرسائل غير المرغوب فيها. لا ترسل كلمة المرور أو رمز التحقق.'],
-      ['الخطط والتسجيل', 'راجع صفحة الخطط لمعرفة الأسعار الحالية وما تتضمنه كل خطة. رسوم التسجيل المهني تُدفع مرة واحدة وهي منفصلة عن الاشتراك.'],
+      ['الخطط والتسجيل', 'راجع صفحة الخطط لمعرفة الأسعار الحالية وما تتضمنه كل خطة. راجع شروط التسجيل في صفحة الحساب. إنشاء حساب لا يبدأ اشتراكًا.'],
       ['إيصال أو فاتورة', 'تحقّق من بريدك الإلكتروني وقسم الفوترة في حسابك. إذا لم تجد المستند، تواصل مع الدعم وأرفق رقم الطلب إن توفر. لا ترسل بيانات البطاقة.'],
       ['طلب استرداد المبلغ', 'تواصل مع الدعم واذكر سبب الطلب بإيجاز وأرفق رقم الطلب إن توفر. لا ترسل بيانات البطاقة. سيراجع الفريق طلبك.'],
       ['دفعت ولم أتمكن من استخدام الخدمة', 'سجّل الدخول بالبريد الإلكتروني المستخدم في الشراء وتحقّق من خطتك. إذا بقي الوصول مغلقًا، تواصل مع الدعم وأرفق رقم الطلب. لا تدفع مرة أخرى.'],
@@ -126,7 +126,7 @@ export const supportCopy = {
     ['Поддержка', 'Закрыть чат', 'Здравствуйте! Выберите тему, чтобы получить помощь с STUDIOSB6L.', 'Темы помощи', 'Назад к темам', 'Связаться с поддержкой', 'Спасибо за визит! Вы можете снова открыть этот чат в любое время.', 'Выберите тему ниже.', 'Язык', 'Вы', 'Поддержка'],
     [
       ['Войти или сбросить пароль', 'Откройте страницу аккаунта и следуйте инструкциям. Если вы ещё не подтвердили адрес электронной почты, проверьте входящие и папку со спамом. Не присылайте пароль или код подтверждения.'],
-      ['Тарифы и регистрация', 'Актуальные цены и возможности указаны на странице тарифов. Разовый взнос за профессиональную регистрацию оплачивается отдельно от подписки.'],
+      ['Тарифы и регистрация', 'Актуальные цены и возможности указаны на странице тарифов. Условия регистрации указаны на странице аккаунта. Создание аккаунта не оформляет подписку.'],
       ['Чек или счёт', 'Проверьте электронную почту и раздел оплаты в аккаунте. Если документ не найден, обратитесь в поддержку и укажите номер заказа, если он у вас есть. Не присылайте данные карты.'],
       ['Запросить возврат', 'Обратитесь в поддержку, кратко объясните причину и укажите номер заказа, если он у вас есть. Не присылайте данные карты. Команда рассмотрит ваш запрос.'],
       ['Оплата прошла, но доступа нет', 'Войдите с адресом, использованным при покупке, и проверьте тариф в аккаунте. Если доступа всё ещё нет, укажите номер заказа в обращении в поддержку. Не платите повторно.'],
@@ -140,7 +140,7 @@ export const supportCopy = {
     ['Підтримка', 'Закрити чат', 'Вітаємо! Виберіть тему, щоб отримати допомогу зі STUDIOSB6L.', 'Теми допомоги', 'Назад до тем', 'Звернутися до підтримки', 'Дякуємо за візит! Ви можете відкрити цей чат знову в будь-який час.', 'Виберіть тему нижче.', 'Мова', 'Ви', 'Підтримка'],
     [
       ['Увійти або скинути пароль', 'Відкрийте сторінку облікового запису й дотримуйтеся інструкцій. Якщо адресу ще не підтверджено, перевірте вхідні листи та папку зі спамом. Не надсилайте пароль або код підтвердження.'],
-      ['Тарифи та реєстрація', 'Актуальні ціни й можливості вказані на сторінці тарифів. Одноразовий внесок за професійну реєстрацію сплачується окремо від підписки.'],
+      ['Тарифи та реєстрація', 'Актуальні ціни й можливості вказані на сторінці тарифів. Умови реєстрації вказані на сторінці облікового запису. Створення облікового запису не оформлює підписку.'],
       ['Квитанція або рахунок', 'Перевірте електронну пошту та розділ оплати в обліковому записі. Якщо документа немає, зверніться до підтримки й укажіть номер замовлення, якщо він у вас є. Не надсилайте дані картки.'],
       ['Запросити повернення коштів', 'Зверніться до підтримки, коротко поясніть причину й додайте номер замовлення, якщо він є. Не надсилайте дані картки. Команда розгляне ваш запит.'],
       ['Я сплатив, але доступу немає', 'Увійдіть за адресою пошти, використаною під час купівлі, і перевірте свій тариф. Якщо доступу досі немає, зверніться до підтримки з номером замовлення. Не сплачуйте повторно.'],

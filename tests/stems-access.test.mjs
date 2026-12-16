@@ -16,7 +16,7 @@ async function fixture(t) {
  raw.exec(`PRAGMA foreign_keys=ON;
    CREATE TABLE accounts(id TEXT PRIMARY KEY,role TEXT,verified INTEGER,disabled INTEGER);
    CREATE TABLE owner_mfa(account_id TEXT PRIMARY KEY);
-   CREATE TABLE account_onboarding(account_id TEXT PRIMARY KEY,email_verified_at INTEGER,paid_at INTEGER,revoked_at INTEGER);
+   CREATE TABLE account_onboarding(account_id TEXT PRIMARY KEY,email_verified_at INTEGER,paid_at INTEGER,revoked_at INTEGER,activated_at INTEGER); CREATE TABLE professional_admission_waivers(account_id TEXT PRIMARY KEY,granted_at INTEGER NOT NULL);
    CREATE TABLE payhip_admission_payments(account_id TEXT PRIMARY KEY,revoked_at INTEGER);
    CREATE TABLE paid_subscription_entitlements(account_id TEXT PRIMARY KEY,plan TEXT, paid_until INTEGER,verified_at INTEGER,revoked_at INTEGER);
    CREATE TABLE ambassador_invites(id TEXT PRIMARY KEY,revoked_at INTEGER,redeemed_by TEXT,redeemed_at INTEGER);
@@ -32,7 +32,7 @@ async function fixture(t) {
   raw.prepare('INSERT INTO accounts VALUES(?,?,1,0)').run(id,role);
   if(id==='owner')raw.prepare('INSERT INTO owner_mfa VALUES(?)').run(id);
   if(plan){
-    raw.prepare('INSERT INTO account_onboarding VALUES(?,1,1,NULL)').run(id);
+    raw.prepare('INSERT INTO account_onboarding(account_id,email_verified_at,paid_at,revoked_at) VALUES(?,1,1,NULL)').run(id);
     raw.prepare('INSERT INTO payhip_admission_payments VALUES(?,NULL)').run(id);
     raw.prepare('INSERT INTO paid_subscription_entitlements VALUES(?,?,?,1,NULL)').run(id,plan,Date.UTC(2035,0,1));
   }
@@ -245,7 +245,7 @@ test('a paid Pro Business account with an active ambassador grant cannot enter, 
 test('one redeemed invitation grants only the ordinary studio allowance', async t=>{
  const f=await fixture(t),{raw,req,env}=f;
  raw.exec(readFileSync(new URL('../cloudflare/studio-media/allowance.sql',import.meta.url),'utf8'));
- raw.exec(`INSERT INTO account_onboarding VALUES('spoof',1,NULL,NULL);
+ raw.exec(`INSERT INTO account_onboarding(account_id,email_verified_at,paid_at,revoked_at) VALUES('spoof',1,NULL,NULL);
   INSERT INTO ambassador_invites VALUES('selected',NULL,NULL,NULL);
   INSERT INTO ambassador_invites VALUES('other',NULL,'pro',1);
   INSERT INTO ambassador_grants VALUES('spoof','selected',NULL),('pro','other',NULL);

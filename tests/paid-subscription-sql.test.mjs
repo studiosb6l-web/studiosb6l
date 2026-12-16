@@ -6,7 +6,7 @@ import {loadPaidMembership} from '../cloudflare/paid-subscription-store.mjs';
 test('paid membership requires admission, verified subscription and no revocation',async()=>{
  const sql=new DatabaseSync(':memory:');
  try{
- sql.exec("CREATE TABLE accounts(id TEXT PRIMARY KEY,verified INTEGER,disabled INTEGER); CREATE TABLE account_onboarding(account_id TEXT,email_verified_at INTEGER,paid_at INTEGER,revoked_at INTEGER); CREATE TABLE payhip_admission_payments(account_id TEXT,revoked_at INTEGER); INSERT INTO accounts VALUES('a',1,0); INSERT INTO account_onboarding VALUES('a',1,2,NULL);");
+ sql.exec("CREATE TABLE accounts(id TEXT PRIMARY KEY,verified INTEGER,disabled INTEGER); CREATE TABLE account_onboarding(account_id TEXT,email_verified_at INTEGER,paid_at INTEGER,revoked_at INTEGER,activated_at INTEGER); CREATE TABLE professional_admission_waivers(account_id TEXT PRIMARY KEY,granted_at INTEGER NOT NULL); CREATE TABLE payhip_admission_payments(account_id TEXT,revoked_at INTEGER); INSERT INTO accounts VALUES('a',1,0); INSERT INTO account_onboarding(account_id,email_verified_at,paid_at,revoked_at) VALUES('a',1,2,NULL);");
  sql.exec(readFileSync('cloudflare/paid-subscription-schema.sql','utf8'));
  sql.exec("INSERT INTO paid_subscription_entitlements VALUES('a','fixture','PRO_BUSINESS',10,2000,NULL)");
  const env={PAID_SUBSCRIPTIONS_VERIFIED:'true',DB:{prepare(q){return {bind(...args){return {first:async()=>sql.prepare(q).get(...args)}}}}}};

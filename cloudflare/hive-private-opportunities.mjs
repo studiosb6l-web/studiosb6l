@@ -14,7 +14,7 @@ export async function privateOpportunityApi(request,env={}){
  if(!await reserveHiveQuota(db,{service:'private-opportunity-reads',windowId:env.HIVE_PRIVATE_QUOTA_WINDOW,units:110,now}))return reply(503,{success:false});
  try{
  const account=await db.prepare('SELECT id,verified,disabled,role FROM accounts WHERE id=?').bind(session.userId).first();
- const admission=await db.prepare('SELECT account_id,email_verified_at,paid_at,activated_at,revoked_at FROM account_onboarding WHERE account_id=?').bind(session.userId).first();
+ const admission=await db.prepare('SELECT o.account_id,o.email_verified_at,o.paid_at,o.activated_at,o.revoked_at,(SELECT w.granted_at FROM professional_admission_waivers w WHERE w.account_id=o.account_id AND NOT EXISTS(SELECT 1 FROM payhip_admission_payments p WHERE p.account_id=o.account_id)) AS waived_at FROM account_onboarding o WHERE o.account_id=?').bind(session.userId).first();
  const subscription=await db.prepare('SELECT plan,provider_reference,verified_at,expires_at,revoked_at FROM professional_entitlements WHERE account_id=?').bind(session.userId).first();
  const entitlement=accountDigestEntitlement({account,admission,subscription,now});
  if(!entitlement)return reply(403,{success:false});

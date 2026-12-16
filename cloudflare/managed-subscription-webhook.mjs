@@ -1,3 +1,4 @@
+import {professionalAdmissionEvidenceSQL} from './professional-admission-policy.mjs';
 import {sessionMatchesReservation} from './managed-subscription-checkout.mjs';
 import {subscriptionMatchesReservation,verifiedManagedInvoice} from './managed-subscription-invoice.mjs';
 import {bindSubscriptionCheckout,clearExpiredCheckout,confirmedAdmission,FLOW,reference,reservationByAttempt,stripeId} from './managed-subscription-records.mjs';
@@ -12,9 +13,9 @@ async function grantInitialAccess(db,proof,row,observedAt) {
   await db.prepare(`INSERT INTO paid_subscription_entitlements(account_id,provider_subscription_id,plan,verified_at,paid_until,revoked_at)
     SELECT ?,?,?,?,?,NULL
     WHERE EXISTS(SELECT 1 FROM stripe_subscription_checkouts c JOIN accounts a ON a.id=c.account_id
-      JOIN account_onboarding o ON o.account_id=a.id JOIN payhip_admission_payments p ON p.account_id=a.id
+      JOIN account_onboarding o ON o.account_id=a.id
       WHERE c.account_id=? AND c.attempt_id=? AND c.provider_subscription_id=?
-        AND a.verified=1 AND a.disabled=0 AND o.email_verified_at IS NOT NULL AND o.paid_at IS NOT NULL AND o.revoked_at IS NULL AND p.revoked_at IS NULL)
+        AND a.verified=1 AND a.disabled=0 AND o.email_verified_at IS NOT NULL AND o.revoked_at IS NULL AND ${professionalAdmissionEvidenceSQL})
     AND NOT EXISTS(SELECT 1 FROM paid_subscription_revocations WHERE provider_subscription_id=?)
     ON CONFLICT(account_id) DO NOTHING`)
     .bind(row.account_id,proof.subscriptionId,proof.plan,observedAt,proof.paidUntil,row.account_id,row.attempt_id,proof.subscriptionId,proof.subscriptionId).run();
@@ -63,8 +64,8 @@ async function applyRenewal(stripe,db,event,config,now) {
   await db.prepare(`UPDATE paid_subscription_entitlements SET verified_at=?,paid_until=?
     WHERE account_id=? AND provider_subscription_id=? AND plan=? AND revoked_at IS NULL AND verified_at<? AND paid_until<?
       AND NOT EXISTS(SELECT 1 FROM paid_subscription_revocations WHERE provider_subscription_id=?)
-      AND EXISTS(SELECT 1 FROM accounts a JOIN account_onboarding o ON o.account_id=a.id JOIN payhip_admission_payments p ON p.account_id=a.id
-        WHERE a.id=? AND a.verified=1 AND a.disabled=0 AND o.email_verified_at IS NOT NULL AND o.paid_at IS NOT NULL AND o.revoked_at IS NULL AND p.revoked_at IS NULL)`)
+      AND EXISTS(SELECT 1 FROM accounts a JOIN account_onboarding o ON o.account_id=a.id
+        WHERE a.id=? AND a.verified=1 AND a.disabled=0 AND o.email_verified_at IS NOT NULL AND o.revoked_at IS NULL AND ${professionalAdmissionEvidenceSQL})`)
     .bind(observedAt,proof.paidUntil,row.account_id,subscriptionId,proof.plan,observedAt,proof.paidUntil,subscriptionId,row.account_id).run();
 }
 

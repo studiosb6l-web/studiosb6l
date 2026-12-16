@@ -13,10 +13,10 @@ test('production account opens only its own verified Managed Payments invoice',a
   const sql = new DatabaseSync(':memory:');
   try {
     sql.exec(`CREATE TABLE accounts(id TEXT PRIMARY KEY,verified INTEGER,disabled INTEGER);
-      CREATE TABLE account_onboarding(account_id TEXT,email_verified_at INTEGER,paid_at INTEGER,revoked_at INTEGER);
+      CREATE TABLE account_onboarding(account_id TEXT,email_verified_at INTEGER,paid_at INTEGER,revoked_at INTEGER,activated_at INTEGER); CREATE TABLE professional_admission_waivers(account_id TEXT PRIMARY KEY,granted_at INTEGER NOT NULL);
       CREATE TABLE payhip_admission_payments(account_id TEXT,revoked_at INTEGER);
       INSERT INTO accounts VALUES('fixture-account',1,0),('different-account',1,0);
-      INSERT INTO account_onboarding VALUES('fixture-account',1,2,NULL);
+      INSERT INTO account_onboarding(account_id,email_verified_at,paid_at,revoked_at) VALUES('fixture-account',1,2,NULL);
       INSERT INTO payhip_admission_payments VALUES('fixture-account',NULL);`);
     sql.exec(readFileSync('cloudflare/paid-subscription-schema.sql','utf8'));
     sql.prepare("INSERT INTO paid_subscription_entitlements VALUES('fixture-account','sub_own','PRO_BUSINESS',1,?,NULL)").run(Date.now()+60000);
@@ -71,10 +71,10 @@ test('the account panel hides Intermédio without a ready ledger and preserves t
   const sql=new DatabaseSync(':memory:');
   try {
     sql.exec(`CREATE TABLE accounts(id TEXT PRIMARY KEY,role TEXT,verified INTEGER,disabled INTEGER);
-      CREATE TABLE account_onboarding(account_id TEXT,email_verified_at INTEGER,paid_at INTEGER,revoked_at INTEGER);
+      CREATE TABLE account_onboarding(account_id TEXT,email_verified_at INTEGER,paid_at INTEGER,revoked_at INTEGER,activated_at INTEGER); CREATE TABLE professional_admission_waivers(account_id TEXT PRIMARY KEY,granted_at INTEGER NOT NULL);
       CREATE TABLE payhip_admission_payments(account_id TEXT,revoked_at INTEGER);
       INSERT INTO accounts VALUES('fixture-account','artist',1,0);
-      INSERT INTO account_onboarding VALUES('fixture-account',1,2,NULL);
+      INSERT INTO account_onboarding(account_id,email_verified_at,paid_at,revoked_at) VALUES('fixture-account',1,2,NULL);
       INSERT INTO payhip_admission_payments VALUES('fixture-account',NULL);`);
     sql.exec(readFileSync('cloudflare/paid-subscription-schema.sql','utf8')
       .replace("'PRO','MASTER_PRO','PRO_BUSINESS'","'PRO','PRO_BUSINESS'"));

@@ -182,10 +182,10 @@ test('canonical Business unlocks its summary, Intermédio and PRO do not, and re
   Object.assign(env,{PAID_SUBSCRIPTIONS_VERIFIED:'true',PROFESSIONAL_OPPORTUNITIES_ENABLED:'true'});
   const now=Date.now();
   sql.exec(`
-   CREATE TABLE account_onboarding(account_id TEXT PRIMARY KEY,email_verified_at INTEGER,paid_at INTEGER,revoked_at INTEGER);
+   CREATE TABLE account_onboarding(account_id TEXT PRIMARY KEY,email_verified_at INTEGER,paid_at INTEGER,revoked_at INTEGER,activated_at INTEGER); CREATE TABLE professional_admission_waivers(account_id TEXT PRIMARY KEY,granted_at INTEGER NOT NULL);
    CREATE TABLE payhip_admission_payments(account_id TEXT PRIMARY KEY,revoked_at INTEGER);
    CREATE TABLE paid_subscription_entitlements(account_id TEXT PRIMARY KEY,plan TEXT,paid_until INTEGER,verified_at INTEGER,revoked_at INTEGER);
-   INSERT INTO account_onboarding VALUES('user1',1,1,NULL);
+   INSERT INTO account_onboarding(account_id,email_verified_at,paid_at,revoked_at) VALUES('user1',1,1,NULL);
    INSERT INTO payhip_admission_payments VALUES('user1',NULL);
   `);
   assert.equal((await worker.fetch(req('/api/profiles/me',{profile:fixture(),revision:0}),env)).status,200);
