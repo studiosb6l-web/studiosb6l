@@ -6,6 +6,7 @@
     (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
   const narrowTouch = size > 0 && size <= 600 && window.matchMedia('(pointer: coarse)').matches;
   if ((!mobileDevice && !narrowTouch) || new URLSearchParams(window.location.search).get('view') === 'mobile') return;
+  if (size > 0 && size <= 600 && document.currentScript?.hasAttribute('data-b6l-native-phone-layout')) return;
   document.querySelector('meta[name="viewport"]').content = 'width=1440';
   document.documentElement.setAttribute('data-b6l-phone-desktop-view', '');
   if (size > 600) document.documentElement.setAttribute('data-b6l-wide-tablet', '');

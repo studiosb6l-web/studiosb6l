@@ -184,3 +184,19 @@ test('account locale defaults to English and persists manual Portuguese and Engl
  assert.equal(boot('?lang=en','pt').document.documentElement.lang,'en');
  assert.equal(boot('', 'ja').document.documentElement.lang,'en');
 });
+
+test('VISITOR hides professional recovery, including after switching account types',async()=>{
+ const p=await page({search:'?tipo=visitor',areas:[[undefined,'visitor'],['dancer','artist']],reply:()=>Response.json({success:true,registrationEnabled:true,visitorRegistrationEnabled:true})});
+ const select=p.node('register-role');
+ assert.equal(p.node('resume-admission').hidden,true);
+ assert.equal(p.node('resume-help').hidden,true);
+ select.value='artist';select.events.change();
+ assert.equal(p.node('resume-admission').hidden,false);
+ assert.equal(p.node('resume-help').hidden,false);
+ p.node('resume-checkout').href='https://payhip.com/b/fixture';
+ select.value='visitor';select.events.change();
+ assert.equal(p.node('resume-checkout').href,undefined);
+ assert.equal(p.node('resume-result').hidden,true);
+ await p.click('resume-admission');
+ assert.equal(p.calls.some(call=>call.path==='/api/auth/resume-admission'),false);
+});
