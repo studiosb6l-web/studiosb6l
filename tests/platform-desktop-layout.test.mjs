@@ -24,9 +24,10 @@ test('interior viewport matches the homepage rules including iPad desktop UA and
     {width:390,height:844,coarse:true,navigator:{userAgent:'Mozilla/5.0 (iPhone)'},search:'?lang=pt&view=mobile'}
   ]) assert.deepEqual(run(inner,sample),run(home,sample));
 });
-test('all public HTML with a viewport uses the wide view directly or via the existing generated profile bundle',()=>{
+test('all public HTML with a viewport uses the shared layout directly or via a verified generated-page loader',()=>{
   const files=execFileSync('git',['ls-files','-z','--','*.html'],{cwd:new URL('.',root),encoding:'utf8'}).split('\0').filter(Boolean);
-  let profile=0,direct=0;
+  let profile=0,direct=0,listen=0;
+  const missing=[];
   assert.match(read('assets/artist-profile-language.js'),/layout\.src='\/assets\/platform-desktop-layout\.js\?v=1'/);
   for(const file of files) {
     if(/^(?:cloudflare|tests|docs|scripts)\//.test(file))continue;
@@ -34,8 +35,49 @@ test('all public HTML with a viewport uses the wide view directly or via the exi
     if(!viewport.test(html))continue;
     if(file==='index.html'){assert.match(html,/b6l-home-phone-desktop-view/);continue;}
     if(html.includes('src="/assets/artist-profile-language.js')){profile++;continue;}
-    assert.match(html,enabled,file);direct++;
+    if(enabled.test(html)){direct++;continue;}
+    if(/<main\b[^>]*\bclass="b6l-direct-listen"/.test(html)&&/<script defer src="\/assets\/catalogue-share\.js\?v=1"><\/script>/.test(html)){listen++;continue;}
+    missing.push(file);
   }
+  assert.deepEqual(missing,[],'Public pages missing the platform layout');
   assert.ok(direct>=140);
+  assert.ok(listen>=200,'The generated catalogue listener family is covered');
   assert.ok(profile>=10000);
+});
+
+test('standalone catalogue listening loader installs exact shared script once and preserves compact opt-out',()=>{
+  const shell=read('assets/platform-desktop-layout.js');
+  const catalogue=read('assets/catalogue-share.js');
+  function load({listener,existing=false}){
+    const appended=[];
+    const document={
+      head:{append:node=>appended.push(node)},
+      documentElement:{lang:'pt'},
+      createElement:()=>({setAttribute(key,value){this[key]=value;}}),
+      querySelector:selector=>selector==='main.b6l-direct-listen'?listener:
+        selector==='script[data-b6l-platform-layout]'&&(existing||appended.length>0),
+      querySelectorAll:()=>[],getElementById:()=>null,
+    };
+    const vm={document,window:{},MutationObserver:class{observe(){}},URL};
+    runInNewContext(catalogue,vm);runInNewContext(catalogue,vm);
+    return appended;
+  }
+  assert.equal(load({listener:false}).length,0);
+  assert.equal(load({listener:true,existing:true}).length,0);
+  const links=load({listener:true});
+  assert.equal(links.length,1);
+  assert.equal(links[0].src,'/assets/platform-desktop-layout.js?v=1');
+  assert.equal(links[0]['data-b6l-platform-layout'],'');
+  const phone={width:390,height:844,coarse:true,navigator:{userAgent:'Mozilla/5.0 (Android)'}};
+  assert.equal(run(shell,phone).meta,'width=1440');
+  assert.equal(run(shell,{...phone,search:'?view=mobile'}).meta,'width=device-width,initial-scale=1');
+});
+
+test('fallback listening links preserve view=mobile when redirecting to a canonical player',()=>{
+ const player={}, nodes={'[data-b6l-url-player]':player};
+ const document={documentElement:{},querySelector:key=>nodes[key],querySelectorAll:()=>[],getElementById:()=>null};
+ const redirects=[];
+ runInNewContext(read('assets/catalogue-share.js'),{document,window:{},MutationObserver:class{observe(){}},URL,URLSearchParams,
+   location:{search:'?faixa=voce-me-enganou&view=mobile',pathname:'/ouvir/',replace:href=>redirects.push(href)}});
+ assert.deepEqual(redirects,['https://www.studiosb6l.com/obras/voce-me-enganou/?view=mobile']);
 });

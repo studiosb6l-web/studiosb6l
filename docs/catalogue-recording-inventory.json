@@ -1,7 +1,7 @@
 {
   "source": "music-store.html",
   "statusNotes": {
-    "pages": "Mapped six psalms, fourteen Romeo and Juliet scenes and four separate Vivaldi and Beethoven reworkings. Other published routes are not yet fully reconciled.",
+    "pages": "Mapped six psalms, eighteen Romeo and Juliet scenes and four separate Vivaldi and Beethoven reworkings. Other published routes are not yet fully reconciled.",
     "unmapped": "An absent page mapping is not a rights rejection or proof that a page is missing. Reconcile existing listening pages before creating new ones.",
     "artwork": "Psalmus III and Psalmus XXIV share one official image. The Four Seasons and Summer Tempest Parts 1 and 2 also share the artwork returned by each official upload. The new Romeo and Juliet pages for Act I, Scenes II and IV use the same official image, also used by Scene I."
   },
@@ -492,7 +492,11 @@
     },
     {
       "title": "ACT IV, SCENE I",
-      "recording": "https://soundcloud.com/banda6latinos/act-iv-scene-i"
+      "recording": "https://soundcloud.com/banda6latinos/act-iv-scene-i",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/romeu-e-julieta-ato-iv-cena-i/",
+        "en": "https://www.studiosb6l.com/en/works/romeo-and-juliet-act-iv-scene-i/"
+      }
     },
     {
       "title": "ACT IV, SCENE II",
@@ -515,7 +519,11 @@
     },
     {
       "title": "ACT IV. SCENE  IV",
-      "recording": "https://soundcloud.com/banda6latinos/act-iv-scene-iv"
+      "recording": "https://soundcloud.com/banda6latinos/act-iv-scene-iv",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/romeu-e-julieta-ato-iv-cena-iv/",
+        "en": "https://www.studiosb6l.com/en/works/romeo-and-juliet-act-iv-scene-iv/"
+      }
     },
     {
       "title": "The Seventh Apogee",
@@ -959,7 +967,11 @@
     },
     {
       "title": "ACT IV. SCENE  V",
-      "recording": "https://soundcloud.com/banda6latinos/ato-iv-cena-v"
+      "recording": "https://soundcloud.com/banda6latinos/ato-iv-cena-v",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/romeu-e-julieta-ato-iv-cena-v/",
+        "en": "https://www.studiosb6l.com/en/works/romeo-and-juliet-act-iv-scene-v/"
+      }
     },
     {
       "title": "Pater Noster",
@@ -1138,7 +1150,11 @@
     },
     {
       "title": "ACT. V. SCENE. I",
-      "recording": "https://soundcloud.com/banda6latinos/act-v-scene-i"
+      "recording": "https://soundcloud.com/banda6latinos/act-v-scene-i",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/romeu-e-julieta-ato-v-cena-i/",
+        "en": "https://www.studiosb6l.com/en/works/romeo-and-juliet-act-v-scene-i/"
+      }
     },
     {
       "title": "ACT V,  SCENE II",

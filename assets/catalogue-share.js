@@ -1,5 +1,13 @@
 (() => {
   'use strict';
+  // Standalone listening pages share the platform viewport without changing the catalogue or homepage.
+  if (document.querySelector('main.b6l-direct-listen') &&
+      !document.querySelector('script[data-b6l-platform-layout]')) {
+    const layout = document.createElement('script');
+    layout.src = '/assets/platform-desktop-layout.js?v=1';
+    layout.setAttribute('data-b6l-platform-layout', '');
+    document.head.append(layout);
+  }
   const base = 'https://www.studiosb6l.com';
   const words = {
     pt:['Partilhar','Copiar link','Link copiado. Cola-o onde quiseres.','O link está selecionado. Copia-o manualmente.','Partilhar playlist','Partilhar faixa','Mostrar link direto'],
@@ -120,7 +128,11 @@
     if (slugOk(slug)) {
       const item=official('https://soundcloud.com/banda6latinos/'+(isList?'sets/':'')+slug);
       const full=linkFor(item);
-      if (full !== base+location.pathname+location.search && !full.includes('/ouvir/?')) location.replace(full);
+      if (full !== base+location.pathname+location.search && !full.includes('/ouvir/?')) {
+        const destination=new URL(full);
+        if(q.get('view')==='mobile')destination.searchParams.set('view','mobile');
+        location.replace(destination.href);
+      }
       else {
         const iframe=new URL('https://w.soundcloud.com/player/');
         iframe.searchParams.set('url',item.url); iframe.searchParams.set('auto_play','false'); iframe.searchParams.set('color','#d9b978');
