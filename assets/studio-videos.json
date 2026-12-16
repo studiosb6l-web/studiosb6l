@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T07:22:34.256927+00:00",
+  "updated": "2026-12-16T18:11:53.668694+00:00",
   "channels": {
     "disney": [
       {
@@ -101,6 +101,30 @@
     ],
     "warner": [
       {
+        "youtubeId": "niQ8TNTZbo4",
+        "title": "Facing the unknown… Experience Dune: Part Three in theaters and IMAX Friday. Get tickets now.",
+        "source": "Warner Bros.",
+        "published": "2026-12-16T16:30:23Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=niQ8TNTZbo4"
+      },
+      {
+        "youtubeId": "P8YERqFOo6Q",
+        "title": "It’s meant to be. Get tickets now to experience Dune: Part Three in AMC Theatres Friday.",
+        "source": "Warner Bros.",
+        "published": "2026-12-16T16:00:10Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=P8YERqFOo6Q"
+      },
+      {
+        "youtubeId": "FSThikUI4Rw",
+        "title": "It’s yours now. Experience Dune: Part Three in theaters and IMAX Friday.",
+        "source": "Warner Bros.",
+        "published": "2026-12-16T15:39:09Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=FSThikUI4Rw"
+      },
+      {
         "youtubeId": "S5mZPPCO--s",
         "title": "You never know who may show up.",
         "source": "Warner Bros.",
@@ -171,30 +195,6 @@
         "published": "2026-12-14T18:08:49Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=adDR1W5Uweg"
-      },
-      {
-        "youtubeId": "xzusELQ8lJU",
-        "title": "The Lord of the Rings: The Hunt for Gollum | Official Teaser Trailer",
-        "source": "Warner Bros.",
-        "published": "2026-12-14T17:00:32Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=xzusELQ8lJU"
-      },
-      {
-        "youtubeId": "Ce5yakNYkG4",
-        "title": "Florence Pugh on working with Director Denis Villeneuve. #DuneMovie",
-        "source": "Warner Bros.",
-        "published": "2026-12-14T16:00:39Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=Ce5yakNYkG4"
-      },
-      {
-        "youtubeId": "YIWl3qtJxEc",
-        "title": "A message from Anya Taylor Joy and Jason Mamoa 🧡",
-        "source": "Warner Bros.",
-        "published": "2026-12-14T14:00:37Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=YIWl3qtJxEc"
       }
     ]
   }
