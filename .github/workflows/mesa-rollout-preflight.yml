@@ -1,0 +1,50 @@
+name: Mesa rollout read-only preflight
+on:
+  push:
+    branches: [dot/mesa-rollout-preflight-20261216]
+    paths: [.github/workflows/mesa-rollout-preflight.yml]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    if: github.repository == 'studiosb6l-web/studiosb6l' && github.ref == 'refs/heads/dot/mesa-rollout-preflight-20261216'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check existing plan metadata, target and daily capacity (no writes)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          const token=process.env.CLOUDFLARE_API_TOKEN;
+          if (!token) throw new Error('Configured Cloudflare credential unavailable');
+          const base='https://api.cloudflare.com/client/v4';
+          const account='8ada1c4a636906c35b369d4d682f6d4e', worker='studiosb6l-artists-api', db='f53175d9-50a7-4b6a-a868-1b10c997efc8';
+          async function call(path, variables) {
+            try {
+              const res=await fetch(base+path,{method:variables?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:variables?JSON.stringify(variables):undefined,redirect:'error',signal:AbortSignal.timeout(12000)});
+              const data=await res.json();
+              return [res.status,res.ok&&!data.errors?.length&&(data.success===undefined||data.success)?(data.result??data.data):null];
+            } catch { return [0,null]; }
+          }
+          const prefix='/accounts/'+account, w=prefix+'/workers/scripts/'+worker;
+          const now=new Date(), day=now.toISOString().slice(0,10);
+          const query='query Usage($accountTag: string, $start: string, $end: string, $day: Date!) { viewer { accounts(filter: {accountTag: $accountTag}) { workersInvocationsAdaptive(limit: 1, filter: {datetime_geq: $start, datetime_leq: $end}) { sum { requests } } d1AnalyticsAdaptiveGroups(limit: 1, filter: {date_geq: $day, date_leq: $day}) { sum { rowsRead rowsWritten } } } } }';
+          const [subscriptions, settings, deployments, quota] = await Promise.all([
+            call(prefix+'/subscriptions'),call(w+'/settings'),call(w+'/deployments'),
+            call('/graphql',{query,variables:{accountTag:account,start:day+'T00:00:00Z',end:now.toISOString(),day}})
+          ]);
+          const plans=Array.isArray(subscriptions[1])?subscriptions[1].flatMap(x=>{
+            const slug=[x.rate_plan?.id,x.rate_plan?.public_name].filter(x=>typeof x==='string').join(' ').toLowerCase();
+            return /worker|d1/.test(slug)?[{free:/free/.test(slug),zeroPrice:x.price===0,active:x.state==='Paid'||x.state==='Active',paid:/paid|unbound|bundled/.test(slug)}]:[];
+          }):null;
+          const arr=quota[1]?.viewer?.accounts, q=arr?.length===1?arr[0]:null;
+          function below(rows,key,max){return Array.isArray(rows)&&rows.every(x=>Number.isSafeInteger(x.sum?.[key])&&x.sum[key]>=0)&&rows.reduce((n,x)=>n+x.sum[key],0)+1000<=max;}
+          const bs=settings[1]?.bindings;
+          const d1=Array.isArray(bs)&&bs.some(x=>x.type==='d1'&&x.name==='DB'&&x.id===db);
+          const recovery=deployments[1]?.deployments?.[0]?.versions;
+          const versionKnown=Array.isArray(recovery)&&recovery.length>0&&recovery.every(x=>typeof x.version_id==='string'&&Number.isFinite(x.percentage));
+          const quotaPassed=below(q?.workersInvocationsAdaptive,'requests',70000)&&below(q?.d1AnalyticsAdaptiveGroups,'rowsRead',3500000)&&below(q?.d1AnalyticsAdaptiveGroups,'rowsWritten',70000);
+          console.log(JSON.stringify({metadataHttp:{subscriptions:subscriptions[0],settings:settings[0],deployments:deployments[0],quota:quota[0]},matchingPlanEvidence:plans,targetMatched:d1,rollbackVersionIdentified:versionKnown,quotaMarginConfirmed:quotaPassed,hasMediaBucket:Array.isArray(bs)?bs.some(x=>x.type==='r2_bucket'):null}));
+          if(!d1||!versionKnown||!quotaPassed||!plans?.some(x=>x.free&&x.zeroPrice&&!x.paid)||plans.some(x=>x.paid))throw new Error('Blocked: free-only readiness is not proven. Nothing changed.');
+          JS
