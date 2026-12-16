@@ -3,6 +3,8 @@ import {privateInboxApi} from './private-inbox-api.mjs';
 import {musicStoreQuoteApi} from './music-store-quote.mjs';
 import {stripeMusicApi} from './stripe-music-api.mjs';
 import {stemsRoutes,STUDIO_ASSET_PREFIX} from './stems/routes.mjs';
+import {stemsTrialApi,stemsTrialAvailability,trialPaths} from './stems/trial.mjs';
+import {stemsTrialPage,stemsTrialPageRoute} from './stems/trial-page.mjs';
 import {studioMedia,studioAccountAvailability} from './studio-media/routes.mjs';
 import {loadPaidMembership} from './paid-subscription-store.mjs';
 import {loadActiveAmbassadorGrant} from './ambassador-entitlement-store.mjs';
@@ -33,7 +35,7 @@ import {ownerPortal} from './owner-portal.mjs';
 import {supportApi} from './support-api.mjs';
 import {supportPortal} from './support-portal.mjs';
 import {queueIncident} from './incident-alerts.mjs';
-import {accountRegistration,registrationConfigured,visitorRegistrationConfigured} from './account-registration.mjs';
+import {accountRegistration,freeAdmissionTrialEnabled,registrationConfigured,visitorRegistrationConfigured} from './account-registration.mjs';
 import {payhipWebhook} from './payhip-admission.mjs';
 import {authReadiness,checkAuthRate} from './auth-readiness.mjs';
 // Unified entry point for studiosb6l-artists-api. Deployment configuration and
@@ -142,6 +144,9 @@ async function dispatch(request,env={},ctx){
     response.headers.set('Vary','Origin');
     return response;
   }
+  if(path==='/api/stems/trial/availability')return stemsTrialAvailability(request,env,{visitorReady:visitorRegistrationConfigured(env)});
+  if(trialPaths.has(path))return stemsTrialApi(request,env);
+  if(stemsTrialPageRoute.test(path))return stemsTrialPage(request,env);
   if(path.startsWith('/api/stems/')||path.startsWith('/estudio/stems/')||path==='/administracao/painel-audio/')return stemsRoutes(request,env);
   if(path.startsWith('/estudio/'))return studioMedia(request,env);
   // Fail closed until trusted paid membership and provider availability adapters are wired.
@@ -183,13 +188,13 @@ async function dispatch(request,env={},ctx){
   }
   if(['/conta','/conta/'].includes(path)&&request.method==='GET'){
     const readiness=await authReadiness(env);
-    return accountPortal({...env,RUNTIME_READY:readiness.enabled,REGISTRATION_READY:readiness.enabled&&registrationConfigured(env),VISITOR_READY:readiness.enabled&&visitorRegistrationConfigured(env),PROFILE_AREA:Object.hasOwn(SECTORS,new URL(request.url).searchParams.get('area'))?new URL(request.url).searchParams.get('area'):''});
+    return accountPortal({...env,RUNTIME_READY:readiness.enabled,REGISTRATION_READY:readiness.enabled&&registrationConfigured(env),VISITOR_READY:readiness.enabled&&visitorRegistrationConfigured(env),STEMS_TRIAL_FREE_ADMISSION:freeAdmissionTrialEnabled(env)?'true':'false',STEMS_TRIAL_RETURN:env.STEMS_TRIAL_ENABLED==='true'&&new URL(request.url).searchParams.get('flow')==='stems_trial'?(new URL(request.url).searchParams.get('lang')==='pt'?'pt':'en'):'',PROFILE_AREA:Object.hasOwn(SECTORS,new URL(request.url).searchParams.get('area'))?new URL(request.url).searchParams.get('area'):''});
   }
   if(path==='/api/auth/status'&&request.method==='GET'){
     const limited=await checkAuthRate(request,env);
     if(limited)return reply(limited,{success:false,error:'Service unavailable'});
     const readiness=await authReadiness(env);
-    return reply(200,{success:true,...readiness,registrationEnabled:readiness.enabled&&registrationConfigured(env),visitorRegistrationEnabled:readiness.enabled&&visitorRegistrationConfigured(env),profilesEnabled:env.PROFESSIONAL_PROFILES_ENABLED==='true'});
+    return reply(200,{success:true,...readiness,registrationEnabled:readiness.enabled&&registrationConfigured(env),trialFreeAdmission:freeAdmissionTrialEnabled(env),visitorRegistrationEnabled:readiness.enabled&&visitorRegistrationConfigured(env),profilesEnabled:env.PROFESSIONAL_PROFILES_ENABLED==='true'});
   }
   if(path==='/api/auth/account-overview'&&request.method==='GET'){
     const url=new URL(request.url),origin=request.headers.get('Origin');

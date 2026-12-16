@@ -1,0 +1,14 @@
+# EXAMPLE ONLY; requires confirmed isolated QA D1. Never use production values.
+name = "studiosb6l-mesa-processador-ensaio"
+main = "hosted-pilot-worker.mjs"
+compatibility_date = "2026-11-19"
+workers_dev = false
+preview_urls = false
+
+[vars]
+MESA_QA_PROCESSOR_ENABLED = "false"
+
+[[d1_databases]]
+binding = "QA_DB"
+database_name = "studiosb6l-mesa-ensaio"
+database_id = "REPLACE_WITH_CONFIRMED_ISOLATED_QA_D1_ID"

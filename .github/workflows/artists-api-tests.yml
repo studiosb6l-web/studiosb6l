@@ -30,6 +30,14 @@ jobs:
           node-version: '22'
       - name: Install locked runtime dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify the local trial audio test dependency
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get -q update
+            sudo apt-get -q install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | sed -n '1p'
+          ffmpeg -nostdin -hide_banner -loglevel error -f lavfi -i 'sine=frequency=330:sample_rate=16000:duration=1' -af 'highpass=f=35,acompressor,alimiter' -f null -
       - name: Validate worker JavaScript syntax
         run: node --check cloudflare/artists-registration-worker.js
       - name: Run security and authorization tests
