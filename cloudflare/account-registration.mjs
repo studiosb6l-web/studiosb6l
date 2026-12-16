@@ -7,6 +7,7 @@ import {trustedAuthOrigin,authResponseOrigin} from './auth-origins.mjs';
 import {authReadiness,checkAuthRate} from './auth-readiness.mjs';
 import {hashPassword,verifyPassword} from './password-verifier.mjs';
 import {createSessionToken,hashSessionToken} from './session-tokens.mjs';
+import {professionalAdmissionWaiverOpen} from './professional-admission-policy.mjs';
 const roles=new Set(['artist','producer','promoter','venue','company','student','visitor']);
 const accepted={success:true,message:'Se o pedido puder ser aceite, receberás um email para continuar.'};
 async function admissionReference(id,secret){
@@ -14,7 +15,7 @@ async function admissionReference(id,secret){
  const bytes=new Uint8Array(await crypto.subtle.sign('HMAC',key,new TextEncoder().encode('studiosb6l-admission-v1:'+id)));
  return btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
-export function registrationConfigured(env){return typeof env?.ADMISSION_REFERENCE_SECRET==='string'&&env.ADMISSION_REFERENCE_SECRET.length>=32&&env?.REGISTRATION_ENABLED==='true'&&!!env.DB&&emailConfigured(env)&&payhipConfigured(env);}
+export function registrationConfigured(env){return env?.REGISTRATION_ENABLED==='true'&&!!env.DB&&emailConfigured(env)&&(professionalAdmissionWaiverOpen(env)||(typeof env.ADMISSION_REFERENCE_SECRET==='string'&&env.ADMISSION_REFERENCE_SECRET.length>=32&&payhipConfigured(env)));}
 export function visitorRegistrationConfigured(env){return env?.VISITOR_ENABLED==='true'&&!!env.DB&&emailConfigured(env);}
 async function readJson(request){
  if(!/^application\/json(?:\s*;|$)/i.test(request.headers.get('Content-Type')||''))return {status:415};
@@ -46,6 +47,7 @@ export async function accountRegistration(request,env={}){
    if(!a||!passwordOk||!roles.has(a.role)||a.role==='visitor'||a.disabled!==0||a.revoked_at!==null||!a.email_verified_at)return rejected();
    if(a.verified===1&&a.paid_at!==null&&a.activated_at!==null&&a.payhip_paid===1)return reply(200,{success:true,admissionActive:true});
    if(a.verified!==0||a.paid_at!==null||a.activated_at!==null||a.payhip_paid!==0)return rejected();
+   if(professionalAdmissionWaiverOpen(env))return reply(409,{success:false,error:'Request a new confirmation email to finish free registration'});
    const url=payhipCheckout(env);
    return reply(200,{success:true,emailVerified:true,checkoutUrl:url.href,amount:299,currency:'eur',paymentProvider:'payhip',sameEmailRequired:true});
   }catch{return reply(503,{success:false,error:'Registration unavailable'});}
@@ -57,6 +59,7 @@ export async function accountRegistration(request,env={}){
    const token=await env.DB.prepare('SELECT v.account_id,a.role,a.disabled FROM account_email_verifications v JOIN accounts a ON a.id=v.account_id WHERE v.token_hash=? AND v.consumed_at IS NULL AND v.expires_at>?').bind(hash,now).first();
    if(!token)return reply(400,{success:false,error:'Invalid or expired verification'});
    const visitor=token.role==='visitor';
+   const waive=!visitor&&roles.has(token.role)&&data.inviteToken===undefined&&professionalAdmissionWaiverOpen(env);
    if(token.disabled!==0)return reply(400,{success:false,error:'Invalid verification'});
    if(visitor?(!visitorRegistrationConfigured(env)||data.inviteToken!==undefined):!registrationConfigured(env))return reply(503,{success:false,error:'Verification unavailable'});
    // The transaction consumes the token once; it never accepts a client-supplied
@@ -67,10 +70,28 @@ export async function accountRegistration(request,env={}){
     ...(visitor?[
      env.DB.prepare("UPDATE accounts SET verified=1 WHERE id=? AND role='visitor' AND disabled=0 AND EXISTS(SELECT 1 FROM account_email_verifications WHERE token_hash=? AND consumed_at=?)").bind(token.account_id,hash,now),
      env.DB.prepare('UPDATE account_onboarding SET activated_at=COALESCE(activated_at,?) WHERE account_id=? AND EXISTS(SELECT 1 FROM account_email_verifications WHERE token_hash=? AND consumed_at=?)').bind(now,token.account_id,hash,now)
+    ]:[]),
+    ...(waive?[
+     env.DB.prepare(`INSERT OR IGNORE INTO professional_admission_waivers(account_id,granted_at)
+      SELECT a.id,? FROM accounts a JOIN account_onboarding o ON o.account_id=a.id
+      WHERE a.id=? AND a.role=? AND a.verified=0 AND a.disabled=0
+        AND o.email_verified_at IS NOT NULL AND o.paid_at IS NULL AND o.activated_at IS NULL AND o.revoked_at IS NULL
+        AND NOT EXISTS(SELECT 1 FROM payhip_admission_payments p WHERE p.account_id=a.id)
+        AND EXISTS(SELECT 1 FROM account_email_verifications WHERE token_hash=? AND consumed_at=?)`).bind(now,token.account_id,token.role,hash,now),
+     env.DB.prepare(`UPDATE account_onboarding SET activated_at=? WHERE account_id=? AND paid_at IS NULL AND revoked_at IS NULL
+      AND EXISTS(SELECT 1 FROM professional_admission_waivers WHERE account_id=? AND granted_at=?)`).bind(now,token.account_id,token.account_id,now),
+     env.DB.prepare(`UPDATE accounts SET verified=1 WHERE id=? AND disabled=0 AND role=? AND EXISTS(
+      SELECT 1 FROM professional_admission_waivers w JOIN account_onboarding o ON o.account_id=w.account_id
+      WHERE w.account_id=? AND w.granted_at=? AND o.activated_at=? AND o.paid_at IS NULL AND o.revoked_at IS NULL
+     )`).bind(token.account_id,token.role,token.account_id,now,now)
     ]:[])
    ]);
    if(Number(results[0]?.meta?.changes)!==1)return reply(400,{success:false,error:'Invalid or expired verification'});
    if(visitor)return reply(200,{success:true,emailVerified:true,visitorActive:true,amount:0});
+   if(waive){
+    if(Number(results.at(-1)?.meta?.changes)!==1)return reply(409,{success:false,error:'Unable to activate registration'});
+    return reply(200,{success:true,emailVerified:true,professionalActive:true,amount:0});
+   }
    if(env.AMBASSADOR_ENABLED==='true'&&typeof data.inviteToken==='string'&&/^[a-f0-9]{64}$/.test(data.inviteToken)){
     const redeemed=await redeemAmbassadorInvite(env,token.account_id,data.inviteToken);
     if(redeemed)return reply(200,{success:true,emailVerified:true,ambassadorActive:true,amount:0});
@@ -101,7 +122,7 @@ export async function accountRegistration(request,env={}){
   const existing=await env.DB.prepare('SELECT a.id,a.role,a.password_hash,a.verified,a.disabled,o.email_verified_at,o.paid_at FROM accounts a LEFT JOIN account_onboarding o ON o.account_id=a.id WHERE a.email=? LIMIT 1').bind(email).first();
   if(existing&&(existing.role!==data.role||existing.verified!==0||existing.disabled!==0||existing.paid_at!==null||!await verifyPassword(data.password,existing.password_hash)))return reply(202,accepted);
   const id=existing?.id||crypto.randomUUID(),{token,hash}=await createSessionToken(),now=Date.now();
-  const referenceHash=visitor?(await createSessionToken()).hash:await hashSessionToken(await admissionReference(id,env.ADMISSION_REFERENCE_SECRET));
+  const referenceHash=(visitor||professionalAdmissionWaiverOpen(env))?(await createSessionToken()).hash:await hashSessionToken(await admissionReference(id,env.ADMISSION_REFERENCE_SECRET));
   let reservation;
   if(existing){
    const lock=await env.DB.prepare('SELECT available_after FROM account_email_send_locks WHERE account_id=?').bind(id).first();

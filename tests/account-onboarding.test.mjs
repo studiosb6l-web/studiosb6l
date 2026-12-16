@@ -184,3 +184,13 @@ test('account locale defaults to English and persists manual Portuguese and Engl
  assert.equal(boot('?lang=en','pt').document.documentElement.lang,'en');
  assert.equal(boot('', 'ja').document.documentElement.lang,'en');
 });
+
+test('free professional confirmation opens the professional portal without a payment link',async()=>{
+ const token='a'.repeat(43);
+ const p=await page({hash:'#verify='+token,search:'?area=composer',reply:()=>Response.json({success:true,emailVerified:true,professionalActive:true,amount:0})});
+ await p.click('verify-email');
+ assert.equal(p.node('professional-login').hidden,false);
+ assert.equal(p.node('professional-login').href,'https://studiosb6l-artists-api.studiosb6l.workers.dev/conta/?area=composer');
+ assert.equal(p.node('admission-checkout').hidden,true);
+ assert.equal(p.node('after-checkout').hidden,true);
+});

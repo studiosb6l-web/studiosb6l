@@ -84,7 +84,7 @@ test('disabled or unpublished advertisers disappear from public and personalized
 
 test('paid application sends after explicit review, then deduplicates and reaches only the approved inbox',async t=>{
  const {env,sql,profiles}=fixture();t.after(()=>sql.close());
- for(const file of ['migrations/003_account_onboarding','migrations/006_payhip_admission','paid-subscription-schema'])
+ for(const file of ['migrations/003_account_onboarding','migrations/006_payhip_admission','migrations/030_professional_admission_waivers','paid-subscription-schema'])
   sql.exec(readFileSync('cloudflare/'+file+'.sql','utf8'));
  const now=Date.now();
  for(const user of ['b','c']){

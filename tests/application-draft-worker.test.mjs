@@ -19,7 +19,7 @@ async function fixture(t){
  t.after(()=>sql.close());
  for(const n of [
   'migrations/001_sessions','migrations/002_accounts','migrations/003_account_onboarding',
-  'migrations/006_payhip_admission','migrations/009_professional_profiles',
+  'migrations/006_payhip_admission','migrations/030_professional_admission_waivers','migrations/009_professional_profiles',
   'migrations/010_verified_professional_opportunities','migrations/011_master_professional_entitlements',
   'paid-subscription-schema'
  ])sql.exec(readFileSync(new URL('../cloudflare/'+n+'.sql',import.meta.url),'utf8'));

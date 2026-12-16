@@ -1,3 +1,4 @@
+import {professionalAdmissionEvidenceSQL} from './professional-admission-policy.mjs';
 import {loadActiveAmbassadorGrant} from './ambassador-entitlement-store.mjs';
 
 export const FLOW = 'b6l-subscription';
@@ -6,9 +7,9 @@ export const stripeId = (value,prefix) => typeof value === 'string' && value.sta
 export const reference = value => typeof value === 'string' ? value : value?.id;
 
 const admission = `SELECT 1 FROM accounts a
-  JOIN account_onboarding o ON o.account_id=a.id JOIN payhip_admission_payments p ON p.account_id=a.id
+  JOIN account_onboarding o ON o.account_id=a.id
   WHERE a.id=? AND a.verified=1 AND a.disabled=0 AND a.role NOT IN ('owner','visitor')
-  AND o.email_verified_at IS NOT NULL AND o.paid_at IS NOT NULL AND o.revoked_at IS NULL AND p.revoked_at IS NULL`;
+  AND o.email_verified_at IS NOT NULL AND o.revoked_at IS NULL AND ${professionalAdmissionEvidenceSQL}`;
 
 export async function confirmedAdmission(db,accountId) {
   return !!await db.prepare(admission+' LIMIT 1').bind(accountId).first();

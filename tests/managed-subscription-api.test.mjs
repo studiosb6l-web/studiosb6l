@@ -19,10 +19,10 @@ function fixture({oldLedger=false}={}) {
   const sql=new DatabaseSync(':memory:');
   sql.exec(`PRAGMA foreign_keys=ON;
     CREATE TABLE accounts(id TEXT PRIMARY KEY,role TEXT,verified INTEGER,disabled INTEGER);
-    CREATE TABLE account_onboarding(account_id TEXT,email_verified_at INTEGER,paid_at INTEGER,revoked_at INTEGER);
+    CREATE TABLE account_onboarding(account_id TEXT,email_verified_at INTEGER,paid_at INTEGER,revoked_at INTEGER,activated_at INTEGER); CREATE TABLE professional_admission_waivers(account_id TEXT PRIMARY KEY,granted_at INTEGER NOT NULL);
     CREATE TABLE payhip_admission_payments(account_id TEXT,revoked_at INTEGER);
     INSERT INTO accounts VALUES('fixture-account-A','artist',1,0),('fixture-account-B','artist',1,0);
-    INSERT INTO account_onboarding VALUES('fixture-account-A',1,2,NULL),('fixture-account-B',1,2,NULL);
+    INSERT INTO account_onboarding(account_id,email_verified_at,paid_at,revoked_at) VALUES('fixture-account-A',1,2,NULL),('fixture-account-B',1,2,NULL);
     INSERT INTO payhip_admission_payments VALUES('fixture-account-A',NULL),('fixture-account-B',NULL);`);
   for (const name of ['paid-subscription-schema.sql','stripe-subscription-checkout-schema.sql']) {
     const schema=readFileSync(new URL('../cloudflare/'+name,import.meta.url),'utf8');
@@ -394,4 +394,24 @@ test('both studios use the normal paid account, share the Business limit and blo
   assert.equal((await call('raio-x')).status,403);
   f.env.RAIO_X_PERSONAL_ENABLED='false';
   assert.equal((await call('raio-x')).status,503);
+});
+
+test('waived admission starts a subscription without unlocking it before verified payment',async()=>{
+ const f=fixture();
+ try{
+  f.sql.exec("DELETE FROM payhip_admission_payments WHERE account_id='fixture-account-A'; UPDATE account_onboarding SET paid_at=NULL,activated_at=3 WHERE account_id='fixture-account-A';");
+  assert.equal((await f.checkoutRequest('month')).status,403);
+  f.sql.exec("INSERT INTO professional_admission_waivers(account_id,granted_at) VALUES('fixture-account-A',3)");
+  assert.equal((await f.checkoutRequest('month')).status,200);
+  assert.equal(await f.load(account.userId),null);
+  const {checkout,invoice}=f.markPaid();
+  invoice.issuer.type='self';
+  await f.eventRequest('checkout.session.completed',checkout);
+  assert.equal(await f.load(account.userId),null);
+  invoice.issuer.type='stripe';
+  assert.equal((await f.eventRequest('checkout.session.completed',checkout)).status,200);
+  assert.equal((await f.load(account.userId)).paidUntil,end*1000);
+  assert.equal(f.sql.prepare("SELECT paid_at FROM account_onboarding WHERE account_id='fixture-account-A'").get().paid_at,null);
+  assert.equal(f.sql.prepare("SELECT COUNT(*) AS n FROM payhip_admission_payments WHERE account_id='fixture-account-A'").get().n,0);
+ }finally{f.sql.close();}
 });

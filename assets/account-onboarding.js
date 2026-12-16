@@ -2,6 +2,7 @@
 const api='https://studiosb6l-artists-api.studiosb6l.workers.dev';
 const byId=id=>document.getElementById(id);
 const tr=text=>window.b6lAccountText?.(text)??text;
+let professionalRegistrationFree=false;
 const areaRoles={conductor:'artist',dancer:'artist',choreographer:'artist',dance_school:'company',director:'producer',actor:'artist',orchestra:'artist',musician:'artist',singer:'artist',band:'artist',composer:'artist',producer:'producer',audio_engineer:'producer',mastering:'producer',teacher:'artist',school:'company',conservatory:'company',student:'student',promoter:'promoter',venue:'venue',company:'company'};
 const accountQuery=new URLSearchParams(location.search);
 const requestedVisitor=accountQuery.get('tipo')==='visitor'||accountQuery.get('plan')==='visitor';
@@ -20,7 +21,7 @@ async function call(path,payload){
 }
 async function readiness(){
  const retry=byId('retry-registration'),status=byId('registration-readiness');retry.disabled=true;status.textContent=tr('A verificar a disponibilidade das inscrições…');
- try{const d=await call('/api/auth/status');const visitorOption=[...(byId('register-role').options||[])].find(o=>o.value==='visitor');if(visitorOption){visitorOption.disabled=d.visitorRegistrationEnabled!==true;visitorOption.hidden=visitorOption.disabled;}if(requestedVisitor&&d.visitorRegistrationEnabled!==true)throw Error('VISITOR indisponível');const enabled=d.registrationEnabled===true||d.visitorRegistrationEnabled===true;byId('registration-panel').hidden=!enabled||!!token;status.textContent=enabled?tr('Inscrições disponíveis. VISITOR gratuito quando indicado; contas profissionais com entrada única de 2,99 €.'):tr('Novas inscrições temporariamente indisponíveis. Se já tens conta, usa o portal de acesso acima.');retry.hidden=enabled;}
+ try{const d=await call('/api/auth/status');const visitorOption=[...(byId('register-role').options||[])].find(o=>o.value==='visitor');if(visitorOption){visitorOption.disabled=d.visitorRegistrationEnabled!==true;visitorOption.hidden=visitorOption.disabled;}if(requestedVisitor&&d.visitorRegistrationEnabled!==true)throw Error('VISITOR indisponível');professionalRegistrationFree=d.professionalRegistrationFree===true;document.documentElement?.setAttribute('data-b6l-free-professional',professionalRegistrationFree?'true':'false');const enabled=d.registrationEnabled===true||d.visitorRegistrationEnabled===true;byId('registration-panel').hidden=!enabled||!!token;status.textContent=enabled?(professionalRegistrationFree?tr('Inscrições disponíveis. Cria a tua conta grátis. Só pagas se escolheres uma subscrição.'):tr('Inscrições disponíveis. VISITOR gratuito quando indicado; contas profissionais com entrada única de 2,99 €.')):tr('Novas inscrições temporariamente indisponíveis. Se já tens conta, usa o portal de acesso acima.');retry.hidden=enabled;}
  catch{byId('registration-panel').hidden=true;status.textContent=tr('Não foi possível verificar a disponibilidade. Tenta novamente ou contacta o apoio.');retry.hidden=false;}
  finally{retry.disabled=false;}
 }
@@ -57,7 +58,7 @@ byId('admission-continue').addEventListener('click',async ()=>{
 registrationForm.addEventListener('submit',async e=>{
  e.preventDefault();
  if(registrationForm.querySelector('button').disabled||!registrationIsValid())return;
- if(roleSelect.value==='visitor'){await submitRegistration();return;}
+ if(roleSelect.value==='visitor'||professionalRegistrationFree){await submitRegistration();return;}
  byId('admission-visitor').hidden=!availableVisitorOption();
  if(!admissionDialog.open)admissionDialog.showModal();
 });
@@ -76,6 +77,7 @@ function validatedCheckout(d){
 }
 const resume=byId('resume-admission'),resumeCheckout=byId('resume-checkout'),resumeLogin=byId('resume-login');
 resume?.addEventListener('click',async ()=>{
+ if(professionalRegistrationFree)return;
  const email=byId('register-email'),password=byId('register-password'),status=byId('registration-status'),result=byId('resume-result');
  result.hidden=true; resumeCheckout.hidden=true;resumeCheckout.removeAttribute('href');resumeLogin.hidden=true;
  email.setCustomValidity('');
@@ -97,6 +99,12 @@ byId('verify-email').addEventListener('click',async e=>{
   if(!/^[A-Za-z0-9_-]{43}$/.test(token)){const error=Error(tr('Ligação inválida ou expirada. Pede uma nova confirmação.'));error.status=400;throw error;}
   const d=await call('/api/auth/verify-email',{token});
   if(d.visitorActive===true&&d.amount===0&&d.checkoutUrl===undefined){status.textContent=tr('Email confirmado. A tua conta VISITOR gratuita está ativa. Podes entrar no portal de acesso.');byId('visitor-login').hidden=false;byId('admission-checkout').hidden=true;byId('after-checkout').hidden=true;token='';button.hidden=true;return;}
+  if(d.professionalActive===true&&d.amount===0&&d.checkoutUrl===undefined){
+   status.textContent=tr('Email confirmado. A tua conta profissional gratuita está ativa.');
+   const login=byId('professional-login');login.hidden=false;
+   if(Object.hasOwn(areaRoles,requestedArea))login.href='https://studiosb6l-artists-api.studiosb6l.workers.dev/conta/?area='+encodeURIComponent(requestedArea);
+   byId('admission-checkout').hidden=true;byId('after-checkout').hidden=true;token='';button.hidden=true;return;
+  }
   const url=validatedCheckout(d);
   byId('admission-checkout').href=url.href;byId('admission-checkout').hidden=false;byId('after-checkout').hidden=false;const back=byId('account-return');if(back&&Object.hasOwn(areaRoles,requestedArea))back.href='https://studiosb6l-artists-api.studiosb6l.workers.dev/conta/?area='+requestedArea;
   status.textContent=tr('Email confirmado. Continua para o Payhip e paga uma única vez, com o mesmo email da conta. O acesso ficará disponível após confirmação do pagamento.');token='';button.hidden=true;
