@@ -2,8 +2,10 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   if (reduced.matches) return;
   const targetSelector = [
-    '#b6l-listening-lab [data-b6l-guide][href]',
+    '#mesa-free-trial[href]',
     '#b6l-direct-access a[href]',
+    '#b6l-studio-guides-summary',
+    '#b6l-listening-lab [data-b6l-guide][href]',
     '#b6l-founder-profile-link[href]',
     '#b6l-discography-entry[href]',
     '#b6l-music-paths a.b6l-music-path[href]',
@@ -103,11 +105,26 @@
       (node.matches(targetSelector) || node.querySelector(targetSelector))))) queue();
   }).observe(document.body, {subtree:true, childList:true});
   addEventListener('pointerdown', cancel, {passive:true});
+  // Resume hints after taps, including dismissing the welcome/privacy controls.
+  // Never send a click or open a link on the visitor's behalf.
+  addEventListener('pointerup', () => queue(560), {passive:true});
+  document.addEventListener('toggle', e => {
+    if (e.target.matches?.('details,dialog')) queue(420);
+  }, true);
   addEventListener('keydown', e => { if (e.key === 'Escape') dismissed = true; cancel(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) cancel(); else queue(); });
   reduced.addEventListener('change', () => { if (reduced.matches) cancel(); else queue(); });
   // Re-evaluate once the welcome curtain is removed, without interrupting it.
   const curtain = document.getElementById('b6l-door-intro');
   queue();
-  if (curtain) new MutationObserver((_, o) => { if (curtain.isConnected) return; o.disconnect(); queue(); }).observe(curtain.parentNode, {childList:true});
+  if (curtain) {
+    const changed = (_, observer) => {
+      if (curtain.isConnected && curtain.hasAttribute('data-curtain')) return;
+      observer.disconnect();
+      queue();
+    };
+    const observer = new MutationObserver(changed);
+    observer.observe(curtain.parentNode, {childList:true});
+    observer.observe(curtain, {attributes:true, attributeFilter:['data-curtain']});
+  }
 })();
