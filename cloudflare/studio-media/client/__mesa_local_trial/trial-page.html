@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="pt-PT"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; media-src blob:; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>Mesa | Ensaio privado</title>
+</head><body>
+<h1>Experimente a Mesa</h1>
+<p>Um teste por conta. Até 5 minutos e 50 MB. O áudio é processado no teu aparelho e não é enviado para o servidor.</p>
+<label for="audio">Faixa de áudio</label>
+<input id="audio" type="file" accept="audio/*" disabled>
+<p role="status" id="status">A verificar o crédito…</p>
+<button type="button" id="listen" disabled>Ouvir</button>
+<button type="button" id="retry" hidden>Confirmar pré-escuta</button>
+<script type="module" src="./trial-ui.mjs"></script>
+</body></html>

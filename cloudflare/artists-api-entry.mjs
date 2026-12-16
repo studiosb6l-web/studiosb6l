@@ -3,6 +3,7 @@ import {privateInboxApi} from './private-inbox-api.mjs';
 import {musicStoreQuoteApi} from './music-store-quote.mjs';
 import {stripeMusicApi} from './stripe-music-api.mjs';
 import {stemsRoutes,STUDIO_ASSET_PREFIX} from './stems/routes.mjs';
+import {mesaLocalTrial,isLocalTrialPath,LOCAL_ASSETS} from './stems/local-trial/routes.mjs';
 import {studioMedia,studioAccountAvailability} from './studio-media/routes.mjs';
 import {loadPaidMembership} from './paid-subscription-store.mjs';
 import {loadActiveAmbassadorGrant} from './ambassador-entitlement-store.mjs';
@@ -51,7 +52,7 @@ const reply=(status,body)=>new Response(JSON.stringify(body),{status,headers});
 async function dispatch(request,env={},ctx){
   const path=new URL(request.url).pathname;
   // Private generated Stems assets are only read through stemsRoutes.
-  if(path===STUDIO_ASSET_PREFIX.slice(0,-1)||path.startsWith(STUDIO_ASSET_PREFIX))return reply(404,{error:'Not found'});
+  if(path===LOCAL_ASSETS.slice(0,-1)||path.startsWith(LOCAL_ASSETS)||path===STUDIO_ASSET_PREFIX.slice(0,-1)||path.startsWith(STUDIO_ASSET_PREFIX))return reply(404,{error:'Not found'});
   // Founder suspension: reject storage routes before auth, body parsing or bindings.
   if(/^\/api\/(?:storage|uploads?|files|tracks|downloads?)(?:\/|$)/i.test(path)||/^\/api\/(?:artist|artists|profiles)\/(?:apply|uploads?|files|tracks|media)(?:\/|$)/i.test(path))
     return reply(503,{success:false,error:'File storage is suspended',code:'R2_SUSPENDED'});
@@ -132,6 +133,7 @@ async function dispatch(request,env={},ctx){
   if(path===SUBSCRIPTION_ACCOUNT_PATH)return subscriptionAccountApi(request,env);
   if(path===MANAGED_SUBSCRIPTION_CHECKOUT||path===MANAGED_SUBSCRIPTION_WEBHOOK)return managedSubscriptionApi(request,env);
   if(path.startsWith('/api/billing/stripe/'))return reply(404,{error:'Not found'});
+  if(isLocalTrialPath(path))return mesaLocalTrial(request,env);
   const origin=request.headers.get('Origin');
   if(origin&&!trustedAuthOrigin(origin))return reply(403,{error:'Forbidden'});
   if(env.STOP_SERVICE==='true')return reply(503,{error:'Serviço suspenso'});
