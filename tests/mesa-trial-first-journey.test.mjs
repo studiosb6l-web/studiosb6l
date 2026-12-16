@@ -28,10 +28,11 @@ async function engine(){
  const reserver=createServer();
  await new Promise((ok,no)=>{reserver.on('error',no);reserver.listen(0,'127.0.0.1',ok)});
  const {port}=reserver.address();await new Promise(r=>reserver.close(r));
+ const processorStatuses=[];
  const key=randomBytes(24).toString('hex'), origin='http://127.0.0.1:'+port;
  const child=spawn('python3',['cloudflare/stems/local-trial-master-engine.py'],{env:{...process.env,STEMS_TRIAL_ENGINE_KEY:key,STEMS_TRIAL_ENGINE_PORT:String(port)},stdio:'ignore'});
  try{
-  for(let i=0;i<40;i++){try{await fetch(origin,{signal:AbortSignal.timeout(200)});return {child,key,binding:{fetch:r=>fetch(origin+new URL(r.url).pathname,{method:r.method,headers:r.headers,...(r.body?{body:r.body,duplex:'half'}:{})})}};}catch{await new Promise(r=>setTimeout(r,50));}}
+  for(let i=0;i<40;i++){try{await fetch(origin,{signal:AbortSignal.timeout(200)});return {child,key,processorStatuses,binding:{fetch:async r=>{const response=await fetch(origin+new URL(r.url).pathname,{method:r.method,headers:r.headers,...(r.body?{body:r.body,duplex:'half'}:{})});processorStatuses.push(response.status);return response;}}};}catch{await new Promise(r=>setTimeout(r,50));}}
   throw Error('Private pilot processor did not start');
  }catch(e){child.kill();throw e;}
 }
@@ -45,7 +46,7 @@ test('new Visitor, captured email in a separate context, real master preview and
   EMAIL_BUDGET_VERIFIED:'true',EMAIL_FREE_DAILY_QUOTA:'300',EMAIL_DAILY_BUDGET:'20',
   EMAIL_SERVICE:{fetch:async r=>{emails.push(await r.json());return new Response(null,{status:202});}},
   AUTH_RATE_LIMIT:{limit:async()=>({success:true})},
-  STEMS_TRIAL_ENABLED:'true',STEMS_TRIAL_FREE_ADMISSION:'true',STEMS_TRIAL_PUBLIC_ENABLED:'true',
+  STEMS_TRIAL_ENABLED:'true',STEMS_TRIAL_FREE_ADMISSION:'false',STEMS_TRIAL_PUBLIC_ENABLED:'true',
   STEMS_TRIAL_ENGINE_KEY:privateProcessor.key,STEMS_TRIAL_ENGINE:privateProcessor.binding,
   REGISTRATION_ENABLED:'true',ADMISSION_REFERENCE_SECRET:'fixture-secret-32-characters-long-value',
   PAYHIP_ACTIVATION_VERIFIED:'true',PAYHIP_WEBHOOK_API_KEY:'fixture-never-real-32-character-api-key',
@@ -64,11 +65,11 @@ test('new Visitor, captured email in a separate context, real master preview and
   const availability=await invoke(request(path+'availability',{origin:WEBSITE_ORIGIN}));
   assert.deepEqual(await availability.json(),{available:true});
   const authStatus=await(await invoke(request('/api/auth/status',{origin:WEBSITE_ORIGIN}))).json();
-  assert.equal(authStatus.trialFreeAdmission,true);assert.equal(authStatus.registrationEnabled,false);
+  assert.equal(authStatus.trialFreeAdmission,false);assert.equal(authStatus.registrationEnabled,true);
   const person={email:'mesa-pilot@invalid.example',password:'isolated simulated user password 8491'};
   const previous=await invoke(request('/api/auth/resume-admission',{body:person,origin:WEBSITE_ORIGIN}));
-  assert.equal(previous.status,403);assert.doesNotMatch(await previous.text(),/checkoutUrl|payhip|stripe/i);
-  const r=await invoke(request('/api/auth/register',{body:{...person,name:'Mesa Pilot',role:'artist',flow:'stems_trial',flow_lang:'pt',acceptTerms:true},origin:WEBSITE_ORIGIN}));
+  assert.equal(previous.status,401);assert.doesNotMatch(await previous.text(),/checkoutUrl|payhip|stripe/i);
+  const r=await invoke(request('/api/auth/register',{body:{...person,name:'Mesa Pilot',role:'visitor',flow:'stems_trial',flow_lang:'pt',acceptTerms:true},origin:WEBSITE_ORIGIN}));
   assert.equal(r.status,202);assert.doesNotMatch(await r.text(),/checkoutUrl|payhip|stripe/i);
   assert.equal(emails.length,1);
   assert.equal((await invoke(request('/api/auth/login',{body:person}))).status,401);
@@ -89,7 +90,7 @@ test('new Visitor, captured email in a separate context, real master preview and
   let status=await(await api('status')).json();
   assert.equal(status.trial_credits,1);assert.equal(status.plan_tier,'free');assert.equal(status.subscription_status,'inactive');
   const audio=sample();
-  const result=await api('process',{body:audio});assert.equal(result.status,200,await result.clone().text());
+  const result=await api('process',{body:audio});assert.equal(result.status,200,'Trial API '+(await result.clone().text())+'; processor HTTP status: '+(privateProcessor.processorStatuses.at(-1)??'no response'));
   const first=await api('preview');assert.equal(first.status,200);
   const played=Buffer.from(await first.arrayBuffer());assert.notDeepEqual(played,audio);
   assert.equal(played.toString('ascii',0,4),'RIFF');assert.equal(played.readUInt32LE(24),16000);
@@ -113,7 +114,7 @@ test('mobile browser: homepage, separate verification, real playback, refresh, a
   EMAIL_BUDGET_VERIFIED:'true',EMAIL_FREE_DAILY_QUOTA:'300',EMAIL_DAILY_BUDGET:'20',
   EMAIL_SERVICE:{fetch:async r=>{emails.push(await r.json());return new Response(null,{status:202});}},
   AUTH_RATE_LIMIT:{limit:async()=>({success:true})},
-  STEMS_TRIAL_ENABLED:'true',STEMS_TRIAL_FREE_ADMISSION:'true',STEMS_TRIAL_PUBLIC_ENABLED:'true',
+  STEMS_TRIAL_ENABLED:'true',STEMS_TRIAL_FREE_ADMISSION:'false',STEMS_TRIAL_PUBLIC_ENABLED:'true',
   STEMS_TRIAL_ENGINE_KEY:privateProcessor.key,STEMS_TRIAL_ENGINE:privateProcessor.binding,
   REGISTRATION_ENABLED:'true',ADMISSION_REFERENCE_SECRET:'fixture-secret-32-characters-long-value',
   PAYHIP_ACTIVATION_VERIFIED:'true',PAYHIP_WEBHOOK_API_KEY:'fixture-never-real-32-character-api-key',
@@ -154,8 +155,8 @@ test('mobile browser: homepage, separate verification, real playback, refresh, a
   assert.doesNotMatch(await a.locator('body').innerText(),/2[.,]99|Payhip/);
   const direct=await contextA.newPage();
   await direct.goto(WEBSITE_ORIGIN+'/conta/',{waitUntil:'domcontentloaded'});
-  await direct.locator('#trial-name').waitFor({state:'visible'});
-  assert.doesNotMatch(await direct.locator('body').innerText(),/2[.,]99|Payhip/);
+  await direct.locator('#register-role').waitFor({state:'visible'});
+  assert.equal(await direct.locator('#trial-name').isVisible(),false);
   await direct.close();
   const credentials={email:'mesa-browser@invalid.example',password:'isolated simulated user password 8691'};
   await a.locator('#trial-name').fill('Mesa Browser');
