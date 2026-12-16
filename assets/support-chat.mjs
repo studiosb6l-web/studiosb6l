@@ -62,62 +62,103 @@ if(host){
  for(const [code,name] of Object.entries(languageNames)){const opt=label(make('option'),name);opt.value=code;lang.append(opt)}
  const body=make('div','b6l-support-body'), log=make('div','b6l-support-messages');
  log.setAttribute('role','log'); log.setAttribute('aria-live','polite');log.setAttribute('aria-relevant','additions text');
- const foot=make('div','b6l-support-footer'), human=make('a','b6l-support-human'), signIn=make('a','b6l-support-signin');
- foot.append(human,signIn);body.append(log);pop.classList.add('b6l-support-gate');pop.append(header,lang,body,foot);
+ const foot=make('div','b6l-support-footer'), human=make('a','b6l-support-human');
+ foot.hidden=true;foot.append(human);body.append(log);pop.append(header,lang,body,foot);
  const toggle=button('','b6l-support-toggle');toggle.setAttribute('aria-controls',pop.id);toggle.setAttribute('aria-expanded','false');
  const perch=make('div','b6l-support-perch');perch.append(makeSupportRobot());
  const bye=make('span','b6l-support-bye');bye.hidden=true;bye.setAttribute('role','status');
  host.append(perch,bye,pop,toggle);
- let override='', timer=0, typing=0, renderedLanguage='', t, hello='';
+ let override='', timer=0, renderedLanguage='', t, hints;
  const defaultLang=()=>safeLang(document.querySelector('#language')?.value||document.documentElement.lang||new URLSearchParams(location.search).get('lang')||'en');
  const resolveLang=()=>{const code=override||defaultLang();return Object.hasOwn(supportCopy,code)?code:'en';};
- function render(){
-   const code=resolveLang();t=supportCopy[code];renderedLanguage=code;
-   host.lang=code;pop.dir=code==='ar'?'rtl':'ltr';
-   lang.value=host.lang;lang.setAttribute('aria-label',t.language);
-   label(toggle,t.title);label(heading,t.title);close.setAttribute('aria-label',t.close);
-   const gate={
-     en:['Hi! Any questions? Create a free VISITOR account and talk to us.','Open private support','Sign in'],
-     pt:['Olá! Tens dúvidas? Cria uma conta Visitor gratuita e fala connosco.','Abrir suporte privado','Entrar'],
-     es:['¡Hola! ¿Tienes dudas? Crea una cuenta VISITOR gratuita y habla con nosotros.','Abrir soporte privado','Entrar'],
-     fr:['Bonjour ! Des questions ? Créez un compte VISITOR gratuit et contactez-nous.','Ouvrir l’assistance privée','Se connecter'],
-     de:['Hallo! Fragen? Erstelle ein kostenloses VISITOR-Konto und sprich mit uns.','Privaten Support öffnen','Anmelden'],
-     ja:['こんにちは！ご質問はありますか？無料のVISITORアカウントを作成してご相談ください。','非公開サポートを開く','ログイン'],
-     zh:['你好！有疑问吗？创建免费的 VISITOR 账户与我们交流。','打开私密支持','登录'],
-     ar:['مرحبًا! هل لديك أسئلة؟ أنشئ حساب VISITOR مجانيًا وتحدث معنا.','فتح الدعم الخاص','تسجيل الدخول'],
-     ru:['Здравствуйте! Есть вопросы? Создайте бесплатную учётную запись VISITOR и свяжитесь с нами.','Открыть закрытую поддержку','Войти'],
-     uk:['Вітаємо! Маєте запитання? Створіть безкоштовний обліковий запис VISITOR і зв’яжіться з нами.','Відкрити приватну підтримку','Увійти']
-   };
-   const [message,cta,login]=gate[code];
-   hello=message;const link=new URL(help);link.searchParams.set('lang',code);human.href=link.href;label(human,cta);
-   signIn.href=new URL('/conta/',origin).href;label(signIn,login);
-   drawHello(!pop.hidden);
+ const guidance={
+  pt:['Escreve a tua pergunta','Perguntar','Isto não resolveu','Não encontrei uma resposta para esta pergunta. Posso encaminhar-te para a equipa de apoio. Revê e envia o pedido no próximo passo.','Preparar pedido para a equipa','Vê as condições de inscrição na página da conta e os preços na página dos planos. Criar uma conta não inicia uma subscrição.','A página da Mesa mostra as opções disponíveis e os limites de cada acesso.','Abrir página da conta','Abrir página da Mesa'],
+  en:['Type your question','Ask','This didn’t help','I couldn’t find an answer. I can guide you to the support team. Review and send your request in the next step.','Prepare a request for the team','Check the account page for current registration terms and the plans page for prices. Creating an account does not start a subscription.','The Stems Desk page shows current access options and limits.','Open the account page','Open the Stems Desk page'],
+  es:['Escribe tu pregunta','Preguntar','No me sirvió','No he encontrado una respuesta. Puedo dirigirte al equipo de soporte. Revisa y envía la solicitud en el siguiente paso.','Preparar solicitud','Consulta la página de tu cuenta para ver las condiciones del registro y la página de planes para ver los precios. Crear una cuenta no inicia una suscripción.','La página de la Mesa muestra las opciones y los límites de acceso disponibles.','Abrir la página de la cuenta','Abrir la página de la Mesa'],
+  fr:['Posez votre question','Demander','Cela ne m’a pas aidé','Je n’ai pas trouvé de réponse. Je peux vous orienter vers l’assistance. Vérifiez et envoyez votre demande à l’étape suivante.','Préparer une demande','Consultez la page de votre compte pour les conditions d’inscription et la page des formules pour les tarifs. Créer un compte ne déclenche pas d’abonnement.','La page de la table de stems présente les conditions et limites d’accès.','Ouvrir la page du compte','Ouvrir la table de stems'],
+  de:['Frage eingeben','Fragen','Das hat nicht geholfen','Ich habe keine Antwort gefunden. Im nächsten Schritt kannst du deine Anfrage an den Support prüfen und senden.','Anfrage vorbereiten','Die Kontoseite zeigt die Anmeldebedingungen, die Tarifseite die Preise. Ein Konto startet kein Abonnement.','Die Seite des Stems-Studios zeigt die aktuellen Zugänge und Limits.','Zur Kontoseite','Zum Stems-Studio'],
+  ja:['質問を入力','質問する','解決しなかった','回答が見つかりませんでした。次の画面で内容を確認してサポートに送信できます。','問い合わせを作成','登録条件はアカウントページ、料金はプランページで確認してください。アカウント作成だけで契約は始まりません。','ステム分離ページで利用条件と上限を確認できます。','アカウントページ','ステム分離ページ'],
+  zh:['输入你的问题','提问','没有解决','我没有找到答案。你可以在下一步检查并发送申请给人工支持。','准备人工支持申请','请在账户页面查看注册条件，并在套餐页面查看价格。创建账户不会自动订阅。','分轨工作台页面显示当前的使用条件和限制。','打开账户页面','打开分轨工作台'],
+  ar:['اكتب سؤالك','اسأل','لم يُحلّ الأمر','لم أجد إجابة. يمكنك مراجعة طلبك وإرساله إلى فريق الدعم في الخطوة التالية.','إعداد طلب للدعم','راجع صفحة الحساب لشروط التسجيل وصفحة الخطط للأسعار. إنشاء حساب لا يبدأ اشتراكًا.','تعرض صفحة أداة فصل المسارات خيارات الوصول وحدودها.','فتح صفحة الحساب','فتح أداة فصل المسارات'],
+  ru:['Напишите свой вопрос','Спросить','Это не помогло','Я не нашёл ответа. На следующем шаге можно проверить и отправить запрос в службу поддержки.','Подготовить запрос','Условия регистрации указаны в аккаунте, цены — на странице тарифов. Создание аккаунта не оформляет подписку.','Текущие условия и ограничения указаны на странице панели стемов.','Открыть страницу аккаунта','Открыть панель стемов'],
+  uk:['Напишіть своє запитання','Запитати','Це не допомогло','Відповіді не знайдено. На наступному кроці можна перевірити й надіслати запит команді підтримки.','Підготувати запит','Умови реєстрації є на сторінці облікового запису, ціни — на сторінці тарифів. Створення облікового запису не оформлює підписку.','Поточні умови й обмеження є на сторінці панелі стемів.','Відкрити сторінку облікового запису','Відкрити панель стемів']
+ };
+ const normalize=s=>s.toLowerCase().normalize('NFD').replace(/\p{Mark}+/gu,'');
+ const keyMap=[
+  ['refund',/reembolso|refund|rembourse|ruckerstatt/],['receipt',/fatura|factura|recibo|invoice|receipt|facture|rechnung/],
+  ['paid-access',/(?:paguei|i paid|he pagado|j.ai paye).{0,80}(?:acesso|access|acceso)/],
+  ['stems',/\bmesa\b|\bstems?\b|ステム|分轨|стем/],['raio-x',/raio[ -]?x|analis|analy/],
+  ['label',/\blabel\b|microfone|microphone|microfono|gravacao/],['download',/descarreg|download|descarg|telecharg/],
+  ['plans',/regist|registro|inscri|taxa|cuota|fee|preco|price|tarif|plano|subscription|subscri/],
+  ['account',/senha|palavra.passe|password|contrasena|mot de passe|login|entrar|sign in/],['profile',/perfil|profile|profil/]
+ ];
+ function addBubble(message){
+  const bubble=make('div','b6l-support-bubble');
+  bubble.append(label(make('p'),message));log.append(bubble);
+  return bubble;
  }
- function drawHello(animate){
-   clearTimeout(typing);
-   const bubble=make('div','b6l-support-bubble b6l-support-hello');
-   bubble.append(label(make('p','b6l-support-sr'),hello));
-   const visible=make('p');visible.setAttribute('aria-hidden','true');bubble.append(visible);
-   log.replaceChildren(bubble);
-   if(!animate||matchMedia('(prefers-reduced-motion: reduce)').matches){visible.textContent=hello;return;}
-   const glyphs=Array.from(hello);let count=0;
-   function step(){visible.textContent=glyphs.slice(0,count).join('');if(count<glyphs.length){count+=2;typing=setTimeout(step,26);}}
-   step();
+ function showTopics(){
+  foot.hidden=true;log.replaceChildren();addBubble(t.greeting);
+  const form=make('form','b6l-support-question');const field=make('input');
+  field.type='search';field.maxLength=240;field.required=true;field.autocomplete='off';
+  field.placeholder=hints[0];field.setAttribute('aria-label',hints[0]);
+  const ask=button(hints[1],'b6l-support-topic');ask.type='submit';form.append(field,ask);log.append(form);
+  form.onsubmit=event=>{
+   event.preventDefault();
+   const q=normalize(field.value.trim());
+   if(!q)return;
+   const hit=keyMap.find(([,pattern])=>pattern.test(q))?.[0];
+   field.value='';
+   if(hit)showAnswer(t.topics.find(item=>item.id===hit));else escalate();
+  };
+  const topics=make('div','b6l-support-topics');topics.setAttribute('aria-label',t.topicsLabel);
+  for(const item of t.topics){
+   const b=button(item.label,'b6l-support-topic');b.onclick=()=>showAnswer(item);topics.append(b);
+  }
+  log.append(topics);
+ }
+ function backButton(){
+  const back=button(t.back,'b6l-support-topic');
+  back.onclick=()=>{showTopics();log.querySelector('input')?.focus();};log.append(back);
+ }
+ function escalate(){
+  log.replaceChildren();addBubble(hints[3]);label(human,hints[4]);foot.hidden=false;
+  backButton();human.focus({preventScroll:true});
+ }
+ function showAnswer(item){
+  if(!item){escalate();return;}
+  foot.hidden=true; log.replaceChildren();
+  addBubble(item.label);
+  const bubble=addBubble(item.id==='plans'?hints[5]:item.id==='stems'?hints[6]:item.answer);
+  if(['plans','stems'].includes(item.id)){
+   const link=label(make('a','b6l-support-info'),item.id==='plans'?hints[7]:hints[8]);
+   link.href=item.id==='plans'?'/conta/':'/mesa-de-stems/';bubble.append(link);
+  }
+  const unresolved=button(hints[2],'b6l-support-topic');unresolved.onclick=escalate;
+  log.append(unresolved);backButton();unresolved.focus({preventScroll:true});
+ }
+ function render(){
+  const code=resolveLang();t=supportCopy[code];hints=guidance[code];renderedLanguage=code;
+  host.lang=code;pop.dir=code==='ar'?'rtl':'ltr';
+  lang.value=code;lang.setAttribute('aria-label',t.language);
+  label(toggle,t.title);label(heading,t.title);close.setAttribute('aria-label',t.close);
+  const link=new URL(help);link.searchParams.set('lang',code);human.href=link.href;
+  showTopics();
  }
  function open(){
    clearTimeout(timer);bye.hidden=true;host.classList.remove('support-chat-goodbye');
-   host.classList.add('support-chat-open');pop.hidden=false;drawHello(true);toggle.setAttribute('aria-expanded','true');body.scrollTop=0;pop.focus({preventScroll:true});
+   host.classList.add('support-chat-open');pop.hidden=false;showTopics();toggle.setAttribute('aria-expanded','true');body.scrollTop=0;pop.focus({preventScroll:true});
    if(getComputedStyle(host).position!=='fixed')pop.scrollIntoView({block:'nearest'});
  }
  function shut(){
    if(pop.hidden)return;
-   clearTimeout(typing);
    pop.hidden=true;toggle.setAttribute('aria-expanded','false');host.classList.remove('support-chat-open');host.classList.add('support-chat-goodbye');
    label(bye,t.bye);bye.hidden=false;toggle.focus({preventScroll:true});
    const delay=matchMedia('(prefers-reduced-motion: reduce)').matches?1700:1150;
    timer=setTimeout(()=>{bye.hidden=true;host.classList.remove('support-chat-goodbye');},delay);
  }
  toggle.addEventListener('click',()=>pop.hidden?open():shut());
+ for(const opener of document.querySelectorAll('[data-open-support-robot]'))opener.addEventListener('click',event=>{event.preventDefault();open();});
  close.addEventListener('click',shut);
  host.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden){e.preventDefault();shut();}});
  lang.addEventListener('change',()=>{override=lang.value;render();});

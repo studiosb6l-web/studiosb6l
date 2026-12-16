@@ -63,3 +63,23 @@
  .b6l-support-chat .b6l-support-panel,.b6l-support-chat .b6l-support-bye{position:relative;inset:auto;width:100%;max-width:100%;min-height:0}
  .b6l-support-chat .b6l-support-perch{display:none}
 }
+
+/* An in-flow dock keeps the same robot visible without overlapping page actions. */
+.b6l-support-chat,.b6l-support-chat.b6l-support-out-of-room{
+ position:relative;inset:auto;transform:none;visibility:visible;
+ width:min(440px,calc(100% - 32px));margin:1rem auto 0;
+ padding-bottom:calc(44px + env(safe-area-inset-bottom));display:grid;
+ grid-template-columns:74px minmax(0,1fr);align-items:center;gap:.55rem;
+}
+.b6l-support-chat .b6l-support-perch,.b6l-support-chat.support-chat-open .b6l-support-perch{
+ display:block;position:relative;visibility:visible;inset:auto;grid-area:1/1;
+ transform:scale(.8);transform-origin:center;margin:0;
+}
+.b6l-support-chat .b6l-support-fallback,.b6l-support-chat .b6l-support-toggle{grid-area:1/2;justify-self:start;max-width:100%;order:0}
+.b6l-support-chat .b6l-support-panel,.b6l-support-chat .b6l-support-bye{
+ position:relative;inset:auto;grid-column:1/-1;width:100%;max-width:100%;min-height:0;
+}
+.b6l-support-chat .b6l-support-panel{height:auto;max-height:min(480px,70dvh)}
+.b6l-support-question{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.6rem}
+.b6l-support-question input{flex:1;min-width:9rem;font:inherit;padding:.45rem;background:#112236;color:#fff4db;border:1px solid #877044;border-radius:8px}
+.b6l-support-info{display:inline-block;color:#fff3cc;margin-top:.35rem}
