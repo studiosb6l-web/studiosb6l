@@ -6,12 +6,12 @@ const html=readFileSync(new URL('../conta/index.html',import.meta.url),'utf8');
 const source=readFileSync(new URL('../assets/account-onboarding.js',import.meta.url),'utf8');
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 async function page({hash='',search='',areas=[],reply=()=>Response.json({success:true,registrationEnabled:true})}={}){
- const nodes=new Map(),calls=[],historyCalls=[];
+ const nodes=new Map(),calls=[],historyCalls=[],navigations=[];
  function node(id){if(!nodes.has(id))nodes.set(id,{id,hidden:['registration-panel','verification-panel','verification-recovery','admission-checkout','after-checkout','retry-registration'].includes(id),disabled:false,value:'',checked:false,textContent:'',events:{},open:false,showModal(){this.open=true;},close(){this.open=false;},removeAttribute(name){delete this[name];},setCustomValidity(message){this.validationMessage=message;},reportValidity(){return id!=='registration-form'||!node('register-email').validationMessage&&!node('register-password-confirmation').validationMessage;},focus(){this.focused=true;},addEventListener(event,fn){this.events[event]=fn;},querySelector(){return node(id+'-button');}});return nodes.get(id);}
- const context={window:{addEventListener(){}},document:{getElementById:node},location:{hash,pathname:'/conta/',search},history:{replaceState(...args){historyCalls.push(args);}},URL,URLSearchParams,fetch:async(url,options)=>{calls.push({path:new URL(url).pathname,options});return reply(new URL(url).pathname,options);}};
+ const context={window:{addEventListener(){}},document:{getElementById:node},location:{hash,pathname:'/conta/',search,replace(url){navigations.push(url);}},history:{replaceState(...args){historyCalls.push(args);}},URL,URLSearchParams,fetch:async(url,options)=>{calls.push({path:new URL(url).pathname,options});return reply(new URL(url).pathname,options);}};
  if(areas.length){const role=node('register-role');role.options=areas.map(([area,value])=>({dataset:{area},value,selected:false}));Object.defineProperty(role,'selectedOptions',{get:()=>role.options.filter(o=>o.selected)});}
  vm.runInNewContext(source,context);await flush();
- return{node,calls,historyCalls,click:async id=>{const button=node(id);await button.events.click({target:button});await flush();}};
+ return{node,calls,historyCalls,navigations,click:async id=>{const button=node(id);await button.events.click({target:button});await flush();}};
 }
 test('registration readiness visibly distinguishes available, disabled and unreachable service',async()=>{
  const active=await page();assert.equal(active.node('registration-panel').hidden,false);assert.match(active.node('registration-readiness').textContent,/Inscrições disponíveis/);
@@ -193,4 +193,25 @@ test('free professional confirmation opens the professional portal without a pay
  assert.equal(p.node('professional-login').href,'https://studiosb6l-artists-api.studiosb6l.workers.dev/conta/?area=composer');
  assert.equal(p.node('admission-checkout').hidden,true);
  assert.equal(p.node('after-checkout').hidden,true);
+});
+
+test('confirmed VISITOR email in Mesa flow forwards to the fixed account sign-in',async()=>{
+ const search='?tipo=visitor&flow=mesa-trial';
+ const p=await page({hash:'#verify='+'a'.repeat(43),search,reply:()=>Response.json({success:true,visitorActive:true,amount:0})});
+ assert.equal(p.historyCalls[0][2],'/conta/'+search);
+ assert.deepEqual(p.navigations,[]);
+ await p.click('verify-email');
+ assert.deepEqual(p.navigations,['https://studiosb6l-artists-api.studiosb6l.workers.dev/conta/?flow=mesa-trial']);
+ assert.equal(p.node('admission-checkout').hidden,true);
+});
+test('Mesa continuation travels only with a VISITOR signup',async()=>{
+ const p=await page({search:'?tipo=visitor&flow=mesa-trial',reply:path=>Response.json(path==='/api/auth/status'?{success:true,visitorRegistrationEnabled:true}:{success:true})});
+ const form=p.node('registration-form');
+ p.node('register-email').value='fixture@invalid.example';
+ p.node('register-password').value=p.node('register-password-confirmation').value='Example password for offline test';
+ p.node('register-consent').checked=true;
+ await form.events.submit({preventDefault(){},target:form});
+ const request=p.calls.find(c=>c.path==='/api/auth/register');
+ assert.equal(JSON.parse(request.options.body).continuation,'mesa-trial');
+ assert.equal(JSON.parse(request.options.body).role,'visitor');
 });
