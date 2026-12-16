@@ -5,6 +5,17 @@ const tr=text=>window.b6lAccountText?.(text)??text;
 const areaRoles={conductor:'artist',dancer:'artist',choreographer:'artist',dance_school:'company',director:'producer',actor:'artist',orchestra:'artist',musician:'artist',singer:'artist',band:'artist',composer:'artist',producer:'producer',audio_engineer:'producer',mastering:'producer',teacher:'artist',school:'company',conservatory:'company',student:'student',promoter:'promoter',venue:'venue',company:'company'};
 const accountQuery=new URLSearchParams(location.search);
 const requestedVisitor=accountQuery.get('tipo')==='visitor'||accountQuery.get('plan')==='visitor';
+function syncRegistrationActions(){
+ const professional=byId('register-role').value!=='visitor';
+ byId('resume-admission').hidden=!professional;
+ byId('resume-help').hidden=!professional;
+ if(!professional){
+  byId('resume-result').hidden=true;
+  byId('resume-checkout').hidden=true;
+  byId('resume-checkout').removeAttribute('href');
+  byId('resume-login').hidden=true;
+ }
+}
 if(requestedVisitor)byId('register-role').value='visitor';
 const requestedArea=new URLSearchParams(location.search).get('area');
 if(Object.hasOwn(areaRoles,requestedArea)){byId('register-role').value=areaRoles[requestedArea];for(const option of (byId('register-role').options||[]))option.selected=option.dataset.area===requestedArea;}
@@ -20,7 +31,7 @@ async function call(path,payload){
 }
 async function readiness(){
  const retry=byId('retry-registration'),status=byId('registration-readiness');retry.disabled=true;status.textContent=tr('A verificar a disponibilidade das inscrições…');
- try{const d=await call('/api/auth/status');const visitorOption=[...(byId('register-role').options||[])].find(o=>o.value==='visitor');if(visitorOption){visitorOption.disabled=d.visitorRegistrationEnabled!==true;visitorOption.hidden=visitorOption.disabled;}if(requestedVisitor&&d.visitorRegistrationEnabled!==true)throw Error('VISITOR indisponível');const enabled=d.registrationEnabled===true||d.visitorRegistrationEnabled===true;byId('registration-panel').hidden=!enabled||!!token;status.textContent=enabled?tr('Inscrições disponíveis. VISITOR gratuito quando indicado; contas profissionais com entrada única de 2,99 €.'):tr('Novas inscrições temporariamente indisponíveis. Se já tens conta, usa o portal de acesso acima.');retry.hidden=enabled;}
+ try{const d=await call('/api/auth/status');const visitorOption=[...(byId('register-role').options||[])].find(o=>o.value==='visitor');if(visitorOption){visitorOption.disabled=d.visitorRegistrationEnabled!==true;visitorOption.hidden=visitorOption.disabled;}if(requestedVisitor&&d.visitorRegistrationEnabled!==true)throw Error('VISITOR indisponível');syncRegistrationActions();const enabled=d.registrationEnabled===true||d.visitorRegistrationEnabled===true;byId('registration-panel').hidden=!enabled||!!token;status.textContent=enabled?tr('Inscrições disponíveis. VISITOR gratuito quando indicado; contas profissionais com entrada única de 2,99 €.'):tr('Novas inscrições temporariamente indisponíveis. Se já tens conta, usa o portal de acesso acima.');retry.hidden=enabled;}
  catch{byId('registration-panel').hidden=true;status.textContent=tr('Não foi possível verificar a disponibilidade. Tenta novamente ou contacta o apoio.');retry.hidden=false;}
  finally{retry.disabled=false;}
 }
@@ -28,6 +39,8 @@ async function readiness(){
 if(!token)readiness();
 byId('retry-registration').addEventListener('click',readiness);
 const registrationForm=byId('registration-form'),roleSelect=byId('register-role'),admissionDialog=byId('admission-dialog');
+roleSelect.addEventListener('change',syncRegistrationActions);
+syncRegistrationActions();
 const registrationEmail=byId('register-email'),registrationPassword=byId('register-password'),registrationConfirmation=byId('register-password-confirmation');
 const resetRegistrationPasswords=()=>{
  registrationPassword.value='';registrationConfirmation.value='';registrationConfirmation.setCustomValidity('');
@@ -46,6 +59,7 @@ byId('admission-cancel').addEventListener('click',()=>admissionDialog.close());
 byId('admission-visitor').addEventListener('click',()=>{
  if(!availableVisitorOption())return;
  roleSelect.value='visitor';
+ syncRegistrationActions();
  admissionDialog.close();
  roleSelect.focus();
 });
@@ -76,6 +90,7 @@ function validatedCheckout(d){
 }
 const resume=byId('resume-admission'),resumeCheckout=byId('resume-checkout'),resumeLogin=byId('resume-login');
 resume?.addEventListener('click',async ()=>{
+ if(roleSelect.value==='visitor')return;
  const email=byId('register-email'),password=byId('register-password'),status=byId('registration-status'),result=byId('resume-result');
  result.hidden=true; resumeCheckout.hidden=true;resumeCheckout.removeAttribute('href');resumeLogin.hidden=true;
  email.setCustomValidity('');
@@ -83,12 +98,13 @@ resume?.addEventListener('click',async ()=>{
  resume.disabled=true;status.textContent=tr('A procurar a tua inscrição…');
  try{
   const d=await call('/api/auth/resume-admission',{email:email.value.trim(),password:password.value});
+  if(roleSelect.value==='visitor')return;
   if(d.admissionActive===true){
    result.hidden=false;resumeLogin.hidden=false;status.textContent=tr('A tua inscrição já está ativa. Não voltes a pagar.');return;
   }
   resumeCheckout.href=validatedCheckout(d).href;resumeCheckout.hidden=false;result.hidden=false;
   status.textContent=tr('Email confirmado. Usa o mesmo email na Payhip. Se já pagaste, não repitas o pagamento: contacta o apoio.');
- }catch(error){status.textContent=error.status===401?tr('Não foi possível retomar. Verifica os dados. Se ainda não confirmaste o email, pede uma nova confirmação.'):error.message;}
+ }catch(error){if(roleSelect.value==='visitor')return;status.textContent=error.status===401?tr('Não foi possível retomar. Verifica os dados. Se ainda não confirmaste o email, pede uma nova confirmação.'):error.message;}
  finally{resetRegistrationPasswords();resume.disabled=false;}
 });
 byId('verify-email').addEventListener('click',async e=>{
