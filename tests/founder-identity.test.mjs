@@ -100,7 +100,7 @@ test('official portraits and reciprocal localized profiles use a single Person i
   assert.match(read(routes.es+'index.html'),/se han presentado a festivales internacionales/);
   assert.match(read(routes.fr+'index.html'),/ont été soumises à des festivals internationaux/);
   assert.match(en,/Composer/);
-  assert.match(pt,/nasceu a 20 de dezembro de 1974 em Olhal… \(Alenquer\), Portugal.*vive em Barcelona, Espanha.*Aprendeu música com o pai.*S\.F\.O\..*Escola de Música Jorge Nascimento/);
+  assert.match(pt,/nasceu a 20 de dezembro de 1974 em Olhal… \(Alenquer\), Portugal.*[Vv]ive em Barcelona, Espanha.*Aprendeu música com o pai.*S\.F\.O\..*Escola de Música Jorge Nascimento/);
   assert.match(pt,/propriedade intelectual.*AllTrack.*direitos de execução pública/);
   assert.ok(pt.indexOf('id="biography"')<pt.indexOf('id="interview"'));
   assert.ok(pt.indexOf('id="interview"')<pt.indexOf('id="history"'));
