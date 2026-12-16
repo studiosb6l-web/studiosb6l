@@ -69,6 +69,8 @@ if(host){
  const bye=make('span','b6l-support-bye');bye.hidden=true;bye.setAttribute('role','status');
  host.append(perch,bye,pop,toggle);
  let override='', timer=0, renderedLanguage='', t, hints;
+ let attempts=0;
+ const secondTry={pt:'Vamos tentar mais uma vez. Reformula a pergunta ou escolhe outro tema.',en:'Let’s try once more. Rephrase your question or choose another topic.',es:'Probemos una vez más. Reformula tu pregunta o elige otro tema.',fr:'Réessayons. Reformulez votre question ou choisissez un autre sujet.',de:'Versuchen wir es noch einmal. Formuliere deine Frage anders oder wähle ein Thema.',ja:'もう一度試しましょう。質問を言い換えるか、別の項目を選んでください。',zh:'再试一次。请换一种问法或选择其他主题。',ar:'لنجرب مرة أخرى. أعد صياغة السؤال أو اختر موضوعًا آخر.',ru:'Попробуем ещё раз. Переформулируйте вопрос или выберите другую тему.',uk:'Спробуймо ще раз. Перефразуйте запитання або виберіть іншу тему.'};
  const defaultLang=()=>safeLang(document.querySelector('#language')?.value||document.documentElement.lang||new URLSearchParams(location.search).get('lang')||'en');
  const resolveLang=()=>{const code=override||defaultLang();return Object.hasOwn(supportCopy,code)?code:'en';};
  const guidance={
@@ -97,8 +99,8 @@ if(host){
   bubble.append(label(make('p'),message));log.append(bubble);
   return bubble;
  }
- function showTopics(){
-  foot.hidden=true;log.replaceChildren();addBubble(t.greeting);
+ function showTopics(message=t.greeting){
+  foot.hidden=true;log.replaceChildren();addBubble(message);
   const form=make('form','b6l-support-question');const field=make('input');
   field.type='search';field.maxLength=240;field.required=true;field.autocomplete='off';
   field.placeholder=hints[0];field.setAttribute('aria-label',hints[0]);
@@ -109,7 +111,7 @@ if(host){
    if(!q)return;
    const hit=keyMap.find(([,pattern])=>pattern.test(q))?.[0];
    field.value='';
-   if(hit)showAnswer(t.topics.find(item=>item.id===hit));else escalate();
+   if(hit)showAnswer(t.topics.find(item=>item.id===hit));else {attempts++;anotherAttempt();}
   };
   const topics=make('div','b6l-support-topics');topics.setAttribute('aria-label',t.topicsLabel);
   for(const item of t.topics){
@@ -121,12 +123,17 @@ if(host){
   const back=button(t.back,'b6l-support-topic');
   back.onclick=()=>{showTopics();log.querySelector('input')?.focus();};log.append(back);
  }
+ function anotherAttempt(){
+  showTopics(secondTry[renderedLanguage]);
+  if(attempts>=2){const askStaff=button(t.human,'b6l-support-topic');askStaff.onclick=escalate;log.append(askStaff);}
+ }
  function escalate(){
   log.replaceChildren();addBubble(hints[3]);label(human,hints[4]);foot.hidden=false;
   backButton();human.focus({preventScroll:true});
  }
  function showAnswer(item){
-  if(!item){escalate();return;}
+  if(!item){anotherAttempt();return;}
+  attempts++;
   foot.hidden=true; log.replaceChildren();
   addBubble(item.label);
   const bubble=addBubble(item.id==='plans'?hints[5]:item.id==='stems'?hints[6]:item.answer);
@@ -134,7 +141,7 @@ if(host){
    const link=label(make('a','b6l-support-info'),item.id==='plans'?hints[7]:hints[8]);
    link.href=item.id==='plans'?'/conta/':'/mesa-de-stems/';bubble.append(link);
   }
-  const unresolved=button(hints[2],'b6l-support-topic');unresolved.onclick=escalate;
+  const unresolved=button(hints[2],'b6l-support-topic');unresolved.onclick=anotherAttempt;
   log.append(unresolved);backButton();unresolved.focus({preventScroll:true});
  }
  function render(){
@@ -147,7 +154,7 @@ if(host){
  }
  function open(){
    clearTimeout(timer);bye.hidden=true;host.classList.remove('support-chat-goodbye');
-   host.classList.add('support-chat-open');pop.hidden=false;showTopics();toggle.setAttribute('aria-expanded','true');body.scrollTop=0;pop.focus({preventScroll:true});
+   host.classList.add('support-chat-open');pop.hidden=false;attempts=0;showTopics();toggle.setAttribute('aria-expanded','true');body.scrollTop=0;pop.focus({preventScroll:true});
    if(getComputedStyle(host).position!=='fixed')pop.scrollIntoView({block:'nearest'});
  }
  function shut(){
