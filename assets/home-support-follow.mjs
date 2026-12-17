@@ -2,6 +2,13 @@ import {makeSupportRobot} from './support-robot.mjs';
 
 // The home shortcut and the original conversation share the same position.
 const host=document.getElementById('b6l-support-robot');
+const words={
+ pt:['Contador','Base + atividade: início e catálogo'],es:['Contador','Base + actividad: inicio y catálogo'],
+ en:['Counter','Base + activity: home and catalogue'],fr:['Compteur','Base + activité : accueil et catalogue'],
+ de:['Zähler','Basis + Aktivität: Start und Katalog'],ja:['カウンター','基準値＋ホーム・カタログの操作'],
+ zh:['计数器','基数＋首页与目录活动'],ar:['العدّاد','الأساس + نشاط الرئيسية والفهرس'],
+ ru:['Счётчик','База + действия: главная и каталог'],uk:['Лічильник','База + дії: головна й каталог']
+};
 if(host){
  const floater=document.createElement('button');
  floater.type='button';
@@ -10,13 +17,14 @@ if(host){
  floater.setAttribute('aria-controls','b6l-support-panel');
  floater.append(makeSupportRobot());
  document.body.append(floater);
- let queued=0, wasOpen=false;
+ const counter=document.getElementById('b6l-public-count-display');
+ let count=null, queued=0, wasOpen=false;
  const vv=window.visualViewport;
  const interactive='a[href],button,input,select,textarea,summary,iframe,video,[role="button"],[role="dialog"],[contenteditable]';
  const obstructed=(left,top,width,height=width)=>[.12,.5,.88].some(y=>[.12,.5,.88].some(x=>
-   document.elementsFromPoint(left+width*x,top+height*y).some(node=>!floater.contains(node)&&!host.contains(node)&&node.closest(interactive))
+   document.elementsFromPoint(left+width*x,top+height*y).some(node=>!floater.contains(node)&&!counter?.contains(node)&&!host.contains(node)&&node.closest(interactive))
  ));
- const hide=()=>{floater.hidden=true;host.classList.remove('b6l-support-anchored');};
+ const hide=()=>{floater.hidden=true;if(counter)counter.hidden=true;host.classList.remove('b6l-support-anchored');};
  function refresh(){
   queued=0;
   const toggle=host.querySelector('.b6l-support-toggle');
@@ -25,9 +33,11 @@ if(host){
   const open=toggle.getAttribute('aria-expanded')==='true';
   const scale=vv?.scale||1,h=vv?.height||innerHeight,w=vv?.width||innerWidth;
   const left=(vv?.offsetLeft||0)+10/scale, offset=vv?.offsetTop||0, s=64/scale;
-  const footprint=s;
+  const labelWidth=130/scale,labelHeight=64/scale,gap=5/scale;
+  const footprint=s+(count!==null?gap+labelHeight:0);
   const lane=[.57,.43,.70,.31,.80,.20].map(f=>offset+h*f);
-  const y=lane.find(top=>top+footprint<offset+h-12/scale&&!obstructed(left,top,s))
+  const y=lane.find(top=>top+footprint<offset+h-12/scale&&!obstructed(left,top,s)&&
+    (count===null||!obstructed(left,top+s+gap,labelWidth,labelHeight)))
     ?? (open ? offset+Math.max(4/scale,(h-footprint)/2) : undefined);
   if(y===undefined){hide();return;}
   floater.setAttribute('aria-label',toggle.textContent.trim());
@@ -51,6 +61,18 @@ if(host){
   host.classList.toggle('b6l-support-anchored',open);
   toggle.tabIndex=open?-1:0;
   floater.hidden=false;
+  if(count!==null){
+   const code=document.documentElement.lang.split('-')[0];
+   const [label,detail]=words[code]||words.en;
+   counter.querySelector('.b6l-count-label').textContent=label;
+   counter.querySelector('.b6l-count-detail').textContent=detail;
+   const val=counter.querySelector('output'); val.textContent=new Intl.NumberFormat(code||'en').format(count);
+   val.setAttribute('aria-label',label+' · '+detail);
+   counter.style.left=left+'px';
+   counter.style.top=y+s+gap+'px';
+   counter.style.setProperty('--b6l-dock-scale',String(1/scale));
+   counter.hidden=false;
+  }
   if(wasOpen&&!open&&host.contains(document.activeElement))floater.focus({preventScroll:true});
   wasOpen=open;
  }
@@ -70,6 +92,13 @@ if(host){
    host.querySelector('.b6l-support-toggle')?.click();
    queue();
  });
-
+ if(counter){
+  fetch('https://studiosb6l-artists-api.studiosb6l.workers.dev/api/site-action-total',
+   {credentials:'omit',referrerPolicy:'no-referrer'}).then(response=>response.ok?response.json():null).then(data=>{
+   if(!Number.isSafeInteger(data?.total)||data.total<0)return;
+   count=data.total;
+   queue();
+  }).catch(()=>{});
+ }
  queue();
 }

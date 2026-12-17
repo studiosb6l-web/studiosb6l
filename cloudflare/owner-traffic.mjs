@@ -1,3 +1,4 @@
+import {ownerActionSummary,readOwnerActionCounts} from './owner-action-counts.mjs';
 const property = '564438158';
 const tokenUrl = 'https://oauth2.googleapis.com/token';
 const reportUrl = 'https://analyticsdata.googleapis.com/v1beta/properties/' + property + ':runReport';
@@ -47,7 +48,7 @@ export async function readOwnerTraffic(env, network=fetch) {
 }
 
 export async function ownerTrafficPanel(env) {
-  const [recent,previous] = await readOwnerTraffic(env);
+  const [[recent,previous],actionCounts] = await Promise.all([readOwnerTraffic(env),readOwnerActionCounts(env)]);
   const format = new Intl.NumberFormat('pt-PT');
   const cell = number => Number.isSafeInteger(number) ? format.format(number) : 'Sem dados';
   const rows = labels.map((label,i)=>'<tr><th scope="row">'+label+'</th><td>'+cell(recent?.[i])+'</td><td>'+cell(previous?.[i])+'</td></tr>').join('');
@@ -56,7 +57,7 @@ export async function ownerTrafficPanel(env) {
   main{max-width:48rem;margin:auto;padding:1rem} section{border:1px solid #e1bf78;border-radius:12px;padding:clamp(.65rem,3vw,1.4rem);background:#0b1828}
   h1,a{color:#e1bf78}a{display:inline-flex;align-items:center;min-height:44px}a:focus-visible{outline:2px solid #fff}
   table{width:100%;border-collapse:collapse;font-size:clamp(.86rem,4vw,1rem)}td,th{text-align:left;padding:.45rem .22rem;border-bottom:1px solid #52616a}
-  </style><main><a href="/administracao/">Voltar ao painel de administrador</a><section><h1>Visitas do site</h1>
+  </style><main><a href="/administracao/">Voltar ao painel de administrador</a><h1>Visitas do site</h1>${ownerActionSummary(actionCounts,env.OWNER_COUNTER_MANUAL_BALANCE)}<section><h2>Google Analytics</h2>
   <p>Dados privados do Google Analytics. Hoje não entra na comparação.</p>
   ${recent||previous?`<table><thead><tr><th scope="col">Indicador</th><th scope="col">Últimos 7 dias completos</th><th scope="col">7 dias anteriores</th></tr></thead><tbody>${rows}</tbody></table>`:'<p>Não há números confirmados no painel neste momento. Consulta o relatório original abaixo.</p>'}
   <p><a href="https://analytics.google.com/" rel="noreferrer">Abrir Google Analytics</a></p></section></main></html>`,{headers:{
