@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T12:30:57.480991+00:00",
+  "updated": "2026-12-17T18:01:50.056875+00:00",
   "channels": {
     "disney": [
       {
@@ -101,6 +101,22 @@
     ],
     "warner": [
       {
+        "youtubeId": "YAbP6eNuP0I",
+        "title": "It’s about that time. Dune: Part Three is NOW PLAYING in AMC Theatres. Get tickets now.",
+        "source": "Warner Bros.",
+        "published": "2026-12-17T16:00:15Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=YAbP6eNuP0I"
+      },
+      {
+        "youtubeId": "stKjMnrBBk0",
+        "title": "Long live the fans! Thank you 🧡 Dune: Part Three is NOW PLAYING in theaters and IMAX.",
+        "source": "Warner Bros.",
+        "published": "2026-12-17T14:00:06Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=stKjMnrBBk0"
+      },
+      {
         "youtubeId": "gAtN7XITvbQ",
         "title": "The vision is clear. Experience Dune: Part Three in theaters and IMAX Friday. Get tickets now.",
         "source": "Warner Bros.",
@@ -179,22 +195,6 @@
         "published": "2026-12-14T22:30:14Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=-gQpPPf3wUE"
-      },
-      {
-        "youtubeId": "hcGIdNJxz28",
-        "title": "From the beginning to the end with Robert Pattinson. #DuneMovie",
-        "source": "Warner Bros.",
-        "published": "2026-12-14T21:00:48Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=hcGIdNJxz28"
-      },
-      {
-        "youtubeId": "aApB9rlPxOA",
-        "title": "From the beginning to the end with Florence Pugh. #DuneMovie",
-        "source": "Warner Bros.",
-        "published": "2026-12-14T20:00:31Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=aApB9rlPxOA"
       }
     ]
   }
