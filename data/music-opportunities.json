@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "updatedAt": "2026-12-12T07:35:53.388Z",
+  "updatedAt": "2026-12-16T07:36:00Z",
   "collection": "verified_mixed_snapshot",
   "items": [
     {
@@ -80,44 +80,6 @@
       "role": "Violinista — chefe de naipe de segundos violinos"
     },
     {
-      "id": "jobtech-31752462",
-      "title": "Kantor",
-      "country": "Suécia",
-      "countryCode": "SE",
-      "languages": [
-        "sv"
-      ],
-      "category": "contratacao",
-      "source": "Arbetsförmedlingen JobSearch",
-      "url": "/oportunidades/ver/?id=jobtech-31752462",
-      "description": "MEDELPADS NORRA PASTORAT · Timrå · Suécia. Consulta as condições e a candidatura no anúncio oficial. Título preservado no idioma original.",
-      "expiresAt": "2026-12-13T00:00:00.000Z",
-      "deadlineDate": "2026-12-13",
-      "verified": true,
-      "verifiedAt": "2026-12-02T12:41:08.935Z",
-      "city": "Timrå",
-      "role": "Músico de igreja"
-    },
-    {
-      "id": "jobtech-31752505",
-      "title": "Kantor/Musiker",
-      "country": "Suécia",
-      "countryCode": "SE",
-      "languages": [
-        "sv"
-      ],
-      "category": "contratacao",
-      "source": "Arbetsförmedlingen JobSearch",
-      "url": "/oportunidades/ver/?id=jobtech-31752505",
-      "description": "MEDELPADS NORRA PASTORAT · Sundsvall · Suécia. Consulta as condições e a candidatura no anúncio oficial. Título preservado no idioma original.",
-      "expiresAt": "2026-12-13T00:00:00.000Z",
-      "deadlineDate": "2026-12-13",
-      "verified": true,
-      "verifiedAt": "2026-12-02T12:41:08.935Z",
-      "city": "Sundsvall",
-      "role": "Músico de igreja"
-    },
-    {
       "id": "jobtech-31768705",
       "title": "Kungliga Filharmonikerna söker alternerande stämledare kontrabas.",
       "country": "Suécia",
@@ -193,28 +155,6 @@
       "city": "Viena",
       "role": "Professor de música",
       "verificationMethod": "editorial_primary_source"
-    },
-    {
-      "id": "official-de-tanz-giessen-dancers-2027",
-      "title": "TANZ GIEßEN — bailarinos de dança contemporânea",
-      "role": "Bailarinos e bailarinas",
-      "country": "Alemanha",
-      "countryCode": "DE",
-      "city": "Gießen",
-      "languages": [
-        "de",
-        "en"
-      ],
-      "category": "danca",
-      "source": "Stadttheater Gießen",
-      "description": "Contrato a tempo inteiro, por dois anos, a partir de agosto de 2027. Procura profissionais com pelo menos três anos de experiência, base de ballet e inglês; audições por convite a 29 e 30 de janeiro. Candidaturas até 15 de dezembro de 2026.",
-      "deadlineDate": "2026-12-15",
-      "expiresAt": "2026-12-15T23:00:00Z",
-      "url": "/oportunidades/ver/?id=official-de-tanz-giessen-dancers-2027",
-      "verified": true,
-      "verifiedAt": "2026-12-05T20:02:00.000Z",
-      "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
     },
     {
       "id": "official-es-ballet-barcelona-auditions-2027",
@@ -502,28 +442,6 @@
       "verificationMethod": "editorial_primary_source"
     },
     {
-      "id": "official-fr-opera-lyon-ballet-auditions-2027",
-      "title": "Ballet da Ópera de Lyon — audição para bailarinos",
-      "role": "Bailarinos e bailarinas",
-      "country": "França",
-      "countryCode": "FR",
-      "city": "Lyon",
-      "languages": [
-        "fr",
-        "en"
-      ],
-      "category": "danca",
-      "source": "Opéra National de Lyon",
-      "description": "Seleção de bailarinos experientes para a companhia permanente. Audição presencial a 6 de fevereiro de 2027 em Lyon. A Ópera indica candidaturas até à meia-noite de 13 de dezembro, hora de França.",
-      "deadlineDate": "2026-12-13",
-      "expiresAt": "2026-12-13T23:00:00Z",
-      "url": "/oportunidades/ver/?id=official-fr-opera-lyon-ballet-auditions-2027",
-      "verified": true,
-      "verifiedAt": "2026-12-05T20:02:00.000Z",
-      "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
-    },
-    {
       "id": "official-fr-opera-paris-chorus-2027",
       "title": "Artistes des chœurs en résidence — Académie 2027/2028",
       "role": "Vocalistas de ópera",
@@ -541,27 +459,6 @@
       "expiresAt": "2026-12-31T00:00:00.000Z",
       "verified": true,
       "verifiedAt": "2026-12-02T18:11:59.605Z",
-      "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
-    },
-    {
-      "id": "official-gb-bbc-studios-57024",
-      "title": "BBC Studios: assistente de desenvolvimento em comédia e ficção",
-      "role": "Assistente de desenvolvimento audiovisual",
-      "country": "Reino Unido",
-      "countryCode": "GB",
-      "city": "Londres",
-      "languages": [
-        "en"
-      ],
-      "category": "contratacao",
-      "source": "BBC Studios",
-      "description": "Contrato a prazo na equipa de desenvolvimento de séries de comédia e ficção.",
-      "deadlineDate": "2026-12-13",
-      "expiresAt": "2026-12-13T00:00:00Z",
-      "url": "/oportunidades/ver/?id=official-gb-bbc-studios-57024",
-      "verified": true,
-      "verifiedAt": "2026-12-03T19:56:42.969350Z",
       "verificationMethod": "editorial_primary_source",
       "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
     },
@@ -673,28 +570,6 @@
       "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
     },
     {
-      "id": "official-nl-nedpho-high-horn-2027",
-      "title": "High horn tutti — Netherlands Philharmonic & Chamber Orchestra (80%)",
-      "role": "Trompista",
-      "country": "Países Baixos",
-      "countryCode": "NL",
-      "city": "Amesterdão",
-      "languages": [
-        "en",
-        "nl"
-      ],
-      "category": "audicao",
-      "source": "Netherlands Philharmonic & Netherlands Chamber Orchestra",
-      "url": "/oportunidades/ver/?id=official-nl-nedpho-high-horn-2027",
-      "description": "Vaga de trompa a 80%; audição em 15 de janeiro de 2027. Elegibilidade limitada a cidadãos dos países indicados ou titulares de autorização de residência e trabalho adequada. A candidatura exige vídeo.",
-      "deadlineDate": "2026-12-13",
-      "expiresAt": "2026-12-13T00:00:00.000Z",
-      "verified": true,
-      "verifiedAt": "2026-12-02T18:11:59.605Z",
-      "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
-    },
-    {
       "id": "official-nz-gisborne-1hb24d-musica",
       "title": "Professor de música · Gisborne Girls’ High School",
       "country": "Nova Zelândia",
@@ -733,28 +608,6 @@
       "city": "Auckland",
       "role": "Professor de música",
       "verificationMethod": "editorial_primary_source"
-    },
-    {
-      "id": "official-pt-festival-opera-obidos-auditions-2027",
-      "title": "Festival de Ópera de Óbidos — audições para cantores",
-      "role": "Cantor lírico",
-      "country": "Portugal",
-      "countryCode": "PT",
-      "city": "Porto",
-      "languages": [
-        "pt",
-        "en"
-      ],
-      "category": "audicao",
-      "source": "Festival de Ópera de Óbidos",
-      "description": "Seleção de cantores para futuras edições do festival. Audições no Porto a 4 e 5 de janeiro de 2027, após pré-seleção. A organização indica taxa de inscrição de 40 € e prazo até às 23h59 de 13 de dezembro, hora de Portugal continental.",
-      "deadlineDate": "2026-12-13",
-      "expiresAt": "2026-12-13T23:59:00Z",
-      "url": "/oportunidades/ver/?id=official-pt-festival-opera-obidos-auditions-2027",
-      "verified": true,
-      "verifiedAt": "2026-12-05T20:02:00.000Z",
-      "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
     },
     {
       "id": "official-us-civic-chicago-2027",
