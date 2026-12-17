@@ -34,10 +34,9 @@ if(host){
   const scale=vv?.scale||1,h=vv?.height||innerHeight,w=vv?.width||innerWidth;
   const left=(vv?.offsetLeft||0)+10/scale, offset=vv?.offsetTop||0, s=64/scale;
   const labelWidth=130/scale,labelHeight=64/scale,gap=5/scale;
-  const footprint=s+(count!==null?gap+labelHeight:0);
+  const footprint=s;
   const lane=[.57,.43,.70,.31,.80,.20].map(f=>offset+h*f);
-  const y=lane.find(top=>top+footprint<offset+h-12/scale&&!obstructed(left,top,s)&&
-    (count===null||!obstructed(left,top+s+gap,labelWidth,labelHeight)))
+  const y=lane.find(top=>top+footprint<offset+h-12/scale&&!obstructed(left,top,s))
     ?? (open ? offset+Math.max(4/scale,(h-footprint)/2) : undefined);
   if(y===undefined){hide();return;}
   floater.setAttribute('aria-label',toggle.textContent.trim());
@@ -61,7 +60,9 @@ if(host){
   host.classList.toggle('b6l-support-anchored',open);
   toggle.tabIndex=open?-1:0;
   floater.hidden=false;
-  if(count!==null){
+  if(counter)counter.hidden=true;
+  if(count!==null&&!open&&y+s+gap+labelHeight<offset+h-12/scale&&
+    left+labelWidth<(vv?.offsetLeft||0)+w-8/scale&&!obstructed(left,y+s+gap,labelWidth,labelHeight)){
    const code=document.documentElement.lang.split('-')[0];
    const [label,detail]=words[code]||words.en;
    counter.querySelector('.b6l-count-label').textContent=label;
