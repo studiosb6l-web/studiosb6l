@@ -3,7 +3,7 @@ const origins = new Set([
   'https://studiosb6l-artists-api.studiosb6l.workers.dev'
 ]);
 export const ownerActionPath = '/api/site-action-count';
-const kinds = Object.freeze({p:'pages',w:'windows',s:'searches'});
+const kinds = Object.freeze({p:'pages',s:'searches'});
 const budget = 5000;
 const day = (now = Date.now()) => new Intl.DateTimeFormat('sv-SE',{
   timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'
@@ -57,7 +57,7 @@ export async function readOwnerActionCounts(env, now) {
 export function ownerActionSummary(values, manualBalance) {
   const format=new Intl.NumberFormat('pt-PT');
   const baseline=/^\d{1,8}$/.test(manualBalance??'') ? Number(manualBalance) : 0;
-  const table=values && ['Páginas abertas','Janelas abertas','Consultas feitas'].map((label,i)=>
+  const table=values && [[0,'Páginas abertas'],[2,'Consultas feitas']].map(([i,label])=>
     '<tr><th scope="row">'+label+'</th><td>'+format.format(values[i+3])+'</td><td>'+format.format(values[i])+'</td></tr>').join('');
   return '<section><h2>Contador próprio</h2>'+(baseline ? '<p>Saldo inicial manual: <strong>'+format.format(baseline)+'</strong>. Não é tráfego medido.</p>' : '')+
     (table?'<p>Total com saldo inicial: <strong>'+format.format(baseline+values[0]+values[1]+values[2])+
