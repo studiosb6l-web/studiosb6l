@@ -49,3 +49,23 @@ jobs:
             console.log(JSON.stringify({deploymentVersions:active.length,deployedGitCommits,dbBindingPresent:bindingNames.has('DB'),counterEnabledBindingPresent:bindingNames.has('OWNER_COUNTER_ENABLED'),changesMade:false}));
           }
           JS
+  candidate:
+    if: github.repository == 'studiosb6l-web/studiosb6l' && github.ref == 'refs/heads/dot/b6l-counter-preflight'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d59f13e4dac011f80e6693b3b289a56dcb8e935e
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Test the exact approved pilot
+        run: node --test tests/owner-action-counts.test.mjs tests/home-support-follow-counter.test.mjs tests/home-support-follow.test.mjs
+      - name: Compile the candidate Worker without deploying it
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: npm run check:worker
