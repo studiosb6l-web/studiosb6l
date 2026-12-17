@@ -308,9 +308,9 @@ html:lang(uk) .b6l-release-label [data-release-lang="en"]{display:none}html:lang
 .b6l-support-floater{position:fixed;z-index:500;display:grid;place-items:center;width:64px;height:64px;padding:0;border:1px solid #e5c27b;border-radius:50%;background:#102039;box-shadow:0 3px 12px #0008;overflow:hidden;cursor:pointer;transform:scale(var(--b6l-dock-scale,1));transform-origin:top left;box-sizing:border-box}
 .b6l-support-floater[hidden]{display:none!important}
 #b6l-public-count-display[hidden]{display:none!important}
-#b6l-public-count-display{position:fixed;z-index:500;width:130px;min-height:44px;box-sizing:border-box;display:grid;place-content:center;text-align:center;padding:3px 6px;border:1px solid #e5c27b;border-radius:8px;background:#102039;color:#fff4cd;font:600 11px/1.2 system-ui,sans-serif;pointer-events:none;transform:scale(var(--b6l-dock-scale,1));transform-origin:top left}
-#b6l-public-count-display output{font-size:15px;font-variant-numeric:tabular-nums}
-#b6l-public-count-display .b6l-count-detail{font-size:10px;font-weight:500}
+#b6l-public-count-display{position:fixed;z-index:500;width:94px;min-height:32px;box-sizing:border-box;display:grid;place-content:center;text-align:center;padding:3px 6px;border:1px solid #e5c27b;border-radius:8px;background:#102039;color:#fff4cd;font:600 11px/1.2 system-ui,sans-serif;pointer-events:none;transform:scale(var(--b6l-dock-scale,1));transform-origin:top left}
+#b6l-public-count-display output{font-size:12px;font-variant-numeric:tabular-nums}
+#b6l-public-count-display .b6l-count-detail{font-size:9px;font-weight:600}
 #b6l-support-robot.b6l-support-anchored{position:fixed;inset:auto;left:var(--b6l-anchor-left,82px);top:var(--b6l-anchor-top,12px);width:var(--b6l-anchor-width,320px);margin:0;padding:0;display:block;transform:scale(var(--b6l-anchor-scale,1));transform-origin:top left;z-index:501}
 #b6l-support-robot.b6l-support-anchored .b6l-support-panel{margin:0;width:100%;height:var(--b6l-anchor-height,320px);max-height:var(--b6l-anchor-height,320px);box-sizing:border-box}
 #b6l-support-robot.b6l-support-anchored :is(.b6l-support-toggle,.b6l-support-perch,.b6l-support-bye){opacity:0;position:absolute;pointer-events:none}
@@ -1193,16 +1193,16 @@ grid.querySelectorAll('.b6l-ecosystem-item').forEach((el,i)=>{el.setAttribute('r
  #founder .founder-mission-row{grid-template-columns:1fr;gap:15px}
 }
 </style>
-<script type="module" src="/assets/support-chat.mjs?v=20261216-robot-assist"></script><script type="module" src="/assets/home-support-follow.mjs?v=20261217-anchored"></script><div id="b6l-public-count-display" hidden><output aria-label="Referência inicial; contagem por ativar"></output></div><script type="module" id="b6l-counter-reference">const words={
- pt:['Contador','Contagem por ativar'],es:['Contador','Recuento pendiente de activación'],
- en:['Counter','Counting not yet active'],fr:['Compteur','Comptage pas encore activé'],
- de:['Zähler','Zählung noch nicht aktiv'],ja:['カウンター','計測は未開始'],
- zh:['计数器','尚未开始计数'],ar:['العدّاد','لم يبدأ العد بعد'],
- ru:['Счётчик','Подсчёт ещё не начат'],uk:['Лічильник','Підрахунок ще не почався']
+<script type="module" src="/assets/support-chat.mjs?v=20261216-robot-assist"></script><script type="module" src="/assets/home-support-follow.mjs?v=20261217-anchored"></script><div id="b6l-public-count-display" hidden><span class="b6l-count-detail" aria-hidden="true"></span><output aria-label="Referência inicial; contagem por ativar"></output></div><script type="module" id="b6l-counter-reference">const words={
+ pt:['Contador Visitas','Referência inicial; contagem por ativar'],es:['Contador de visitas','Referencia inicial; recuento pendiente de activación'],
+ en:['Visit counter','Starting reference; counting not yet active'],fr:['Compteur de visites','Valeur de départ ; comptage pas encore activé'],
+ de:['Besucherzähler','Startwert; Zählung noch nicht aktiv'],ja:['訪問カウンター','初期値・計測は未開始'],
+ zh:['访问计数器','初始值；尚未开始计数'],ar:['عدّاد الزيارات','القيمة الابتدائية؛ لم يبدأ العد بعد'],
+ ru:['Счётчик посещений','Начальное значение; подсчёт ещё не начат'],uk:['Лічильник відвідувань','Початкове значення; підрахунок ще не почався']
 };
 function publicCounterPosition(rect, view, chatOpen, obstructed=()=>false){
  if(!rect||chatOpen||!rect.height)return null;
- const scale=view.scale||1,left=rect.left,top=rect.bottom+5/scale,width=130/scale,height=64/scale;
+ const scale=view.scale||1,left=rect.left,top=rect.bottom+5/scale,width=94/scale,height=36/scale;
  if(left<view.left||left+width>view.left+view.width-8/scale||
    top+height>view.top+view.height-12/scale||obstructed(left,top,width,height))return null;
  return {left,top,scale:1/scale};
@@ -1233,9 +1233,10 @@ if(typeof document!=='undefined'){
    if(!position)return;
    const locale=document.documentElement.lang||'en';
    const [label,detail]=localCounterWords(locale);
+   counter.querySelector('.b6l-count-detail').textContent=label;
    const output=counter.querySelector('output');
    output.textContent=new Intl.NumberFormat(locale).format(total);
-   output.setAttribute('aria-label',label+' · '+detail);
+   output.setAttribute('aria-label',label+' · '+detail+' · '+output.textContent);
    counter.style.left=position.left+'px';
    counter.style.top=position.top+'px';
    counter.style.setProperty('--b6l-dock-scale',String(position.scale));
