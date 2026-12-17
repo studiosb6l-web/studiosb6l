@@ -42,8 +42,9 @@ test('robot, translated counter and adjacent chat retain positions through scrol
   u.floater.callbacks.click();u.paint();assert.ok(u.host.classes.has('b6l-support-anchored'));
   assert.equal(u.floater.attributes['aria-expanded'],'true');
   assert.ok(parseFloat(u.host.styles['--b6l-anchor-top'])>=20);
-  assert.equal(u.counter.hidden,false);
+  assert.equal(u.counter.hidden,true);
   u.floater.callbacks.click();u.paint();assert.ok(!u.host.classes.has('b6l-support-anchored'));
+  assert.equal(u.counter.hidden,false);
  }
 });
 test('all ten site languages label the counter',async()=>{
