@@ -40,4 +40,12 @@ jobs:
           const versions = deployment.status==='fulfilled' && deployment.value.result?.deployments?.[0]?.versions;
           console.log(JSON.stringify({requestsLast24h:Number.isSafeInteger(n)?n:null,trafficMetadataAvailable:Array.isArray(rows),rollbackMetadataAvailable:Array.isArray(versions)&&versions.some(v=>v.percentage>0),changesMade:false}));
           if(!Array.isArray(rows)||!Array.isArray(versions)||!versions.some(v=>v.percentage>0)) process.exitCode=1;
+          if (Array.isArray(versions)) {
+            const active = versions.filter(v=>v.percentage>0);
+            const prior = await Promise.all(active.map(v=>call('/accounts/'+account+'/workers/scripts/'+worker+'/versions/'+encodeURIComponent(v.version_id))));
+            const deployedGitCommits = prior.flatMap(x=>Object.values(x.result?.annotations??{}).flatMap(v=>typeof v==='string'?(v.match(/\b[a-f0-9]{40}\b/gi)??[]):[]));
+            const settings = await call('/accounts/'+account+'/workers/scripts/'+worker+'/settings');
+            const bindingNames = new Set(settings.result?.bindings?.map(b=>b.name));
+            console.log(JSON.stringify({deploymentVersions:active.length,deployedGitCommits,dbBindingPresent:bindingNames.has('DB'),counterEnabledBindingPresent:bindingNames.has('OWNER_COUNTER_ENABLED'),changesMade:false}));
+          }
           JS
