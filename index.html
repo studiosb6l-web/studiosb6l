@@ -1193,7 +1193,7 @@ grid.querySelectorAll('.b6l-ecosystem-item').forEach((el,i)=>{el.setAttribute('r
  #founder .founder-mission-row{grid-template-columns:1fr;gap:15px}
 }
 </style>
-<script type="module" src="/assets/support-chat.mjs?v=20261216-robot-assist"></script><script type="module" src="/assets/home-support-follow.mjs?v=20261217-anchored"></script><div id="b6l-public-count-display" hidden><span class="b6l-count-label">Contador</span><output aria-label="Referência inicial; contagem por ativar"></output><small class="b6l-count-detail">Contagem por ativar</small></div><script type="module" id="b6l-counter-reference">const words={
+<script type="module" src="/assets/support-chat.mjs?v=20261216-robot-assist"></script><script type="module" src="/assets/home-support-follow.mjs?v=20261217-anchored"></script><div id="b6l-public-count-display" hidden><output aria-label="Referência inicial; contagem por ativar"></output></div><script type="module" id="b6l-counter-reference">const words={
  pt:['Contador','Contagem por ativar'],es:['Contador','Recuento pendiente de activación'],
  en:['Counter','Counting not yet active'],fr:['Compteur','Comptage pas encore activé'],
  de:['Zähler','Zählung noch nicht aktiv'],ja:['カウンター','計測は未開始'],
@@ -1233,8 +1233,6 @@ if(typeof document!=='undefined'){
    if(!position)return;
    const locale=document.documentElement.lang||'en';
    const [label,detail]=localCounterWords(locale);
-   counter.querySelector('.b6l-count-label').textContent=label;
-   counter.querySelector('.b6l-count-detail').textContent=detail;
    const output=counter.querySelector('output');
    output.textContent=new Intl.NumberFormat(locale).format(total);
    output.setAttribute('aria-label',label+' · '+detail);
