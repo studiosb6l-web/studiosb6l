@@ -17,13 +17,13 @@ function fixture(){
 const post=(body,from=origin,target=url)=>new Request(target,{method:'POST',body,headers:{Origin:from}});
 test('isolated D1 schema counts each action without storing identity or content',async()=>{
  const {env,db}=fixture();
- for(const kind of ['p','p','p','w','s','s'])assert.equal((await collectOwnerAction(post(kind),env)).status,204);
- assert.deepEqual(await readOwnerActionCounts(env),[3,1,2,3,1,2]);
+ for(const kind of ['p','p','p','s','s'])assert.equal((await collectOwnerAction(post(kind),env)).status,204);
+ assert.deepEqual(await readOwnerActionCounts(env),[3,0,2,3,0,2]);
  assert.deepEqual(db.prepare('PRAGMA table_info(owner_action_counts)').all().map(row=>row.name),['day','pages','windows','searches']);
 });
 test('rejects unknown origin, full search terms, query strings and disabled writing',async()=>{
  const {env}=fixture();
- for(const [req,status] of [[post('p','https://other.invalid'),403],[post('private query'),400],[post('p',origin,url+'?search=private'),400],[post('constructor'),400],[new Request(url,{headers:{Origin:origin}}),405]]){
+ for(const [req,status] of [[post('p','https://other.invalid'),403],[post('private query'),400],[post('p',origin,url+'?search=private'),400],[post('constructor'),400],[post('w'),400],[new Request(url,{headers:{Origin:origin}}),405]]){
   assert.equal((await collectOwnerAction(req,env)).status,status);
  }
  assert.equal((await collectOwnerAction(post('p'),{...env,OWNER_COUNTER_ENABLED:'false'})).status,503);
@@ -40,7 +40,7 @@ test('caps daily D1 writes and keeps a separate manual starting balance',async()
  assert.match(html,/Não é tráfego medido/);
  assert.match(ownerActionSummary(null),/Contagem ainda indisponível/);
 });
-test('page, opening and search send fixed codes only after consent',()=>{
+test('page and search send fixed codes only after consent; opening is ignored',()=>{
  const script=readFileSync(new URL('../assets/owner-action-beacon.js',import.meta.url),'utf8');
  const listeners={}, windows={}, sent=[];
  let consent='no';
@@ -51,12 +51,12 @@ test('page, opening and search send fixed codes only after consent',()=>{
  const marked={matches:()=>true};
  run();listeners.submit({target:marked});assert.equal(sent.length,0);
  consent='yes';listeners['b6l:statistics-accepted']();listeners['b6l:statistics-accepted']();run();
- listeners.toggle({newState:'closed',target:marked});
- listeners.toggle({newState:'open',target:marked});
+ listeners.toggle?.({newState:'closed',target:marked});
+ listeners.toggle?.({newState:'open',target:marked});
  listeners.submit({target:marked,query:'not collected'});
- assert.deepEqual(sent.map(s=>s.body),['p','w','s']);
+ assert.deepEqual(sent.map(s=>s.body),['p','s']);
  assert.ok(sent.every(s=>s.credentials==='omit'&&s.referrerPolicy==='no-referrer'));
- consent='no';listeners.submit({target:marked});assert.equal(sent.length,3);
+ consent='no';listeners.submit({target:marked});assert.equal(sent.length,2);
 });
 
 test('public counter starts at the approved reference and adds only new activity',async()=>{
