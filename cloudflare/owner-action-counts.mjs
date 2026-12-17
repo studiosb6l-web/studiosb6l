@@ -54,16 +54,15 @@ export async function readOwnerActionCounts(env, now) {
   }catch{return null;}
 }
 
-export function ownerActionSummary(values, manualBalance) {
+export function ownerActionSummary(values) {
   const format=new Intl.NumberFormat('pt-PT');
-  const baseline=/^\d{1,8}$/.test(manualBalance??'') ? Number(manualBalance) : 0;
   const table=values && [[0,'Páginas abertas'],[2,'Consultas feitas']].map(([i,label])=>
     '<tr><th scope="row">'+label+'</th><td>'+format.format(values[i+3])+'</td><td>'+format.format(values[i])+'</td></tr>').join('');
-  return '<section><h2>Contador próprio</h2>'+(baseline ? '<p>Saldo inicial manual: <strong>'+format.format(baseline)+'</strong>. Não é tráfego medido.</p>' : '')+
-    (table?'<p>Total com saldo inicial: <strong>'+format.format(baseline+values[0]+values[1]+values[2])+
+  return '<section><h2>Contador próprio</h2>'+ 
+    (table?'<p>Total desde a ativação: <strong>'+format.format(values[0]+values[2])+
       '</strong></p><table><thead><tr><th>Ação</th><th>Hoje</th><th>Desde a ativação</th></tr></thead><tbody>'+table+'</tbody></table>'+
       '<p>Conta ações, não visitantes únicos. Contagem limitada a páginas ligadas e com consentimento; pode parar ao atingir o limite diário.</p>':
-      '<p>Contagem ainda indisponível. O saldo manual não indica visitas.</p>')+'</section>';
+      '<p>Contagem ainda indisponível.</p>')+'</section>';
 }
 
 export const publicActionTotalPath='/api/site-action-total';
@@ -78,7 +77,7 @@ export async function readPublicActionTotal(request,env){
     return new Response(null,{status:404,headers});
   const values=await readOwnerActionCounts(env);
   if(!values)return new Response(null,{status:503,headers});
-  const total=Number(reference)+values[0]+values[1]+values[2];
+  const total=Number(reference)+values[0]+values[2];
   if(!Number.isSafeInteger(total))return new Response(null,{status:503,headers});
   return Response.json({total},{headers:{...headers,'Cache-Control':'public, max-age=120'}});
 }
