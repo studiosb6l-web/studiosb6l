@@ -9,14 +9,20 @@ if(host){
  floater.hidden=true;
  floater.setAttribute('aria-controls','b6l-support-panel');
  floater.append(makeSupportRobot());
- document.body.append(floater);
+ const cue=document.createElement('button');
+ cue.type='button';
+ cue.className='b6l-support-cue';
+ cue.hidden=true;
+ cue.tabIndex=-1;
+ cue.setAttribute('aria-hidden','true');
+ document.body.append(floater,cue);
  let queued=0, wasOpen=false;
  const vv=window.visualViewport;
  const interactive='a[href],button,input,select,textarea,summary,iframe,video,[role="button"],[role="dialog"],[contenteditable]';
  const obstructed=(left,top,width,height=width)=>[.12,.5,.88].some(y=>[.12,.5,.88].some(x=>
-   document.elementsFromPoint(left+width*x,top+height*y).some(node=>!floater.contains(node)&&!host.contains(node)&&node.closest(interactive))
+   document.elementsFromPoint(left+width*x,top+height*y).some(node=>!floater.contains(node)&&!cue.contains(node)&&!host.contains(node)&&node.closest(interactive))
  ));
- const hide=()=>{floater.hidden=true;host.classList.remove('b6l-support-anchored');};
+ const hide=()=>{floater.hidden=true;cue.hidden=true;host.classList.remove('b6l-support-anchored');};
  function refresh(){
   queued=0;
   const toggle=host.querySelector('.b6l-support-toggle');
@@ -51,6 +57,17 @@ if(host){
   host.classList.toggle('b6l-support-anchored',open);
   toggle.tabIndex=open?-1:0;
   floater.hidden=false;
+  const lang=(host.lang||document.documentElement.lang||'en').toLowerCase().split('-')[0];
+  const labels={pt:'Clica aqui e fala com o suporte',es:'Haz clic aquí y habla con soporte',en:'Click here to chat with support',fr:'Cliquez ici pour contacter l’assistance',de:'Hier klicken und mit dem Support sprechen',ja:'ここを押してサポートに相談',zh:'点击这里联系支持',ar:'اضغط هنا للتحدث مع الدعم',ru:'Нажмите здесь, чтобы связаться с поддержкой',uk:'Натисніть тут, щоб зв’язатися з підтримкою',ko:'여기를 눌러 지원팀과 대화하세요'};
+  const cueLeft=left+s+8/scale,cueTop=y+5/scale;
+  cue.textContent=labels[lang]||labels.en;
+  cue.lang=lang;
+  cue.dir=lang==='ar'?'rtl':'ltr';
+  cue.style.left=cueLeft+'px';
+  cue.style.top=cueTop+'px';
+  cue.style.setProperty('--b6l-dock-scale',String(1/scale));
+  cue.hidden=open||cueLeft+150/scale>(vv?.offsetLeft||0)+w-8/scale||
+   obstructed(cueLeft,cueTop,150/scale,54/scale);
   if(wasOpen&&!open&&host.contains(document.activeElement))floater.focus({preventScroll:true});
   wasOpen=open;
  }
@@ -71,5 +88,9 @@ if(host){
    queue();
  });
 
+ cue.addEventListener('click',()=>{
+   floater.focus({preventScroll:true});
+   floater.click();
+ });
  queue();
 }
