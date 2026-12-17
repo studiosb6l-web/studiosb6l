@@ -35,9 +35,9 @@ test('caps daily D1 writes and keeps a separate manual starting balance',async()
  db.exec('UPDATE owner_action_counts SET pages=5000');
  assert.equal((await collectOwnerAction(post('s'),env)).status,204);
  assert.deepEqual(await readOwnerActionCounts(env),[5000,0,0,5000,0,0]);
- const html=ownerActionSummary([3,1,2,3,1,2],'100000');
- assert.match(html,/Saldo inicial manual/);
- assert.match(html,/Não é tráfego medido/);
+ const html=ownerActionSummary([3,1,2,3,1,2]);
+ assert.match(html,/Total desde a ativação: <strong>5/);
+ assert.match(ownerActionSummary([0,0,0,0,0,0]),/Total desde a ativação: <strong>0/);
  assert.match(ownerActionSummary(null),/Contagem ainda indisponível/);
 });
 test('page and search send fixed codes only after consent; opening is ignored',()=>{
