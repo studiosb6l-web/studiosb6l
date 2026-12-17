@@ -13,8 +13,5 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',page,{once:true});else page();
   document.addEventListener('b6l:statistics-accepted',page);
   document.addEventListener('pageshow',e=>{if(e.persisted){counted=false;page();}});
-  document.addEventListener('toggle',e=>{
-    if(e.target.matches?.('details[data-b6l-count-window],dialog[data-b6l-count-window]') && (e.newState==='open'||(!e.newState&&e.target.open)))send('w');
-  },true);
   document.addEventListener('submit',e=>{if(e.target.matches?.('form[data-b6l-count-search]'))send('s');},true);
 })();
