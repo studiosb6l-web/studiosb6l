@@ -19,6 +19,7 @@ import marketingCampaigns from '../config/marketing-campaigns.json' with { type:
 import marketingCopy from '../config/marketing-launch-copy.json' with { type: 'json' };
 import {readVerifiedFinanceLedger,readFinanceHistory} from './finance-ledger-read.mjs';
 import {financeOwnerPanel} from './finance-owner-panel.mjs';
+import {collectOwnerAction,ownerActionPath,publicActionTotalPath,readPublicActionTotal} from './owner-action-counts.mjs';
 import {ownerTrafficPanel} from './owner-traffic.mjs';
 import {privateFinanceSnapshot} from './hive-finance-dashboard.mjs';
 import {privateOpportunityApi} from './hive-private-opportunities.mjs';
@@ -64,6 +65,8 @@ async function dispatch(request,env={},ctx){
     if(path==='/health'&&request.method==='GET')return reply(200,{ok:true,service:'studiosb6l-artists-api',environment:'preview',operationsEnabled:false});
     return reply(503,{success:false,error:'Preview operations are disabled'});
   }
+  if(path===ownerActionPath)return collectOwnerAction(request,env);
+  if(path===publicActionTotalPath)return readPublicActionTotal(request,env);
   if(['/administracao','/administracao/'].includes(path)&&request.method==='GET')return ownerPortal(env);
   if(['/administracao/visitas','/administracao/visitas/'].includes(path)){
     if(request.method!=='GET')return reply(405,{error:'Method not allowed'});
