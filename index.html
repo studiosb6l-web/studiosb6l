@@ -307,6 +307,10 @@ html:lang(uk) .b6l-release-label [data-release-lang="en"]{display:none}html:lang
 <style id="b6l-home-mesa-trial-style">
 .b6l-support-floater{position:fixed;z-index:500;display:grid;place-items:center;width:64px;height:64px;padding:0;border:1px solid #e5c27b;border-radius:50%;background:#102039;box-shadow:0 3px 12px #0008;overflow:hidden;cursor:pointer;transform:scale(var(--b6l-dock-scale,1));transform-origin:top left;box-sizing:border-box}
 .b6l-support-floater[hidden]{display:none!important}
+#b6l-public-count-display[hidden]{display:none!important}
+#b6l-public-count-display{position:fixed;z-index:500;width:130px;min-height:44px;box-sizing:border-box;display:grid;place-content:center;text-align:center;padding:3px 6px;border:1px solid #e5c27b;border-radius:8px;background:#102039;color:#fff4cd;font:600 11px/1.2 system-ui,sans-serif;pointer-events:none;transform:scale(var(--b6l-dock-scale,1));transform-origin:top left}
+#b6l-public-count-display output{font-size:15px;font-variant-numeric:tabular-nums}
+#b6l-public-count-display .b6l-count-detail{font-size:10px;font-weight:500}
 #b6l-support-robot.b6l-support-anchored{position:fixed;inset:auto;left:var(--b6l-anchor-left,82px);top:var(--b6l-anchor-top,12px);width:var(--b6l-anchor-width,320px);margin:0;padding:0;display:block;transform:scale(var(--b6l-anchor-scale,1));transform-origin:top left;z-index:501}
 #b6l-support-robot.b6l-support-anchored .b6l-support-panel{margin:0;width:100%;height:var(--b6l-anchor-height,320px);max-height:var(--b6l-anchor-height,320px);box-sizing:border-box}
 #b6l-support-robot.b6l-support-anchored :is(.b6l-support-toggle,.b6l-support-perch,.b6l-support-bye){opacity:0;position:absolute;pointer-events:none}
@@ -1189,7 +1193,64 @@ grid.querySelectorAll('.b6l-ecosystem-item').forEach((el,i)=>{el.setAttribute('r
  #founder .founder-mission-row{grid-template-columns:1fr;gap:15px}
 }
 </style>
-<script type="module" src="/assets/support-chat.mjs?v=20261216-robot-assist"></script><script type="module" src="/assets/home-support-follow.mjs?v=20261217-anchored"></script><script id="b6l-home-mesa-trial-copy">
+<script type="module" src="/assets/support-chat.mjs?v=20261216-robot-assist"></script><script type="module" src="/assets/home-support-follow.mjs?v=20261217-anchored"></script><div id="b6l-public-count-display" hidden><span class="b6l-count-label">Contador</span><output aria-label="Referência inicial; contagem por ativar"></output><small class="b6l-count-detail">Contagem por ativar</small></div><script type="module" id="b6l-counter-reference">const words={
+ pt:['Contador','Contagem por ativar'],es:['Contador','Recuento pendiente de activación'],
+ en:['Counter','Counting not yet active'],fr:['Compteur','Comptage pas encore activé'],
+ de:['Zähler','Zählung noch nicht aktiv'],ja:['カウンター','計測は未開始'],
+ zh:['计数器','尚未开始计数'],ar:['العدّاد','لم يبدأ العد بعد'],
+ ru:['Счётчик','Подсчёт ещё не начат'],uk:['Лічильник','Підрахунок ще не почався']
+};
+function publicCounterPosition(rect, view, chatOpen, obstructed=()=>false){
+ if(!rect||chatOpen||!rect.height)return null;
+ const scale=view.scale||1,left=rect.left,top=rect.bottom+5/scale,width=130/scale,height=64/scale;
+ if(left<view.left||left+width>view.left+view.width-8/scale||
+   top+height>view.top+view.height-12/scale||obstructed(left,top,width,height))return null;
+ return {left,top,scale:1/scale};
+}
+function localCounterWords(locale){return words[locale.split('-')[0]]||words.en;}
+
+if(typeof document!=='undefined'){
+ const counter=document.getElementById('b6l-public-count-display');
+ if(counter){
+  const total=11297355;
+  let queued=false, robot=null;
+  const vv=window.visualViewport;
+  const interactive='a[href],button,input,select,textarea,summary,iframe,video,[role="button"],[role="dialog"],[contenteditable]';
+  const obstructed=(left,top,width,height)=>[.12,.5,.88].some(y=>[.12,.5,.88].some(x=>
+    document.elementsFromPoint(left+width*x,top+height*y).some(node=>!counter.contains(node)&&node.closest(interactive))));
+  function paint(){
+   queued=false;
+   counter.hidden=true;
+   const node=document.querySelector('.b6l-support-floater');
+   if(node!==robot){
+    robotWatch.disconnect();
+    robot=node;
+    if(robot)robotWatch.observe(robot,{attributes:true,attributeFilter:['style','hidden','aria-expanded']});
+   }
+   if(!robot||robot.hidden)return;
+   const view={left:vv?.offsetLeft||0,top:vv?.offsetTop||0,width:vv?.width||innerWidth,height:vv?.height||innerHeight,scale:vv?.scale||1};
+   const position=publicCounterPosition(robot.getBoundingClientRect(),view,robot.getAttribute('aria-expanded')==='true',obstructed);
+   if(!position)return;
+   const locale=document.documentElement.lang||'en';
+   const [label,detail]=localCounterWords(locale);
+   counter.querySelector('.b6l-count-label').textContent=label;
+   counter.querySelector('.b6l-count-detail').textContent=detail;
+   const output=counter.querySelector('output');
+   output.textContent=new Intl.NumberFormat(locale).format(total);
+   output.setAttribute('aria-label',label+' · '+detail);
+   counter.style.left=position.left+'px';
+   counter.style.top=position.top+'px';
+   counter.style.setProperty('--b6l-dock-scale',String(position.scale));
+   counter.hidden=false;
+  }
+  const queue=()=>{if(!queued){queued=true;requestAnimationFrame(paint);}};
+  const robotWatch=new MutationObserver(queue);
+  new MutationObserver(queue).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  for(const target of [window,vv])if(target)for(const event of ['scroll','resize','pageshow'])target.addEventListener(event,queue,{passive:true});
+  queue();
+ }
+}
+</script><script id="b6l-home-mesa-trial-copy">
 (()=>{const label=document.getElementById('b6l-home-mesa-trial-label');if(!label)return;const languages={en:'Try the Stems Desk for free',pt:'Experimentar a Mesa grátis',es:'Prueba gratis la Mesa de Stems',fr:'Essayer gratuitement la Table de Stems',de:'Stems-Pult kostenlos testen',ja:'ステムデスクを無料で試す',zh:'免费试用分轨工作台',ar:'جرّب منصة فصل المسارات مجانًا',ru:'Попробовать стол стемов бесплатно',uk:'Спробувати стем-стіл безкоштовно'};const root=document.documentElement;const apply=()=>{const lang=root.lang.toLowerCase().split('-')[0];label.textContent=Object.hasOwn(languages,lang)?languages[lang]:languages.en;};apply();new MutationObserver(apply).observe(root,{attributes:true,attributeFilter:['lang']});})();
 </script><script defer src="/mesa-de-stems/free-trial-entry.js"></script>
 </body></html>
