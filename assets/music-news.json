@@ -1,6 +1,485 @@
 {
-  "updated": "2026-12-16T18:11:50.345847+00:00",
+  "updated": "2026-12-17T00:10:32.770764+00:00",
   "items": [
+    {
+      "title": "Pend Oreille Chorale and Orchestra to hold final concerts - Sandpoint Reader",
+      "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQY0JzYVdqY2hJc0l5T3NWeTQxa2pnNF81RXA1RjRLVkNKVWlyVDVuWlh0dEhQX0pKQWx1My1fZWVUNFljZzFWOG80dlNOYkhUWEdmTjE4Vk5IZUhYanNiMElCTmd2cFFfLTRIS29QUmwxMkttZy1UWmNkX3gxZlIzLTA3ekpPQkxhczFQWkZ3bw?oc=5",
+      "source": "Sandpoint Reader",
+      "published": "2026-12-16T23:49:57+00:00",
+      "categories": [
+        "opera"
+      ]
+    },
+    {
+      "title": "The New York Times. . The hip-hop and alternative R&B musician Roseblud put out a call for a “fake” marching band to appear in a music video. More than 1,500 people from around the world responded, and they took Roseblud",
+      "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxQSU1IaFpScEc1LV9TcE1Tc0QxdHVHLVN0T3FkWFR6a2xJektDbmZGYl9NT0lZZ3B6VHVnWG1JVGRoaTdkQTEzNF9jX3VLTXhCb0xrT2h0azhDM3M3R08xUElKQUR0R21rTV9uSFNyMER4eFhRbl9hVHFEck05d09PRllrRXUzLWpnMFNUdUJUZ0QtSkRFbmVWLVBac3hfMUg4N0wtZUhKSjNobV9iQ01YWlhjWHBjNTA3WVlsRUtjcWVGRnVRbG4xZFdRai1EVHc3ZWVIag?oc=5",
+      "source": "Facebook",
+      "published": "2026-12-16T23:25:02+00:00",
+      "categories": [
+        "artists"
+      ]
+    },
+    {
+      "title": "Raub Middle School chorus, orchestra students perform for Phoebe Allentown residents - WFMZ.com",
+      "url": "https://news.google.com/rss/articles/CBMirwJBVV95cUxPRjQ2aG9fenk5Q2hZelBsbW5oaHZKWlRDYWwzRGNrNk1LNzBqQjQ0MVNvcnBIcXJIMW5LM3VZRTZrcFRPdUtpTjRtWFNDTk9lWlNxODV5MHZ5c3E5MmJ1Ym1zUFNJcnF2SjJoQ2tPaGNqeXlHd0pNSW03dEpfYjVhNl9iT2RHX2NsUGlfYjhzcjFNcGdxdmNTTjYyOUs1UDVQZmY5RjcxRjlCUG92bTJ5ZS0xSVZfWVVVSkoyZTNvZ0x1VjZBUTdjanpfYkhtSl9VN2xBMWtiUEs4OFYyRjdsYUM0YTFMZGJ0aWVIWGhNMnFSc0VDM1dtb1JaSE50MUtVNGdZbWpjdnpVWklBT2NrZXI4djg3Qk8wYkdfU3IzLV9kVVA2T0tlWDRaSjk0eTg?oc=5",
+      "source": "WFMZ.com",
+      "published": "2026-12-16T23:25:00+00:00",
+      "categories": [
+        "opera"
+      ]
+    },
+    {
+      "title": "Theatre Aspen kicks off ‘biggest season yet’ - AspenTimes.com",
+      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNcVpISXMxY1BpdGtOVHQyU2FPamNjNUNSLTdHakxnWWROUnFyQXZIWmxESGZMOWhXbUxGZWYwa0ZKRmduRHVwaWhZUC10UC1pSVhFbjNuZ2I4aVVOSlVjcTY4dFRWLXZwZWJLNWVzZlJ2SzlrZHNqT2dRZmxwaWxVeg?oc=5",
+      "source": "AspenTimes.com",
+      "published": "2026-12-16T23:04:00+00:00",
+      "categories": [
+        "opera"
+      ]
+    },
+    {
+      "title": "Antique accordion brings Fort Worth musician closer to his roots - Fort Worth Report",
+      "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxNOHdYbnY0S0JJbWlwbno0V0FFakZDUk94ZDJBYXhqaW90cWpweFNTczZkRVB3Um5EMUJ0LVVxS3RJQzkxM2ljQ2ZYQWFXWjQ1bS1DS1JjSWJxTUgxV3N3RWFKZjB5TGU4RmhRM2tLMURYejdFTzJxYXhjeWRVcjVyQW8wMmFWQWxiSHJ4LUZ4R2MzVkRwdXo5aGFMUlZrTU03a3pxRHdrZw?oc=5",
+      "source": "Fort Worth Report",
+      "published": "2026-12-16T22:30:00+00:00",
+      "categories": [
+        "artists"
+      ]
+    },
+    {
+      "title": "Saint Mark Baptist Church and Arkansas Symphony Orchestra release music - THV11",
+      "url": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxPT1NpVlJGVWxoUUE2R2hlc243NWRVMnE4Y2RmUVMwdWJPOTdFTVY2cE5Eak82MU5PNXhhWjdkYlYyWkNrM0xPLWlYTlNwdFd2VVJjUmxVTFJxVGtMSGNzM040dG1pUVNtVmNMS2tGdURoLVF4RVhsb3lYc0lIR1kwc3dyY1dBVU5tVWhvcjhQdGlaTlJMSnlfZzRGTDhMaUVOamFHdm55Qmx2SXNodlE2SlpZWlBfcEVETzd6eDdhdDI3MjdZTWdleFJYZER4V3JPcERVc2Y5SGZZY2YtVGZkdmE3WUg?oc=5",
+      "source": "THV11",
+      "published": "2026-12-16T22:29:46+00:00",
+      "categories": [
+        "opera"
+      ]
+    },
+    {
+      "title": "Musician Interview: Samara Joy on Freedom, Fame, and Jazz That Isn’t Mainstream - The Arts Fuse",
+      "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQUE9Yc28tZDhub3B5VWlxVy1XQ0stWjJyWTU3X2R6WDkxcV9WU2VvT1R0enpYOVFzQ3pmT1ZEcWRmZV9rSS1qOGtoOENnVnpJbEViUlJhNjJscE82dDdxeW5IYTFiN0s1blhFMDkxSkdCT3BKQmg3T2lGN00tN0hOTEFyOHY0aTBOeHdQRlhXRmktTENaVjhjc3VhNUM5M2p3eTJidG5GSQ?oc=5",
+      "source": "The Arts Fuse",
+      "published": "2026-12-16T22:29:15+00:00",
+      "categories": [
+        "artists"
+      ]
+    },
+    {
+      "title": "The price of live music: Pleasantville Music Festival canceled for good after 20 years - News12 | Westchester",
+      "url": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxOMFg1bHo1TG4wbVNwUTkySjE5Q014OFlMTVphV2xQYzVvVThTbDMwVGpxWXJCWmJkM2k2aEVodjNtZzhYT2kxQlNvYUtpWFdCV1VHQW1RVG9jcUxQN0MxNDdpTm9yajRwMTRoaGI3alFsUklYR1lweVAzN3pqZ0JSR2pzaU9NVnlsejBCbHpQRFQ3Z2JVd1Zsa3BiRTNuUG5HLUdqNjZkOEdjSGhvQkhvLThNR3BoTWhYa2JuNTF0VGNWOG1uenh6WjRsbFR6MVphNTVHbUhIWlluc0xzQzhseDByMVM?oc=5",
+      "source": "News12 | Westchester",
+      "published": "2026-12-16T22:18:23+00:00",
+      "categories": [
+        "festivals"
+      ]
+    },
+    {
+      "title": "Kelowna Boots ‘n’ the Barn music festival expands lineup - Castanet",
+      "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPSS1Dek9TbHAzclI1Y1hRbDZGNTZMNWluMHVJVUJEOVJVWTVFMnJuUmozbVd4bGtQZFh3YmlfblphQkFicWsweFBheUl0VElVdDgyeTdZZVIyaE1FS21ib1JYMkg3Y2xpN1Iyanp6Q01pVnhJMFFUQWxaWnlqd3BiZ25MQmw5d19CbnJ3eFJ2aURsMmxVckdPTFo5VGxWWUtP?oc=5",
+      "source": "Castanet",
+      "published": "2026-12-16T22:12:00+00:00",
+      "categories": [
+        "concerts",
+        "festivals"
+      ]
+    },
+    {
+      "title": "MUSIC: Arkansas Symphony Orchestra comes ‘Home for the Holidays’ - The Arkansas Democrat-Gazette",
+      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPcV90MUZ3QU9SSUZxcG5KbjI5RUR6M3ZsU1ZjNnVua0RPUEVuM3hmeDhLYlNJNzJSVVpJTy16OENxVUhJdEZUaXUyc2dmcnZkUks1R2dYNEhYdDRNb21tS3Y0U0lWWDIxYmVWSUN2dlNQQW0wWXJoZXdjT2hWMDhDVFVVd3dydFdzbTZpQks1dUNlelNzTnBTbnZIUUNBcEEwd1RSRHU1VVYySGhvOGlB?oc=5",
+      "source": "The Arkansas Democrat-Gazette",
+      "published": "2026-12-16T22:00:00+00:00",
+      "categories": [
+        "opera"
+      ]
+    },
+    {
+      "title": "Midwest Access: Rochester Pops Orchestra Presents \"Ringing in the Season\" Dec. 20th - KTTC | Rochester, MN",
+      "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNVTNLSjZJNWkxckpGSHpIdjVhOVBQT3plWk16bjZhcVlUbFdXTXhQczdhOWl2VkN2UWR4NnY0WWZqU19fTDVXMU5KMnJYMVo1LVpEcHptZ3d4blBiMmE1X3VXX29Sa21rQWxITTBUZlhxWHRoc2VWblJUWklZZ1JTektlczFGT2FyanBnTW5FWmtlSW1UT2ZkeUlNbHBzVDRGR3UxbHpjbDBvWThQUU9EYQ?oc=5",
+      "source": "KTTC | Rochester, MN",
+      "published": "2026-12-16T21:59:00+00:00",
+      "categories": [
+        "opera"
+      ]
+    },
+    {
+      "title": "Show Me The ‘ER’ Money: Michael Crichton Estate Now Goes After Warner Bros For Profits From Iconic Medical Drama - Deadline",
+      "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPdHA2WjNXcUgxcHdERnRiWlcxQjdlR3ZYVzJKQ0l1SS1Eb0htc1Q1eWFkeFF4cnp1ZmJaVHZFT1pSWHg2Y1NDSzJINW9hU25NQnNleVpMOFZpcUhwNm1ENUJ4TE9INlc1eUZoaWFPU0NZSU44eGhGdThWX0hycUZxMUkzWQ?oc=5",
+      "source": "Deadline",
+      "published": "2026-12-16T21:59:00+00:00",
+      "categories": [
+        "warner"
+      ]
+    },
+    {
+      "title": "Warner Bros. Home Entertainment Announces The Cat in the Hat - Why So Blu?",
+      "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxOLTFEX0ljMGd4QXhnams1X0hwZGZYaVloa3dNWnZKakcxVWNxRVVvdE0xZENDZ1ZkUEFhcXNEMTJwZzRjdk9pdURQaTBKNnBHdVI4UzNxNzlMemNqMXM4N2k1NVQ0N1dGWFg3anVYRUY2T3RjaGN0blUwQmhTNTVzdnlQclNtaFpB?oc=5",
+      "source": "Why So Blu?",
+      "published": "2026-12-16T21:52:32+00:00",
+      "categories": [
+        "warner"
+      ]
+    },
+    {
+      "title": "Trans-Siberian Orchestra Milwaukee 2026 | Fiserv Forum - The Early Registration",
+      "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOSWd3YmltWXA5RUlDcno3LVZhUkxYY0lDUUx2QnMxdUgtNkJjemJHZ2lhWEFvUTBGdjRRaGNLNjRxeEd2a2VIVlY0azNieEdyZXlTMHY3Z2RCY3k0Y2RIa0s0TVd2aVhnYkY1S1RmSm5yM0xkQ1NJR1RkS3psM2hwRjlhTEhaN2ZNemtXR056S2N6dXJOakxmWGxvWnhHX1BvNHU4WFRwOGlfTlFpNl9SWENWUUNIOHg5d2c?oc=5",
+      "source": "The Early Registration",
+      "published": "2026-12-16T21:34:14+00:00",
+      "categories": [
+        "opera"
+      ]
+    },
+    {
+      "title": "Disney’s Marvel faces its own ‘doomsday’ as some critics pan latest ‘Avengers’ - NBC News",
+      "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxOOFBoVDJkSldtRXo4andnUE5fa0w5azRRY3BjdDRpb0NxWnlJNGpKOXMwOGY2ZkU4ZENjd2VsNHBpdkh0bmp6MTE0bVZJVDlpUmV2OEVVSmpLZzBaampLTUJGTGIyeDlybW9oX1BhZURYZnI2VDhlUUFQOGtMN2RDY3lLUW9wai14TzJKVmlwRjg1N21JRVRJMg?oc=5",
+      "source": "NBC News",
+      "published": "2026-12-16T21:33:10+00:00",
+      "categories": [
+        "disney"
+      ]
+    },
+    {
+      "title": "Marvel Studios’ Avengers: Doomsday is now in cinemas - Disney+",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBPU1J5bUZIRm1ZaEIwNHhWWG1rYk9QMDlqTE84S0VoSGduamVHQjljVVd3SEVBbWdWV1VwVFhMaWxoN2ZLOFBGdUFrdXg4RmJwVkhIZ3RHRVlWU1hvajRqSGJlTW94eW5fWU5DeE1VTUU5YnBTNnc?oc=5",
+      "source": "Disney+",
+      "published": "2026-12-16T21:26:54+00:00",
+      "categories": [
+        "disney"
+      ]
+    },
+    {
+      "title": "Springfield Symphony Orchestra Adds Four New Members to Board of Directors - BusinessWest",
+      "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNU2FPRE9tTzUyM2ZjRVR5X0txUklxd21jbWRiOGh4NjNZZ3VGeENkN3NxekVZVlRnUjJzeV8wMzhnVDZZVXVyMVl0clpCejE0dmlYNXVwTEhxcEdJcldreFhuMHBmS255blE4Si14RUwyanFKYzZDeE9ETGJGU0s2Q0wwbHRCR3hwVURweC10MENYSVZEZk1IelFzbjY3WEdnODVfbmUxcEo?oc=5",
+      "source": "BusinessWest",
+      "published": "2026-12-16T21:23:59+00:00",
+      "categories": [
+        "opera"
+      ]
+    },
+    {
+      "title": "Breaking Benjamin, Cody Jinks, Hardy, Staind to headline inaugural Outpost Music Festival - The Music Universe",
+      "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOYlJhek1Bbk16akxOMFJGcDFYWlFsSjItd0pWeHJtYVk0MUdmSDdla1hSTmluQTNNMy13Y213Z081QjVIX0ZpeUtTcW1GZW92czZhSU9tdllWMFNDY2Jvd3I5R2lmNURRUGJGSDM0U3RGWThWeDlCRW1ZWmplRG9ma1hnaHhvNi1zcGh1b1R1X2FGOHdzYTlic0U2b2dFbWRvYTZrRHhhSEtHX2JmRjV4YU0xOENKSmM?oc=5",
+      "source": "The Music Universe",
+      "published": "2026-12-16T21:23:29+00:00",
+      "categories": [
+        "festivals"
+      ]
+    },
+    {
+      "title": "MDR Leipzig Radio Symphony Orchestra to Welcome Stephanie Childress as Chief Conductor - The Violin Channel",
+      "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQZUFYTWxGeWhCcVZiYThDb08wRnNhZkI5MUlfTnBvXzNvaW9SOHl4SHY3elhtMndQb21DZWc3Yk5SVUx5NjJCd2Qta3hzUVpRZTd3cG1PVFdwRDZCUjNNM0wwdDQwa0I1UkhsazZwYkd1NEp6STZFWldaZnlzdUZUaVB6TFFiREx1bi02b3NxR29iNTVqSXl0UFJCNDY1SE1OWVhNZUt1U0JTcEJQ?oc=5",
+      "source": "The Violin Channel",
+      "published": "2026-12-16T21:19:06+00:00",
+      "categories": [
+        "opera"
+      ]
+    },
+    {
+      "title": "Sponsored: Trans-Siberian Orchestra comes to Enterprise Center for two performances on December 30. - KSDK",
+      "url": "https://news.google.com/rss/articles/CBMijAJBVV95cUxOckhmZHZVczhDMWJucjRoRVhVQl9ZNGthUUdsSmh1Z3FZT2VxaGtVRXdNU0RZaXNJVWNxejd2S3ZwZHRVYmFUd3JNc3FacXJRRi11a1R5NDVTekFBRmQwR19FMmtlcS05VTdoZVRVWHd6X1NhMU11UGlpUnRrQkllbjFoSHFLY0M3VFlOT1BmXzBQYllDcFpkRnF2M3pPQy1CenlNbDB6Xy1SQVV5aEIwTDEyZnFHbVNHWTlqSmxVSlBubFRsVDRVSGN2VkFrWEtpQmxHeDVETi1VWHkwR1huUmpHUWNGVFFHLTdmYzdZamloMlFwbHJfWlp2YldkY1JFbEctWDVmbldRNEdG?oc=5",
+      "source": "KSDK",
+      "published": "2026-12-16T21:11:09+00:00",
+      "categories": [
+        "opera"
+      ]
+    },
+    {
+      "title": "Top 10 NJ Arts Events of the Week: Trans-Siberian Orchestra, Jonas Brothers, NJ Symphony, more - NJArts.net",
+      "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOdnh6eFdtRTJoNHpKRmdHYjl4RnZJVDBJUXl5c0pSN052alY4bENjeHU2eEZ3amNtalNDYmRrNmZvTkR3RkVBRDhnYnFuNXpaMjBpYW5XRkJpd3dtY2U3Q3V6TnlfVFd2dGtpeWpHRUl4SjdLRkZWS0RMakFNU0o2cFphdXFwMG5RY2NIRUNxWUl0Sl94MnAzNWtQc1Q1UVFVS0xhbWJUTlFGYTREY3RoN2xqazU?oc=5",
+      "source": "NJArts.net",
+      "published": "2026-12-16T21:10:09+00:00",
+      "categories": [
+        "opera"
+      ]
+    },
+    {
+      "title": "Musician (1985-1986) by Chiu Ya-tsai - Artsy",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBiUTlsV1lUTUp4akdVRmN2WWo3UmdkX0s0c0lBZ3owQVVNN2FvN2FBWXl1Z3QxeHQ4VkVDMTZYdHItYURoX1hYVzVmT3ZnLTZNRUFIM2FQRnRabzdzRW41VA?oc=5",
+      "source": "Artsy",
+      "published": "2026-12-16T21:08:13+00:00",
+      "categories": [
+        "artists"
+      ]
+    },
+    {
+      "title": "Sydney Symphony Orchestra Appoints Two New Violinists - The Violin Channel",
+      "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNaVBfUDdieFB2bWVtNXNPU3kwdkNVaUNTQ0dMNTVGZ3hXNjRGSnlLcGNzREJReWJMaGs4WWdLUnhsczIzR0VKRG01bU50T21KMWo2NWphYVI3a256c01VUWFxMjU4YTlxcnluQktua25zaHpLcUVfOEJoX3ZjZ0I3N3plYzU1U2ptM3ZvYTRTd1ZJVzRrTWQxXzJYOUtndTFkQ3I5c2lMNWRoQl9XXzZqSW5DSFk?oc=5",
+      "source": "The Violin Channel",
+      "published": "2026-12-16T20:48:38+00:00",
+      "categories": [
+        "opera"
+      ]
+    },
+    {
+      "title": "Georgeville Occasional Choir brings Christmas tradition to the Haskell Opera House - The Pulse of the Eastern Townships",
+      "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE5CZV9IVzRSZ3FVSnl0dWduVElMWm4wemhqUUxDLXJuZjNfZmxlNGlSbl80T1ZucGxkR2NxMjhXNXZQOUpqZEhYbS1VS1VCMWYtSkgxZUxIa1ZDeGJSUkF3WFU0UGltenlNYklETzZFb1hEUTVUaWtOeGRn?oc=5",
+      "source": "The Pulse of the Eastern Townships",
+      "published": "2026-12-16T20:47:51+00:00",
+      "categories": [
+        "opera"
+      ]
+    },
+    {
+      "title": "Ultra Music Festival Adds Over 80 Acts To 2027 Lineup - EDM Identity",
+      "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPck5CRWc1QV9Yd1Z6ZDRRaGFTbkhYZjVDNjg3d3ZmZE9nVXpXRC1aSnJvMXhwelVERDcyWUdPYzVuV19abW1DYjRUMm9WUjZjSGx0ZjdJdlZYV25pdXZYcjZQQXBiZTk1aDBRNC1tbXpYc2NPc0FKeXpwQmhJRkxRcmJR?oc=5",
+      "source": "EDM Identity",
+      "published": "2026-12-16T20:35:49+00:00",
+      "categories": [
+        "concerts",
+        "festivals"
+      ]
+    },
+    {
+      "title": "Jimmy Kimmel Finally Strikes New Deal With Disney - Deadline",
+      "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTFBUZFYzSU9nRndWYVRLQ1F0SkFsQnZfQ285RWtFSl9EY3JBMEh3RkRpUThPYUxIbUVHLTloeDh4S0s5bVlKQ3ZXR2xMMWw3TlVkVXNoMFRrM1AtU3F6MjdvdjhtS1ZvOC1HRXdxNmJHeENyZlg2UnZsWW85QVF2dw?oc=5",
+      "source": "Deadline",
+      "published": "2026-12-16T20:30:00+00:00",
+      "categories": [
+        "disney"
+      ]
+    },
+    {
+      "title": "Cantor Fitzgerald releases 'fact sheet' defending its deals ahead of Lutnick's testimony - Yahoo Finance",
+      "url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxQR0U5UlhVanN1dU5IZGtRN0x4U3hxTzBUWTRCa3lIU3puYk9obFhpMkNScVV0Mnc4VEpPMHRjMXpJekUtYjk2SjZ1TTg4aVVTT3UtMWppM3d1U2Y4Rzc0c055ZGI1NGlCNC1Ed0pDMF9KVTFHM3VabG1qSmFWWkdURndXTGVDc0tFUlhoaHEtMGkyUVl0bFMtYkxJUDlTSk0tUDJnVjBMWXlILV9vb3AwaFowTXZhbHQ5OGpkMlg2UEJKUDMzWFNjQTVOMEswM0VjelVwNTEzOWJ3UQ?oc=5",
+      "source": "Yahoo Finance",
+      "published": "2026-12-16T20:28:08+00:00",
+      "categories": [
+        "artists"
+      ]
+    },
+    {
+      "title": "Warner Bros. Home Entertainment Announces Mystic River on 4K UHD - Why So Blu?",
+      "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPU0dqTWxGazl5Q1BrRExrU095cVFjZ00wX29tNlBUZUZoTFQtVTNMUjRWU0pfb0xaWVFRMVBlUVNYZWRpeWtrWXlvT05YYzdfLVZsWlBOSlIzMXlObzBQbmtoS3p3Zi1wM1Z6bU5sdnVReGx4TGRIZWhZZkYzLXJEVTFRQ1U5VXk2VTUwSDNB?oc=5",
+      "source": "Why So Blu?",
+      "published": "2026-12-16T20:25:33+00:00",
+      "categories": [
+        "warner"
+      ]
+    },
+    {
+      "title": "Red Fang withdraw from Mojave Experience 2027 due to drummer John Sherman’s injury - Chaoszine",
+      "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxNYlBIYkdZMDJ1UFVWSjBxYVVhREExTk5PeDdja2htNXNnYTBDZXU2OWdoVE5odHEtNXltYlhXNXM0cTV3dFB6Qi1wcWFkS1lkREpNLVZtUC0wRDNqVURLaFBxYWJYLXVmYTVjQ1FOU0FoVEVTdmNGVFg5cF9XdGt6R1dvTVNHYXRXNGNlSElYMVFRRHZHN25DTmFTXzIwRUlGQjlfZG9Caw?oc=5",
+      "source": "Chaoszine",
+      "published": "2026-12-16T20:22:59+00:00",
+      "categories": [
+        "concerts"
+      ]
+    },
+    {
+      "title": "Watch Zedd Bring Out Alessia Cara For “Stay” At Ultra Music Festival In 2017 - That Eric Alper",
+      "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQd3c5aDdXcXlMTmNXUUJOSVJWTDh3ZXJYbW1ZWkw0VC1KMWxpbTd2V3JxOGJoTUYwX29GUlZoUDlCU2lxX3JGQ1JnWDdVTlh4TVNfR016MXEyd2t3a2o1SGtvUXh4bHRQWEphVmZHcXIyYWg5TUt6SjUwRnBKYl85UFRuTE81T1I4OE11VFFYaGpNUXFNZ19FNFkwc0RueXBfUVhRbjFXSVZ2eUpvQTFtQ0ZBYlppRUU?oc=5",
+      "source": "That Eric Alper",
+      "published": "2026-12-16T20:13:48+00:00",
+      "categories": [
+        "festivals"
+      ]
+    },
+    {
+      "title": "McHenry Music Festival coming back in 2027, organizers confirm - Shaw Local",
+      "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOWlMweWVtNnBOWnhfVzByeEQ0Yjk5RVBaUmx1U1ZtM3dKRGktYjMtaWM4Q1U1cWZfaUdaam5xX3ZQSDZEZ3o0OFlCUzM4bXk2SXd6NHpOWGdvQjd6WGVmY2VPYUFtOXUxX1pVcmc2TFdUTS1tR2tOZFFkTFRIaTViTkViOXdoc0l6cEtGazJtbDlYdlluUFQzNktiM2k1QXIxQnNxdF9tM1FMZ1Jh?oc=5",
+      "source": "Shaw Local",
+      "published": "2026-12-16T20:00:51+00:00",
+      "categories": [
+        "festivals"
+      ]
+    },
+    {
+      "title": "Duvekot and Berkeley bring folk to Thrasher Opera House - Ripon Commonwealth Press",
+      "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxNaFBWbnNMbnRhNXZJdTBMaERLOEYyMFVfZHRJdGlHY3JRLVdYalVBSldac09kTUJfaDRfQkl1WjhpUGN2LTZnMFNEdXBHdmlvQzJLQkV1MEYzNGlLenZ0SVYzbmdQNjRkb3A0TlU3WGRUV04zZWs5UUdhRWNHMFpNMTVSV2VHRVNMVDhoVjZPMkJLazkzQWd2X3pCSFY5SkZvcUxQYWFCaUdPUUpiZzNHN3JLMXRtSzB2UWZPeHotcmRoZ3JVR25xMkNIWEhrdmVxbENN?oc=5",
+      "source": "Ripon Commonwealth Press",
+      "published": "2026-12-16T20:00:00+00:00",
+      "categories": [
+        "opera"
+      ]
+    },
+    {
+      "title": "Disney's All-Star Music Resort Pool Bar Refurbishment Extended Through Spring - WDW News Today",
+      "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQa1VCeEUwQ2xWWjNrV0dxaHRTa2hpRFViN3o3SDBEb1lZa3h1RUZXWkFPT292NG9sc0tKMWxhMEUxM3BkZ3oxSm45UHhpRkluMFRGRDFxeHFlMHIzRFNLVVNUNnlSS1Nnei02aGxnNmJDZ2Z1UUxxMWNCc1ZSdWV6UTZOMHJaeHNBNTdhcmJfcFFpcktuSkh0TUpVZk9rTDZkNHhqcm5B?oc=5",
+      "source": "WDW News Today",
+      "published": "2026-12-16T19:58:08+00:00",
+      "categories": [
+        "disney"
+      ]
+    },
+    {
+      "title": "Juvenile to Celebrate Birthday With Live Orchestra Concert in New Orleans - WiLD 94.1",
+      "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQQjNpa1lPSlM2LVU2RGNtUW1BWHN1SUl4OTJ1dzNkWmxLQ2hpSXRmS0cyUFJzVll5MnJkTkFxejhRSHJjbFYtc3BCT0QzRTNuNGlFSnY4QmdtYjJ6Q2poeEVUYVhIUHdveVdUOElUbVQ3Mmd5WkppWXlRMS1SMkFrMjgyX0lqUWdZdzI0YmRaNC1penRDWm1GdnZpR0VJZG5nNm9KWGxWc0w?oc=5",
+      "source": "WiLD 94.1",
+      "published": "2026-12-16T19:25:40+00:00",
+      "categories": [
+        "opera"
+      ]
+    },
+    {
+      "title": "More artists added to lineup for new 2-day country music festival in Kelowna - KelownaNow",
+      "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOT0x2YVVjYjRVZkxPQzBCXzBUeThVTTRHQTUwa2RlOTBad1pkYWZRZGNKTlRCdHpEeFY0SExMZExtellTWlhEVDV3b0VjbEZSLU1JMWVfNTZ1cG9Va0tDQTF3ckY4d1NRRDVSWklCVzBJWmhvZEplMEd6VERyM1RYUlZmdk12Z05YMGVWcC0tVGIzMW5XUlpzekM5Z3BQci03cVVLdTBjdmQzRkV3VV9pSDc3TQ?oc=5",
+      "source": "KelownaNow",
+      "published": "2026-12-16T19:15:00+00:00",
+      "categories": [
+        "festivals"
+      ]
+    },
+    {
+      "title": "The Orchestra Began as Nightfall Finally Woke (2022) by Woody Mellor - For Sale - Artsy",
+      "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNeXN6cHJsQkpZTVJKbFlVa2tEaUhHcDZKQVRPaEdEUkd1NFh4WU9BYlVzZVFvRkhZc3cyeXJzc0FaVDEwOTlTa2l4OW9VZzhHd2VOVzhNYzdPZ0NqOVI4b3BvdllwSzQwRTNoQ3J3b1hUaFFtbVhOcUJvRVgxN19kMkZtUlpFY3hvci1SSEFDMGt6dw?oc=5",
+      "source": "Artsy",
+      "published": "2026-12-16T19:14:17+00:00",
+      "categories": [
+        "opera"
+      ]
+    },
+    {
+      "title": "Bill Hader’s $90M Warner Bros. Movie Reveals Digital, 4K & Blu-ray Release Dates - ComingSoon.net",
+      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNZWZ5c3gtWWQyVGZtU3VabEVpWnJFTmlTZlRVblUzU0FVSXMyY3pULXJ2TlRkYmg4RUVhLXBJdGM0OTRSZUkxSFFIOFA5MzJlc3A0RkV0WFktWHJTc01SVlhqM3Y2bVdsem1UQmQ0VjZjUDU0aGh5VHNRR0sxdFVXajY1a0c4RHg1RDN5dVBNeFlWQUoxYXVwUkhfREZyanpKb2lpaNIBqgFBVV95cUxOcWtYR0otNHN2MTUxamlTdXV3RXk2T1FHU0d5VlVlbWhJSUl6UXozRThHRG1LZGQ4N1RZeVM4d0h5OXFvOWF6TFVBRFFCbFgyVGRaZWNvLWlSTVk5bTdLNVdFOXctaXd6QVQzUE9udkl4bW5qZ2RlQkVyTERzeDE3Y0lVWGlhUlhQZXZYNUI2UEk4T3BiMEx3bHNhdEVEZDlxZElvVVJWOEJQdw?oc=5",
+      "source": "ComingSoon.net",
+      "published": "2026-12-16T19:09:58+00:00",
+      "categories": [
+        "warner"
+      ]
+    },
+    {
+      "title": "Singing Spirits Pool Bar Closure Extended to Spring 2027 - BlogMickey.com",
+      "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPS1FJWU5UZndDVXJJS3NjUUd6N0VUN0pwbk9DMVA3MDJuRG41UHZFTVBBbFRtV1ZYUTQ1UlpTR2JEaEExUW1GNjkySTRiNTZVcERObGdfMjNJbXFtQ19fVER6VUR5MHp0U0xKaV9sQldRaDQ1alVJem9faW0xZklLLTlmbzlDVTZxc3pqZzFzbVhVQQ?oc=5",
+      "source": "BlogMickey.com",
+      "published": "2026-12-16T18:50:50+00:00",
+      "categories": [
+        "disney"
+      ]
+    },
+    {
+      "title": "Snoop Dogg vs DJ Snoopadelic concert postponed for second time - Yahoo",
+      "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOR1dNMkppVzNVTXhSTFJTN3poM0dlVEo2cUhfdUU3LUMzQ2FDYUNHdEFaaEVrM1F6WW5jdVdkXzBVZWxRelBjZmZuNWYyUGFvTUV1cWRwUi1uM0Rrc1MwTFhaaFRhWFBJcTRPVzVyOTlKLUZlTFZQaVhHMVpjMmJrS244Q21lUzc2OURkQzV1MlRDdXFKNFBKWk1sMzFBTlBTTW1SUzBn?oc=5",
+      "source": "Yahoo",
+      "published": "2026-12-16T18:47:59+00:00",
+      "categories": [
+        "concerts"
+      ]
+    },
+    {
+      "title": "Finding hope during the holidays: Musician and author Karl “Dice Raw” Jenkins shares his perspective - WAFF",
+      "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxONkV1RE9ONl82b2pFTm5hczAwMEpQOGxQeUZSWUwxbXQ4cWI4dVV5eWl5OGtTeGUzam9DQ3c3SW9yc2x3N05KMWo2aVZKbHNacngzLTFtUmJ2REpDSUIzNW50Tk04Ty1BdTRiUThLTzF4Y1p3TGVXYUtGTXBLNXV0WkF1Q0gxbnFCaEVNMW1hdW01aVNVQnpmU2d6VEdjQnBHYm82Z1U1ejI2eDRwam9ISDJSUFppMXRzNUxfTWhYc9IB0wFBVV95cUxNVHdnclRCWGxtS1FVTmlYOWg0SHQ3VXk5OG94RTNoQmtvV0tza0NhRllDWWdCVzBoQmlNTmRFU3BXaWZldGxDWERTRWl6Z21iamY4N0E3RXNvQ1BPQjB1XzRXTHBSeDB0b3o4aXAtbERIeWtzZkI4VkJEYVJFUUt5aGpJSXdLZzdJQ1g4bUF4eE5BaGRHZ180Y2hlcTFuR0g1eF92VFQ1cndGV1o0VkZGWmwxZE5UWWM1SjFZbXRfVXB0ZjRMTWpYbUN2NGhxa3lCc1hN?oc=5",
+      "source": "WAFF",
+      "published": "2026-12-16T18:47:00+00:00",
+      "categories": [
+        "artists"
+      ]
+    },
+    {
+      "title": "Wall Street analyst sounds the alarm on Disney after dismal 'Avengers: Doomsday' reviews roll in - Business Insider",
+      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOTzBDckVBVkN4amxrUGJONVl2cEdpZ3lIdlFhUlZGT3RPNUJXTHU5TldKSGhUT0pnZXlXYVUwMVJPZjhNOG5zWTRicDNQVEg5Q1VmS0FPbG8wOHduNl9xZnFkeFd6MVlqMXBLLTJhNmhNdW1LLWEya3ZxeHZvVmxKV1ZBZ3UzdzQyeGs3YXFCaUtuOUdzUVNNbG96bw?oc=5",
+      "source": "Business Insider",
+      "published": "2026-12-16T18:47:00+00:00",
+      "categories": [
+        "disney"
+      ]
+    },
+    {
+      "title": "Finding hope during the holidays: Musician and author Karl “Dice Raw” Jenkins shares his perspective - WAFF",
+      "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxQV0RsVzgtemF0OG5zTFdoRHM1TG5NenVhekVIcXZ5X1k2NXItTmNBbGVHb0p6b1M3ZTQyS2ZaOFVmRWk2Qmk5V1VTRTNMVDd1bFlaTWNDVzc4ZUR3MWJ4QllYMnN5TTNMRi01REQ1R1ZNOEFRbjdFLWNFRWwtVERQVENhQnZaT2FfWXFfVXNSeVBNRm5nMzZLdlZsM2YyUVpGYmp6NnB4RHZONmplVkZRZnV1Njlud0Y5Q3NVTWwxbGRUeGo1Mm5z?oc=5",
+      "source": "WAFF",
+      "published": "2026-12-16T18:46:00+00:00",
+      "categories": [
+        "artists"
+      ]
+    },
+    {
+      "title": "Lutnick’s Cantor Fitzgerald Disputes ‘Inaccurate Allegations’ Before Congressional Testimony On Nvidia - Forbes",
+      "url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxPenZrV3dYeEFNU3BKNTIxVV9YT0xfN2QtRkF3XzRpamltNi1WVy11TXd5WlZwX1dqV2R4QmJlZWpnOHNoT2VrZTc4bS1pWlFrNkVqYklfTDVENGowWEVPQXVaZlU4dXpBRm1yYUZySl9PNHFPLTBFLTc5Z0x0NFhaZzlNdkdfZ1oyTlhFTll1cHd3WkVPOUdNTkpEeGswbDVZOVJIanduUmZaQ2VHcm43cW9MZkphS2V3Yl91bUlGbndtNGlSejBVUDhTeExEUUVRSDQ4YnpKUGRLbG5QRlgycHNn?oc=5",
+      "source": "Forbes",
+      "published": "2026-12-16T18:42:05+00:00",
+      "categories": [
+        "artists"
+      ]
+    },
+    {
+      "title": "Cantor SHOWSTACK Obituary (2026) - Brookline, MA - Boston Globe - Legacy | Obituary",
+      "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxOVVhIN18xeHgwY3dNY2pXY2FSMGU0N1hkRWhSWkVfd2RfQjJYUkhKY1RDeU11TTZxaE5rV2lteXBmZ0FKTnZhd1Zwb2QtZUhFTHZwZ2p5ZGc0blgxQnh0ajE3VVBHMmRFcWFNUjY5YmJSVmlTV25jd1VLdHJHeEwtbEhJcm1KTXRkOG1YbTJtODdIMXVwNkE?oc=5",
+      "source": "Legacy | Obituary",
+      "published": "2026-12-16T18:41:26+00:00",
+      "categories": [
+        "artists"
+      ]
+    },
+    {
+      "title": "Dark Star Orchestra Announce March Dates - Jambands.com",
+      "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE5OUm9ZUnhvamFvd0dkc1k4TkhDcFRsZ0ZDVkhWUjIwNkJwQkRlckRON090bmNJTHRfQnJDek1JS2VvczNhVy1RZ1p1Wlk2OTJrSVNtZ0RVOS1yWXdLQXR6WTZucWpxOVROc1dRQnVnZHVvVXpx?oc=5",
+      "source": "Jambands.com",
+      "published": "2026-12-16T18:38:00+00:00",
+      "categories": [
+        "opera"
+      ]
+    },
+    {
+      "title": "Disney stock is falling: are middling Avengers Doomsday reviews the reason for it? - Invezz",
+      "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOSGdQQmc0Y1pPYUxqRWpCT1RIZlUxM05RbXJld21OR0tzMVBFRW16LVk0M3FDVDdFSHVYSnF0NEhic09CMWFJdFZDVFd0dXkzNFN4WGozallkZzR1dFBxY1o5UVJnQmd4ekR0V2Ztb3FCMThkdk95Yjk0ZE5VenB2NTdUREhrWVJEM2FlQVlDbFpWamJlSXJGNHE4SGU5UDN4emVYQi1PYlh4ZkNaLWp0NGNUNDBnMlNCdEww?oc=5",
+      "source": "Invezz",
+      "published": "2026-12-16T18:32:09+00:00",
+      "categories": [
+        "disney"
+      ]
+    },
+    {
+      "title": "‘Avengers: Doomsday’ A “Misfire” That May “Further Diminish The Marvel Brand,” Wall Street Analyst Warns - Deadline",
+      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxQRWhCcDRydzF4RjlwT3NqbVdZcG9kZEtwbWp0bUw2S3luTzh4TTBtZ3lDV3I4X2RmdU93eFRVV0JQeDBzdHFGMnVhb1ZwOFpma1EyNlBZOEU4VXRwT0ltUWpySnZMdm9RZ3Nwdi1aQ0lkRlhndndjMmFEYzQ3N1FDendubnNId1hvaXVITGxwd0J5MldUNWs0?oc=5",
+      "source": "Deadline",
+      "published": "2026-12-16T18:30:00+00:00",
+      "categories": [
+        "disney"
+      ]
+    },
+    {
+      "title": "Leaked Messages Show How Howard Lutnick Helped Family Firm After Trump Tapped Him for Commerce Job - Vanity Fair",
+      "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE5Tamx2WWxhN0F1SkhXdFd1RGVhZzd0UTYwbjAwZl80d19GZ2lwUy1WcE5INWJDVW53WmpuR0NHTWoyTTZqVkRlTThpZWdhMXUzbnJ3ajdWVGh6YUpSajJxaWh6VS1OVjhPY3JjRV9xZGFRQWdoV0Z3?oc=5",
+      "source": "Vanity Fair",
+      "published": "2026-12-16T18:28:12+00:00",
+      "categories": [
+        "artists"
+      ]
+    },
+    {
+      "title": "Celebrate the Season with The Woodlands Symphony Orchestra’s “Singing and Swinging with the Symphony” on Dec. 20 - Hello Woodlands",
+      "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxPYXpKTFZDNjc1LWdMTm01Yzh4U2lWaXJZN1VmdWxTVWpNMFNWLThrYXZCZWJnTkd3UV9yam5DTmFwVGhyaElsVVVkU2NqUEx6Rm42TzJQMGk0OHctU2ZQYkhYTnhlcUY0NHE0REpBY3pKaWJyclI2Sm81WmF3V2tUc3Uxa2labjJKejZrQ2ZySjRUb19TekhRdzdBRUhRSWcydDNLcVRwM040Q2RpaTlVd29mRmlYZmM4WXN4WkNzV21MV25DdVF1V1cybTVRbHQ4OUE?oc=5",
+      "source": "Hello Woodlands",
+      "published": "2026-12-16T18:23:23+00:00",
+      "categories": [
+        "opera"
+      ]
+    },
+    {
+      "title": "The Song Was Perfect. The Paper Was Missing. - Vocal",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBSTWtaQld2YldjSWJ3Yk1wTFFyNWRvMUExb2h2TW9WYU1sVnZCMUk1X3M0UWd0cEQ4U295cHAwbVg3TFNWNDBVRXJUcVNPMTNEeWtRZEQzT1JpWWg4TjNDX0tETjNvT20zVE9sSTk3Q2pPM1BJR3c?oc=5",
+      "source": "Vocal",
+      "published": "2026-12-16T18:18:56+00:00",
+      "categories": [
+        "sync"
+      ]
+    },
+    {
+      "title": "10th Mountain Division Band Preforms Clayton Opera House [Image 1 of 2] - DVIDS",
+      "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNbkRNUmFsaTMtR01GRU5FbGdQS2tUNzdsQVhKeFpJbm5KRUxTN1lEbTNISDJ3THR4V0RzR01mdVpSQXRIaDc4bHllQTJsUHZEblhZalA0b2Jza0FSelE5SWYwMXNmdlIwNm5kMkFhRENJclpuS2xFeGNZandrUlBNX0VyOGlVMjJKWkJQYTNIQXlIdGNkYTZsUEJiUHQ?oc=5",
+      "source": "DVIDS",
+      "published": "2026-12-16T18:13:00+00:00",
+      "categories": [
+        "opera"
+      ]
+    },
+    {
+      "title": "Images - 10th Mountain Division Band Preforms Clayton Opera House - DVIDS",
+      "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxQbG1zQk9GX0pjOGJIODdZSzlKbTZpckZnd1ljWlRQa01kZXI1dFdwbTVZR1p2Z3FuUXFkWF9XT3h3NW5SVzdLZzU3X1hOUHhwV1A0SXhtUzRoTUM3dkZuS0NLNld1NHQ5aHpfZjBmTVNQdGprejBSRkFCcENmRWJkeXZsZklnUVBJQUJPM3Y5cVF4amJ0ZWttZ0wxbTI?oc=5",
+      "source": "DVIDS",
+      "published": "2026-12-16T18:13:00+00:00",
+      "categories": [
+        "opera"
+      ]
+    },
+    {
+      "title": "Thirteen Ottumwa Schools’ Students Selected for SEISTA Honor Orchestra Festival - Ottumwa Radio",
+      "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNLVJ5RmhxeG5aR3VvYXZUd0tsanZFalFQd1I3eGVOZDhfZUd2dno3NklWcUowclVYQXh4TFJlei1EcDVBTmlZN2VBN0doTjNTNW9zZFVaTFBtZTRvblloWmNNQVFwOW55cS1LZ3FZOTV0UDg0U2RYaVZESTBtUUkzSWJxdXBQcU5SZnlJb05LdEt2RFgtNTJLdlR2NmtSLXliTFVsRHpMMHJsa1NlNVduY1dn?oc=5",
+      "source": "Ottumwa Radio",
+      "published": "2026-12-16T18:09:58+00:00",
+      "categories": [
+        "opera"
+      ]
+    },
     {
       "title": "AMD, Broadcom, Micron among Cantor's top semiconductor stocks for 2027 (AMD) - Seeking Alpha",
       "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOdE5YYldyckpSM2h6VFlZWXk0Y3A0Wk5Tajh1c2Y3ZTJ1Uk9HOHFRU2JEWjFUVWVsYVo1QWhYT3B3c2RLTmFTeFFnV0Q4cWI5ZjZPZDhwSkIyaVk2SE1pTEktOU1lUklkNV9rbTlUbTRaTGo4WFVlRnpQczJsTGwyYXRlSXV4dHMzWjdOeGRLOWRra0JyODh1LXdJeGJVanRjTTVudnp1Mk4?oc=5",
@@ -20,12 +499,21 @@
       ]
     },
     {
-      "title": "Temple ISD board approves $1 million for construction materials, allows orchestra trip - The Killeen Daily Herald",
-      "url": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxQTll6R0dYRnY3Q3ZfS0VfeDJGM2xIN3luNVFQV1g0NXlGaE80VlJMdmNRNFB6SkpqMTFlQkhJRG9felh1OGZJbGpZZXdDNF9tYy1wSDBfUlM0bWcxYlo2UGRnUHV6LXd6T0RPd2VSWXdnc3JUXzBLY3BwM083dVpkU1JrQmduMjdPbTF6dkMyMGdqZWQ0NDRTcGFVRVhyUTJBcVZ0M3lVbTltdm8zSnNoNkx2Y2k0WjhYVGRfUUNjeUg1aWF3cEJJTFpPeWNsYXhYc2prY1JyaFllWlJZMExFTjRLNGZOMXVmSlJEZnR6ci1QRzljQWU4Rm53?oc=5",
-      "source": "The Killeen Daily Herald",
+      "title": "After 30-plus years, Dayton musician Eric Jerardi climbs blues charts with new album - WKEF",
+      "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPalp5dUk4MXdxbE5kN0RsM21rajBzZTlVY2JNU29PWVVFNFNmTWd6WExLNlZiMl8wUEl2Q0t2WFdpRXlISkdkM1JGclV1YXE0RUU2a2JzX2gwSEZwZlJNQzUtQi1mY1k2a1E0X08yN2JYNEV0ZFNXMHZ2YUxJMzF3UGo1T3pMdXhCRV9VcFRab2E2Rl9yeUNRTm16Q2JrVTJVeGxFWGFOajd1djlEZVdtNDQzdExoR1V5dm9yRnEycTBxdw?oc=5",
+      "source": "WKEF",
       "published": "2026-12-16T18:00:00+00:00",
       "categories": [
-        "opera"
+        "artists"
+      ]
+    },
+    {
+      "title": "Marvel Fans Ticked as Disney Confirms ‘Avengers: Doomsday’ Post-Credit Scenes Won’t Play in Every Theater - Yahoo",
+      "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPcTlfSUZ6Q2V2OHJXV1BmOVZIZXhteE1MbEdKUDhZTm5qdFhxWUV2NUx0MDBrLWZZZ1ZsWE0wTkVGelM2U2VPSVRwM1R3WGd0ZzJKbUVGY2c5bnJhREloYkZPOGtzendBY09NLVNTd016NTNQTlRUb3R1d01DMThPMkV1Sk0tZkU4YlhuUWFvMnJGdi10QjZVSHQyMmlNaW03TzVV?oc=5",
+      "source": "Yahoo",
+      "published": "2026-12-16T17:58:57+00:00",
+      "categories": [
+        "disney"
       ]
     },
     {
@@ -38,21 +526,48 @@
       ]
     },
     {
+      "title": "UPDATE: Disney Confirms 'Ahsoka' Season 2 Two-Episode Premiere After Release of Japanese Trailer - Star Wars News Net",
+      "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxQbm1xVDREZTdjeEZMY3p6UmwxLU1Ka2RrNTNrcmZNQ1N1Q0Z6TS1uVHh0MXA4VkFOMHM0b3VRLWFRZ0FDQmh3Y0xQZEZ3dlJENGpVWnZRZzlhUTZwcmxheVZxYzdqZUowYUpuT0ZsWHIxaERxNXZ0b1lBQlZEb1ZkbVZLZmEtWHV1ck52TlVFWlZxVTlxcDlGWmhHaFB4UQ?oc=5",
+      "source": "Star Wars News Net",
+      "published": "2026-12-16T17:50:51+00:00",
+      "categories": [
+        "disney"
+      ]
+    },
+    {
+      "title": "Chicago Symphony Orchestra Brass- Michael Mulcahy conducts the seasonal favorite - Splash Magazines Worldwide",
+      "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQUl9lRkJSX3hqbzZpX0VCLXJWQ20yTE04TlVmMU11eHVWWmdDdm9jMWg2Rm5QY0J1ZXZSRWFuQkt3aGV2cVpfNW11d3dQWFNjVEp6LWd1dnV1OUlkR0ZkSndpanR2TlJvYUhCY0cyQnBJQ1dQMzAtMG82dVZTY3dWWHlCWVlJUS1rR0xmcUpCdGVOTHJhYV9TVGJQSWR6QnVLYlRCV1JEZ1ZSMGhubWxDVg?oc=5",
+      "source": "Splash Magazines Worldwide",
+      "published": "2026-12-16T17:49:28+00:00",
+      "categories": [
+        "opera"
+      ]
+    },
+    {
+      "title": "The Accidentals with Kaboom Studio Orchestra - The Saline Post",
+      "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxPX3FvZzJoT3h0WFdWMjd3clh2UlFiYkJGbkNKUHRIOEQ3NWRDMUJJaFdXQk0wLXZOb1JPLWRCVThTTlE3Y01yeHpxTXUyb2VuUGpXUVZjZ0dJRlhOWVJzenhjWDBGclVjbmZWcGhVMXJqU1E1a25nUVVYQXJ5eFMxQlV3ZzVPcWJidEE?oc=5",
+      "source": "The Saline Post",
+      "published": "2026-12-16T17:45:21+00:00",
+      "categories": [
+        "opera"
+      ]
+    },
+    {
+      "title": "Warner Bros.' First Post-Merger Flop Officially Sets Digital Release Date - ScreenRant",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE4tUGdPR094b180SXpIUUx5UmQxcVlTRzNVWGppTUoxdjRJVkNSS2xmUTNvNXNlQlMxRlFQbmtlakhSbUlnUDctWmxRUHNnT0RVU3hHNXhLMzJQYmw5c1drWWxPWVUzaDZ3amQwQXRvNlp5VHJlT0s0cUhmOGxybTg?oc=5",
+      "source": "ScreenRant",
+      "published": "2026-12-16T17:40:33+00:00",
+      "categories": [
+        "warner"
+      ]
+    },
+    {
       "title": "Sheridan musician to bring Dylan and the Dead tribute to WYO Theater - The Sheridan Press",
       "url": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxPVkcwMlA0ZWttdTUyRzhJeVQ3OWxHYXFlTWYxTEtkajd5M0hQQmNPM04wblhuWlk2bUdWdk1EUnJ5S0tieklXTGJyRXRvczRBVnRVaXNmbmlHa0ZhRTdKTTgyLWdwUF9sYlAtN09YODVYWXowTmd1cVgxOEFXb1UyZHNNTDlDVEVZeV85SEJXNEI2XzJlU2NzdTczYll4empqZzFnTWRXYUZZSU5OeDl5XzllaTFLeEJndFFoQlVOQWM4eTEwU3RaVERVVERhTlZQek4xVVBHdjg3b0xwMUlONDFtM3hkOFprNmY4SUZuRzNHV0RidHc?oc=5",
       "source": "The Sheridan Press",
       "published": "2026-12-16T17:39:53+00:00",
       "categories": [
         "artists"
-      ]
-    },
-    {
-      "title": "The Cat In The Hat; The New Animated Movie Arrives On Digital December 22 & On 4K UHD, Blu-ray & DVD January 26 From Warner Bros - Screen-Connections",
-      "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQRE5YeG9Nd3A2RG1JZEZEeGFkenA0cDRQZXBsWmRER3JqaVV3T1Z5ejh1eXg0WGlWaC1nbm9qRF9kQ08zTm90Y3VDQUgyaVA0V2l2Q29ZU0ZhZWV2NHQwd3hUZ2lfSUc2YXVUWTQwNUZhSzhPc0kweWViT1NhOXEyUTk1QnNrbXo0eUlGUHFJNHY2blQxeHhoSURIUjBqZ2wxTEJN?oc=5",
-      "source": "Screen-Connections",
-      "published": "2026-12-16T17:35:25+00:00",
-      "categories": [
-        "warner"
       ]
     },
     {
@@ -74,12 +589,30 @@
       ]
     },
     {
-      "title": "Cantor Fitzgerald distances itself from Lutnick ahead of Senate hearing - Washington Examiner",
+      "title": "Squamish Valley Music Festival: Live Twitter feed - Vancouver Sun",
+      "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxPRHNXSWFCRllQcGZ0VmFIbEg1b2hzRTlrYnc2dVZPaXR0VmhDUzZOMngxQi10WEhYVjBVTGc4d0Y5MVdNN0ttcm9hNHZEWG1mcXB5WWNwb1h0M3B0U29jLTBMYnNmbGVvTFlKSE5nRzE5bHF2R3ZSeGx2elMtMUYtelRoQnNnUl9hU3AtUGNGTWFZX1Uw?oc=5",
+      "source": "Vancouver Sun",
+      "published": "2026-12-16T17:21:35+00:00",
+      "categories": [
+        "festivals"
+      ]
+    },
+    {
+      "title": "Cantor Fitzgerald tackles Lutnick scrutiny before Senate hearing - Washington Examiner",
       "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOZ3JBTXlXTlFqaUI2LWRWbF93LW9jUW9hdFZXUi1lVmtVVDRsZEFyMndlc3lrNHZDWVJtM0x3TjNPNHFiSmFCX09Rcmg3X3N4dHZDSmd2YUZfdnJjT0kzWF94QUl6UXI4bl9QdHFiUS0xcTdabXlfdGJvUk9Xc2ljUnlVRjJNWXRDM3M1Q3Y3Y09aVUswLU9WcXp0SzRoLXVONXMtZ1lILXJ3UXpLYnJPV0Nn?oc=5",
       "source": "Washington Examiner",
       "published": "2026-12-16T17:18:39+00:00",
       "categories": [
         "artists"
+      ]
+    },
+    {
+      "title": "Genre Keyword: Horror (Germany) - Box Office Mojo",
+      "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQVXZrMkZWRnVIYkFxRU1BQXBvWXc1aHU0WUZEY0FrTnFlSGRSVzlwY0p0eTF6OTd4Vkw3T24yU3lGLUxBWUtwM0FVNlBOM3cxdWdKYlV3d21WTGpYdG92NzBPUDFVdEJuRWJrd3I3VkhoYndtZ0NnVXNZa2cxVEN0bVdsQQ?oc=5",
+      "source": "Box Office Mojo",
+      "published": "2026-12-16T17:13:33+00:00",
+      "categories": [
+        "warner"
       ]
     },
     {
@@ -110,6 +643,15 @@
       ]
     },
     {
+      "title": "Pure Magic | Carmen Bradford With The MSU Concert Orchestra & Jazz Orchestra II At Wharton Center - Impact 89FM | WDBM-FM",
+      "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxNeXNISm9qZkg3WndnRnZ4WUdZTWwycXVlU2NLRkJWc2hvM3VUQl9MSTdPdjJ5ZlJHaGJfWkE4NEtJWWItUW0xenFRc0FYVF9tcWZCcXlFWHhPS2xwOWtVNUN0di1Fa0xhVmZQaHZnaXdaVUk4d1REeTZEQmRhOWxXdVFhYV8zeElWWkJCUkVJaFlVaDV1VW4xd3c5eG9YbFNRejF3SFFrcEVKbWNzcko4N2ZaUEg3U180QVRwNUlEazV1RFZHTi1vLUh3?oc=5",
+      "source": "Impact 89FM | WDBM-FM",
+      "published": "2026-12-16T16:56:57+00:00",
+      "categories": [
+        "opera"
+      ]
+    },
+    {
       "title": "Before Wolverine, a 26-year-old Hugh Jackman starred as Gaston in Melbourne; this February, 'Beauty and the Beast' is on the setlist at a Disney love songs concert at Collingwood Town Hall - Secret Melbourne",
       "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOOGtoRlluVXRQa0ZWQkpWN0hsa3huM2NILVp3YklWRndrLTNIbFlrdXR3Z2JzOWgtcUFMRWV5dVpWUng0bW5tczZsUVFVaFF4aGhHUXRvR0MyRWRYQl9sbDlaYnl3bnFISnliOWRsazJPT2dXd0tBbHpmWEluSl8xRDZXOEdsZ3Jma1IwWlN2SEdhbzZaQzJlQ1J3?oc=5",
       "source": "Secret Melbourne",
@@ -120,21 +662,21 @@
       ]
     },
     {
-      "title": "After 30-plus years, Dayton musician Eric Jerardi climbs blues charts with new album - WKEF",
-      "url": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxOU0V2NTVQc2l4alM3RkVyeUhBUDBSd1ZYZUpYYkhIbW5sQ084eXoxSlJsdVB1cVdPSWNCVmQ3MElxODJhNjhjY0dRQXVGYURFRmV1YUlCQlU2R1VQM1dQUWprb2lERndLNnRBaFUxRmNaN3dLSUkzQ0VXRVBjTkZISEZ3b1RNNnMxUmtrclljWkUxOC04NkZuV2h1RVU3VVYyZWVpZWFBeHJZLU1ySHZPZy1KZzJzNk1Fd0VVOFlJdXhlQWQ0YWMyUDQ2RFpWUWhMangwbUp2eGN2Y1k5b0d3?oc=5",
-      "source": "WKEF",
-      "published": "2026-12-16T16:53:51+00:00",
+      "title": "Saint-Louis Blaise - Artnet",
+      "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQU0FNMlZlWkxKN25TRFg1bXlFc1haVmZZQkl0b0FhUjZ6QlpVMGhmdWkyaHZlcUpfOWMyR3dZNW5nZ29vbEFoWFJhVUdsV242cWNSdmNZZ2xvdGNWVkxaX3hLVmp3d1dOQ0FWbWZlMGhESTN1U2Q4WTMwZDUyRFhVdXQxVndzbDV5ZnZqc3hGc0RJcWV1aFVGRnQ4UW5XUzlVVFlmOFVMam5jZVc0bDZadVF1UU0?oc=5",
+      "source": "Artnet",
+      "published": "2026-12-16T16:52:22+00:00",
       "categories": [
         "artists"
       ]
     },
     {
-      "title": "IRON Maintained Overweight by Cantor Fitzgerald, PT Raised to $175 - GuruFocus",
-      "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQUjNEZmxnSTdiQllURzRnNU5qSF8yeDdYdVc2WEl6RW5OQVZ1enVIUUZSZklSTDEzWGMwcGxFWnFKNFdKN3VWZzFUMHhXck53ZUpoWWRVUGZaQmRDTlMtMHBQbzUydWJTSndBeWE4ZFdVbjI4RnczUzA1MzlkUFA1Q1cyUE81dkVuakxHZEZzbG1pelJDUkd2dXJrVHBuemlvUkc3VnR3?oc=5",
-      "source": "GuruFocus",
-      "published": "2026-12-16T16:51:54+00:00",
+      "title": "After music festival event in Navi Mumbai, Delhi production designer steps out to relieve himself, slips - The Times of India",
+      "url": "https://news.google.com/rss/articles/CBMivgJBVV95cUxOSE40MkJQeVVUZnlLajYwcnVrWU01M2czTUZBVVJUVzlQdXdpRmlHRlVnWnhCbTc0RV9hLVVMSkQyUWVTNHd6VjZSQXNnWmtCbGgzMGJ4WkFFb2pOaFhXZHc5X043bXRQVFZQdkk1MDJubzU5dFdUeFk0TFVJbUN2N3NROUhGd1RvZ2RheENEeGF3Um9paTNmTWQ0d0R1VDZXR0dCTFYwQ2RxektRVTZsamlPSFBReWVEUTV0WFF1a09FSUpqS1ZrdTRFVnNRU2JERjZuZXg1bmNVN1hVR2FLYVJYNnFCOVlld2JlOGJlRUcxRW1ic2ZFb2tVWHRuUlZyTkZzdG5scXo3OElDVng0WDhWcnNKcDBpNllQS0h6STc1YTA0c0hsQTV3UjZrQ01PSlBKS3F4QUsyRk1lSnfSAcMCQVVfeXFMTWsxMWRTSUZtMnY1VjBuT0hvcXViaVZiQ1N3aC1LTHZWX1BQSW0zVkxYNEt2VUpxck1ndHN5QkpFYXc4WHdrWk5ibi1FODByT1FvLXpILTk5UWsyNlBCekNaT0pXOHAyOFNyZ0RnaFRFVGkybkxvSG1tOHpiemhodGxNX29LVkRLVjlXU1p5NGU5S05ESDBBdTl3bUFYNUIyT3pSNnM5V3NsZ0otYTVnWWFCUVRmV3R1b0s5U3JWcUhHa1lkNjZiLXBOOW43WjBDQmhHemVkaHhLV1kxUHhwSUtJUWpVZngxQ1FBWm43LVJjUjBROGFBY185Q3k1VjZLNm5EWDV3M0g2R2J5UjdHTDFqMkR6MW91THdjVGxCM0cyY1VTN2FSV1A3VU1FRk0tZktHZjJsMVFxZlc1ckRwQ19GcXc?oc=5",
+      "source": "The Times of India",
+      "published": "2026-12-16T16:47:00+00:00",
       "categories": [
-        "artists"
+        "festivals"
       ]
     },
     {
@@ -147,30 +689,21 @@
       ]
     },
     {
-      "title": "Paula Poundstone: Still hates Trump, can spell Poughkeepsie - Times Union",
-      "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOQVJ3QXVyRkVpUG1WbDZoZWFodUQtVGFqdEV4WUR6d1hKV1RqNkgtbG5qSVdMN0FNNlpFWlZPeUZ1c2NrUGZoaHVJcTRnX3BkUFhGZE9lOUk1WjRvSlYyeWpTQm82TllRbElhSm1ENnZaMU8zaU9jN05mLVVWOHZoQ1Joa0QxYnZ6cTF0TDM3aXN4UTJFcnFFMXFiSXkyT1VNN1hZd3BWNi1GMG9jckZ0ZUhKZw?oc=5",
-      "source": "Times Union",
-      "published": "2026-12-16T16:36:08+00:00",
-      "categories": [
-        "opera"
-      ]
-    },
-    {
-      "title": "Celebrate the Season on December 20 with The Woodlands Symphony Orchestra’s “Singing and Swinging with the Symphony” - Woodlands Online",
-      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE9JejFLYzE5Tk82SlV3SlZWX3IyUWgxREd0Ty1UdWt6aExFNGZwUmh1UGtiNE40enJzYmo3OWlaLWNGOHVqdnVYZTVTRXljTmFNT0VNak5UZjA5b3pwT3RwclpwQlB6dFdYbjdz?oc=5",
-      "source": "Woodlands Online",
-      "published": "2026-12-16T16:33:20+00:00",
-      "categories": [
-        "opera"
-      ]
-    },
-    {
       "title": "Diljit’s Abu Dhabi concert moved to November 2027 - UrduPoint",
       "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNcm1aRUtnRUxrbFo3YkpwVWJEaC14RU9oUkduTlhLYWVKWlpkVFIwaHhTV251Q2czMVZGXzBPVWx1aDg5aHZKRDNVdjlPSVRPUDZ0dDdQeW5PYy1NWlAzcW5TTGxsTW5hZTJnNTdobzJreHZfZlR4bFN5UXVjZk9ONGF5RUVyMlhaaUxudE5wYVFPY0ZDVjJsSlF3aXM5M2pGZ0d0ME5MZnJaT3hXMEVCMEd3?oc=5",
       "source": "UrduPoint",
       "published": "2026-12-16T16:32:19+00:00",
       "categories": [
         "concerts"
+      ]
+    },
+    {
+      "title": "Disney star Bridgit Mendler approached MIT without an undergraduate degree or coding experience; she late - The Times of India",
+      "url": "https://news.google.com/rss/articles/CBMi9AJBVV95cUxOWndGWTJQRUttYTVUNlY2Y0d1ODNMQ0VfVDRKQ1FyV1daaGFWRG4yZzZiVTI1YlVqZWdZLUZBN1lOZTZ0LW55S3ZqaEZTSGtBeXJGZGhTTjZodm9GcGowZi0wUUtpbXotTDBNMXFvSTROczg1bER5Njd4MXNFQ2M1UWpTc0o5YXRpM0pqWE5Cc0RPZHlpb3JwYUtZOUtHSTdLVFZlRmhYMHo2bVFoc0V5OGdNbGZoQkd4XzJRQTZCR1hwdXUxYTFTRXZZSVlnYWZCZkVXOXg3SUJYMkU4S1A1M2phbEFxeUpXVlpHdjlMdTM0bmQyWFNPQmt5TEtOX216T0lyNXE3MnQwT1FmV0JaajB0eUxYb1BTa2p2M0V4LUFpRDRCbzhJandFT3ZIWFBmeU1vMUNBWGxhTzlYc0tzcjRTWi0zdElQaGVPeDVHQzdva3dPaW5pUW51UDRxd2tqcmYxUFNoN2tCRWh6VmRCOXRpUC3SAfoCQVVfeXFMT05nSjQ2UTgyNTRfSDE2U01qdms4N29yMWMtQ0dEaXlYY3cxYmY2TTUtT2EzMnNpcVdGOHJ1b2hvU1RieTdoaWJjQ3lucjMxV202NzNFVTZQRGtaNm96UFVWcVVWclcwbzVNSDVDZ2VHRXFVRzVScEpIQjMyT0RsaXY2SkVlRmdVclMxMndRZFFsMFFjSnFvR1M3S2pVQjhqbE9qbTBfcDNxemVKOEtFYmpVTENLamlRRHZnNXhpSnVzci1OU1BWc3dCRGNxc25nNFFyRmRlc2ttRHl0WDlER09rOS1ROWxXMFFzN19zWHA5TXFwQldIbGNjNE1hSUR0elFFbHhJeFhoQjFnX290ZFZMMXNxQWpXMkl3am4xVklFSy1PMFRHUjBBbW5MZzd1N25XZ1BvY3FpMEkwQkRULUJ1NU5vMEJkU2VMVlRabGhfc3UwaV9kR0NYM2VlSFpzYjhHLW55VVU5NENXbklWMDI5SmVIYlJwTlFn?oc=5",
+      "source": "The Times of India",
+      "published": "2026-12-16T16:30:00+00:00",
+      "categories": [
+        "disney"
       ]
     },
     {
@@ -202,15 +735,6 @@
       ]
     },
     {
-      "title": "Youth orchestra ex-manager is charged with exploiting teenaged boy for sex - Slipped Disc",
-      "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPdWxraF9tZTRSZ1dEQ2lJZlNNNkU5anVweTQyWVhoMldiRUJzN1dFV3VFN1VNcV9Sb1J1V3QtUGxOWkZiOEZaV3pEUFhJMlZCa1J0Z1p4Yk1GSnY5Q1RkeS1jSGFFX01vY0JaajJhaVhOZnV2OS1nRUNab095M2pXZzBvQ2dZSTd4UkdiQXp2RkFIWjZhVWc0Zms0bTRXckY4Q1Q4bXJEVXR6dw?oc=5",
-      "source": "Slipped Disc",
-      "published": "2026-12-16T16:04:17+00:00",
-      "categories": [
-        "opera"
-      ]
-    },
-    {
       "title": "Warner Bros.'s New Lord of the Rings Movie Is Repeating the Biggest Mistake in Studio History - Comic Book Resources",
       "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOeEV2NW16aTk2THE3U0tCUzNTRmlJMUgyTUVLOV8tUlNUSXB3cGg1ZjBwbndwQkRxNW95M3d3VEN4VkpBRnVnZWFqZHB3NG50UE9ybi1rdTlUNWFKTmpLRlpXWUpWZ2NZelI0aGhuamxoV2ZMOWF3VGUyTldSQzdwcDE3eFF2TG9FaUtDMmpZTHZxdw?oc=5",
       "source": "Comic Book Resources",
@@ -220,21 +744,21 @@
       ]
     },
     {
-      "title": "Disney’s New ‘Avengers’ Film Battles Critical Reviews - Bloomberg.com",
-      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPeUR4bEcyRGhwQUNyNkpBN2l6VFpCVlF2TlJ6VERLeEYzbUhiTDJ0MWFIOGFTdi1JTURVNTd6WmxtbzRrU194LUpPYWl0TWt3X09kR0hyMkU3Q0N6akFJQ3F3ZVFMRGZYWW05LUxsQ0luU29iR2R5YXJiMmswdE9zTk1VUndmSUoxSFBabVNSbjlObm9Td1lKOGx0SmZ4NzN2UTJYdw?oc=5",
-      "source": "Bloomberg.com",
-      "published": "2026-12-16T15:54:40+00:00",
+      "title": "Intel Is Maintained at Neutral by Cantor Fitzgerald - Moomoo",
+      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPXzZMY0gxVWNyU2MweXlQWjBRZ1ZrOXFTR0hLWW5FX01lX000V0tqcVFnWFozSnRzRUZYRlNINnJ6ZERIdzhoNFFNTXp2TlFtaGxTU3pMa2gzM0lzZUZlZnhtT29xbEgyX0NXWVQ1eHQwa09RbGpKam56Z0o2dllDbE1DU1l4dEh2R09BYzRQcWNLdnNVSm9DbmZYNA?oc=5",
+      "source": "Moomoo",
+      "published": "2026-12-16T15:56:19+00:00",
       "categories": [
-        "disney"
+        "artists"
       ]
     },
     {
-      "title": "Daddy Lumba’s son vows to preserve musician’s legacy - Modern Ghana",
-      "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQc3dyd2VMZlhVOXF6bkMtck8zaGpZbnJrMHRuaWdydDQxaUdhdkxyMGlBZGFIbUJoYjRXVUl4SkNRZFROTkZpQXdSamJGS0tReUMydjFVcXdnTndub0Jud3o1WWdrMEZibXhwRUp1U2xwR2dUalYtSHBjRGxnMDA3eHY4aTBEMmh2MS1CSV9vLWdVTjUwdkZMeFh2Q1VWbUc3TjFF0gGiAUFVX3lxTE03SEF6VTB1aDhjNmtPb3NIVzRSS2t5cEp0cVQ3cEN1NUZIWEpJcVl6eC1jLVdfNWcySVBzYS10alpEZW9xeUlQR0dvb01MQXJtS3VFQVl1c0h2RmFHdlIyOEJaY2JfMVZfZGFZdzJaZHZ5VVpLUVJvUjRUbEhMNkNnYUdKd3BGYk1xekFFNUZDZjJ0alA1MnVPQjUwSUx6bUktQQ?oc=5",
-      "source": "Modern Ghana",
-      "published": "2026-12-16T15:41:00+00:00",
+      "title": "Disney’s New ‘Avengers’ Film Battles Critical Reviews - Bloomberg",
+      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPeUR4bEcyRGhwQUNyNkpBN2l6VFpCVlF2TlJ6VERLeEYzbUhiTDJ0MWFIOGFTdi1JTURVNTd6WmxtbzRrU194LUpPYWl0TWt3X09kR0hyMkU3Q0N6akFJQ3F3ZVFMRGZYWW05LUxsQ0luU29iR2R5YXJiMmswdE9zTk1VUndmSUoxSFBabVNSbjlObm9Td1lKOGx0SmZ4NzN2UTJYdw?oc=5",
+      "source": "Bloomberg",
+      "published": "2026-12-16T15:54:40+00:00",
       "categories": [
-        "artists"
+        "disney"
       ]
     },
     {
@@ -247,6 +771,15 @@
       ]
     },
     {
+      "title": "Disney only showing Avengers: Doomsday post-credits scene at premium viewings - Yahoo News Singapore",
+      "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxONVFDdDNIdWhUX3JvSjU5WTdHbkZXaS0wcTNLa0NMaTFYMUNUWmJWTTVtcU96dFl5UUJkcGFUdzVjUGtEeDZkU0RMV1AzdnFFMkphdTVFNkdVWnJNLUxPX2c3MGMtT3RVZHVnS1pJY29ScGRoYTg0blpoMG5DWl9zQklmaHo?oc=5",
+      "source": "Yahoo News Singapore",
+      "published": "2026-12-16T15:38:26+00:00",
+      "categories": [
+        "disney"
+      ]
+    },
+    {
       "title": "Live orchestra brings knockout score to San Antonio screening of Rocky - San Antonio Current",
       "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPMUN5UjZEOThXbVFmNjc2Tzlwc3hjaEctSFhyYXVYSktFcVRWYW1RZkJqT2xjcWpXR01WdllNaTRjNXFaVWtiM2dEYU53amhNb1AxMXUtYXAyYkR3SEdIUVFIMDVWMUVISlViNkdwQ3g3X21LcXplYV96Rl9BaHJvRGlXcWZTQ0FDU000TDZqc0p0UHpVOEpVR0prNVNKSDRXZTJFQ09pN3czdVB3VUNVRGgwb2NYZw?oc=5",
       "source": "San Antonio Current",
@@ -256,30 +789,21 @@
       ]
     },
     {
-      "title": "Marvel Studios’ Avengers: Doomsday is now in cinemas - Disney Plus",
-      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBPU1J5bUZIRm1ZaEIwNHhWWG1rYk9QMDlqTE84S0VoSGduamVHQjljVVd3SEVBbWdWV1VwVFhMaWxoN2ZLOFBGdUFrdXg4RmJwVkhIZ3RHRVlWU1hvajRqSGJlTW94eW5fWU5DeE1VTUU5YnBTNnc?oc=5",
-      "source": "Disney Plus",
-      "published": "2026-12-16T15:22:53+00:00",
-      "categories": [
-        "disney"
-      ]
-    },
-    {
-      "title": "Nearly 200 performers to take stage for Rockford Holiday Pops - Rockford Register Star",
-      "url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxNUEFYam5xTWRJdGdBWVZUbXlJWTlqRlAtclRYQjlzWXlacDhMTnJtNUowVmhvMTRWVDVLMnl1NThHRS1DSlU5VWpQejNuWURfblZ4TUx4MGRBWGNLVEdVbmQ1bDdSRGo3eDhxSkYwQlZ5SDkybDBRY2dKOW5SYzVuN0JSb2VFdF9fTWVpd3dma3VzM19KNTBsMXlxRm43Zi1Mc3NZaUh4RWhVWHI4d3ptXzNPUXVMT1Y2Tnk2cTZTSUFadm1WV2xmOFc5MmtIellBRWhZWWVfbTdfREE?oc=5",
-      "source": "Rockford Register Star",
-      "published": "2026-12-16T15:21:00+00:00",
+      "title": "Built in 1888, San Francisco's oldest theater survived the 1906 earthquake—today, it's still the cultural center of Bayview-Hunter's Point - Secret San Francisco",
+      "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxQRXNtSEZBck94QU9HT1UydXp2VkJ3R3prczJpZjh3T0ZQTnh0aEp0V2tkV2tsYnBEV25tc3NUbmVSd3hDVU4wT1BCR1JWYUItQUJ2eUFOQlRhbmpRYzd1aVlHaVR4eURKQUhtZGJpSTVTOHVnSVhyWW5oNFFUVDNlTXZfZG1oQQ?oc=5",
+      "source": "Secret San Francisco",
+      "published": "2026-12-16T15:26:45+00:00",
       "categories": [
         "opera"
       ]
     },
     {
-      "title": "K-pop group AHOF, P-pop group BGYO, and singer-songwriter Maki are set to share the stage at \"IAM NEXT: IdolFest\" at the Araneta Coliseum on Jan. 16, 2027.\n\nSee comments section for the full story. - Facebook",
-      "url": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxQT1Y3eTd4NVVrQVo0SmZnUGxSNDFScDR1WTI0ZExMaGp4aUg2YUZZRDRINWFwVjBoWTRnX2ZwbV9oaHlRbXRMd194RWw2VTk1WkhqaWwwTmxqY1JoZkxWY2M2V2pKOVh6QjVDRDRfTmZrTVk4cHpUR1VmUDlUaE1TRk1vOWwzNW5Yb2tTTFlMUVY0bE15THA3SGpYMGZCUEc2dFJiNGJyMDJWdXNUcnNJMzNDM2hHd0VZQnRZNXRZQWhFeTNGS1ppTWVubFZrLV92OFpYMVltZw?oc=5",
-      "source": "Facebook",
-      "published": "2026-12-16T15:10:02+00:00",
+      "title": "Steve Rogers battles a banal horde with CANAL+ - Shots",
+      "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNVEdFcVJMRzV6U0Z6TjdOekpTbkEtTTRKcHJuYWJRYmFESTNNZGZhLVpPaXlma01oM05GWTVucXJfRm0yWkp1anVfNm9ia1RGVTdrRzRuLTdqamRheXBUTGgzRU9JX3AzTTF6VjF6Zi1wcnZOaHltb2hjQ1lrck1uSklHTV8?oc=5",
+      "source": "Shots",
+      "published": "2026-12-16T15:16:26+00:00",
       "categories": [
-        "concerts"
+        "sync"
       ]
     },
     {
@@ -319,12 +843,12 @@
       ]
     },
     {
-      "title": "An outstanding musician and former performer with the National Philharmonic was killed during an enemy attack in Kyiv - Українські Національні Новини (УНН)",
-      "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxQSzNVX1FiMmRtZ2JQVUNFV1hQOGtTNkZKdmFja2s4THd6UFRmVHVLUEJMemx4Tk52dnR5WUM3NVJJaU1vOVdKMHRDY2xKRWxlWS1kMnBsd3Z0U3FFUzVHbldmRTgyalJzSTN2a1llX3h5aFI3VXVLTkFhLU10emNLSjlZcTcwbV9ZbGVFbmpvVU9NYjRYMGJiSHlsZVNfOVUwdjdIMUhIb1VqZGs1UVJ4bmxxTzA1RGRhRGdYenNLQXVpOVVBVWMwSlVYLXRKYlFHamxSeNIB0wFBVV95cUxPZ1VQRWlnSlVzRUhQQ1I4SDVUWnVVclpxNnk5ckUyTFhPQ0tkNkRQd216VlRLRkpkRVVZZFRWOGY3eWctYVJmT0tfVkZiVWJyOU5sQ0p5NENfd0VPRjUzTkx1N2VHZVdtWmVBbXZSMjdFV1hpemtjWGtsR2lWbnJRcWxmUlVhWXpXUURlbFJ1MGRma2V2bF9wZEtwTFJnQVB5d0l3YWhROTdtM2RNNFNlWVdpY2VmM1JWMkhhNTJmV0dlRmU4MG41YThFTFExbVVyM2pN?oc=5",
-      "source": "Українські Національні Новини (УНН)",
-      "published": "2026-12-16T14:47:43+00:00",
+      "title": "El Paso set to 'light up' Labor Day Weekend with inaugural Brightside Music Festival - KFOX",
+      "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxPRVlaek5iTFY0UGJLcVhtaVV5RHVIZTFPbkozS0czVXdRUVBmdlptc2FocGNkTWJmdUp5SWNyV21ZdFRqNzNIYm1UWHNIOGUwT3Nab1hJVzJQb0hMR2FXM0xiMGNsUkd4b1dtV0xKRjFzMVhscUhfTnVwcHAwaGREMzBmeDVHZldGR2wwVTZXQVZ0ckw0ZVVURGEwX2czam9FSHgyZmVyT3hpWVptbGlldWdvWDFqcThWckNQd09ORXZaV2x2VFpEeXBSVEZtTnBF?oc=5",
+      "source": "KFOX",
+      "published": "2026-12-16T14:49:35+00:00",
       "categories": [
-        "artists"
+        "festivals"
       ]
     },
     {
@@ -364,10 +888,10 @@
       ]
     },
     {
-      "title": "Outer Cape Music Festival donates $7,000 to Wellfleet Food Pantry - Wicked Local",
-      "url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxQU3lNUmpZU05xZkpkYV95ZWZubUtFaHEzRzlrTnhXYjZVb1FiRm11Wlkwa3NzaHdsYUpTWmctVlhNVlhaQTVpN1pFSjZqRVJ3Nm4yeXhQYk02NDJLcTkyYV82QmhTNEJleEFiM3gxa3BQT0xZaDVScEQ4bTR1dUhUYzhvNkFhNnNzWklXWVllelVpSWdzUzlHei1ZNU5uZWdjRkhZNE5LUWlUeEMzSkE4TTNJaHplUUg2YnJ5SHQ1XzdVcXAyMzVlSWVmRE1vVFJoOTFGVk9HbWRqRlE?oc=5",
-      "source": "Wicked Local",
-      "published": "2026-12-16T14:03:00+00:00",
+      "title": "Outer Cape Music Festival donates $7,000 to Wellfleet Food Pantry - Yahoo",
+      "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNUEFHTW9UTkRMc2xPS3YyZWx2d0FpRTZBWmF5SzEzZ05WX1BkQ0tKWVFQeGFnelFGUHBhR1hzYV9yUkJZN05Td0NHd2JLOGI2WkNJX3NrOWlYTTRQNVgwOGNHOXR6TnZzNG01SVhiakhQWUI3ZUJOT1F3cy1xR0R1a0NxZEYydGRhNWNoTA?oc=5",
+      "source": "Yahoo",
+      "published": "2026-12-16T14:03:44+00:00",
       "categories": [
         "festivals"
       ]
@@ -379,529 +903,6 @@
       "published": "2026-12-16T13:48:00+00:00",
       "categories": [
         "artists"
-      ]
-    },
-    {
-      "title": "KLAC Price Target Lowered by Cantor Fitzgerald to $200 - GuruFocus",
-      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOb0Z1LWE5emZ2Rk9WZW5zUGc1LWRGZ01FSkVMWTFhWTItbHpRVVJXeW5BUW14cWl2ZklCTUJPNkdJU3RRZ0xUaUt0Nlh3ZkZwYUl3TFh6NUVGM1RiMjdCdzh4UVBxOV92czM5MjBmeEhiTGN5NnJfNUJaOFZQNzlkRHV5MVFIeWh3RzV2NmJicF8xeUVXeVEw?oc=5",
-      "source": "GuruFocus",
-      "published": "2026-12-16T13:38:45+00:00",
-      "categories": [
-        "artists"
-      ]
-    },
-    {
-      "title": "“Under No Circumstances”: Warner Bros. Shares Its 1971 Order to Hide ‘The Devils’ Nude Nun Photos! - Dread Central",
-      "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPVXBxV01ibG5nRVAxSDhPbGhHcGFTVFZpNmxZZ3pkTUs4c2F4T2FNeF9idjFOUzByemtCNVI3dTlSUmRycXNUSlpEbXg0RGhuSXdZQzAwTjFFbi1XbG43LVloNXBmTXI0cG8yVExZaFVhNlJWcWxqSDFZSTh1UGpHaXVWcnhnXzJHRzc4T3R3?oc=5",
-      "source": "Dread Central",
-      "published": "2026-12-16T13:29:15+00:00",
-      "categories": [
-        "warner"
-      ]
-    },
-    {
-      "title": "‘Avengers: Doomsday’ Reviews Lead Wall Street Analyst to Ring Alarm Bells: “This Much Money and Talent Should Have Yielded” Better - The Hollywood Reporter",
-      "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPOWY1azk4b3JQTkUwMlNXdFRKd29jUnBOLWxtUkNuUW05UmNkdVFnMGVoVFFjZEpjb01kQ045dE5wS3lYZFRydmlTektWcEFWclVSenY2QnNzUHR2NE1RVEpFTnd4b1pGTXZzblp4SkdKU1FBbGx0REo2QmZWR0pmeVNhSTlxX1NTMEdhNFhFd2s1OFliSzdFZW5kcF9CVjFBMkJ1dlo2NjZ4QmpYWU9vcVc5bTlMN2V5RjdEYS1nbl9ZX1doeC1n?oc=5",
-      "source": "The Hollywood Reporter",
-      "published": "2026-12-16T13:27:56+00:00",
-      "categories": [
-        "disney"
-      ]
-    },
-    {
-      "title": "Bangor Symphony Orchestra presents ‘The Nutcracker’ - Bangor Daily News",
-      "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQTlRkWGw0VE55UlpfdW9kRV9NNnpEd1dIVzNyNGRHQTAyN2lJUXV0T21CY0o4VTFIWHctdmtIVDlpWVp5UXZuT1ZiR3puNHV1dVpHQ0hVYWFRTVNIYlpIeVN2cEFGV1lrVzVCVmV5M3d6T2VCekhybHVxRE1Wd1FSUnlqdm5NLU1XUmk4VkpUZlMyaVhBMTFwUnRCT3RnWnBnVFhrVWxlSzY?oc=5",
-      "source": "Bangor Daily News",
-      "published": "2026-12-16T13:23:53+00:00",
-      "categories": [
-        "opera"
-      ]
-    },
-    {
-      "title": "Stephanie Childress to Curate, Conduct, Perform in Sun Valley Music Festival’s Winter Concerts - Eye On Sun Valley",
-      "url": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxOQXFPRlVBaXFZZVVScnJzaWNVVDFQWU5DbDhrT0R3aTJxdXF6OXNEc045dVUyWWRBUnhOXy01dVc0dlI2TktHaldRVzdoSnE2ZnpUMHlUVTRCOThhTFZHcFZud01RcUpySGlSTUVWVTBVUWNLQmxtOHRyVEJLTFh0M0E2S3U2VnB0Yy1aNkFRbXVIN0o5RnBpMmx2U1BVZDAtcl8wczA2Y3A0cWF2ZkdDY1BnVUpLYUhCa0ZtZFRSMnNvSDViVTJkZ3dSelNhaDV4Z3Y1TnhVaHFxbUJINXdiLVBKSQ?oc=5",
-      "source": "Eye On Sun Valley",
-      "published": "2026-12-16T13:18:08+00:00",
-      "categories": [
-        "festivals"
-      ]
-    },
-    {
-      "title": "Business Beat : Siberian Solstice set to rock in the holidays Friday night at Tibbits Opera House - WTVB",
-      "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE9BTEUxT0VPRUd3Sy1tcllfWlBXMlYxYzAtbzlzUUlqSVJWS3NtRHBTaExyV3J0bEdVdzFJRWZTWWxOSUxfODdUcEh6UlR3S2M?oc=5",
-      "source": "WTVB",
-      "published": "2026-12-16T13:10:33+00:00",
-      "categories": [
-        "opera"
-      ]
-    },
-    {
-      "title": "Warner Bros. has released the first footage from the new Gollum movie: which stars will return to Middle-earth? - www.unian.info",
-      "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNREFjZFo5NEVjbVVCdzNJTGp3MjFHU2lJZ3doZmdqbGZCR1pSNWR5dlJ0dXZoRTZTd21HcHNCTW1HY0MwOHo1SEdVRFRwNjUzMkRJWkVCUllnRjExZ2RZaEpPYmp2OEM2dnozVXdQTnVwOFJzSHM1US1GRTRUc2RfR21Ud3lMeFI2bU40Qmdzc0JCWXJLYUl6YjlGVnhURzdsZHJUcWZTNW0?oc=5",
-      "source": "www.unian.info",
-      "published": "2026-12-16T13:04:00+00:00",
-      "categories": [
-        "warner"
-      ]
-    },
-    {
-      "title": "DF Concerts Axes Scotland’s Biggest Music Festival - CelebrityAccess",
-      "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxPc0w1c2xOZnVEZllPbFM0ZUJvX3NaTWFhRHhCQklWSzl5Snlmdi1UdUZWZzJINnZSNkg1VWxScTVRVEUwVmdWeDJCWXlwV3F5MnF4UkRiUlJmUTdFN1ItSHNPSlFCSEpGMFo1alpMcmxnU1laNGpzOW5jbUMtandlZW9DRWZOdlNRbHowaXhEcHNNaG8?oc=5",
-      "source": "CelebrityAccess",
-      "published": "2026-12-16T13:00:55+00:00",
-      "categories": [
-        "festivals"
-      ]
-    },
-    {
-      "title": "Sandisk Price Target Cut to $170.00/Share From $200.00 by Cantor Fitzgerald - Moomoo",
-      "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQdkpHU2NMV2F2V3hUNVNmZ3diVUhJUUhuZ3JKTG9KS0duMG5tWFBILVJ0OGtsMXB5RzdITTJPcnRpdE4wMHVvdHA4UkJwamRZQWpnVWhnb1F6UG9yTkY4bC1jaHI5d0JkSTY1VFd1TWM4dWlQMTBjV21IcV9xdlc4eEtGemR0RnMxY01pYzdJTC1vZ0wyRFpiZg?oc=5",
-      "source": "Moomoo",
-      "published": "2026-12-16T12:37:38+00:00",
-      "categories": [
-        "artists"
-      ]
-    },
-    {
-      "title": "Ludwig van Beethoven, musician: “Playing a wrong note is insignificant. Playing without passion is inexcusable” - MARCA",
-      "url": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxOQ0ZGc3N3eEROaHVXVW9sN0FSX0Y4MzBhVHNYVlhXSURnS0VxTWdaYzVLQ21vMUNzcGZyZkREMjlzbDFEbTJxZ1BxTGpVd0pydGttN1Ezb3VQNW80b3VfVTJ3UEpjYTJNTmwwTnhIZVhxSWFlYTlsdS1SU3AtbHRudTBMUUhtOThuQUdIc0lveE5YSTBfNWF1RzlRMk5ScUZ3ZHFlMm1PWk5SR2xPY19YVVFOVWt4MElucFVMWHFSVFhxODdxQ1Jyc3BLeTdZOERCMEEyY0c0TzdHSzZaVnhGR2ZxWFQxYkpCTVNwUWFQVTZUTVJMaUHSAfYBQVVfeXFMT0NFVTBLeHJ2RnVrZElhUzdDVmNvS2ZtcG4wVXlCSlI0RW9zUDAteFBsaXFsLXFldHRnZUQ1T1BGalVBc2wyUmMxckl6b0FLMm5WQkNydU9OeUFWU2dqNzdFdDRpNjV5cFRNbEdUN3VhYXdDZ2F1T1ZEcFdDSFc2SG9YdDRPczdwemZkSExld1JtSmZhNWJaWGhKTE5sQ3BkZEwwWGg4bEdCcDl1N2pKd3NDWFN1bVVNZ1RVWWdMNmtpcENjeXN2NlB5OXhUaGlpNHJreUR0Q29TWnNSZ0tXaHpLTXBEaDNPcEMwVUhsLTNPOGwwWVF3?oc=5",
-      "source": "MARCA",
-      "published": "2026-12-16T12:31:50+00:00",
-      "categories": [
-        "artists"
-      ]
-    },
-    {
-      "title": "‘The Lord of the Rings: The Hunt for Gollum’ First Trailer Reveals Jamie Dornan as Aragorn - Popped News",
-      "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNR3h3TFFUdnE1WHQ1cERYOVUtQTZfbU01S01OSXExVGZxdXNuSnpKMWFoUUR1MmF5ckNMT0JxYmJleW5pR3dNUnVBRU5iaE5GaHFzOTJzMWxpMWVFeFdhNVg5aXZJeEtsZXVXa1p0UnRGeG1TWDFiYi1oRFNGcVdndFQ4aHp2WkRfbG5N?oc=5",
-      "source": "Popped News",
-      "published": "2026-12-16T12:30:20+00:00",
-      "categories": [
-        "warner"
-      ]
-    },
-    {
-      "title": "Disney’s new ‘Avengers’ film battles critical reviews - The Business Times",
-      "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQdTdVd2RGOU4wQ3l3NklYN2xBemNLZ2hVRmxDZTBkc3BZdEJhWVpsUDczTlVNMU1mZWhiUHBYVHhDNE1IVVBBOGVaVk8zVjdlZjJKZ2xrcWlqUEJRWjhVbGVEYk1oVWVMWjZyamtwZ1FBV3FpUVk2WE5qV3JvRHl4clNfTkhiYlkzQzVFcmR5a0JwYXV2emVuWQ?oc=5",
-      "source": "The Business Times",
-      "published": "2026-12-16T12:05:00+00:00",
-      "categories": [
-        "disney"
-      ]
-    },
-    {
-      "title": "Cantor Fitzgerald maintains Mid-America Apartment at Neutral, keeps price target at $127 - TradingView",
-      "url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxQUFFqR01IdWJSbl9LbV9KS2htVlFJNkFnSS16a25PcW1faDVHWnRwU2QyejZPTW5zRTZ1Y2EtMG1RRHZVU1RxZXR2VjNWb2tjaGFDTHFCZG9pVHhLTFMwaW5sSlJRR3N2N21XLXh1RW1lck8tZzJGZENvZEUtaHVRS0ZEUnVqaEpaTUVXVDEyRG5rZDlMc1ZKOWpTek9PYkVEOUZYcVlWUUhaMkpadGdvcy1XNTZYcGRXOFZOT3R0bGsxRWt1cm1tcVQtR0VPRlB6TER5VEpjZDBySDE5VFNZckZB?oc=5",
-      "source": "TradingView",
-      "published": "2026-12-16T11:56:05+00:00",
-      "categories": [
-        "artists"
-      ]
-    },
-    {
-      "title": "Vivian Xu Named President Of Warner Music China - CelebrityAccess",
-      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNRGV2bHYzZFR4b0U1eWFWcWQ5M0tzYkFvWUpzZ1kxTFVvRTVTR2lYTGtjd3JJMUdNaTVObm1GMk5wZFJ5MjR6OGlWSUNoM1QwVTZYeGo2MmhsVTB4aWl3NExCUFBmczdCWEl0a2FubDhOV1lOUlNXeTZUTU00UDV1Qlk5dWs3UTc5WEhkbUVmOVM?oc=5",
-      "source": "CelebrityAccess",
-      "published": "2026-12-16T11:54:34+00:00",
-      "categories": [
-        "warner"
-      ]
-    },
-    {
-      "title": "Cantor Fitzgerald maintains SanDisk at Overweight, lowers price target to $170 from $200 - TradingView",
-      "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxPX3kxWElDb2NtblJCVlM4OGEwZ21HRXl3TlRxTWdUaW16S1FaOGZjcHE4cGZ6Q1RSWjhFS3ZucHI1djNjeE92Q1lsMUIycjlJYW1zVVdnMC1fbVloNTlCVmVFT1hvOUszeExVUzRIeDhzRzFaWlFCTFRBVDVRUExmcmxQelAzaENRVHpZYmM0ZEhfb1FvbVAzclRWenNwY0c4WkZFS1JMUnFZcjh5bVp1SE9Ddm0yTWZwNkhSVjFmdGdpUTZJTmN6bVhfYmdhNm03US1aTXVrQUFlc1FfX3g3Zg?oc=5",
-      "source": "TradingView",
-      "published": "2026-12-16T11:51:30+00:00",
-      "categories": [
-        "artists"
-      ]
-    },
-    {
-      "title": "Cantor Fitzgerald maintains Onto Innovation at Overweight, lowers price target to $330 from $410 - TradingView",
-      "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxNQ0pxN3oxUGw5Qmo1ZVh3WmYwVHpOTTJuNnpNenYxNlJ0d0tfQXczSWZ3d20xdU8wVExibVJrMFJjMHU2TG9udmRNQ2NweUk0cGJsY0F3V05fc2Zndk5YVW01dkdnQjI5WTFYclVFQWpXdTVSRkdiTXdzdUZZVk8ydUExRTVnWkdTU253MkFkOWNLVnRjaXlFUTd2ZmtqUGJCUHM3eDl6dVVvOUxlRVMzQWJHSWFWMG9ZWFBsLU1VWlhvd0MxekJEakxvZnFXTlBQS3lmVUdEWlNDWEpseThpSFFrOVFVa25YZ0kw?oc=5",
-      "source": "TradingView",
-      "published": "2026-12-16T11:50:15+00:00",
-      "categories": [
-        "artists"
-      ]
-    },
-    {
-      "title": "Cantor Fitzgerald maintains Nova at Overweight, lowers price target to $360 from $400 - TradingView",
-      "url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxQOTF2NlZUYldrMzlXUVZKLXdUa3BKeEltcFRaY0x0QzJ6TFRnenBCWlVLeFJFZWdqbEpBb1FSeGFHS3R3TF9CdUZNRnVnZThpQkd6WVJWeGFTT2JlYjVoUi1CY0pnUno4WnRWcHBSb1lwbmFNN1BPU2xtWjBxSWRvSnZTWWFFbV90VGlpbmdKNlpNbEhoS1ZKSlVTblJzWEtDNGlzSVNfOTNlOUM5ejRubnRPVDJKRTNPbFZLcHlMMUVmQkwyakRXeDRqSnJTZkExdDZvVjFOTVhRdVpK?oc=5",
-      "source": "TradingView",
-      "published": "2026-12-16T11:49:09+00:00",
-      "categories": [
-        "artists"
-      ]
-    },
-    {
-      "title": "Cantor Fitzgerald maintains Intel at Neutral, lowers price target to $60 from $90 - TradingView",
-      "url": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxPNmE5b2UzSGZmWmxGaWRWcHJRc2lkYkJRVC1Nd2JGZEhZNzk2cHFyWFY5Q2dZYzJka0p4R0J4UmlRb2V0clhoX0hHTGo5d1lvQU15MHk4djlfTWZ2c2tySnRsZl9JVThOcDlDeFY3ZS0tajZOYlp5cUlTcUExdXdPUGVXQTRyeDFsMnAzWlBqNVpJRGpLeGdMYmdraFFjc2VzWk5GdnRzclNKSGpUZUloN3V1RXlwT1p3SGNqbXJDSWktcEctdVFuMUxuWE8tYXNNcUY1ZTFrQQ?oc=5",
-      "source": "TradingView",
-      "published": "2026-12-16T11:45:38+00:00",
-      "categories": [
-        "artists"
-      ]
-    },
-    {
-      "title": "Cantor Fitzgerald maintains GLOBALFOUNDRIES at Overweight, lowers price target to $55 from $80 - TradingView",
-      "url": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxQU2FkX2tmX2ExNVN0OTZiMHp2TTY2NXRGYXdQcTlkWVBSTmdPMVh6bVFxNm1SOFgwYUZiR09LWmpwSGVqYzVlNWNHYXIxZ1NDeHJwLXhSZzNpZXUwUGZnN2g5aUNRMlo2ajNtYWZXQlU2YzhYM0hIT0Y3TEpoVlRFN3BpNXZMN2ZMaFd2dmlOX3R0OEdYMGt5eS01NndVX1JSRkZLNmdyWUhJdlhXT3VwTkZkakNLT0c5WUxrZDFfMmk3Y0NKWmN3Q1NfcmRNRTRyZGFzWXd6d0EzZkU5NVgtcDZJSkE4Ri0z?oc=5",
-      "source": "TradingView",
-      "published": "2026-12-16T11:44:35+00:00",
-      "categories": [
-        "artists"
-      ]
-    },
-    {
-      "title": "Suno rolls out v6.1 AI music models after users complain of ‘muffled audio’ - Music Business Worldwide",
-      "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNQ3UwTW90LW5CaGJzdEppYTJ5ajlyR1BvYzU4cm9IWFR5bi1lNEZSc1FabVJXeVoxWGwzNnFUaDBqc3J4ZjFOdmQ4ejVkOG45WjQzcVFsU3hBM1oxbUtjQWlDaVl2YlRST1BPejU2QTlaVTZWSzFNM2ZneU8xQ2xIb0R5ZFVWVHBYVm1VNFhxdjVSWDhrTWMyTThZYkx2aEFLMS1QSWE1WkdMN29udHlqdzc3TQ?oc=5",
-      "source": "Music Business Worldwide",
-      "published": "2026-12-16T11:43:08+00:00",
-      "categories": [
-        "warner"
-      ]
-    },
-    {
-      "title": "Cantor Fitzgerald maintains Camtek at Neutral, lowers price target to $100 from $125 - TradingView",
-      "url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxOM0lnTDhqb1B1blE4N0NkNjRxWkdEZUlVMzJEUXpyMjBmTHVVeGJhcDh0MHBWR1hxc0JMQTA4Vi1UMl9KQ1lMWUNvWGJkVlNPSGRSb2hyNk5TbDk4THhVZ1N4UzhnWnNLOU44OUhFYUJJcm1oTEg5S200bmp5TGE3c2NzZVhrZWVLZ2pKLVRxVGhrTjEzR3NtZWx3dVlaUTBtdXVwT0JLZ09RUnJydmktTGYzRUxsR21YQnlfTGVvRlpQNmJMVmxQRVJyZ0k3Z1hVVHM3MmNhSjNHa3c?oc=5",
-      "source": "TradingView",
-      "published": "2026-12-16T11:40:22+00:00",
-      "categories": [
-        "artists"
-      ]
-    },
-    {
-      "title": "Cantor Fitzgerald maintains Applied Materials at Overweight, lowers price target to $425 from $550 - TradingView",
-      "url": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxPVGVlbWktRE5wR1NmOTd3TDFoSXY0WURnU3FqWWViUDA4NlJKUXNFbHZwdkJHVzd6XzNXN3RqV0lKeFlhNmNRQVI5RHM4VzZJTFNzbzFaQ3U1Z2tjYUg0OWhGdHRKVTRkTER1T0dXblNaNERQOHl0NndEYzNNbzB2MHc5Y3AtXzQzSERobGdlYnpIc1dJbXpBOHEyZXBnVjJZOHZBRlNGcXo3YTRueXJkbF8tLWZUMmI0UjRMelhWX1JGSnpndnZFRW5EYVlrWTE4cEFjRG83czllNlo1REZoU1FyLU1KeXprOGZHbFBR?oc=5",
-      "source": "TradingView",
-      "published": "2026-12-16T11:38:40+00:00",
-      "categories": [
-        "artists"
-      ]
-    },
-    {
-      "title": "Warner Music Group: Turning AI From A Threat Into A Royalty (NASDAQ:WMG) - Seeking Alpha",
-      "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNMjczbUJZbUp4cmhha3pzTkQwUnN5UG96eDV1SkRva2ZfaEs0R3ZmNVdmamo0UGhZQ2tYX3Z6STNDOGRKWTJPQ2dxVGQxLW1vTDUxVkVDVzNBaDZ0NzVCLU5SR1BZRWtVTVdobXZVdWljeDlFcG1DMmE0TjBja3FVTUFCclhlQUVmVzVJcjREZThEQlNTczR6M050cmljeWxvVEVr?oc=5",
-      "source": "Seeking Alpha",
-      "published": "2026-12-16T11:37:17+00:00",
-      "categories": [
-        "warner"
-      ]
-    },
-    {
-      "title": "Behind Chicago’s beloved Handel’s ‘Messiah’: one of the most accomplished chorus masters in the United States - WBEZ Chicago",
-      "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxQLVZYWmJWOWIzc1ZOY2M3dmttZWZzaERjTDI4TkVTQ3Iwd3VtVF9Ld3F5WTJaNnUwRHFiNHk3emp0bE5PbDBJQlFFa3V5cXB5WXJIMWlobWVBRHpabG1DY3BaeTRTTjVjQVJiV19Ud1pDWUUyQmN4RXZZbkFQeDNxRGFaLTdWWG9UdlNycGJBUFVFX0I5b2lsQTF3MFRveWo5cEZONERIcDN5OGVGUkhUMW1vVjV6TnNHMnZhYkFWNkZ1MHRScEFxSTRKSWM?oc=5",
-      "source": "WBEZ Chicago",
-      "published": "2026-12-16T11:35:00+00:00",
-      "categories": [
-        "opera"
-      ]
-    },
-    {
-      "title": "Major Oxfordshire Music Festival Wilderness Has Been Cancelled For 2027 - Time Out Worldwide",
-      "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxPSExsT0s2RE9ScnpPbnRoOUZlNHc4aUdvdGlEeG1zbmJMdWVXaUtOUEU0Q3dkYW01MjZUZXg3Zk5OSmFoYk5UNkZlYzNnQ0djLTU3emFqcjVtd1RnQXU4emIya21oUm1wenREclhRQWRXckJSTDlnTk40REc4WUpnWE1DaVBHZw?oc=5",
-      "source": "Time Out Worldwide",
-      "published": "2026-12-16T11:24:01+00:00",
-      "categories": [
-        "festivals"
-      ]
-    },
-    {
-      "title": "GREEN LOOP DELIVERS AT TOP LONDON MUSIC FESTIVAL - https://www.facilitiesmanagement-now.com/",
-      "url": "https://news.google.com/rss/articles/CBMisAJBVV95cUxOY2czbXhEOV9FSk5pd3FCREMtOEdVMWxBR3VEUGdkZ29mSnEyV3kyYVM5VnRCUDlfRWxWVGdDakFYcTNSYjdPSlJSMTJoZnEwYVBoYldHalNOYllLWG45MzFsR2hZM2VxNTdnZVkxTENmblVVcjVrVzNVWTNoTGF1ZU1vZXRaTThJMi1wM0hiYV9pWll2UllwTjZqWjltb1h6NjhtU3pBcDJJMl9XSHgwNXFRMmhMTmV2NHZJTGhPUURlSllHbFM2SmZHX2tNT3VOWEhyWlVKcTRUQUJDc3dzX1NBeFdIcF83eUFLaEd3dFlsN05TUjVKT0F0WnlpZmxwTVVrMFBzZlFQaldOVjMxTlRPdHNfYzVvWHRCNXJCa0MzQ0ZLWjNiNmlQczhISGxE?oc=5",
-      "source": "https://www.facilitiesmanagement-now.com/",
-      "published": "2026-12-16T11:20:57+00:00",
-      "categories": [
-        "festivals"
-      ]
-    },
-    {
-      "title": "Sunburn 2026: Everything you need to know about the music festival taking place in Mumbai this weekend - Mid-Day",
-      "url": "https://news.google.com/rss/articles/CBMi8gFBVV95cUxNTXlNc3NfTEtNZ3YyQVMteUctbE9raFhqVUVoeE02bmlUWmhQS0x1UUhjLTE2VGdSR0pjaS1VcGltQjk1MUNoc0V3RE50bXp2OTE0TFFBdzdsVDNtMmw1U2xCZ2dYSTBGOGRoRGJ1Y0NZSTBCelQ5ZDJ3bFUtenRBN1V0LUxHaEM0SXBPUEV1cUZRQWp4ZFNrMmFmQXZHa3dsQTAtQmdOUVV5Umk4cHJVMHNjTUd6R2ZEMmhYTUltMDQwb21TSkZZYllKSWlPZUx2VUtLVVdaTUlmaHF3NWkwTzhfV0xHblBheW9lM01NTGdfZw?oc=5",
-      "source": "Mid-Day",
-      "published": "2026-12-16T11:15:00+00:00",
-      "categories": [
-        "festivals"
-      ]
-    },
-    {
-      "title": "Italian musician builds new future in Dyersburg - State Gazette",
-      "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNNlVrZWRSeE52Z0E3dHV2TkRUSzMyQVFnWjJFSVlHVWp5UlROWjMwQk9nYVdWS3hXcGc1SGtWYkFHUkZMem9mMUw4TzhOOGdaeU53dVVQUTZ6MEtneVZwdnZ4WW95UGJid254ZUR0Mm0wazFDMjVVTVV3aG45amhYQmVlQlpDUHFXUjZHNHE3NjlHTWRNNWM4d0VPYmNQdFJpY2phRGRoOHFucUtpVFY1VDhSUWtOZjhfdDFoVGhnMVdvSDhCOU5tYVpCZw?oc=5",
-      "source": "State Gazette",
-      "published": "2026-12-16T11:00:00+00:00",
-      "categories": [
-        "artists"
-      ]
-    },
-    {
-      "title": "London commuters stunned as famous musician performs surprise station concert - Yahoo News UK",
-      "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPOWJLNXNzUDVXLVhvSFBIV3ZJZ3RjYVg5M3M0a0JUYjVOWk8wVEU2cjZITFlZTzY4Zm5aRzF0a0dEQ1BoakNDZXNXYzlfenJ3LVhLcjNvSWN2VVA2WERyckNPWnFfUlBoUUlIR01kWnllTjE5WjEtUHM0UEUybVZ0LTBrUms2bnhR?oc=5",
-      "source": "Yahoo News UK",
-      "published": "2026-12-16T10:40:26+00:00",
-      "categories": [
-        "artists"
-      ]
-    },
-    {
-      "title": "Earthquake survivor musician lifts spirits of Hatay shopkeepers through music - Türkiye Today",
-      "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPRlNCdXZCUzMxeTZqcWVRcmM0OWZibmFyNkM4YTl1NGFDcDFBbV9FOFBrYUNkMVI3TUo3S1JBZUZxcnN2OGxQZ1FWMzh3MUhVMHRYZUtteG1OejV4MjFJNmtwUC05X2RWQnVjbXQ2dE4xRGdJeV9Gbk1JcmZURm4xY1BoUXlsYUdKbk9wNGpiZGZIa3NwZ25jaTAwZXotNDRGNHNLeDljek9qaU5LNGYzNENXNHRCU1N0YnBGQlBYbU4zdw?oc=5",
-      "source": "Türkiye Today",
-      "published": "2026-12-16T10:38:02+00:00",
-      "categories": [
-        "artists"
-      ]
-    },
-    {
-      "title": "Adelaide musician to compete in Albania's Eurovision 2027 selection Festivali i Këngës - Aussievision",
-      "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxOdjNYSHB1ZldDT25iVGVRT0Nwd1ZtS2NiNkotbTlCYXc5dXdpSFpDUmFTTDh1azRRSVJFVS15aUt1Q0hkbVNNeGFwa1FWWFZNdy1hWlIzc2lfT3V0SW1LejVSSmlGb2dQNk8xMUdPeDVWdW9GaHg4dDhFWC1fYUd2WnVsdURoS3BVVXJpc3hXX0FBMlJhVzVoWDZLNUM1UWd6Q1NYNXJQdWkyTW4zOHlMNjMtSDg1NFcwWFZmWUlENEV2d2kzVjZ4Rm9n?oc=5",
-      "source": "Aussievision",
-      "published": "2026-12-16T10:37:26+00:00",
-      "categories": [
-        "artists"
-      ]
-    },
-    {
-      "title": "PURPLE RAIN (Prince’s Purple Rain on Broadway) has announced the three actor/musician... - New York Broadway Tours",
-      "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxNVkNyekRuWnlsT0tiSkFvVjN2VmZ1elU4NTE4R20wdnh5TGY3U2RyQ0l6UmhpMUVyYnFYekp5RFZMVEZ5dF9ISGFGSUM0cjdOeXdoSWIzaXI3OWVNZ3ljbnZ3Q1pwcGt5aFp6ZnlHUWxSSkhXQ3NmdFc4djhmN2l3blBENk5oR1pQRGNaaGtqVGtSUE44QVJPSjNyaUJVbEUxWTQybDdWemFrYTdKUEhFMU9ETlpFdXM?oc=5",
-      "source": "New York Broadway Tours",
-      "published": "2026-12-16T10:27:37+00:00",
-      "categories": [
-        "artists"
-      ]
-    },
-    {
-      "title": "Sydney Symphony Orchestra Will Present MOANA Live-to-Film Concert in Australian Premiere - BroadwayWorld",
-      "url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxPM2xQQnU5NS1mTDRiOFdSM2xxS3BWZm8zWFRFajdSSkp6SmhLdjRfUGVrbTd3MzdrOWJKSERRNk95czFscWR6bU9hZ0NxeFVhSzA1UVBFUENXSHVHdDh4a0hQRmNuUmlWQ29RTnhzaHEtOXpxdUQyZlYwUXpnOElGVDZRcklKUlNsWDFlaGdfSmJ0dDBLUFNIUE1ha1VBSHlKcWJtNk5MSTdzcFlWaG8xM3ZVNzVnTERqOWs5OGdaTkpnZHVaQUlXVzRSLXJDSXNwcHJkZ01pYmhoUUpWLUVrSm5R?oc=5",
-      "source": "BroadwayWorld",
-      "published": "2026-12-16T10:11:38+00:00",
-      "categories": [
-        "opera"
-      ]
-    },
-    {
-      "title": "Massive Attack to perform in Athens in July - eKathimerini.com",
-      "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxNQ1A5ajd5ZFk4SmJCUFAzdXZrT1pQeVlZR3NtSmZSWE9wODIzektJT3A4Y3NEZ05mS1R3bnJNUmVJUXpzN19jRWJFUEw0WGk4WTNnMURHaEJvQmxCaGxWVlR0cndfbmVROVg1Z0t4QmhNeHpDODRKRERyQVFCb09fTjNMVFZXSjJPcG4yamw1ek9xbk0?oc=5",
-      "source": "eKathimerini.com",
-      "published": "2026-12-16T10:04:57+00:00",
-      "categories": [
-        "concerts"
-      ]
-    },
-    {
-      "title": "Benton poet, jazz musician Sam Sewell featured at Wednesday Night Poetry - Hot Springs Sentinel Record",
-      "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxQcGtCbnVTQW5ZbldFUm40ZUhlUFFNSEpzQU9KUHJiSG9qay1pUFlPeUt3WnJCU3hhTVJhS0NxdnBrUUpQeG8yMF90Nm9wMFU2Z1VVMWd3WkVOdmpEQkR4X3EwZW9TT3M2NTRVXzNUTkVpakZ0cWt3Z2EwbGpqUHB6SEg0REl6MU9nU2JTUkx1UU91Zw?oc=5",
-      "source": "Hot Springs Sentinel Record",
-      "published": "2026-12-16T10:03:00+00:00",
-      "categories": [
-        "artists"
-      ]
-    },
-    {
-      "title": "Cherry Bomb Releases Energetic Rendition Of Wham!’s ‘Last Christmas’ - music is to blame.",
-      "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNcHdFdlVJTnJ6OGFBTEZQcEtRMm5aeS1mWi1DS3hqUl9jTXVQcVVSUDBIOUJYZWdQSHd2dlFoZGVYT25ETHlnUU5xc2puSGhIQUFIM0ZkZVgzOFFkSUJIR0N5dDNKdC1aY21YRDdVd0JDNVp3TXluNExXSG9ub2JHNFhR?oc=5",
-      "source": "music is to blame.",
-      "published": "2026-12-16T10:01:41+00:00",
-      "categories": [
-        "concerts"
-      ]
-    },
-    {
-      "title": "'Dune: Part Three' is an admirably ambitious and occasionally effective trilogy-capper - WBUR",
-      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE0zOERhVWVrcVRRcU5TdWZOVG5mVzJkWTdKbTlqMThuYUZUY3ltcDVUVUZ6RXluZ1B0MmxSeXFaYlRVV0c3NDI4WXJWMklVTUVmQWRxYTZmOFJfWUIyUVlVOEgxeEtTVGZOajN6ZnAtckZtZw?oc=5",
-      "source": "WBUR",
-      "published": "2026-12-16T10:00:59+00:00",
-      "categories": [
-        "warner"
-      ]
-    },
-    {
-      "title": "The Song Remains The Same - Mountain Times",
-      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE1RSlZ0Qkl0MzI3STNUWmFHb1RiV1ZCa2stdHAzVzNqQVRtYV9vbzU1TmxoSTR0SHQ1OHFHSU5EcmlOcWw1YTFDcHVRYW96eDR2QTU1bVE2X016UzJ3ZXdkM0o0R2pqaWk4TVVwM2dqWjJ3QQ?oc=5",
-      "source": "Mountain Times",
-      "published": "2026-12-16T10:00:13+00:00",
-      "categories": [
-        "concerts"
-      ]
-    },
-    {
-      "title": "'Screwed-up situation': Firm tied to Lutnick has secretive, Pentagon-funded customer - NPR",
-      "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNWlRfeUtkWXVDNDlkcWcxYWppQzlOQXE0MFFjUHV5MjF0Q3pQUzYtQW1odHl0bXQtQXRlOXN5c2QyUE9JOEEzR0NWVzlxU25hQTRFREMxbzU1ZkU5cWZTQV9yb2diaTFFYVZneXNPd3FMWm1oQ0RTUzM5eFZlLU1JRmViRQ?oc=5",
-      "source": "NPR",
-      "published": "2026-12-16T10:00:00+00:00",
-      "categories": [
-        "artists"
-      ]
-    },
-    {
-      "title": "Spearfish’s Dakota Youth Orchestra to perform at the SD Capitol - Black Hills Pioneer",
-      "url": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxOeTUyMWZYMlI0NTFrVk1LNHVhb3AwaTFTci1TYktMRzd5amY3eC1DaXdCV2JjUFFZZjUwSjBDR19ubGEyWDJidjFPUE1YZE9uZkFCQlNaaVhpcGt6Q1pVSTlDTWFabEUwOXhCYU9TaTJSV2xYV090V3I0ZDVHbjJBcnpuODhSWTJqdzhTdTJDV1pZc3otYk5oQkJGdXpoSVhuZ2lPRTVLRE51T1NHZ1V2S2dhbHJHdENSV01xc1N2dEFWaDhlT2JfNVF6bFBkYl9rMUlkT08xd0lyZUpHWm9vVFBYdWE?oc=5",
-      "source": "Black Hills Pioneer",
-      "published": "2026-12-16T10:00:00+00:00",
-      "categories": [
-        "opera"
-      ]
-    },
-    {
-      "title": "Jessica Cottis Makes Sold-Out Debut with the Royal Stockholm Philharmonic Orchestra - IMG Artists",
-      "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQSGNHYi1COXN0Y3VNQmg5cGNmWTdnUi03bTQtbVVYNU1nYnZLb3h1TFNWLXFHQ0l5OTBWQUg2dWFnbmJ4VWc3NDRaaTE3MGpvckRGTGF4QXg2eEF5ZnphTmJfamtYWHpZRzJxYXB4UGNUREpZUWNaUndkS1pVeVV6V1JqOUllTUpVdURJZHFQaUk0bkJlcms0RDh0T3hRNDhyZ1l2Vl9lY01seHVqZE54a1N3?oc=5",
-      "source": "IMG Artists",
-      "published": "2026-12-16T09:58:03+00:00",
-      "categories": [
-        "opera"
-      ]
-    },
-    {
-      "title": "Disney's Chicken Little - Los Angeles Premiere - Arrivals - IMDb",
-      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9rY09VTUhDV1Nmd1ZrNDhpOHhrbTVmM0lFR21ESzlCZWE5U0c4cXdHNVdIcWtYdDdOTDdjQ0I3eHktcGQtQnI2bkhXQ3F6TTNYMVlXZHZHUUItd0JlY1IyQnVNbEJVX0R4MGxlNE5iZGQ2SnB4bWc?oc=5",
-      "source": "IMDb",
-      "published": "2026-12-16T09:52:39+00:00",
-      "categories": [
-        "disney"
-      ]
-    },
-    {
-      "title": "Brockton Symphony Orchestra to host holiday concert in Canton - Enterprise News",
-      "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxPTGprTy1aekUzT2poNW5VVFJGaWk3enJyU1pmRVhNMWgtQXNVbEotdUNVZ3QyTVVXMzVmU0w3RXUzQmRvY08zRzBUUUVWOEtyQTZ0SEN3REtvVzV1T1RUZ2tMZjZMUEQ5YVpEUFdpVjlWb0RmcHU5VTRYbGpUY3NVOGd2LXVLd01NZUpTSEE1SWFLTlU2bm0xMHVkNjBCaGxsbzNMTEFNUUtjRVJVMUoycTN5MWRkT1YyTGk1RXh3MHJiMFV4YjVIR3JhMjFwWEN1Z0JYaUlvSU9sOFBCdXhETg?oc=5",
-      "source": "Enterprise News",
-      "published": "2026-12-16T09:47:00+00:00",
-      "categories": [
-        "opera"
-      ]
-    },
-    {
-      "title": "WE'RE HEADING BACK TO MIDDLE-EARTH\n\nWarner Bros released the first teaser to the newest addition to the \"The Lord of the Rings\" franchise, \"The Hunt for Gollum,\" set to premiere on December 17, 2027.\n\n(Screenshots from W",
-      "url": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxPaEhDU1ZuQ2o0Y0RhSHBSelUxcnVGT3I4NWRhTDVGSXpDWWxJZEdfOFVwckFnU2EwaDhEbjg3aXQyMVp3bzFuZlBnVUlIb25MMnVDWE1COXJESGtjUkJCRE9MNGlTZDFDSzZHMktUSXFhMDhuS05iMHB4eVB1YTRzM3pIbERtYkp6TF9qbmo5NmctRFprbmVzYmVWVDZObW9wNWgyRUFLNWczZ21wd1lHaWJOY1hyb0xyUmVseFlDRFJDeVptN2N5UHNxXzNyTHNRWjQ5cFZFaw?oc=5",
-      "source": "Facebook",
-      "published": "2026-12-16T09:40:34+00:00",
-      "categories": [
-        "warner"
-      ]
-    },
-    {
-      "title": "Skydance expects a $200M earnings hit after Warner Bros. deal, CultureCrave reports - Digg",
-      "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE5kQjJmZ1R5MHpENVROeEJKQS0yZlg0aTBHYk9JWkxhUWlRLXRGNXVxOExqU196Q2xrcFNuQ0thTko0S3RzeFVUMVI5b1Jmd083?oc=5",
-      "source": "Digg",
-      "published": "2026-12-16T09:39:28+00:00",
-      "categories": [
-        "warner"
-      ]
-    },
-    {
-      "title": "Simply Beethoven: Dudamel Transforms the Orchestra into a Single Instrument - Hollywood Times",
-      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNMDBBTkJfVFVQNExsOXdfTUtuS09fSHVXOEplME5lVWZOUF9EcnlKSFliX1Nvaks4WXZrdkI0UUY4UllOcVd5aTQ3RmlCbGRYUXh1b1lzRmtITHpHcklLLV9LVzNOWG9LYVoxaTJFR2ZJUXhRcTdUNi1rckZ0WUNENWZLRGg5ZFlpd3JGd0lKVTViZTNacHNVOUVudW01RFhwM3BxWQ?oc=5",
-      "source": "Hollywood Times",
-      "published": "2026-12-16T09:17:20+00:00",
-      "categories": [
-        "opera",
-        "film"
-      ]
-    },
-    {
-      "title": "PHOTOS: Whitefish High School orchestral spectacle - Whitefish Pilot",
-      "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPclc3Uy00d3liZEd1R2F0V2pGcnpCNHlEZmwtbjV1amNiZDdzSE5LMThmbWI1d1lkQWZXT2Z6RGdSYUpIaGNaR1dKVXlpTjJfX3AwUVljcXNndkJ2RHhrVlRRc2hyNWt0bDhqVGw3anUxVVpudXEySmVWaUpaLTZramxzZVpuOWEyTS1JUTNZME5LeV9RYXVyb2ln?oc=5",
-      "source": "Whitefish Pilot",
-      "published": "2026-12-16T09:01:51+00:00",
-      "categories": [
-        "opera"
-      ]
-    },
-    {
-      "title": "Disney moviemaker gives a peek at how magic is made - Gulf Today",
-      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQazRUYkZJcXlNNTNXY2MycWNKMlFqQk00bzA5TVp2QndhVlBfRE5WSXFHZkV0bmd0N1JNaGpKb2w0YUNTQXdpa0xLSzFtak1Pa2N6UmZpbUpfQzlBZjFFeERjNE1YRndRQndQSXV2anNWc2RXTllna2hHb2d2T1VMSllGeUZlVGQybXVJMzJIZ3VVaDZoMk9wdDh2OA?oc=5",
-      "source": "Gulf Today",
-      "published": "2026-12-16T08:53:34+00:00",
-      "categories": [
-        "disney"
-      ]
-    },
-    {
-      "title": "Sydney Symphony Presents the Australian Premiere of Disney’s Moana Live-to-Film Concert - AussieTheatre.com",
-      "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPbFl3NTBVT3U1VS13M3NpWXVzUEsxZEZDOTh5QzJrdjlOLUljb2pIZGMzODEyb3I3X2w0SDhoSkpWZUlFM2ltUUVQUHZXbnR3ODE3Y2M4RDg5WlhZQ25WckNadE1lNDdNWmhaa1NwQ1JUN0NKOWlUOGljMUVXUHFQcUdRRFNsbm1OczhvSmVGRVN0Mzhtc1RESGY3UWMwSWo0NERjeUdZRnRRRGFPVmdiVFVaVXgzTUczM2ZVNnRnLXJaSU3SAcgBQVVfeXFMT2w5dkJHa21RUC1FM0puWWw5elRIUGQxTTBEdGp6cU0zYTBHdVZ6Ulc1NVJZcnl0bDNIN0w2X2ZWMEZGNmZ1eVpPaG1Wc0N0OFlNcHIxRzlZY0dTUENEVDZKRXcwUHhtVGhoeU9IMVhVTEY1bUh2VXZHNVc5dHg1Q2Q1RUc5YUtzY0JpakNTa29Ic1lCcnZhUWtsMlNpWGxBSHluZ0tveFN0Xzc1ams2TkRtOTdKZzItWFotMnpXR1dEUUlxcm1RQlY?oc=5",
-      "source": "AussieTheatre.com",
-      "published": "2026-12-16T08:52:24+00:00",
-      "categories": [
-        "disney"
-      ]
-    },
-    {
-      "title": "Dark Star Orchestra Announces March 2027 Northeast Tour - Live For Live Music",
-      "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPRmFIZE1vVHJwSG9vdVdBa0tPemRjQzdEZFNNYlZrV2ZuckFPZHNnU1JudmIxTUd4Z1Fja3o4X3RCYncwaHlCYlFyOXktTnZCM3RkMmptOV9PNWZyNGpzMVdHMWxoTUhvR3J1SVM0dXk1NjNlY2pkekpmS2xsNmxEb0Q3RWZRd0N2cXlTbEJvLUJXajVuN3drdnBCVURoRG4t?oc=5",
-      "source": "Live For Live Music",
-      "published": "2026-12-16T08:29:46+00:00",
-      "categories": [
-        "opera"
-      ]
-    },
-    {
-      "title": "Why is the Avengers: Doomsday post-credits scene only in Infinity Vision? What Disney's format is for - Nacionale",
-      "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQUWQzNmVwWThRNUlqZzJRNlM2S1ZtREJHZGVFZ3VFZkRJcmhGSDJSU3lTUXk5SW51R1VTVXpub29sNWlBSVBNYXNwc2RUVzlLT0t6bTE5eGpzX1UwV0FOS2dhbkFqQ0poZGRCMnFNWWNZb1FsSS1aMWttNi1YRG0wM21raWdjSFluYUxXY1F3bjNRRWZCQlMyQ0ViVXpOUDBYVk9aWXZwa3hvQjE3di1WckNZOWZFbTJQb205TWN6dkZRT1U?oc=5",
-      "source": "Nacionale",
-      "published": "2026-12-16T08:06:38+00:00",
-      "categories": [
-        "disney"
-      ]
-    },
-    {
-      "title": "Cavern Club to celebrate 70th anniversary with Liverpool live music festival - Explore Liverpool",
-      "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOYU5wME16OW80VnJKMWo1aU1WZHJfaVhnOTlhSmlNQXlHNlhSUm5MTGFXNHVLNEJaWjRKTjNuU19sc3dPX1BOTXdWRHRnNnNhT3dtWk83b2lTYUhoc283QWVyXzVHSmdOa3U1R3lqeGVvMmFEeEdmV0hnS2VMSEtYUFYxWFRnRWd6dDROTnN3WEF1T1ZYcV8xc01EY01oZFNiZzVicW9vcmVMcW8?oc=5",
-      "source": "Explore Liverpool",
-      "published": "2026-12-16T08:05:29+00:00",
-      "categories": [
-        "festivals"
-      ]
-    },
-    {
-      "title": "UPI Almanac for Wednesday, Dec. 16, 2026 - upi",
-      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNenkwSng0R0F2SDBHaGEzVnplaUZBT0J5dmlwcjVzMXg0a1hseTdIVDQ3THNjaTV3YjZ0Mm1LLUFOVmFINm9ReUNyUi1HMzlkZGxsdWJ6dldyTzllcmtsMDhNamF5VEVFbnRERldGOUUtRDJZdmtCT1hDYmp3RmhJMllmNHd2QV9xNDFrdlFHUmZ0VlNDRnVz0gGcAUFVX3lxTFBvYUNCM2pvWm83ekJRSVVFRzhPVTJuYkM5S0UyNURzcjYtWEU0ZXNQQlBqckl1YXFXTjkxX0p6ZUZkNGNyNVRrYlk1QmFUWGt1aEFRYWtySnUtT1lDSXZHeFFWNmVNbXExRWdKdGtvVzRZZ1ZJc0hSUmV2SEp1MzRDNXhlbUhqSnBhU292RXM0aDJoTGd2ay1iZUlJXw?oc=5",
-      "source": "upi",
-      "published": "2026-12-16T08:00:07+00:00",
-      "categories": [
-        "artists"
-      ]
-    },
-    {
-      "title": "Vienna Light Orchestra Christmas Tour 2026 - The Daily Post-Athenian",
-      "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxNemRlN0tfZGN3Nmh0UTV2U2dlOTV2UUx6TmE4SmNlNFhMelVhbzFBM3o0QlM3ZXJ0S3B1Ukp2T0xGanBtZld3VGRSZUlQWWx2UmJ4T2F1YjBtamlvRGhhYWtLOFExRVNnSEo2UVFKOHQxeVRpSnV2cG9jY1dNWWR0MkFSOFdoejZrT1kyLUJQQnFPQnZpMTZzcE1STVlQVW80VExLVFpRVjZDVFRnZ0FrajZRa09pSlViMEwwOXpzOXJkWmM?oc=5",
-      "source": "The Daily Post-Athenian",
-      "published": "2026-12-16T07:45:49+00:00",
-      "categories": [
-        "opera"
-      ]
-    },
-    {
-      "title": "Area musician releases Christmas album ahead of performance - Observer Today",
-      "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQR3EyU0V1SE5meVY5UVhFWlVUOGtCcWd5RXdKeUNqbEtBbmdSQ1lSb1RkZ3dxNDBjaGE4VEtWSV9JV3lrWVVuNElQbzlYbzMxckIyUlRNa0JCeENDa1R0bnZCenNoZS1uSU9WbnJuVktJTTZsdkVkNWhpaVZFaHk1dWhab3dlTUNfXzhHczJEZWZkRUh5empwWFBBbVJyZmRBVXA5b0M2bFR2dUZ5d1dMX2MwVndoUFE?oc=5",
-      "source": "Observer Today",
-      "published": "2026-12-16T07:29:03+00:00",
-      "categories": [
-        "artists"
-      ]
-    },
-    {
-      "title": "A Trans-Siberian Orchestra Tribute by Siberian Solstice: Siberian Solstice Concert, “The Angel’s Gift” Show! A Trans-Siberian Orchestra Tribute - KPCNews",
-      "url": "https://news.google.com/rss/articles/CBMisgJBVV95cUxOTlVoZG0wVk05MjQ3dzY0bjJUTmFWX21WQms1V2lPOHVQR1dKcHktdjFwUWxOTjV5Tjd4SnJlMzUxbkJsR0pXSjJGZnBDeldaNXR2SzJ3ekptUVBaNy01X0UxTWhyRG5lVVBRUktPZmQ3RFlJcTItcXo2ZU1XZC1ab0xOOTI4OHUtVWhXUnZmTWFPZl9KNUZTcUdCczNWelhZNGphREhoUzA1bm9NazlRUlNyTVU5Ti1RUFV2X1VFekhEMklhb3Utcy02Zmt0OU9wY21DR0t1YmhPOFNxa2xKOTNrbDQwWElkRWs1Z0lLWmcyMWRtSjJsN0dzTVM3Sm5pRmlQQ0lrLWNVb1FpekJNLWQxdDd0cEJONDZTOW1yV2JDSFQzU1oxWWlZTnpNQmZKVXc?oc=5",
-      "source": "KPCNews",
-      "published": "2026-12-16T07:08:14+00:00",
-      "categories": [
-        "opera"
-      ]
-    },
-    {
-      "title": "Princeton Symphony Orchestra Performs Old and New Works - Town Topics",
-      "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOX3c2ZUo0ZkJnNWdua0ZGM1FBZTBmQ2xsSDJHMXJPV1ZwZmJSZkhJMTZMWTR5RnVrOE5oNXhPWkxxR3ZFWjZpQzJMcXBlb0ZqUXNNcVJoVlQ3Y1o5cGJqLVVESU1nNEdHU3dGYW1PSXQ1dm90akpta0Ryd3NpVzJ4QmlhWnU5QkJqLU9CVG9aWG1zeXhNQkVVMUpn?oc=5",
-      "source": "Town Topics",
-      "published": "2026-12-16T06:50:03+00:00",
-      "categories": [
-        "opera"
-      ]
-    },
-    {
-      "title": "Kinepolis, Disney and CJ 4DPLEX Unveil \"Avengers: Doomsday\" SCREENX Takeovers Across Europe and North America - The Malaysian Reserve",
-      "url": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxPV2FfNU03d1Fla1l3Q1dKbUc1MWZocXp2OEhlYmFubWNZZTQ4YWhRNkhTbWw2dDFJUUoyMVo0M0FNMlRlRk9meWFfWno1UTRMcGJUcnV2NHd3blpoQUZMbkREZlRaX0czTkZGVWRMYlJ4YV9zMHMxcTdrN3BBSFpEUk5Fd09wcnJWWUkxOFFaaVZERTRRVXBPY0VWd3o1bEpnMy12MzdPejVWSGxTelYxRzB1QkU2aXZLS2hkNG1rdnhBNHVnMHJVLVEweVlsYjlLU2hObndRcHBEcnIzVEY3a2ZrSQ?oc=5",
-      "source": "The Malaysian Reserve",
-      "published": "2026-12-16T06:22:13+00:00",
-      "categories": [
-        "disney"
       ]
     }
   ]

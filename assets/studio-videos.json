@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T18:11:53.668694+00:00",
+  "updated": "2026-12-17T00:10:36.182981+00:00",
   "channels": {
     "disney": [
       {
@@ -101,6 +101,22 @@
     ],
     "warner": [
       {
+        "youtubeId": "gAtN7XITvbQ",
+        "title": "The vision is clear. Experience Dune: Part Three in theaters and IMAX Friday. Get tickets now.",
+        "source": "Warner Bros.",
+        "published": "2026-12-16T22:00:36Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=gAtN7XITvbQ"
+      },
+      {
+        "youtubeId": "-fVERjZFTFo",
+        "title": "It’s a thumper. Use the Desert Chant to show your #DuneMovie excitement, reactions, and cosplay.",
+        "source": "Warner Bros.",
+        "published": "2026-12-16T20:09:02Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=-fVERjZFTFo"
+      },
+      {
         "youtubeId": "niQ8TNTZbo4",
         "title": "Facing the unknown… Experience Dune: Part Three in theaters and IMAX Friday. Get tickets now.",
         "source": "Warner Bros.",
@@ -179,22 +195,6 @@
         "published": "2026-12-14T20:00:31Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=aApB9rlPxOA"
-      },
-      {
-        "youtubeId": "sQmxl0_1bgE",
-        "title": "From the beginning to the end with Zendaya.",
-        "source": "Warner Bros.",
-        "published": "2026-12-14T19:00:13Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=sQmxl0_1bgE"
-      },
-      {
-        "youtubeId": "adDR1W5Uweg",
-        "title": "From the beginning to the end with Timothée Chalamet.",
-        "source": "Warner Bros.",
-        "published": "2026-12-14T18:08:49Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=adDR1W5Uweg"
       }
     ]
   }
