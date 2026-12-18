@@ -12,7 +12,7 @@ function render(href,page,saved) {
   const storage = new Map(saved ? [['b6l-language-manual',saved]] : []);
   const options = [], listeners = {}, routes = {};
   const links = [support, 'https://www.studiosb6l.com/conta/','https://www.studiosb6l.com/'].map(href=>({href}));
-  const text = Array.from({length:7}, (_,i)=>({dataset:{publicCopy:String(i)}}));
+  const text = Array.from({length:page==='theatre'?28:7}, (_,i)=>({dataset:{publicCopy:String(i)}}));
   const picker = {append:option=>options.push(option),addEventListener:(name,cb)=>{listeners[name]=cb},hidden:true};
   const document = {
     body:{dataset:{publicInstitution:page}},documentElement:{},createElement:()=>({}),
@@ -59,4 +59,17 @@ test('the fallback remains a working static link, and support does not change or
   const help = readFileSync(new URL('../ajuda/index.html',import.meta.url),'utf8');
   assert.ok(help.includes(support));
   assert.ok(help.includes('mailto:studiosb6l@gmail.com'));
+});
+
+test('theatre and cinema renders every role, condition and footer label across ten locales',()=>{
+  const titles = ['Teatro e cinema','Theatre & Cinema','Teatro y cine','Théâtre et cinéma','Theater und Film','演劇と映画','戏剧与电影','المسرح والسينما','Театр и кино','Театр і кіно'];
+  for (const [i,lang] of languages.entries()) {
+    const r = render('https://www.studiosb6l.com/theatre-cinema/?lang='+lang,'theatre');
+    assert.equal(r.document.title,titles[i]+' | STUDIOSB6L');
+    assert.equal(r.text[4].textContent,titles[i]);
+    assert.ok(r.text.every(node=>typeof node.textContent==='string'&&node.textContent.trim().length>0));
+  }
+  const html = readFileSync(new URL('../theatre-cinema/index.html',import.meta.url),'utf8');
+  for (const role of ['actor','director','venue','company']) assert.ok(html.includes('href="/conta/?area='+role+'"'));
+  assert.deepEqual([...html.matchAll(/data-public-copy="(\d+)"/g)].map(match=>Number(match[1])),Array.from({length:27},(_,i)=>i+1));
 });
