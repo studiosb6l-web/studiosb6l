@@ -43,7 +43,7 @@ jobs:
           fs.writeFileSync('stripe-test-infrastructure.json',JSON.stringify(evidence,null,2));
           console.log(JSON.stringify(evidence,null,2));
           JS
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: stripe-test-infrastructure-${{ github.run_id }}
           path: stripe-test-infrastructure.json
