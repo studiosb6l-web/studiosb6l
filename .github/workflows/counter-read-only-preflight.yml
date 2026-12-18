@@ -1,0 +1,47 @@
+name: STUDIOSB6L counter read-only preflight
+on:
+  push:
+    branches: ['dot/counter-preflight-20261218']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Confirm existing capabilities without making changes
+        env:
+          CF_READ_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GA_SITE_VISITS: ${{ secrets.SITE_VISITS_GA4_SERVICE_ACCOUNT }}
+          GA_OWNER: ${{ secrets.OWNER_GA4_SERVICE_ACCOUNT }}
+          SITE_PUBLISHER: ${{ secrets.SITE_VISITS_PUBLISH_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          const token=process.env.CF_READ_TOKEN;
+          const state={githubAnalyticsBindingAvailable:!!(process.env.GA_SITE_VISITS||process.env.GA_OWNER),separateStaticPublisherAvailable:!!process.env.SITE_PUBLISHER};
+          if(!token){console.log(JSON.stringify({...state,cloudflareReadAccess:false}));process.exit(0);}
+          const host='https://api.cloudflare.com/client/v4';
+          const path='/accounts/8ada1c4a636906c35b369d4d682f6d4e/workers/scripts/studiosb6l-artists-api';
+          const options={method:'GET',redirect:'error',signal:AbortSignal.timeout(8000),headers:{Authorization:'Bearer '+token,Accept:'application/json'}};
+          const get = async (endpoint)=>{
+            try {
+              const res=await fetch(host+path+endpoint,options);
+              if(!res.ok)return {status:res.status};
+              const j=await res.json();return {status:res.status,body:j.success?j.result:null};
+            }catch {return {status:0}}
+          };
+          const [deploy,settings]=await Promise.all([get('/deployments'),get('/settings')]);
+          const current=deploy.body?.deployments?.[0];
+          const versions=(current?.versions??[]).filter(v=>/^[a-f0-9-]{36}$/i.test(v.version_id)&&typeof v.percentage==='number');
+          const metadata=await Promise.all(versions.map(async v=>{
+            const item=await get('/versions/'+v.version_id);
+            const annotations=item.body?.annotations??{};
+            const names=Object.keys(annotations).filter(n=>/^[a-zA-Z0-9_./:-]{1,60}$/.test(n));
+            const sourceHash=Object.entries(annotations).find(([n,t])=>/commit|source/i.test(n)&&typeof t==='string'&&/^[a-f0-9]{40}$/i.test(t))?.[1]??null;
+            return {id:v.version_id,percentage:v.percentage,versionReadStatus:item.status,annotationNames:names,sourceHash};
+          }));
+          const bindings=settings.body?.bindings??[];
+          console.log(JSON.stringify({...state,deploymentsStatus:deploy.status,settingsStatus:settings.status,
+            ownerAnalyticsBindingPresent:bindings.some(b=>b.name==='OWNER_GA4_SERVICE_ACCOUNT'),
+            activeVersionCount:versions.length,activeVersions:metadata}));
+          JS
