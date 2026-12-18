@@ -17,7 +17,8 @@
   if(typeof document.head?.append !== 'function')return;
   if(document.querySelector(selector))return;
   const script=document.createElement('script');
-  script.src='/assets/unified-language-picker.js?v=1';
+  script.src='/assets/unified-language-picker.js?v=2';
+  script.id='b6l-unified-language-loader';
   script.setAttribute('data-b6l-unified-language-loader','');
   document.head.append(script);
 })();

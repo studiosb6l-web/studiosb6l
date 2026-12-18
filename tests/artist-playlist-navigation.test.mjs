@@ -6,17 +6,19 @@ const home=readFileSync('index.html','utf8');
 const asset=readFileSync('assets/artist-profile-language.js','utf8');
 const template=readFileSync('scripts/build_artist_directory.py','utf8');
 
-function homeDestination(hash,preferred){
- const [,branch]=home.split('// Legacy artist links and bookmarks used the home hash before the catalogue moved.\n');
- assert.ok(branch);
- const [first]=branch.split("else if(['ja'");
+function homeDestination(hash,preferred,query=''){
+ const match=home.match(/if\(location\.hash==='\#playlists'\)\{[\s\S]*?\n\}/);
+ assert.ok(match);
  let destination;
- runInNewContext(first,{URL,preferred,window:{location:{hash,origin:'https://www.studiosb6l.com',replace:url=>{destination=url}}}});
+ runInNewContext(match[0],{URL,preferred,location:{
+  hash, href:'https://www.studiosb6l.com/'+query+hash, replace:url=>{destination=url}
+ }});
  return destination;
 }
-test('legacy playlist links go to the catalogue, and unrelated home anchors stay put',()=>{
- assert.equal(homeDestination('#playlists','pt'),'https://www.studiosb6l.com/catalogue.html?lang=pt#playlists');
- assert.equal(homeDestination('#playlists','ja'),'https://www.studiosb6l.com/catalogue.html?lang=en#playlists');
+test('legacy playlist links preserve each supported language, original parameters and catalogue anchor',()=>{
+ for (const lang of ['pt','en','es','fr','de','ja','zh','ar','ru','uk']) {
+  assert.equal(homeDestination('#playlists',lang,'?marker=1'),'https://www.studiosb6l.com/catalogue.html?marker=1&lang='+lang+'#playlists');
+ }
  assert.equal(homeDestination('#work-3','pt'),undefined);
  assert.equal(homeDestination('#listen','en'),undefined);
 });
@@ -33,7 +35,8 @@ test('existing artist pages get a localized internal link while other pages rema
  runInNewContext(script,{document,MutationObserver,location:{pathname:'/concertos/artistas/the-fuzztones-q83626/'}});
  assert.equal(link.href,'/catalogue.html?lang=pt#playlists');
  root.lang='fr';languageChanged();assert.equal(link.href,'/catalogue.html?lang=fr#playlists');
- root.lang='ar';languageChanged();assert.equal(link.href,'/catalogue.html?lang=en#playlists');
+ root.lang='ar';languageChanged();assert.equal(link.href,'/catalogue.html?lang=ar#playlists');
+ root.lang='zh-Hans';languageChanged();assert.equal(link.href,'/catalogue.html?lang=zh#playlists');
  link.href='/unchanged';
  runInNewContext(script,{document,MutationObserver,location:{pathname:'/concertos/artistas/'}});
  assert.equal(link.href,'/unchanged');

@@ -11,7 +11,12 @@ const labels={
  pt:['Oportunidades em destaque','Para mais informações sobre este anúncio, subscreva o plano PRO.','Anterior','Seguinte','Pausar','Retomar','Prazo'],
  es:['Oportunidades destacadas','Para más información sobre este anuncio, suscríbete al plan PRO.','Anterior','Siguiente','Pausar','Reanudar','Plazo'],
  fr:['Opportunités à la une','Pour en savoir plus sur cette annonce, abonnez-vous au forfait PRO.','Précédente','Suivante','Pause','Reprendre','Date limite'],
- de:['Ausgewählte Angebote','Abonnieren Sie den PRO-Tarif, um mehr über dieses Angebot zu erfahren.','Zurück','Weiter','Pausieren','Fortsetzen','Frist']
+ de:['Ausgewählte Angebote','Abonnieren Sie den PRO-Tarif, um mehr über dieses Angebot zu erfahren.','Zurück','Weiter','Pausieren','Fortsetzen','Frist'],
+ja:["注目の募集", "この募集の詳細を見るにはPROプランに登録してください。", "前へ", "次へ", "一時停止", "再開", "応募締切"],
+zh:["精选机会", "订阅 PRO 方案以查看此信息的详情。", "上一个", "下一个", "暂停", "继续", "申请截止"],
+ar:["فرص مختارة", "اشترك في خطة PRO لمعرفة المزيد عن هذا الإعلان.", "السابق", "التالي", "إيقاف مؤقت", "استئناف", "آخر موعد للتقديم"],
+ru:["Избранные возможности", "Чтобы узнать подробности об этом объявлении, подключите тариф PRO.", "Назад", "Далее", "Пауза", "Продолжить", "Срок подачи"],
+uk:["Обрані можливості", "Щоб дізнатися більше про це оголошення, оформте підписку PRO.", "Назад", "Далі", "Пауза", "Продовжити", "Строк подання"]
 };
 const display=value=>typeof value==='string'?value.trim().slice(0,190):'';
 

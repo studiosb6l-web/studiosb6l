@@ -58,7 +58,7 @@ test('standalone catalogue listening loader installs exact shared script once an
         selector==='script[data-b6l-platform-layout]'&&(existing||appended.length>0),
       querySelectorAll:()=>[],getElementById:()=>null,
     };
-    const vm={document,window:{},MutationObserver:class{observe(){}},URL};
+    const vm={document,location:{pathname:'/catalogue.html'},window:{},MutationObserver:class{observe(){}},URL};
     runInNewContext(catalogue,vm);runInNewContext(catalogue,vm);
     return appended;
   }

@@ -12,7 +12,7 @@ for (const path of ['obras/romeo-e-julieta','obras/salmo-130-de-profundis','obra
     const isRx = path === 'obras/romeo-e-julieta';
     for (const network of isRx ? ['','Instagram','TikTok'] : ['Facebook','Instagram','TikTok']) assert.ok(section.includes('data-copy="' + network + '"'));
     assert.equal((section.match(/<svg aria-hidden="true"/g) ?? []).length, 3);
-    assert.ok(page.includes('defer src="/assets/work-share.js"'));
+    assert.match(page, /defer src="\/assets\/work-share\.js(?:\?v=[^"]+)?"/);
     assert.doesNotMatch(section, /src="https?:|<form/);
     const external=[...section.matchAll(/href="(https:[^"]+)"/g)].map(m=>new URL(m[1]));
     if (isRx) {
@@ -31,7 +31,7 @@ function mount({ share, writeText } = {}) {
   const get = {'[data-work-link]':link, '[role="status"]':status, details:manual, '[data-native-share]':native};
   const section = {querySelector:s=>get[s], querySelectorAll:()=>[network]};
   const document = {title:'Romeu e Julieta', documentElement:{lang:'pt'}, querySelectorAll:()=>[section]};
-  runInNewContext(read('assets/work-share.js'), {document,navigator:{clipboard:{writeText},share}});
+  runInNewContext(read('assets/work-share.js'), {document,window:{},navigator:{clipboard:{writeText},share}});
   return {network,native,manual,status,link};
 }
 test('tap a social icon to copy the work URL, not to publish', async () => {

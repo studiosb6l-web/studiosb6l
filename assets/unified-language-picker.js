@@ -25,24 +25,28 @@
     if(nav.querySelector('select'))return;
     const links=Array.from(nav.querySelectorAll('a[hreflang][href]')).filter(a=>known(a.hreflang));
     if(links.length<2 || links.length!==nav.querySelectorAll('a').length)return;
-    const urls=new Map();
+    const destinations=new Map();
     const menu=document.createElement('select');
     for(const a of links){
       const url=new URL(a.href,location.href);
       if(url.origin!==location.origin || !/^https?:$/.test(url.protocol))return;
       const lang=key(a.hreflang);
-      if(urls.has(lang))return;
-      urls.set(lang,url);
+      if(destinations.has(lang))return;
+      destinations.set(lang,a);
       const option=document.createElement('option');
       option.value=lang;
       option.textContent=languages[lang];
       menu.append(option);
     }
     const current=key(links.find(a=>a.getAttribute('aria-current')==='page')?.hreflang||document.documentElement.lang);
-    if(urls.has(current))menu.value=current;
+    if(destinations.has(current))menu.value=current;
     menu.addEventListener('change',()=>{
-      const next=urls.get(menu.value);
-      if(!next)return;
+      const anchor=destinations.get(menu.value);
+      if(!anchor)return;
+      // Some pages update the target anchor as visitors move between sections.
+      // Resolve it when the choice is made, not when this menu is created.
+      const next=new URL(anchor.href,location.href);
+      if(next.origin!==location.origin || !/^https?:$/.test(next.protocol))return;
       try{localStorage.setItem('b6l-language-manual',menu.value)}catch{}
       location.assign(next.href);
     });

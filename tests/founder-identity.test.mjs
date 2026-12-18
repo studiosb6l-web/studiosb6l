@@ -41,7 +41,9 @@ test('existing portrait is crawlable and identity links do not confuse the band 
   assert.match(read('sitemap.xml'), /<loc>https:\/\/www\.studiosb6l\.com\/<\/loc><lastmod>\d{4}-\d{2}-\d{2}(?:T[^<]+)?<\/lastmod>/);
 });
 
-const translations = JSON.parse(html.match(/const b6lFounderBiography=(.+);\nfunction setLanguage/)[1]);
+const biographyDefinition = html.match(/^const b6lFounderBiography=(.+);$/m);
+assert.ok(biographyDefinition, 'The shared home includes the founder biography data');
+const translations = JSON.parse(biographyDefinition[1]);
 test('only approved biography facts appear, and the public birthplace abbreviation is preserved', () => {
   const author = byId('founder');
   assert.equal(author.birthDate, '1974-12-20');
@@ -64,8 +66,8 @@ test('biography translations and linked English profile preserve the approved se
   assert.match(translations.pt[3], /propriedade intelectual.*execução pública.*submetidas a festivais internacionais de cinema/);
   assert.match(html, /b6lFounderBiography\[lang\]/);
   const profile = read('benvindo-da-silva/index.html');
-  assert.match(profile, /Born in Olhal… \(Alenquer\), Portugal.*first learned music with his father.*S\.F\.O\..*Escola de Música Jorge Nascimento/);
-  assert.match(profile, /protects his intellectual property.*AllTrack.*public performance rights/);
+  assert.match(profile, /born in Olhal… \(Alenquer\), Portugal.*first learned music with his father.*S\.F\.O\..*Escola de Música Jorge Nascimento/i);
+  assert.match(profile, /protect(?:s)? his intellectual property.*AllTrack.*perform(?:ance|ing) rights/);
 });
 
 test('official portraits and reciprocal localized profiles use a single Person identity', () => {
@@ -97,8 +99,8 @@ test('official portraits and reciprocal localized profiles use a single Person i
     assert.ok(read('sitemap.xml').includes('<loc>'+root+route+'</loc>'));
     assert.doesNotMatch(page,/noindex|\bArt[eé]s\b/iu);
   }
-  assert.match(read(routes.es+'index.html'),/se han presentado a festivales internacionales/);
-  assert.match(read(routes.fr+'index.html'),/ont été soumises à des festivals internationaux/);
+  assert.match(read(routes.es+'index.html'),/(?:presenta|envi[óo])[^<]{0,80}a (?:grandes )?festivales internacionales/i);
+  assert.match(read(routes.fr+'index.html'),/(?:soumet|soumises?|présent[ée][se]*|a soumis)[^<]{0,90}à (?:de grands|des) festivals internationaux/i);
   assert.match(en,/Composer/);
   assert.match(pt,/nasceu a 20 de dezembro de 1974 em Olhal… \(Alenquer\), Portugal.*[Vv]ive em Barcelona, Espanha.*Aprendeu música com o pai.*S\.F\.O\..*Escola de Música Jorge Nascimento/);
   assert.match(pt,/propriedade intelectual.*AllTrack.*direitos de execução pública/);

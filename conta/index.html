@@ -42,4 +42,33 @@
  });
  render();
 })();
+</script>
+<script src="/assets/studio-entry-language.js"></script>
+<script>
+(() => {
+  const { selected, translate, localizeLinks } = window.b6lStudioLanguage;
+  const lang = selected();
+  const nav = document.querySelector('nav[aria-label]');
+  if (!nav) return;
+  const anchors = [...nav.querySelectorAll('a')];
+  const original = anchors.map(a => a.textContent);
+  const localize = locale => {
+    localizeLinks(nav, locale, 'a[href^="/"]');
+    localizeLinks(document, locale, 'a[href^="/rede/"], footer a[href="/"], footer a[href^="/?lang="]');
+  };
+  if (lang !== 'en' && lang !== 'pt') {
+    // Registration and payment copy remain in the page language.
+    nav.lang = lang === 'zh' ? 'zh-Hans' : lang;
+    nav.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    nav.setAttribute('aria-label', translate('Platform sections', lang));
+    anchors.forEach((a, i) => { a.textContent = translate(original[i], lang); });
+    document.getElementById('account-language')?.addEventListener('change', () => {
+      nav.removeAttribute('lang');
+      nav.removeAttribute('dir');
+      anchors.forEach((a, i) => { a.textContent = window.b6lAccountText(original[i]); });
+    }, { once: true });
+  }
+  localize(lang);
+  document.getElementById('account-language')?.addEventListener('change', () => { localize(selected()); });
+})();
 </script></body></html>

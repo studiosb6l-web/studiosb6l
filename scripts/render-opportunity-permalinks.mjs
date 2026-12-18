@@ -32,10 +32,14 @@ const pathFor=x=>base+x.slug+'/';
 function layout({title,description,path,expires,archive=false,body}){
  const absolute=WEBSITE_ORIGIN+path;
  const robots=archive?'noindex,follow':expires?'index,follow,unavailable_after: '+expires:'index,follow';
+ const isDirectory=path===base;
+ const directoryAssets=isDirectory?'<script src="/assets/opportunity-index-language.js?v=1" defer></script><script src="/assets/unified-language-picker.js?v=1" defer></script>':'';
+ const picker=isDirectory?'<select id="b6l-directory-lang" aria-label="Escolher idioma"><option value="pt">Português</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="ja">日本語</option><option value="zh">简体中文</option><option value="ar">العربية</option><option value="ru">Русский</option><option value="uk">Українська</option></select>':'';
+
  return `<!doctype html>
 <html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${enc(title)} | STUDIOSB6L</title><meta name="description" content="${enc(description)}"><meta name="robots" content="${enc(robots)}"><link rel="canonical" href="${enc(absolute)}"><meta property="og:type" content="website"><meta property="og:title" content="${enc(title)}"><meta property="og:description" content="${enc(description)}"><meta property="og:url" content="${enc(absolute)}"><link rel="stylesheet" href="/assets/internal-opera-backdrop.css"><link rel="stylesheet" href="/assets/opportunity-permalink.css"><script src="/assets/platform-desktop-layout.js?v=1" data-b6l-platform-layout></script><script src="/assets/opportunity-permalink.js" defer></script></head>
-<body><main><nav aria-label="Navegação"><a href="/">STUDIOSB6L</a><a href="${base}">Todas as oportunidades</a></nav>${body}</main></body></html>\n`;
+<title>${enc(title)} | STUDIOSB6L</title><meta name="description" content="${enc(description)}"><meta name="robots" content="${enc(robots)}"><link rel="canonical" href="${enc(absolute)}"><meta property="og:type" content="website"><meta property="og:title" content="${enc(title)}"><meta property="og:description" content="${enc(description)}"><meta property="og:url" content="${enc(absolute)}"><link rel="stylesheet" href="/assets/internal-opera-backdrop.css"><link rel="stylesheet" href="/assets/opportunity-permalink.css"><script src="/assets/platform-desktop-layout.js?v=1" data-b6l-platform-layout></script><script src="/assets/opportunity-permalink.js" defer></script>${directoryAssets}</head>
+<body><main><nav aria-label="Navegação"${isDirectory?' data-offer-directory-nav':''}><a href="/">STUDIOSB6L</a><a href="${base}"${isDirectory?' data-offer-all':''}>Todas as oportunidades</a>${picker}</nav>${body}</main></body></html>\n`;
 }
 export function renderOffer(row){
  const dest=new URL(row.cta);
@@ -49,6 +53,9 @@ ${row.date?`<p><strong>${row.dated?'Data indicada':'Disponível até'}:</strong>
 <p data-opportunity-closed hidden><strong>Esta oportunidade já encerrou.</strong> <a href="${base}">Vê as ofertas ativas.</a></p>
 <p class="fine">Anúncio de terceiros selecionado pela STUDIOSB6L. Confirma as condições junto da entidade responsável.</p>
 </article>`});
+}
+export function renderDirectory(index){
+ return layout({title:'Oportunidades de trabalho e audições',description:'Consulta vagas, audições e oportunidades de música por cargo e cidade, com uma página pública para cada oferta.',path:base,body:`<h1 data-offer-title>Oportunidades de trabalho e audições</h1><p data-offer-guidance>Consulta o anúncio, a localização e as datas. A candidatura oficial é reservada aos subscritores.</p><p class="fine" data-offer-source-language hidden>Os títulos dos anúncios são apresentados em português.</p><ul lang="pt" dir="ltr">${index}</ul><p><a href="/oportunidades/musica/pt/" data-offer-category>Ver a lista por categoria</a></p>`});
 }
 export async function generate(root='.',now=Date.now()){
  const read=p=>readFileSync(join(root,p),'utf8');
@@ -75,7 +82,7 @@ export async function generate(root='.',now=Date.now()){
  }
  const sorted=[...rows].sort((a,b)=>a.place.localeCompare(b.place,'pt')||a.title.localeCompare(b.title,'pt'));
  const index=sorted.map(row=>`<li data-opportunity-expiry="${enc(row.expires)}" data-opportunity-index><a href="${pathFor(row)}">${enc(row.title)}</a> <span>${enc(row.place)}</span></li>`).join('\n');
- write(directory+'/index.html',layout({title:'Oportunidades de trabalho e audições',description:'Consulta vagas, audições e oportunidades de música por cargo e cidade, com uma página pública para cada oferta.',path:base,body:`<h1>Oportunidades de trabalho e audições</h1><p>Consulta o anúncio, a localização e as datas. A candidatura oficial é reservada aos subscritores.</p><ul>${index}</ul><p><a href="/oportunidades/musica/pt/">Ver a lista por categoria</a></p>`}));
+ write(directory+'/index.html',renderDirectory(index));
  for(const [pt,page] of [[true,ptPage],[false,enPage]]){
   const p='oportunidades/musica/'+(pt?'pt/':'')+'index.html';
   const head=read(p), begin=page.indexOf('<section');

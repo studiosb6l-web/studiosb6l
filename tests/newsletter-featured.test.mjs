@@ -33,7 +33,7 @@ test('the newsletter appears once near the end and the separate panel stays hidd
  assert.match(html,/<div class="b6l-featured-row">\s*<aside class="b6l-featured">\s*<section[^>]*data-featured-opportunities hidden/);
  assert.equal((html.match(/id="newsletter-entry"/g)||[]).length,1);
  assert.ok(html.indexOf('id="newsletter-entry"')>html.indexOf('id="b6l-education"'));
- assert.match(html,/src="\/assets\/newsletter-featured\.mjs\?v=founder-2"/);
+ assert.match(html,/src="\/assets\/newsletter-featured\.mjs\?v=locale-parity-1"/);
  assert.match(html,/newsletter-featured\.css/);
 });
 

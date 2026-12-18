@@ -3,18 +3,20 @@
     const link = section.querySelector('[data-work-link]');
     const status = section.querySelector('[role="status"]');
     const manual = section.querySelector('details');
+    if (!link || !status || !manual) continue;
+    const locale = window.b6lEditorialWorkCopy?.say;
     const pt = document.documentElement.lang === 'pt';
     const copy = async (label) => {
       try {
         await navigator.clipboard.writeText(link.value);
-        status.textContent = label
+        status.textContent = locale ? locale(label ? 'copiedFor' : 'copied', label) : label
           ? (pt ? 'Ligação copiada para partilhar no ' : 'Link copied to share on ') + label + '.'
           : (pt ? 'Ligação copiada.' : 'Link copied.');
       } catch {
         manual.open = true;
         link.focus();
         link.select();
-        status.textContent = pt ? 'A ligação está selecionada. Copia-a manualmente.' : 'The link is selected. Copy it manually.';
+        status.textContent = locale ? locale('manual') : pt ? 'A ligação está selecionada. Copia-a manualmente.' : 'The link is selected. Copy it manually.';
       }
     };
     for (const button of section.querySelectorAll('[data-copy]')) {
