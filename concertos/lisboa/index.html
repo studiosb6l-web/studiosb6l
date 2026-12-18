@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt">
+<html lang="pt" data-concert-city="lisboa">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,6 +15,9 @@
 <meta property="og:url" content="https://www.studiosb6l.com/concertos/lisboa/">
 
 <link rel="stylesheet" href="/assets/editorial-pages.css">
+<link rel="stylesheet" href="/assets/mobile-polish.css">
+<link rel="stylesheet" href="/assets/unified-language-picker.css?v=1">
+<style>.top nav{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;min-width:0} [data-city-source-note]{display:block;margin:.5rem 0 1rem} [data-city-source-note][hidden]{display:none}</style>
 <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "CollectionPage",
@@ -48,60 +51,61 @@
 <script defer src="/assets/analytics-consent.js"></script>
 </head>
 <body>
-<header class="top"><a class="brand" href="/">STUDIOS B6L</a><nav aria-label="Navegação"><a href="/music-store.html?lang=pt#concertos">Concertos e bilhetes</a></nav></header>
+<header class="top"><a data-city-local-link class="brand" href="/">STUDIOS B6L</a><nav aria-label="Navegação"><a data-city-local-link data-city-i18n="6" href="/music-store.html?lang=pt#concertos">Concertos e bilhetes</a><select id="b6l-city-concert-language" class="b6l-unified-language-picker" hidden></select></nav></header>
 <main>
-<p class="eyebrow">Agenda de Lisboa</p>
-<h1>Concertos de música clássica em Lisboa</h1>
-<p class="lead">Uma seleção de música clássica ao vivo em Lisboa. Os próximos concertos aparecem primeiro e as datas passadas ficam no arquivo.</p>
+<p class="eyebrow" data-city-i18n="3">Agenda de Lisboa</p>
+<h1 data-city-i18n="2">Concertos de música clássica em Lisboa</h1>
+<p class="lead" data-city-i18n="4">Uma seleção de música clássica ao vivo em Lisboa. Os próximos concertos aparecem primeiro e as datas passadas ficam no arquivo.</p>
+<small data-city-source-note data-city-i18n="21" hidden></small>
 <section aria-labelledby="proximos">
-<h2 id="proximos">Próximos concertos</h2>
-<p class="fine">Horários de Lisboa. Confirma a disponibilidade diretamente com o organizador.</p>
+<h2 id="proximos" data-city-i18n="7">Próximos concertos</h2>
+<p class="fine" data-city-i18n="8">Horários de Lisboa. Confirma a disponibilidade diretamente com o organizador.</p>
 <ol class="events" id="proximos-concertos">
 <li><article>
 <p><time datetime="2026-12-20T17:00:00+00:00">20 de dezembro de 2026 · 17h00</time></p>
-<h3>Concerto de Natal: Missa em Si menor de Bach</h3>
-<p class="venue">Grande Auditório do Centro Cultural de Belém</p>
-<p>A Orquestra Sinfónica Portuguesa e o Coro do Teatro Nacional de São Carlos interpretam a Missa em Si menor, BWV 232.</p>
-<a class="button" href="https://www.ccb.pt/evento/concerto-de-natal-missa-em-si-menor-de-bach/" data-analytics-event="concert_organizer_click">Consultar programa e bilhetes</a>
+<h3 lang="pt" dir="ltr">Concerto de Natal: Missa em Si menor de Bach</h3>
+<p class="venue" lang="pt" dir="ltr">Grande Auditório do Centro Cultural de Belém</p>
+<p lang="pt" dir="ltr">A Orquestra Sinfónica Portuguesa e o Coro do Teatro Nacional de São Carlos interpretam a Missa em Si menor, BWV 232.</p>
+<a class="button" data-city-i18n="14" href="https://www.ccb.pt/evento/concerto-de-natal-missa-em-si-menor-de-bach/" data-analytics-event="concert_organizer_click">Consultar programa e bilhetes</a>
 </article></li>
 <li><article>
-<p><time datetime="2027-01-01T11:00:00+00:00">1 de janeiro de 2027 · 11h00</time> e <time datetime="2027-01-01T17:00:00+00:00">17h00</time></p>
-<h3>Concerto de Ano Novo</h3>
-<p class="venue">Grande Auditório do Centro Cultural de Belém</p>
-<p>A Orquestra Metropolitana de Lisboa, dirigida por Pablo Urbina, apresenta um programa de valsas, polcas e outras peças.</p>
-<a class="button" href="https://www.ccb.pt/evento/concerto-de-ano-novo-2027/2027-01-01/" data-analytics-event="concert_organizer_click">Consultar programa e bilhetes</a>
+<p><time datetime="2027-01-01T11:00:00+00:00">1 de janeiro de 2027 · 11h00</time><span data-city-time-and> e </span><time data-city-time="only" datetime="2027-01-01T17:00:00+00:00">17h00</time></p>
+<h3 lang="pt" dir="ltr">Concerto de Ano Novo</h3>
+<p class="venue" lang="pt" dir="ltr">Grande Auditório do Centro Cultural de Belém</p>
+<p lang="pt" dir="ltr">A Orquestra Metropolitana de Lisboa, dirigida por Pablo Urbina, apresenta um programa de valsas, polcas e outras peças.</p>
+<a class="button" data-city-i18n="14" href="https://www.ccb.pt/evento/concerto-de-ano-novo-2027/2027-01-01/" data-analytics-event="concert_organizer_click">Consultar programa e bilhetes</a>
 </article></li>
 <li><article>
 <p><time datetime="2027-01-17T17:00:00+00:00">17 de janeiro de 2027 · 17h00</time></p>
-<h3>Sinfonia n.º 5 de Mahler</h3>
-<p class="venue">Grande Auditório do Centro Cultural de Belém</p>
-<p>A Orquestra de Câmara Portuguesa e a Jovem Orquestra Portuguesa juntam-se sob a direção de Pedro Carneiro.</p>
-<a class="button" href="https://www.ccb.pt/evento/sinfonia-n-o-5-de-mahler/" data-analytics-event="concert_organizer_click">Consultar programa e bilhetes</a>
+<h3 lang="pt" dir="ltr">Sinfonia n.º 5 de Mahler</h3>
+<p class="venue" lang="pt" dir="ltr">Grande Auditório do Centro Cultural de Belém</p>
+<p lang="pt" dir="ltr">A Orquestra de Câmara Portuguesa e a Jovem Orquestra Portuguesa juntam-se sob a direção de Pedro Carneiro.</p>
+<a class="button" data-city-i18n="14" href="https://www.ccb.pt/evento/sinfonia-n-o-5-de-mahler/" data-analytics-event="concert_organizer_click">Consultar programa e bilhetes</a>
 </article></li>
 </ol>
-<p id="sem-proximos-concertos" hidden>Não temos próximos concertos confirmados nesta seleção. Consulta a <a href="https://www.ccb.pt/eventos/categoria/musica/">agenda musical do CCB</a> ou a <a href="https://gulbenkian.pt/musica/agenda/">agenda da Gulbenkian</a>.</p>
+<p id="sem-proximos-concertos" hidden><span data-city-i18n="11">Não temos próximos concertos confirmados nesta seleção. Consulta:</span> <a data-city-i18n="12" href="https://www.ccb.pt/eventos/categoria/musica/">agenda musical do CCB</a> · <a data-city-i18n="13" href="https://gulbenkian.pt/musica/agenda/">agenda da Gulbenkian</a>.</p>
 </section>
 <section aria-labelledby="passados">
-<h2 id="passados">Concertos passados</h2>
-<p class="fine">Arquivo para consultar os programas. Estas datas já passaram.</p>
+<h2 id="passados" data-city-i18n="9">Concertos passados</h2>
+<p class="fine" data-city-i18n="10">Arquivo para consultar os programas. Estas datas já passaram.</p>
 <ol class="events" id="arquivo-concertos"><li><article>
 <time datetime="2026-11-26T20:00:00+00:00">26 de novembro · 20h00</time>
-<h3>Jeanine De Bique / Apollo’s Fire</h3>
-<p class="venue">Grande Auditório da Fundação Calouste Gulbenkian</p>
-<p>Para quem gosta de voz e música barroca. A soprano Jeanine De Bique canta com o Apollo’s Fire num programa que inclui Händel, Purcell e Vivaldi.</p>
-<a class="button" href="https://gulbenkian.pt/agenda/jeanine-de-bique-apollos-fire/" data-analytics-event="concert_organizer_click">Consultar programa</a>
+<h3 lang="pt" dir="ltr">Jeanine De Bique / Apollo’s Fire</h3>
+<p class="venue" lang="pt" dir="ltr">Grande Auditório da Fundação Calouste Gulbenkian</p>
+<p lang="pt" dir="ltr">Para quem gosta de voz e música barroca. A soprano Jeanine De Bique canta com o Apollo’s Fire num programa que inclui Händel, Purcell e Vivaldi.</p>
+<a class="button" data-city-i18n="15" href="https://gulbenkian.pt/agenda/jeanine-de-bique-apollos-fire/" data-analytics-event="concert_organizer_click">Consultar programa</a>
 </article></li><li><article>
 <time datetime="2026-11-28T15:00:00+00:00">28 de novembro · 15h00</time>
-<h3>Ouvir Duas Vezes – A Sinfonia</h3>
-<p class="venue">Auditório da Reitoria da Universidade NOVA de Lisboa</p>
-<p>Uma introdução à sinfonia pela Orquestra Metropolitana de Lisboa. O programa reúne andamentos de Mozart, Beethoven, Schubert e Prokofiev.</p>
-<a class="button" href="https://www.metropolitana.pt/programacao/ouvir-duas-vezes-a-sinfonia/" data-analytics-event="concert_organizer_click">Consultar programa</a>
+<h3 lang="pt" dir="ltr">Ouvir Duas Vezes – A Sinfonia</h3>
+<p class="venue" lang="pt" dir="ltr">Auditório da Reitoria da Universidade NOVA de Lisboa</p>
+<p lang="pt" dir="ltr">Uma introdução à sinfonia pela Orquestra Metropolitana de Lisboa. O programa reúne andamentos de Mozart, Beethoven, Schubert e Prokofiev.</p>
+<a class="button" data-city-i18n="15" href="https://www.metropolitana.pt/programacao/ouvir-duas-vezes-a-sinfonia/" data-analytics-event="concert_organizer_click">Consultar programa</a>
 </article></li><li><article>
 <time datetime="2026-12-03T21:00:00+00:00">3 de dezembro · 21h00</time>
-<h3>Mozart Concertante</h3>
-<p class="venue">Teatro Tivoli BBVA</p>
-<p>Uma opção para ouvir Mozart ao vivo com a Orquestra Metropolitana de Lisboa, numa sala da Avenida da Liberdade.</p>
-<a class="button" href="https://www.metropolitana.pt/programacao/mozart-concertante-2/" data-analytics-event="concert_organizer_click">Consultar programa</a>
+<h3 lang="pt" dir="ltr">Mozart Concertante</h3>
+<p class="venue" lang="pt" dir="ltr">Teatro Tivoli BBVA</p>
+<p lang="pt" dir="ltr">Uma opção para ouvir Mozart ao vivo com a Orquestra Metropolitana de Lisboa, numa sala da Avenida da Liberdade.</p>
+<a class="button" data-city-i18n="15" href="https://www.metropolitana.pt/programacao/mozart-concertante-2/" data-analytics-event="concert_organizer_click">Consultar programa</a>
 </article></li></ol>
 </section>
 <script>
@@ -114,7 +118,9 @@
   for (const card of [...upcoming.children]) {
     const dates = [...card.querySelectorAll('time[datetime]')];
     if (dates.length && dates.every(time => time.dateTime.slice(0, 10) < today)) {
-      card.querySelector('a').textContent = 'Consultar programa';
+      const link = card.querySelector('a');
+      link.textContent = 'Consultar programa';
+      link.dataset.cityI18n = '15';
       archive.prepend(card);
     }
   }
@@ -122,13 +128,13 @@
   document.getElementById('sem-proximos-concertos').hidden = !upcoming.hidden;
 })();
 </script>
-<p class="fine">Seleção editorial dos STUDIOS B6L, atualizada em 15 de dezembro de 2026.</p>
+<p class="fine" data-city-updated="2026-12-15T12:00:00Z">Seleção editorial dos STUDIOS B6L, atualizada em 15 de dezembro de 2026.</p>
 <nav class="related" aria-label="STUDIOS B6L">
-<a href="/concertos/barcelona/">Concertos em Barcelona</a>
-<a href="/obras/salve-regina/">Ouvir Salve Regina</a>
-<a href="/concertos/" hreflang="pt">Agenda internacional de concertos</a>
-<a href="/newsletter.html">Newsletter STUDIOS B6L</a>
+<a data-city-local-link data-city-i18n="17" href="/concertos/barcelona/">Concertos em Barcelona</a>
+<a data-city-local-link data-city-i18n="18" href="/obras/salve-regina/">Ouvir Salve Regina</a>
+<a data-city-local-link data-city-i18n="19" href="/concertos/" hreflang="pt">Agenda internacional de concertos</a>
+<a data-city-local-link data-city-i18n="20" href="/newsletter.html">Newsletter STUDIOS B6L</a>
 </nav>
 </main>
-<script src="/assets/language-navigation.js"></script></body>
+<script defer src="/assets/city-concert-language.js?v=1"></script></body>
 </html>

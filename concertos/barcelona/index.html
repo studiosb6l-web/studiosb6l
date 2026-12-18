@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-concert-city="barcelona">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,6 +15,9 @@
 <meta property="og:url" content="https://www.studiosb6l.com/concertos/barcelona/">
 
 <link rel="stylesheet" href="/assets/editorial-pages.css">
+<link rel="stylesheet" href="/assets/mobile-polish.css">
+<link rel="stylesheet" href="/assets/unified-language-picker.css?v=1">
+<style>.top nav{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;min-width:0} [data-city-source-note]{display:block;margin:.5rem 0 1rem} [data-city-source-note][hidden]{display:none}</style>
 <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "CollectionPage",
@@ -48,37 +51,39 @@
 <script defer src="/assets/analytics-consent.js"></script>
 </head>
 <body>
-<header class="top"><a class="brand" href="/">STUDIOS B6L</a><nav aria-label="Navegación"><a href="/music-store.html?lang=es#concertos">Conciertos y entradas</a></nav></header>
+<header class="top"><a data-city-local-link class="brand" href="/">STUDIOS B6L</a><nav aria-label="Navegación"><a data-city-local-link data-city-i18n="6" href="/music-store.html?lang=es#concertos">Conciertos y entradas</a><select id="b6l-city-concert-language" class="b6l-unified-language-picker" hidden></select></nav></header>
 <main>
-<p class="eyebrow">Agenda · noviembre y diciembre de 2026</p>
-<h1>Conciertos de música clásica en Barcelona</h1>
-<p class="lead">Tres propuestas para escuchar música en directo en Barcelona, del recital de cámara al gran repertorio coral y sinfónico.</p>
+<p class="eyebrow" data-city-i18n="3">Agenda · noviembre y diciembre de 2026</p>
+<h1 data-city-i18n="2">Conciertos de música clásica en Barcelona</h1>
+<p class="lead" data-city-i18n="5">Tres propuestas para escuchar música en directo en Barcelona, del recital de cámara al gran repertorio coral y sinfónico.</p>
+<small data-city-source-note data-city-i18n="21" hidden></small>
 <ol class="events"><li><article>
 <time datetime="2026-11-30T19:30:00+01:00">30 de noviembre · 19:30</time>
-<h2>Álvaro Lozano: violonchelo y piano</h2>
-<p class="venue">L’Auditori · Sala 4</p>
-<p>Un recital de cámara para escuchar de cerca el diálogo entre el violonchelo y el piano, dentro del ciclo km0 de BCN Clàssics.</p>
-<a class="button" href="https://www.bcnclassics.cat/es/concierto/142/alvaro-lozano" data-analytics-event="concert_organizer_click">Consultar programa y entradas</a>
+<h2 lang="es" dir="ltr">Álvaro Lozano: violonchelo y piano</h2>
+<p class="venue" lang="es" dir="ltr">L’Auditori · Sala 4</p>
+<p lang="es" dir="ltr">Un recital de cámara para escuchar de cerca el diálogo entre el violonchelo y el piano, dentro del ciclo km0 de BCN Clàssics.</p>
+<a class="button" data-city-i18n="14" href="https://www.bcnclassics.cat/es/concierto/142/alvaro-lozano" data-analytics-event="concert_organizer_click">Consultar programa y entradas</a>
 </article></li><li><article>
 <time datetime="2026-12-09T20:00:00+01:00">9 de diciembre · 20:00</time>
-<h2>El Mesías de Haendel</h2>
-<p class="venue">Palau de la Música Catalana</p>
-<p>Una cita para quienes disfrutan de la música coral barroca, con Emmanuelle Haïm y Le Concert d’Astrée en el Palau.</p>
-<a class="button" href="https://www.bcnclassics.cat/es/concierto/125/el-mesias-de-haendel" data-analytics-event="concert_organizer_click">Consultar programa y entradas</a>
+<h2 lang="es" dir="ltr">El Mesías de Haendel</h2>
+<p class="venue" lang="es" dir="ltr">Palau de la Música Catalana</p>
+<p lang="es" dir="ltr">Una cita para quienes disfrutan de la música coral barroca, con Emmanuelle Haïm y Le Concert d’Astrée en el Palau.</p>
+<a class="button" data-city-i18n="14" href="https://www.bcnclassics.cat/es/concierto/125/el-mesias-de-haendel" data-analytics-event="concert_organizer_click">Consultar programa y entradas</a>
 </article></li><li><article>
 <time datetime="2026-12-17T20:00:00+01:00">17 de diciembre · 20:00</time>
-<h2>Concierto de Navidad: Romeo y Julieta</h2>
-<p class="venue">Palau de la Música Catalana</p>
-<p>El relato de Romeo y Julieta llega a la sala de conciertos con ADDA Simfònica Alicante y el director Josep Vicent.</p>
-<a class="button" href="https://www.bcnclassics.cat/es/concierto/135/concierto-de-navidad-romeo-y-julieta" data-analytics-event="concert_organizer_click">Consultar programa y entradas</a>
+<h2 lang="es" dir="ltr">Concierto de Navidad: Romeo y Julieta</h2>
+<p class="venue" lang="es" dir="ltr">Palau de la Música Catalana</p>
+<p lang="es" dir="ltr">El relato de Romeo y Julieta llega a la sala de conciertos con ADDA Simfònica Alicante y el director Josep Vicent.</p>
+<a class="button" data-city-i18n="14" href="https://www.bcnclassics.cat/es/concierto/135/concierto-de-navidad-romeo-y-julieta" data-analytics-event="concert_organizer_click">Consultar programa y entradas</a>
 </article></li></ol>
-<p class="fine">Selección editorial de STUDIOS B6L, actualizada el 17 de noviembre de 2026. Confirma los horarios y la disponibilidad con el organizador.</p>
+<p class="fine" data-city-i18n="8">Confirma los horarios y la disponibilidad con el organizador.</p>
+<p class="fine" data-city-updated="2026-11-17T12:00:00Z">Selección editorial de STUDIOS B6L, actualizada el 17 de noviembre de 2026.</p>
 <nav class="related" aria-label="STUDIOS B6L">
-<a href="/concertos/lisboa/">Conciertos en Lisboa</a>
-<a href="/obras/salve-regina/">Escuchar Salve Regina</a>
-<a href="/concertos/" hreflang="pt">Agenda internacional de conciertos</a>
-<a href="/newsletter.html">Newsletter STUDIOS B6L</a>
+<a data-city-local-link data-city-i18n="17" href="/concertos/lisboa/">Conciertos en Lisboa</a>
+<a data-city-local-link data-city-i18n="18" href="/obras/salve-regina/">Escuchar Salve Regina</a>
+<a data-city-local-link data-city-i18n="19" href="/concertos/" hreflang="pt">Agenda internacional de conciertos</a>
+<a data-city-local-link data-city-i18n="20" href="/newsletter.html">Newsletter STUDIOS B6L</a>
 </nav>
 </main>
-<script src="/assets/language-navigation.js"></script></body>
+<script defer src="/assets/city-concert-language.js?v=1"></script></body>
 </html>
