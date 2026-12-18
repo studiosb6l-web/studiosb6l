@@ -24,7 +24,7 @@ test('home routes remain localized public guides and do not bypass plans or sign
  for (const [,path] of routes.slice(1,3)) {
   const guide=read(path.slice(1)+'index.html');
   assert.match(guide, /id="liveTool" href="\/conta\/"/);
-  assert.match(guide, /id="plans"[^>]+href="\/ferramentas\.html\?area=planos"/);
+  assert.match(guide, /id="plans"[^>]+href="\/guias-estudio\/planos\/\?lang=en"/);
  }
 });
 test('label preserves the masthead and studio link; motion is optional and plays only twice',()=>{

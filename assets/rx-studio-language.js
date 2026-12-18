@@ -92,7 +92,7 @@
   return {lang,text,channels:lang==='pt'?['E','D']:['L','R'],locale:lang==='pt'?'pt-PT':lang==='ar'?'ar-u-nu-latn':lang};
  }
  function apply(pane, peakCard){
-  const requested=new URLSearchParams(location.search).get('lang');
+  const requested=globalThis.b6lEditorialWorkCopy?.locale || new URLSearchParams(location.search).get('lang');
   const copy=resolve(requested,document.documentElement.lang);
   pane.lang=copy.lang==='pt'?'pt-PT':copy.lang;
   for(const scope of peakCard?[pane,peakCard]:[pane]){

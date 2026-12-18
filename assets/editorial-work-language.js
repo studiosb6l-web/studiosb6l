@@ -17,10 +17,42 @@
     uk: 'Обрати мову|Навігація|Що послухати далі|Слухати запис|Поділитися записом|Виберіть мережу, щоб скопіювати посилання, а потім вставте його там, де хочете поділитися.|Facebook відкриє вікно поширення посилання на цю сторінку. Посилання також можна скопіювати.|Скопіювати посилання|Скопіювати посилання для {name}|Поділитися в {name}|Поділитися з пристрою|Показати пряме посилання|Пряме посилання на цей запис|Посилання скопійовано.|Посилання для поширення в {name} скопійовано.|Посилання виділено. Скопіюйте його вручну.|Музичний каталог|Каталог Raio-X|Навігація списком Raio-X|Список Raio-X|Попередній твір|Наступний твір|Студійний пульт|Відкрити студійний пульт|Повернутися до програвача|Перед прослуховуванням|Оберіть сцену|Слухати по треках|Сторінка запису|Слухати в {name}|Відкрити в {name}|Збірка сцен|Форма хвилі|Путівник для слухача|Частотний спектр|Спектрограма|Динаміка запису|Стереобаланс|Пульсація й атаки|Рівень звуку|Розширений аналіз · ще чотири графіки|Порівняти два фрагменти|Слухати {name}'
   };
   const names = {pt:'Português', en:'English', es:'Español', fr:'Français', de:'Deutsch', ja:'日本語', zh:'简体中文', ar:'العربية', ru:'Русский', uk:'Українська'};
+  const more = {
+    pt:['Todas as cenas desta coleção','Coleção Vivaldi','Como ler estes gráficos','Como foi medida a gravação','Como foi comparado','Ir para o leitor para começar a ouvir'],
+    en:['All scenes in this collection','Vivaldi collection','How to read these charts','How the recording was measured','How the comparison was made','Go to the player to start listening'],
+    es:['Todas las escenas de esta colección','Colección Vivaldi','Cómo leer estos gráficos','Cómo se midió la grabación','Cómo se hizo la comparación','Ir al reproductor para empezar a escuchar'],
+    fr:['Toutes les scènes de cette collection','Collection Vivaldi','Comment lire ces graphiques','Comment l’enregistrement a été mesuré','Comment la comparaison a été faite','Accéder au lecteur pour commencer l’écoute'],
+    de:['Alle Szenen dieser Sammlung','Vivaldi-Sammlung','So liest du diese Diagramme','Wie die Aufnahme gemessen wurde','Wie der Vergleich durchgeführt wurde','Zum Player gehen und anhören'],
+    ja:['このコレクションのすべての場面','ヴィヴァルディ作品集','グラフの読み方','録音の測定方法','比較の方法','プレーヤーに移動して聴く'],
+    zh:['此合集中的所有场景','维瓦尔第作品集','如何阅读这些图表','录音的测量方法','比较方法','前往播放器开始收听'],
+    ar:['جميع مشاهد هذه المجموعة','مجموعة فيفالدي','كيفية قراءة هذه الرسوم البيانية','كيف جرى قياس التسجيل','كيف أُجريت المقارنة','انتقل إلى المشغّل لبدء الاستماع'],
+    ru:['Все сцены этой коллекции','Коллекция Вивальди','Как читать эти графики','Как проводились измерения записи','Как проводилось сравнение','Перейти к проигрывателю и начать прослушивание'],
+    uk:['Усі сцени цієї збірки','Збірка Вівальді','Як читати ці графіки','Як вимірювали запис','Як проводили порівняння','Перейти до програвача й почати прослуховування']
+  };
+  const controls = new Map();
+  for (const language of ['pt','en']) more[language].forEach((name,index)=>controls.set(name,index));
+  const localeHome = new Set(['ja','zh','ar','ru','uk']);
   const source = location.pathname.startsWith('/en/') ? 'en' : 'pt';
   const params = new URLSearchParams(location.search);
-  const preference = params.get('lang');
+  let preference = params.get('lang');
+  if (!Object.hasOwn(strings, preference)) {
+    try { preference = localStorage.getItem('b6l-language-manual'); } catch {}
+  }
   const locale = Object.hasOwn(strings, preference) ? preference : source;
+
+  function addContext(url, language) {
+    url.searchParams.set('lang',language);
+    if (params.get('view')==='mobile') url.searchParams.set('view','mobile');
+    return url;
+  }
+
+  function localizeCommonControl(node) {
+    if (node.hasAttribute('data-studio-copy')) return; // Owned by rx-studio-language.js.
+    const index=controls.get(node.textContent.trim());
+    if (index===undefined) return;
+    mark(node);
+    node.textContent=more[locale][index];
+  }
   const phrases = Object.fromEntries(strings[locale].split('|').map((value,i) => [keys[i], value]));
   const say = (key, name='') => phrases[key].replace('{name}', name);
   window.b6lEditorialWorkCopy = { say, locale };
@@ -78,7 +110,9 @@
       const next = new URL(location.href);
       if (alternates.has(picker.value)) next.pathname = alternates.get(picker.value);
       next.searchParams.set('lang', picker.value);
-      try { localStorage.setItem('b6l-language-manual', picker.value); } catch {}
+      try {
+        for (const key of ['b6l-language-manual','b6l-language','b6l-lang']) localStorage.setItem(key,picker.value);
+      } catch {}
       location.assign(next.href);
     });
     nav.append(picker);
@@ -92,13 +126,22 @@
 
   // UI locale travels through links without altering the linked media, anchors or editorial source.
   for (const a of document.querySelectorAll('a[href]')) {
-    if (a.hasAttribute('hreflang') || a.hasAttribute('download')) continue;
+    if (a.hasAttribute('download')) continue;
     const url = new URL(a.href);
-    if (url.origin === location.origin && /^\/(?:$|catalogue\.html$|raio-x\/|obras\/|en\/works\/)/.test(url.pathname)) {
-      if (preference === locale || url.searchParams.has('lang') || url.pathname === '/') {
-        url.searchParams.set('lang',locale);
-        a.href = url.href;
+    if (a.hasAttribute('hreflang')) {
+      // Authored alternate links should explicitly choose their own language.
+      if (url.origin === location.origin && Object.hasOwn(strings,a.hreflang)) {
+        const anchor = location.hash.slice(1);
+        if (!url.hash && ['listen','share-work','tracks-title'].includes(anchor) && document.getElementById(anchor)) url.hash = location.hash;
+        a.href = addContext(url,a.hreflang).href;
       }
+      continue;
+    }
+    // Preserve in-page jumps and the selected mobile presentation across recording routes.
+    if (!a.getAttribute('href').startsWith('#') && url.origin === location.origin &&
+        /^\/(?:$|(?:catalogue|music-store)\.html$|(?:raio-x|label|ouvir|obras|en\/works|concertos)\/)/.test(url.pathname)) {
+      if (url.pathname === '/' && localeHome.has(locale)) url.pathname='/'+locale+'.html';
+      a.href = addContext(url,locale).href;
     }
     const text = a.textContent.trim();
     const listening = text.match(/^(Ouvir em|Listen on|Abrir no|Open on) (SoundCloud|Spotify|Amazon Music|Qobuz|YouTube Music)$/);
@@ -111,6 +154,7 @@
       plain(a,'direct');
       if (detail) a.setAttribute('aria-label', say('direct')+' · '+detail);
     } else if (text==='Abrir Mesa de Estúdio') plain(a,'openDesk');
+    else localizeCommonControl(a);
   }
 
   for (const [selector,key] of [
@@ -122,6 +166,7 @@
   for (const el of document.querySelectorAll('main h2,main summary')) {
     const key = headings[el.textContent.trim()];
     if (key) plain(el,key);
+    else if (el.tagName==='SUMMARY') localizeCommonControl(el);
   }
 
   for (const el of document.querySelectorAll('nav.related[aria-label]')) label(el,'related');
