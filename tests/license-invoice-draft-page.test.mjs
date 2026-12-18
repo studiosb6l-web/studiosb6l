@@ -40,6 +40,12 @@ test('protected by verified unexpired MFA owner session and never returns anothe
   assert.match(html,/Emitir fatura e licença/);
   assert.match(html,/emissão desativada/i);
   assert.doesNotMatch(html,/\/api\/admin\/finance\/license-invoice-test|api\.stripe\.com/);
+  assert.match(html,/Gerar os dois links/);
+  assert.match(html,/id="releasePay" type="button" disabled/);
+  assert.match(html,/id="sendContract" disabled/);
+  assert.match(html,/Não produz ligações utilizáveis/);
+  assert.doesNotMatch(html,/href="https?:|<form[^>]+action=/);
+
 });
 test('owner shell links the draft only inside the post-authentication UI section',async()=>{
   const html=await ownerPortal(enabled).text();
