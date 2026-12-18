@@ -19,6 +19,7 @@ import marketingCampaigns from '../config/marketing-campaigns.json' with { type:
 import marketingCopy from '../config/marketing-launch-copy.json' with { type: 'json' };
 import {readVerifiedFinanceLedger,readFinanceHistory} from './finance-ledger-read.mjs';
 import {financeOwnerPanel} from './finance-owner-panel.mjs';
+import {LICENSE_INVOICE_DRAFT_PATH,ownerLicenseInvoiceDraftRoute} from './license-invoice-draft-page.mjs';
 import {ownerTrafficPanel} from './owner-traffic.mjs';
 import {privateFinanceSnapshot} from './hive-finance-dashboard.mjs';
 import {privateOpportunityApi} from './hive-private-opportunities.mjs';
@@ -65,6 +66,7 @@ async function dispatch(request,env={},ctx){
     return reply(503,{success:false,error:'Preview operations are disabled'});
   }
   if(['/administracao','/administracao/'].includes(path)&&request.method==='GET')return ownerPortal(env);
+  if(path===LICENSE_INVOICE_DRAFT_PATH||path===LICENSE_INVOICE_DRAFT_PATH.slice(0,-1))return ownerLicenseInvoiceDraftRoute(request,env,resolveSession);
   if(['/administracao/visitas','/administracao/visitas/'].includes(path)){
     if(request.method!=='GET')return reply(405,{error:'Method not allowed'});
     if(env.STOP_SERVICE==='true'||env.OWNER_ADMIN_ENABLED!=='true')return reply(503,{error:'Unavailable'});
