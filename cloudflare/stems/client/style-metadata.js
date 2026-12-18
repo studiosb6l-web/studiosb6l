@@ -17,7 +17,7 @@
  }
  return found.size===1?[...found][0]:null;}
  function readId3(b){
-  const tags={},id3Map={TIT2:'INAM',TPE1:'IART',TCOP:'ICOP',TDRC:'ICRD',TYER:'ICRD',TCON:'IGNR',TSSE:'ISFT'};
+  const tags={},id3Map={TIT2:'INAM',TPE1:'IART',TCOP:'ICOP',TDRC:'ICRD',TYER:'ICRD',TCON:'IGNR',TSSE:'ISFT',TPUB:'IPUB',TSRC:'TSRC'};
   if(b.length<10||tag(b,0).slice(0,3)!=='ID3'||!(b[3]===3||b[3]===4)||b[5]&0xC0)return tags;
   const v=new DataView(b.buffer,b.byteOffset,b.byteLength),synch=i=>((b[i]&127)<<21)|((b[i+1]&127)<<14)|((b[i+2]&127)<<7)|(b[i+3]&127);
   const encs=['windows-1252','utf-16','utf-16be','utf-8'],comments=[];
@@ -47,9 +47,13 @@
   if(tag(b,0)==='RIFF'&&tag(b,8)==='WAVE'){
    for(let p=12;p+8<=b.length;){const n=v.getUint32(p+4,true),end=p+8+n,k=tag(b,p);if(end>b.length)break;
     if(k==='LIST'&&n>=4&&tag(b,p+8)==='INFO'&&n<=65536){for(let q=p+12;q+8<=end;){const len=v.getUint32(q+4,true),key=tag(b,q);if(q+8+len>end)break;
-     if(['IGNR','INAM','IART','ICOP','ICMT','ISFT','ICRD'].includes(key)&&len<=(key==='ICMT'?16384:4096)){const value=decode(b.subarray(q+8,q+8+len));if(value)tags[key]=value;}
+     if(['IGNR','INAM','IART','ICOP','ICMT','ISFT','ICRD','IPUB','TSRC'].includes(key)&&len<=(key==='ICMT'?16384:4096)){const value=decode(b.subarray(q+8,q+8+len));if(value)tags[key]=value;}
      q+=8+len+(len%2);
     }}else if(k.toLowerCase().trim()==='id3'&&n<=1048576){for(const [key,value] of Object.entries(readId3(b.subarray(p+8,end))))tags[key]||=value;}
+    if(k.toLowerCase()==='axml'&&n<=65536){
+     const m=decode(b.subarray(p+8,end)).match(/<([\w.-]+:)?identifier\b[^>]*>\s*ISRC:\s*([A-Z]{2}[A-Z0-9]{3}\d{7})\s*<\/\1identifier>/i);
+     if(m)tags.TSRC||=m[2].toUpperCase();
+    }
     p=end+(n%2);
    }
   }else Object.assign(tags,readId3(b));

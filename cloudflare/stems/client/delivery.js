@@ -112,16 +112,24 @@ function windowOf(r,start,end,signal){
 function softwareWav(riffHeader,pcm,n,sourceInfo={},layoutOnly=false){
  const header=riffHeader.slice(0,44),enc=new TextEncoder(),v=new DataView(header);
  const brand='WWW.STUDIOSB6L.COM',items=[['ISFT',brand]];
- for(const k of ['INAM','IART','ICOP','ICRD','IGNR'])if(sourceInfo[k])items.push([k,sourceInfo[k]]);
- const sourceSoftware=sourceInfo.ISFT&&sourceInfo.ISFT!==brand?'Software da fonte: '+sourceInfo.ISFT:'';
- const note=[sourceInfo.ICMT,sourceSoftware,sourceInfo.exportNote].filter(Boolean).join(' | ');if(note)items.push(['ICMT',note]);
+ for(const k of ['INAM','IART','IPUB','ICOP','ICRD','IGNR'])if(sourceInfo[k])items.push([k,sourceInfo[k]]);
+ const includeSource=sourceInfo.includeWavSourceComment===true;
+ const sourceSoftware=includeSource&&sourceInfo.ISFT&&sourceInfo.ISFT!==brand?'Software da fonte: '+sourceInfo.ISFT:'';
+ const note=[includeSource?sourceInfo.ICMT:'',sourceSoftware,sourceInfo.exportNote].filter(Boolean).join(' | ');if(note)items.push(['ICMT',note]);
  const parts=items.map(([k,s])=>[k,enc.encode(s+'\0')]);let size=12;
  for(const [,bytes] of parts)size+=8+bytes.length+(bytes.length%2);
  const list=new Uint8Array(size),w=new DataView(list.buffer);list.set(enc.encode('LIST'),0);w.setUint32(4,size-8,true);list.set(enc.encode('INFO'),8);let o=12;
  for(const [k,bytes] of parts){list.set(enc.encode(k),o);w.setUint32(o+4,bytes.length,true);list.set(bytes,o+8);o+=8+bytes.length+(bytes.length%2);}
- v.setUint32(4,36+n+size,true);v.setUint32(40,n,true);
- if(layoutOnly)return [new Uint8Array(header),list];
- return new Blob([header,...(Array.isArray(pcm)?pcm:[pcm]),list],{type:'audio/wav'});
+ const isrc=String(sourceInfo.TSRC||'').trim().toUpperCase().replace(/^ISRC:\s*/,'').replace(/[-\s]/g,'');
+ let metadata=list;
+ if(/^[A-Z]{2}[A-Z0-9]{3}\d{7}$/.test(isrc)){
+  const body=enc.encode('<ebucore:ebuCoreMain xmlns:ebucore="urn:ebu:metadata-schema:ebuCore_2012" xmlns:dc="http://purl.org/dc/elements/1.1/"><ebucore:coreMetadata><ebucore:identifier formatLabel="ISRC"><dc:identifier>ISRC:'+isrc+'</dc:identifier></ebucore:identifier></ebucore:coreMetadata></ebucore:ebuCoreMain>');
+  metadata=new Uint8Array(size+8+body.length+(body.length%2));metadata.set(list);
+  metadata.set(enc.encode('axml'),size);new DataView(metadata.buffer).setUint32(size+4,body.length,true);metadata.set(body,size+8);
+ }
+ v.setUint32(4,36+n+metadata.length,true);v.setUint32(40,n,true);
+ if(layoutOnly)return [new Uint8Array(header),metadata];
+ return new Blob([header,...(Array.isArray(pcm)?pcm:[pcm]),metadata],{type:'audio/wav'});
 }
 const wavLayout=(header,n,sourceInfo)=>softwareWav(header,null,n,sourceInfo,true);
 
@@ -171,7 +179,7 @@ const mk=(tag,id=null,text=null)=>{const a=document.createElement(tag);if(id)a.i
 const exportMetadata=mk('details','exportMetadata'),metadataSummary=mk('summary',null,'Metadados da exportação');
 exportMetadata.className='export-metadata';
 const metadataForm=mk('form','metadataForm'),metadataGrid=mk('div');metadataGrid.className='metadata-grid';
-const editableFields=[['INAM','Título da faixa',200],['IART','Artista',200],['IGNR','Género',100],['exportNote','Nota para a exportação',500]];
+const editableFields=[['INAM','Título da faixa',200],['IART','Artista',200],['IPUB','Editora (Label)',200],['TSRC','ISRC (WAV)',26],['IGNR','Género',100],['exportNote','Nota para a exportação',500]];
 const metadataInputs=new Map();
 for(const [key,title,max] of editableFields){
  const field=mk(key==='exportNote'?'textarea':'input','metadata-'+key),label=mk('label',null,title);
@@ -179,29 +187,40 @@ for(const [key,title,max] of editableFields){
  else field.type='text';
  label.append(field);metadataGrid.append(label);metadataInputs.set(key,field);
 }
-const metadataHelp=mk('p',null,'Os campos aplicam-se aos novos WAV e MP3. Os dados de origem e a assinatura STUDIOSB6L são preservados.');
+const sourceComment=mk('input','metadata-include-wav-source'),sourceLabel=mk('label');
+sourceComment.type='checkbox';sourceLabel.htmlFor=sourceComment.id;
+sourceLabel.append(sourceComment,document.createTextNode(' '+tDelivery('Incluir comentário e software da fonte no WAV')));
+const metadataHelp=mk('p',null,'Por defeito, o comentário do WAV contém apenas a nota que escreveres. O ficheiro original e a exportação MP3 não são alterados por esta opção.');
+const provenanceNotice=mk('p','delivery-provenance-notice','Antes de submeter, declara a origem e o uso de IA conforme o formulário da distribuidora. Guarda o original como comprovativo.');
 const metadataButtons=mk('div');metadataButtons.className='metadata-buttons';
 const metadataClear=mk('button','metadataClear','Limpar campos editáveis'),metadataSave=mk('button','metadataSave','Aplicar aos ficheiros');
 metadataClear.type='button';metadataSave.type='submit';metadataSave.className='primary';
 const metadataStatus=mk('p','metadataStatus');metadataStatus.setAttribute('role','status');
-metadataButtons.append(metadataClear,metadataSave);metadataForm.append(metadataGrid,metadataHelp,metadataButtons,metadataStatus);
-exportMetadata.append(metadataSummary,metadataForm);$('deliveryTracks').closest('.dgrid').before(exportMetadata);
+metadataButtons.append(metadataClear,metadataSave);metadataForm.append(metadataGrid,sourceLabel,metadataHelp,metadataButtons,metadataStatus);
+exportMetadata.append(metadataSummary,metadataForm);$('deliveryTracks').closest('.dgrid').before(provenanceNotice,exportMetadata);
 const cleanedMetadata=(value,max)=>String(value??'').replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,max);
 function resetMetadata(s){
  const info=s.exportInfo||s.sourceInfo||{};
  for(const [key] of editableFields)metadataInputs.get(key).value=info[key]||'';
+ sourceComment.checked=info.includeWavSourceComment===true;
  metadataStatus.textContent='';
 }
 metadataClear.onclick=()=>{
  if(!active()||exporting)return;
  for(const field of metadataInputs.values())field.value='';
+ sourceComment.checked=false;
  metadataStatus.textContent=tDelivery('Campos vazios. Carrega em Aplicar aos ficheiros para guardar.');
 };
 metadataForm.onsubmit=e=>{
  e.preventDefault();if(!active()||exporting)return;
  const s=packageVersion.snapshot,overrides={};
  for(const [key,,max] of editableFields)overrides[key]=cleanedMetadata(metadataInputs.get(key).value,max);
- s.exportInfo={...s.sourceInfo,...overrides};
+ const rawIsrc=overrides.TSRC;
+ overrides.TSRC=rawIsrc.toUpperCase().replace(/^ISRC:\s*/,'').replace(/[-\s]/g,'');
+ if(rawIsrc&&!/^[A-Z]{2}[A-Z0-9]{3}\d{7}$/.test(overrides.TSRC)){
+  metadataStatus.textContent=tDelivery('ISRC inválido. Confirma o código antes de aplicar.');return;
+ }
+ s.exportInfo={...s.sourceInfo,...overrides,includeWavSourceComment:sourceComment.checked};
  resetMetadata(s);renderSelection();
  metadataStatus.textContent=tDelivery('Metadados atualizados para as próximas descargas.');
 };
