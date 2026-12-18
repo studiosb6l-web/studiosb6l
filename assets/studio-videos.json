@@ -1,7 +1,15 @@
 {
-  "updated": "2026-12-17T21:58:19.067848+00:00",
+  "updated": "2026-12-18T01:22:46.957969+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "puGXRYQq7JU",
+        "title": "Frozen | Wolf Chase | Sound Design Breakdown",
+        "source": "Disney",
+        "published": "2026-12-17T23:30:39Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=puGXRYQq7JU"
+      },
       {
         "youtubeId": "Ly8yQE6fnjs",
         "title": "How many magical moments can you spot!? 💜✨",
@@ -89,17 +97,17 @@
         "published": "2026-12-09T16:29:55Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=VokhjVeEYvE"
-      },
-      {
-        "youtubeId": "QL5ZtBwYeoM",
-        "title": "Make The Holidays Magic",
-        "source": "Disney",
-        "published": "2026-12-09T16:28:15Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=QL5ZtBwYeoM"
       }
     ],
     "warner": [
+      {
+        "youtubeId": "SdOQnMXy5uw",
+        "title": "Doing some crowd work. 🧡 Dune: Part Three is NOW PLAYING in theaters and IMAX. #DuneMovie",
+        "source": "Warner Bros.",
+        "published": "2026-12-17T22:00:00Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=SdOQnMXy5uw"
+      },
       {
         "youtubeId": "yHh_UCF1HrY",
         "title": "Are you worried? You should be. #RemainMovie comes to theaters February 5.",
@@ -187,14 +195,6 @@
         "published": "2026-12-15T14:05:06Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=DfLZlgdzT2I"
-      },
-      {
-        "youtubeId": "H02Q3eYdqMk",
-        "title": "From the beginning to the end with Jason Momoa. #DuneMovie",
-        "source": "Warner Bros.",
-        "published": "2026-12-14T23:00:21Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=H02Q3eYdqMk"
       }
     ]
   }
