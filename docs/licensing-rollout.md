@@ -8,7 +8,7 @@ CSP sem rede nem submissão e usa ligações fictícias. Não é um checkout.
 | --- | --- | --- |
 | Rascunho | Proprietário define cliente, faixa, condições e montante | Pode rever sem criar cobrança |
 | Proposta criada | Proprietário partilha o primeiro link | Cliente revê a proposta privada |
-| Aceite | Cliente identificado assinala a modalidade e aceita a versão exata | Registo de versão, identidade, modalidade escolhida e data no painel |
+| Aceite | Cliente identificado aceita a versão exata | Registo de versão, identidade e data no painel |
 | Pagamento autorizado | Proprietário escolhe partilhar o segundo link | Link abre o checkout só para aquela versão aceita |
 | Pago | Aviso verificado do prestador coincide com referência, valor e moeda | Fatura emitida pelo prestador conforme o modelo confirmado; nunca é enviado automaticamente um contrato |
 | Licença enviada | Proprietário revê PDF e destinatário e confirma o envio | Sistema envia uma vez e guarda o resultado; apenas para licenças |
@@ -35,21 +35,3 @@ música não desencadeia envio de contrato de licença.
 5. Validar o painel numa prévia isolada e identificar a versão ativa e reversão
    antes de alterar o Worker de produção. Preservar login, cobranças atuais,
    subscrições e outras funcionalidades.
-
-## Pagamento antecipado, único ou em prestações segundo o prazo
-
-O pagamento único antecipado é a opção principal. A alternativa em N cobranças
-mensais para uma licença de N meses tem preço total e calendário aceites na
-proposta, sem renovação automática. O cliente escolhe expressamente entre as modalidades oferecidas antes de aceitar. Guardar a opção escolhida, o total e todos os vencimentos no registo aceite e no PDF; o checkout não muda a modalidade nem o preço. Alterar a modalidade invalida a aceitação
-anterior. Cada mês é pago antes de ser usado. No simulador, após a primeira
-prestação confirmada pode rever-se o PDF; só um OK do proprietário autoriza o
-envio em ensaio, uma única vez. As restantes prestações não reenviam o PDF.
-O início deve permanecer condicionado à confirmação do pagamento antecipado.
-
-Para uma data de início acordada, calcular os vencimentos antes do início de
-cada mês coberto, usando a âncora do calendário, limitada a dias existentes
-em cada mês. A última data é estritamente anterior ao fim. Para início
-relativo ao primeiro pagamento, fixar a data na confirmação do pagamento e
-calcular os próximos vencimentos a partir dela. Testar os prazos de 3, 6, 8
-e 12 meses e a ausência de renovação. Antes do lançamento, confirmar as
-cláusulas de falta de pagamento, a elegibilidade e quem emite as faturas.
