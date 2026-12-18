@@ -1,3 +1,5 @@
+import {SITE_VISIT_SNAPSHOT,parseSiteVisitSnapshot} from '../assets/site-visit-snapshot.mjs';
+
 const property = '564438158';
 const tokenUrl = 'https://oauth2.googleapis.com/token';
 const reportUrl = 'https://analyticsdata.googleapis.com/v1beta/properties/' + property + ':runReport';
@@ -46,8 +48,22 @@ export async function readOwnerTraffic(env, network=fetch) {
   return [null,null];
 }
 
-export async function ownerTrafficPanel(env) {
-  const [recent,previous] = await readOwnerTraffic(env);
+// Invoked from the existing owner/MFA gate only. No Google credentials, session
+// data or request URL are passed to the public, static snapshot origin.
+export async function readSiteVisitSnapshot(network=fetch) {
+  try {
+    const response=await network('https://www.studiosb6l.com'+SITE_VISIT_SNAPSHOT,{
+      method:'GET',redirect:'error',credentials:'omit',referrerPolicy:'no-referrer',
+      signal:AbortSignal.timeout(1500),headers:{Accept:'application/json'},
+    });
+    if(!response.ok||!/^application\/json(?:\s*;|$)/i.test(response.headers.get('Content-Type')||''))return null;
+    const body=await response.text();
+    return body.length<=1024?parseSiteVisitSnapshot(JSON.parse(body)):null;
+  } catch { return null; }
+}
+
+export async function ownerTrafficPanel(env, snapshotNetwork=fetch) {
+  const [[recent,previous],snapshot]=await Promise.all([readOwnerTraffic(env),readSiteVisitSnapshot(snapshotNetwork)]);
   const format = new Intl.NumberFormat('pt-PT');
   const cell = number => Number.isSafeInteger(number) ? format.format(number) : 'Sem dados';
   const rows = labels.map((label,i)=>'<tr><th scope="row">'+label+'</th><td>'+cell(recent?.[i])+'</td><td>'+cell(previous?.[i])+'</td></tr>').join('');
@@ -57,6 +73,7 @@ export async function ownerTrafficPanel(env) {
   h1,a{color:#e1bf78}a{display:inline-flex;align-items:center;min-height:44px}a:focus-visible{outline:2px solid #fff}
   table{width:100%;border-collapse:collapse;font-size:clamp(.86rem,4vw,1rem)}td,th{text-align:left;padding:.45rem .22rem;border-bottom:1px solid #52616a}
   </style><main><a href="/administracao/">Voltar ao painel de administrador</a><section><h1>Visitas do site</h1>
+  ${snapshot?'<section aria-labelledby="site-views-heading"><h2 id="site-views-heading">Aberturas de páginas medidas desde zero</h2><p><strong>'+cell(snapshot.pageViews)+'</strong></p><p>Mesmo total medido que é somado ao valor de referência no contador público. Só inclui as páginas abrangidas e as aberturas com consentimento.</p><p>Período fechado: <time datetime="'+snapshot.activationDate+'">'+snapshot.activationDate+'</time> a <time datetime="'+snapshot.throughDate+'">'+snapshot.throughDate+'</time>.</p></section>':''}
   <p>Dados privados do Google Analytics. Hoje não entra na comparação.</p>
   ${recent||previous?`<table><thead><tr><th scope="col">Indicador</th><th scope="col">Últimos 7 dias completos</th><th scope="col">7 dias anteriores</th></tr></thead><tbody>${rows}</tbody></table>`:'<p>Não há números confirmados no painel neste momento. Consulta o relatório original abaixo.</p>'}
   <p><a href="https://analytics.google.com/" rel="noreferrer">Abrir Google Analytics</a></p></section></main></html>`,{headers:{
