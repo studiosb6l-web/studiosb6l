@@ -66,12 +66,15 @@ main{width:min(1180px,100%);margin:auto;padding:clamp(14px,3vw,30px)}
 <nav class="related" aria-label="Mais páginas da STUDIOSB6L"><a href="/music-store.html?lang=pt">Comprar música da BANDA 6 LATINOS</a><a href="/concertos/">Concertos e espetáculos</a><a href="/">Página inicial</a></nav>
 <aside class="shop-footer"><strong>STUDIOSB6L · Música, concertos e instrumentos</strong><p>Explora a nossa plataforma internacional de música, espetáculos e equipamento musical.</p><a href="/parceiros-awin/">Bilhetes e parceiros comerciais</a> · <a href="/publicidade/">Publicidade e patrocínios</a></aside>
 </main>
+<script src="/assets/instrument-guide-language.js?v=1"></script>
 <script>
 (function(){
 const input=document.getElementById('shop-search'),cards=Array.from(document.querySelectorAll('#shop-grid > li')),count=document.getElementById('shop-count'),empty=document.getElementById('shop-empty');
-const normalize=s=>(s||'').toLocaleLowerCase('pt').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-input.addEventListener('input',function(){const q=normalize(input.value.trim());let visible=0;cards.forEach(card=>{const match=!q||normalize(card.dataset.search+' '+card.textContent).includes(q);card.hidden=!match;if(match)visible++});count.textContent=visible+' '+(visible===1?'categoria':'categorias');empty.hidden=visible!==0});
+const formatCount=window.b6lInstrumentCount || (n=>n+' '+(n===1?'categoria':'categorias'));
+count.textContent=formatCount(cards.length);
+const normalize=s=>(s||'').toLocaleLowerCase(document.documentElement.lang).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+input.addEventListener('input',function(){const q=normalize(input.value.trim());let visible=0;cards.forEach(card=>{const match=!q||normalize(card.dataset.search+' '+card.textContent).includes(q);card.hidden=!match;if(match)visible++});count.textContent=formatCount(visible);empty.hidden=visible!==0});
 })();
 </script>
-<script src="/assets/language-navigation.js"></script></body>
+<script src="/assets/language-navigation.js?v=instrument-guide-locale-1"></script></body>
 </html>

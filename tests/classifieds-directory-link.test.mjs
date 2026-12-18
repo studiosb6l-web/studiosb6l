@@ -8,6 +8,11 @@ const script = readFileSync(new URL('../assets/music-classifieds.js', import.met
 for (const [lang, text, empty] of [
   ['pt', 'Ver oportunidades verificadas', /anúncios da comunidade/],
   ['en', 'Explore verified opportunities', /community listings/],
+  ['ja', '確認済みの募集を探す', /承認済み/],
+  ['zh', '浏览已核实的机会', /获批/],
+  ['ar', 'تصفّح الفرص الموثّقة', /معتمدة/],
+  ['ru', 'Смотреть проверенные предложения', /Одобренных объявлений/],
+  ['uk', 'Переглянути перевірені пропозиції', /Схвалених оголошень/],
 ]) {
   test(`the ${lang} empty state labels the community feed and keeps the separate directory link usable`, async () => {
     const make = () => ({
@@ -28,6 +33,7 @@ for (const [lang, text, empty] of [
         createElement: make,
         querySelector: () => null,
       },
+      MutationObserver: class { observe() {} },
       fetch: async () => ({ ok: true, json: async () => ({ opportunities: [] }) }),
     };
     await vm.runInNewContext(script, context);

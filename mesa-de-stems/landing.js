@@ -42,7 +42,7 @@
   const [studio,heading,intro,,nav,open,plans,home]=copy[lang];
   const [language,review,separate,title,message,upgrade,member,close]=extra[lang];
   const arrow=lang==='ar'?' ←':' →';
-  document.documentElement.lang=lang;
+  document.documentElement.lang=lang==='zh'?'zh-Hans':lang;
   document.documentElement.dir=lang==='ar'?'rtl':'ltr';
   document.title=heading+' | STUDIOSB6L';
   by('landingLanguage').value=lang;
@@ -53,10 +53,14 @@
    const a=by(id),link=new URL(a.href);link.searchParams.set('lang',lang);a.href=link.href;
   }
  }
- paint(here.searchParams.get('lang'));
+ let saved='';
+ try { saved=localStorage.getItem('b6l-language-manual'); } catch {}
+ paint(here.searchParams.get('lang')||saved);
  by('landingLanguage').addEventListener('change',event=>{
   const lang=event.currentTarget.value;here.searchParams.set('lang',lang);
-  history.replaceState(null,'',here.href);paint(lang);
+  history.replaceState(history.state,'',here.href);
+  try { localStorage.setItem('b6l-language-manual',lang); } catch {}
+  paint(lang);
  });
  by('launchReview').addEventListener('click',()=>{
   const preview=by('public-stems-structure');preview?.focus({preventScroll:true});preview?.scrollIntoView({block:'start'});

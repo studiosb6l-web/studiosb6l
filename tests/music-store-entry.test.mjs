@@ -5,7 +5,12 @@ import { runInNewContext } from 'node:vm';
 const page = readFileSync(new URL('../music-store.html', import.meta.url), 'utf8');
 test('the public store explains guest purchase in all supported languages', () => {
   const copy = JSON.parse(page.match(/const copy = (\{.*?\});\s*const trackPrice/s)[1]);
-  assert.equal(Object.keys(copy).length,8);
+  const locales = ['pt','en','es','fr','de','ja','zh','ar','ru','uk'];
+  assert.deepEqual(Object.keys(copy).sort(), locales.sort());
+  for (const locale of locales) {
+    assert.match(page, new RegExp('<option value="' + locale + '"'));
+    assert.deepEqual(Object.keys(copy[locale]), Object.keys(copy.pt));
+  }
   assert.ok(Object.values(copy).every(x=>x.storeEntryTitle&&x.storeEntryText));
   assert.ok(page.indexOf('id="music-store-entry-notice"')<page.indexOf('id="track-heading"'));
   assert.ok(page.includes("renderLanguage(requested || preferred || 'en');"));

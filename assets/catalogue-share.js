@@ -21,6 +21,99 @@
     ru:['Поделиться','Скопировать ссылку','Ссылка скопирована.','Ссылка выделена. Скопируйте её вручную.','Поделиться плейлистом','Поделиться треком','Показать прямую ссылку'],
     uk:['Поділитися','Копіювати посилання','Посилання скопійовано.','Посилання виділено. Скопіюйте його вручну.','Поділитися плейлістом','Поділитися треком','Показати пряме посилання']
   };
+  // The generated listening pages share one ten-language shell. Track data and
+  // public share addresses remain identical in every locale.
+  const listeningCopy = {
+    pt:['Português','Navegação','Escolher idioma','Catálogo musical','Abrir no SoundCloud','Ver esta faixa na loja','Ouvir BANDA 6 LATINOS','Ouve a BANDA 6 LATINOS na STUDIOSB6L.','Ouve «{title}», da BANDA 6 LATINOS, na plataforma oficial STUDIOSB6L.','Capa de {title}','Leitor SoundCloud: {title}','Escolhe uma faixa no catálogo da STUDIOSB6L.'],
+    en:['English','Navigation','Choose language','Music catalogue','Open in SoundCloud','View this track in the store','Listen to BANDA 6 LATINOS','Listen to BANDA 6 LATINOS on STUDIOSB6L.','Listen to “{title}” by BANDA 6 LATINOS on the official STUDIOSB6L platform.','Cover art for {title}','SoundCloud player: {title}','Choose a track from the STUDIOSB6L catalogue.'],
+    es:['Español','Navegación','Elegir idioma','Catálogo musical','Abrir en SoundCloud','Ver esta canción en la tienda','Escuchar a BANDA 6 LATINOS','Escucha a BANDA 6 LATINOS en STUDIOSB6L.','Escucha «{title}», de BANDA 6 LATINOS, en la plataforma oficial STUDIOSB6L.','Portada de {title}','Reproductor de SoundCloud: {title}','Elige una canción del catálogo de STUDIOSB6L.'],
+    fr:['Français','Navigation','Choisir la langue','Catalogue musical','Ouvrir sur SoundCloud','Voir ce titre dans la boutique','Écouter BANDA 6 LATINOS','Écoutez BANDA 6 LATINOS sur STUDIOSB6L.','Écoutez « {title} » de BANDA 6 LATINOS sur la plateforme officielle STUDIOSB6L.','Pochette de {title}','Lecteur SoundCloud : {title}','Choisissez un titre dans le catalogue STUDIOSB6L.'],
+    de:['Deutsch','Navigation','Sprache wählen','Musikkatalog','Auf SoundCloud öffnen','Diesen Titel im Shop ansehen','BANDA 6 LATINOS anhören','Hör BANDA 6 LATINOS auf STUDIOSB6L.','Hör „{title}“ von BANDA 6 LATINOS auf der offiziellen Plattform STUDIOSB6L.','Cover von {title}','SoundCloud-Player: {title}','Wähle einen Titel aus dem Musikkatalog von STUDIOSB6L.'],
+    ja:['日本語','ナビゲーション','言語を選択','音楽カタログ','SoundCloudで開く','ストアでこの曲を見る','BANDA 6 LATINOSを聴く','STUDIOSB6LでBANDA 6 LATINOSの音楽を聴く。','STUDIOSB6L公式サイトでBANDA 6 LATINOSの「{title}」を聴く。','{title}のカバー画像','SoundCloudプレーヤー：{title}','STUDIOSB6Lの音楽カタログから曲を選んでください。'],
+    zh:['简体中文','导航','选择语言','音乐目录','在 SoundCloud 中打开','在商店查看此曲目','收听 BANDA 6 LATINOS','在 STUDIOSB6L 收听 BANDA 6 LATINOS。','在 STUDIOSB6L 官方平台收听 BANDA 6 LATINOS 的《{title}》。','《{title}》的封面','SoundCloud 播放器：{title}','请从 STUDIOSB6L 音乐目录中选择曲目。'],
+    ar:['العربية','التنقل','اختر اللغة','كتالوج الموسيقى','فتح في SoundCloud','عرض هذا المقطع في المتجر','استمع إلى BANDA 6 LATINOS','استمع إلى BANDA 6 LATINOS على STUDIOSB6L.','استمع إلى «{title}» من BANDA 6 LATINOS على منصة STUDIOSB6L الرسمية.','غلاف «{title}»','مشغّل SoundCloud: {title}','اختر مقطعًا من كتالوج STUDIOSB6L.'],
+    ru:['Русский','Навигация','Выбрать язык','Музыкальный каталог','Открыть в SoundCloud','Посмотреть трек в магазине','Слушать BANDA 6 LATINOS','Слушайте BANDA 6 LATINOS на STUDIOSB6L.','Слушайте «{title}» от BANDA 6 LATINOS на официальной платформе STUDIOSB6L.','Обложка «{title}»','Проигрыватель SoundCloud: {title}','Выберите трек из каталога STUDIOSB6L.'],
+    uk:['Українська','Навігація','Обрати мову','Музичний каталог','Відкрити в SoundCloud','Переглянути трек у крамниці','Слухати BANDA 6 LATINOS','Слухайте BANDA 6 LATINOS на STUDIOSB6L.','Слухайте «{title}» від BANDA 6 LATINOS на офіційній платформі STUDIOSB6L.','Обкладинка «{title}»','Програвач SoundCloud: {title}','Оберіть трек з каталогу STUDIOSB6L.']
+  };
+  const supportedLocale = value => Object.hasOwn(listeningCopy,value);
+  const localizeListening = () => {
+    if (!/^\/ouvir(?:\/|$)/.test(location.pathname)) return null;
+    const listen=document.querySelector('main.b6l-direct-listen');
+    const nav=document.querySelector('header.top nav');
+    const head=listen?.querySelector('h1');
+    const brand=document.querySelector('header.top a.brand');
+    if (!head || !nav || !brand) return null;
+    const current=new URL(location.href);
+    let lang=current.searchParams.get('lang');
+    if (!supportedLocale(lang)) {
+      try { lang=localStorage.getItem('b6l-language-manual') || localStorage.getItem('b6l-language'); } catch {}
+    }
+    if (!supportedLocale(lang)) lang='pt';
+    const copy=listeningCopy[lang];
+    document.documentElement.lang=lang;
+    document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+    nav.setAttribute('aria-label',copy[1]);
+    const menu=document.createElement('select');
+    // Keep an explicit, accessible name even when the stylesheet is unavailable.
+    menu.setAttribute('aria-label',copy[2]);
+    menu.className='b6l-listen-language';
+    for (const [locale, text] of Object.entries(listeningCopy)) {
+      const option=document.createElement('option');
+      option.value=locale; option.lang=locale; option.textContent=text[0];
+      menu.append(option);
+    }
+    menu.value=lang;
+    nav.append(menu);
+    menu.addEventListener('change',()=>{
+      if (!supportedLocale(menu.value)) return;
+      try {
+        for (const key of ['b6l-language-manual','b6l-language','b6l-lang']) localStorage.setItem(key,menu.value);
+      } catch {}
+      const next=new URL(location.href);
+      next.searchParams.set('lang',menu.value);
+      location.assign(next.href);
+    });
+    const passLocale = (anchor,text,isHome=false) => {
+      if (!anchor) return;
+      const url=new URL(anchor.href);
+      if (isHome && ['ja','zh','ar','ru','uk'].includes(lang)) url.pathname='/'+lang+'.html';
+      url.searchParams.set('lang',lang);
+      if (current.searchParams.get('view')==='mobile') url.searchParams.set('view','mobile');
+      anchor.href=url.href;
+      if (text) anchor.textContent=text;
+    };
+    passLocale(brand,null,true);
+    passLocale(nav.querySelector('a[href^="/catalogue.html"]'),copy[3]);
+    passLocale(listen.querySelector('a[href^="/music-store.html"]'),copy[5]);
+    const external=listen.querySelector('[data-b6l-external-listen]');
+    if (external) external.textContent=copy[4];
+    const note=listen.querySelector('[data-b6l-url-note]');
+    if (note) note.textContent=copy[7];
+    const frame=listen.querySelector('iframe.player');
+    const cover=listen.querySelector('.b6l-listen-cover');
+    const setMeta=(selector, value)=>{
+      const el=document.querySelector(selector);
+      if (el) el.content=value;
+    };
+    const format=(pattern,title)=>pattern.replace('{title}',()=>title);
+    function titleForTrack(title) {
+      // Only generated labels use translations; never translate titles provided by SoundCloud.
+      head.textContent=title || copy[6];
+      if (title) head.dir='auto';
+      document.title=head.textContent+' | STUDIOSB6L';
+      const desc=title?format(copy[8],title):copy[7];
+      for (const selector of ['meta[name="description"]','meta[property="og:description"]','meta[name="twitter:description"]']) setMeta(selector,desc);
+      for (const selector of ['meta[property="og:title"]','meta[name="twitter:title"]']) setMeta(selector,title?title+' | BANDA 6 LATINOS':copy[6]+' | STUDIOSB6L');
+      if (cover) {
+        cover.alt=format(copy[9],head.textContent);
+        setMeta('meta[property="og:image:alt"]',cover.alt);
+      }
+      if (frame) frame.title=format(copy[10],head.textContent);
+    }
+    titleForTrack(note?null:head.textContent);
+    return {lang,missing:copy[11],titleForTrack};
+  };
+  const listening=localizeListening();
   const labels = () => words[document.documentElement.lang.split('-')[0]] || words.en;
   const slugOk = s => /^[a-z0-9][a-z0-9-]{0,149}$/.test(s || '');
   const official = value => {
@@ -131,6 +224,8 @@
       if (full !== base+location.pathname+location.search && !full.includes('/ouvir/?')) {
         const destination=new URL(full);
         if(q.get('view')==='mobile')destination.searchParams.set('view','mobile');
+        if(listening && (supportedLocale(q.get('lang')) || listening.lang!=='pt')) destination.searchParams.set('lang',listening.lang);
+        destination.hash=location.hash||'';
         location.replace(destination.href);
       }
       else {
@@ -143,10 +238,10 @@
           const widget=window.SC.Widget(player);
           widget.bind(window.SC.Widget.Events.READY,()=>{
             if (isList) return;
-            widget.getCurrentSound(sound=>{ if (official(sound?.permalink_url)?.slug!==slug || !sound?.title) return; head.textContent=sound.title; target.title=sound.title; document.title=sound.title+' | STUDIOSB6L'; });
+            widget.getCurrentSound(sound=>{ if (official(sound?.permalink_url)?.slug!==slug || !sound?.title) return; if (listening) listening.titleForTrack(sound.title); else { head.textContent=sound.title; document.title=sound.title+' | STUDIOSB6L'; } target.title=sound.title; });
           });
         }
       }
-    } else { msg.textContent='Escolhe uma faixa no catálogo da STUDIOSB6L.'; }
+    } else { msg.textContent=listening?.missing || 'Escolhe uma faixa no catálogo da STUDIOSB6L.'; }
   }
 })();

@@ -23,34 +23,28 @@ body.rx-work{margin:0;color:#f8eedc;background:#0b1525}.rx-work main{box-sizing:
 <h2 id="rx-gate-heading">Choose a plan to analyze your MP3</h2>
 <p id="rx-gate-description">To analyze your file and export the video, you need a compatible subscription. Private analysis is not active on this page yet.</p>
 <div class="rx-gate-actions"><a href="/?lang=en#b6l-membership-preview">See membership plans</a><button type="button" id="rx-gate-close">Back to the graphs</button></div>
-</dialog><script src="/raio-x/estudio/access-gate.js?v=2" defer></script></main><script>
+</dialog><script src="/raio-x/estudio/access-gate.js?v=2" defer></script></main><script src="/assets/studio-entry-language.js"></script><script>
 (() => {
-  const language = value => String(value || '').toLowerCase().split(/[-_]/)[0];
-  const supported = value => ['en', 'pt'].includes(value);
-  const selected = language(new URLSearchParams(location.search).get('lang'));
-  let remembered = '';
-  try { remembered = language(localStorage.getItem('b6l-language-manual')); } catch {}
-  const lang = supported(selected) ? selected : supported(remembered) ? remembered : 'en';
-  document.documentElement.lang = lang === 'pt' ? 'pt-PT' : 'en';
-  if (lang !== 'pt') return;
+  const { selected, translate, localizeLinks } = window.b6lStudioLanguage;
+  const lang = selected();
+  document.documentElement.lang = lang === 'pt' ? 'pt-PT' : lang === 'zh' ? 'zh-Hans' : lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   const pt = new Map([["Open personal Raio-X","Abrir Raio-X pessoal"],["Classical and screen music","Clássica e para imagem"],["Pop and guitar music","Pop e guitarras"],["Rhythm and electronic music","Ritmo e eletrónica"],["Jazz and traditional music","Jazz e tradições"],["True peak (dBTP)","Pico real (dBTP)"],["STUDIOSB6L - RAIO-X | My music","STUDIOSB6L - RAIO-X | A minha música"],["Navigation","Navegação"],["Home","Página principal"],["Raio-X catalogue","Catálogo Raio-X"],["Upload and analyze my music","Carregar e analisar a minha música"],["Raio-X controls","Comandos do Raio-X"],["Choose an MP3 file","Escolher ficheiro MP3"],["Track details","Dados da faixa"],["Music genre","Género musical"],["Choose a genre","Escolher género"],["Classical","Clássica"],["Opera","Ópera"],["Cinematic / soundtrack","Cinemática / banda sonora"],["Orchestral","Orquestral"],["Sacred / choral","Sacra / coral"],["Indie / alternative","Indie / alternativa"],["Acoustic","Acústica"],["Electronic / dance","Eletrónica / dance"],["Folk / traditional","Folk / tradicional"],["Latin","Latina"],["Brazilian music","Música brasileira"],["World music","Músicas do mundo"],["Other","Outro"],["Download full analysis video","Descarregar vídeo completo da análise"],["Track position","Posição da faixa"],["Enable JavaScript to use the page controls.","Ativa o JavaScript para usar os comandos da página."],["Studio desk","Mesa de Estúdio"],["No signal","Sem sinal"],["1 · Waveform","1 · Forma de onda"],["The full recording from start to finish","A gravação de uma ponta à outra"],["Start","Início"],["End","Fim"],["2 · Listening guide","2 · Guia de escuta"],["Timeline markers","Marcas na linha do tempo"],["3 · Sound level","3 · Nível sonoro"],["Level of each channel in dBFS","Nível de cada canal em dBFS"],["4 · Frequency spectrum","4 · Espectro de frequências"],["Energy from bass to treble","Energia dos graves aos agudos"],["Advanced analysis","Análise avançada"],["5 · Spectrogram","5 · Espectrograma"],["Frequencies over time","Frequências ao longo do tempo"],["Now","Agora"],["6 · Track dynamics","6 · Dinâmica da obra"],["Loudness variation across the track","Variação de intensidade ao longo da faixa"],["7 · Stereo balance","7 · Balanço estéreo"],["Distribution between channels","Distribuição entre os canais"],["Left","Esquerda"],["Right","Direita"],["8 · Pulse and onsets","8 · Pulsação e ataques"],["Onsets and accents in the recording","Ataques e acentos da gravação"],["Studio metering","Medição de Estúdio"],["9 · True peak (dBTP)","9 · Pico real (dBTP)"],["Scale to +9 dBTP. Red starts at −1. Gold shows the observed maximum.","Escala até +9 dBTP. Vermelho a partir de −1. O dourado marca o máximo observado."],["10 · Loudness (LUFS)","10 · Intensidade (LUFS)"],["Perceived loudness over the track","Intensidade percebida ao longo da faixa"],["11 · Stereo field","11 · Campo estéreo"],["Mid and side energy","Energia central e lateral"],["See an example with the graphs in motion","Ver uma obra com os gráficos em movimento"],["Choose a plan to analyze your MP3","Adere a um plano para analisar o teu MP3"],["To analyze your file and export the video, you need a compatible subscription. Private analysis is not active on this page yet.","Para analisar o teu ficheiro e exportar o vídeo, precisas de uma subscrição compatível. A análise privada ainda não está ativa nesta página."],["See membership plans","Ver os planos"],["Back to the graphs","Voltar aos gráficos"],["Explore 11 audio graphs and preview private MP3 analysis in STUDIOSB6L Raio-X.","Explora 11 gráficos de áudio e pré-visualiza a análise privada de MP3 no Raio-X da STUDIOSB6L."]]);
+  const localize = value => translate(value, lang, pt);
   const text = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_TEXT, {
     acceptNode(node) { return node.parentElement.closest('script, style') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; }
   });
   for (let node = text.nextNode(); node; node = text.nextNode()) {
     const key = node.nodeValue.trim();
-    if (pt.has(key)) node.nodeValue = node.nodeValue.replace(key, pt.get(key));
+    if (localize(key) !== key) node.nodeValue = node.nodeValue.replace(key, localize(key));
   }
   for (const element of document.querySelectorAll('optgroup[label], [aria-label], [title], [placeholder], [alt], meta[name="description"]')) {
     for (const attr of ['label', 'aria-label', 'title', 'placeholder', 'alt', 'content']) {
       const current = element.getAttribute(attr);
-      if (pt.has(current)) element.setAttribute(attr, pt.get(current));
+      if (current && localize(current) !== current) element.setAttribute(attr, localize(current));
     }
   }
-  for (const link of document.querySelectorAll('a[href*="lang=en"]')) {
-    const current = link.getAttribute('href');
-    if (current.startsWith('/')) link.setAttribute('href', current.replace(/([?&]lang=)en(?=[&#]|$)/, '$1pt'));
-  }
+  localizeLinks(document, lang, 'a[href*="lang=en"], .ctrl-actions a[href^="/conta/"], .hero .actions a[href^="/"]');
 })();
 </script>
 </body></html>

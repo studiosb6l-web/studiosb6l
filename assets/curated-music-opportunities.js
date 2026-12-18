@@ -12,6 +12,8 @@ for(const badge of document.querySelectorAll('article .urgent-badge'))badge.remo
 for(const [item] of urgent){
  const badge=document.createElement('p');
  badge.className='urgent-badge';
- badge.textContent=document.documentElement.lang==='pt'?'URGENTE':'URGENT';
+ badge.lang=document.documentElement.lang;
+ badge.dir='auto';
+ badge.textContent=window.b6lCuratedUrgent || (document.documentElement.lang==='pt'?'URGENTE':'URGENT');
  item.querySelector('.location')?.after(badge);
 }

@@ -14,3 +14,6 @@
 .b6l-direct-listen .player{inline-size:100%;height:166px}
 .b6l-direct-listen .player.playlist{height:410px}
 @media(pointer:coarse){.b6l-link-share button{min-height:48px}}
+.top nav:has(.b6l-listen-language){display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem}
+.b6l-listen-language{font:inherit;min-block-size:44px;max-inline-size:100%;padding-inline:.6rem;color:#ffe0a2;background:#142236;border:1px solid #d9b978;border-radius:6px;cursor:pointer}
+.b6l-listen-language:focus-visible{outline:2px solid #fff3d3;outline-offset:3px}
