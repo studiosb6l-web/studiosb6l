@@ -1,7 +1,23 @@
 {
-  "updated": "2026-12-18T18:26:13.414779+00:00",
+  "updated": "2026-12-18T22:19:55.338252+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "YsdWhPriySg",
+        "title": "🔊❄️ Frozen through Sound design ❄️🔊",
+        "source": "Disney",
+        "published": "2026-12-18T20:00:17Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=YsdWhPriySg"
+      },
+      {
+        "youtubeId": "w7_UHIMGY2g",
+        "title": "Haliee Steinfeld & Rashida Jones on being Witches | Hexed Notes on a Scene",
+        "source": "Disney",
+        "published": "2026-12-18T19:30:39Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=w7_UHIMGY2g"
+      },
       {
         "youtubeId": "7FcRfxMe6Zw",
         "title": "DOOM MENTIONED in the Disney Universe?! | Official Compilation",
@@ -81,25 +97,25 @@
         "published": "2026-12-10T17:00:27Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=FVDaSrqI0zU"
-      },
-      {
-        "youtubeId": "_zesfNYzQ7M",
-        "title": "Spinning into the holidays like... 🎄✨",
-        "source": "Disney",
-        "published": "2026-12-09T21:00:23Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=_zesfNYzQ7M"
-      },
-      {
-        "youtubeId": "m8BMF8aqsn4",
-        "title": "If you ever sent one of these from your work email, happy holidays.",
-        "source": "Disney",
-        "published": "2026-12-09T17:00:04Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=m8BMF8aqsn4"
       }
     ],
     "warner": [
+      {
+        "youtubeId": "eXjfhyLOas0",
+        "title": "For all the questions, comments, and love every stop of the tour, THANK YOU. 🧡",
+        "source": "Warner Bros.",
+        "published": "2026-12-18T21:00:03Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=eXjfhyLOas0"
+      },
+      {
+        "youtubeId": "vYcJPOLF4Gw",
+        "title": "Making an entrance. Dune: Part Three is NOW PLAYING in theaters and IMAX.",
+        "source": "Warner Bros.",
+        "published": "2026-12-18T19:39:45Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=vYcJPOLF4Gw"
+      },
       {
         "youtubeId": "SdOQnMXy5uw",
         "title": "Doing some crowd work. 🧡 Dune: Part Three is NOW PLAYING in theaters and IMAX. #DuneMovie",
@@ -179,22 +195,6 @@
         "published": "2026-12-16T01:00:29Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=S5mZPPCO--s"
-      },
-      {
-        "youtubeId": "JNJ1UffSFkU",
-        "title": "You heard them... experience Dune: Part Three on the biggest screen. #DuneMovie",
-        "source": "Warner Bros.",
-        "published": "2026-12-15T16:00:15Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=JNJ1UffSFkU"
-      },
-      {
-        "youtubeId": "DfLZlgdzT2I",
-        "title": "To theater staff around the world, THANK YOU. 🧡 #DuneMovie",
-        "source": "Warner Bros.",
-        "published": "2026-12-15T14:05:06Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=DfLZlgdzT2I"
       }
     ]
   }
