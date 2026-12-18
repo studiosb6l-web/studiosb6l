@@ -1,7 +1,15 @@
 {
-  "updated": "2026-12-18T13:42:30.031602+00:00",
+  "updated": "2026-12-18T18:26:13.414779+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "7FcRfxMe6Zw",
+        "title": "DOOM MENTIONED in the Disney Universe?! | Official Compilation",
+        "source": "Disney",
+        "published": "2026-12-18T18:03:21Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=7FcRfxMe6Zw"
+      },
       {
         "youtubeId": "puGXRYQq7JU",
         "title": "Frozen | Wolf Chase | Sound Design Breakdown",
@@ -89,14 +97,6 @@
         "published": "2026-12-09T17:00:04Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=m8BMF8aqsn4"
-      },
-      {
-        "youtubeId": "VokhjVeEYvE",
-        "title": "Make The Holidays Magic",
-        "source": "Disney",
-        "published": "2026-12-09T16:29:55Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=VokhjVeEYvE"
       }
     ],
     "warner": [
