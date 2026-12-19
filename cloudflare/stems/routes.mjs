@@ -19,7 +19,14 @@ const notAvailable=()=>json(503,deny('try_later'));
 const links=[['/estudio/raio-x/','RAIO-X'],['/estudio/label/','LABEL'],['/estudio/stems/','Mesa de Stems &amp; Master']];
 const assetNames=new Set(['index.html','true-peak.js','som2030-mesa.mjs','som2030-panel.mjs','som2030-panel.css','som2030-dsp.mjs','som2030-worker.mjs','som2030-tonal-qa.mjs','ui.js','engine.js','delivery.js','integration.js','console.js','gate.js','auto-eq.js','style-metadata.js','ui-locale.js','wav-formats.js','zip-transport.js','export-init.js','main.css','console.css','raiox-opera-house.webp']);
 const privateSomAsset=path=>/^\/estudio\/stems\/(?:som2030-(?:mesa\.mjs|panel\.(?:mjs|css)|dsp\.mjs|worker\.mjs|tonal-qa\.mjs)|true-peak\.js)$/.test(path);
+const accompanimentAssets=new Map([
+  ['acompanhamento.html','text/html; charset=utf-8'],['acompanhamento.css','text/css; charset=utf-8'],
+  ...['acompanhamento.mjs','acompanhamento-analyze.mjs','acompanhamento-export.mjs','acompanhamento-quality.mjs'].map(x=>[x,'text/javascript; charset=utf-8']),
+  ['assets/acompanhamento/manifest.json','application/json; charset=utf-8'],
+  ...['piano','violin','strings','brass','synth','percussion'].map(x=>['assets/acompanhamento/'+x+'.wav','audio/wav'])
+]);
 const browserAssets=new Map([
+  ...accompanimentAssets,
   ['local-mode.js','text/javascript; charset=utf-8'],
   ['local-encoding-lame.js','text/javascript; charset=utf-8'],
   ['local-encoding.js','text/javascript; charset=utf-8'],
@@ -95,6 +102,9 @@ export async function stemsRoutes(request,env) {
   if(browserOnly&&(acceptsWav||bridge))return json(404,deny('not_available'));
   const privateAsset=path.startsWith('/estudio/stems/')?(path.slice('/estudio/stems/'.length)||'index.html'):null;
   const browserAssetType=browserOnly?browserAssets.get(privateAsset):null;
+  const accompanimentMode=env.ACCOMPANIMENT_BROWSER_MODE;
+  const isAccompanimentAsset=accompanimentAssets.has(privateAsset);
+  if(isAccompanimentAsset&&(!browserOnly||!['owner','customers'].includes(accompanimentMode)))return json(404,deny('not_available'));
   if(!api&&!adminPanel&&!assetNames.has(privateAsset)&&!browserAssetType)return json(404,deny('not_available'));
   const method=api==='use'||acceptsWav||zipWrite||resultPage?.[1]?'POST':'GET';
   if(request.method!==method)return json(405,deny('method_not_allowed'));
@@ -106,6 +116,8 @@ export async function stemsRoutes(request,env) {
     const session=await resolveSession(request,env);
     const owner=await verifiedStudioOwner(session,env);
     const somAllowed=somAvailable&&(owner||somMode==='true');
+    const accompanimentAllowed=browserOnly&&(accompanimentMode==='customers'||accompanimentMode==='owner'&&owner);
+    if(isAccompanimentAsset&&!accompanimentAllowed)return json(404,deny('not_available'));
     if(adminPanel)return owner?page(200,'Painéis de produção',`<p>Administração · sem quotas de plano.</p><nav>${links.map(([href,title])=>`<p><a href="${href}">${title}</a></p>`).join('')}</nav>`):json(403,deny('admin_required'));
     if(!authorize(session,'profile:read')&&!authorize(session,'opportunities:read'))return privateAsset==='index.html'?information(401,url.searchParams.get('lang')):json(401,deny('sign_in_required'));
     if((somAccess||privateSomAsset(path))&&!somAllowed)return json(404,deny('not_available'));
@@ -134,7 +146,7 @@ export async function stemsRoutes(request,env) {
       const binding=await som2030HandoffSession(request);
       return binding?json(200,{ok:true,som2030:true,som2030HandoffSession:binding}):json(401,deny('sign_in_required'));
     }
-    if(api==='status'||api==='use')return json(200,browserOnly?{...entitlement,mode:'browser',...(somAllowed?{som2030:true}:{})}:entitlement);
+    if(api==='status'||api==='use')return json(200,browserOnly?{...entitlement,mode:'browser',...(somAllowed?{som2030:true}:{}),...(accompanimentAllowed?{accompaniment:true,accompanimentOwner:owner}:{})}:entitlement);
     if(api==='bridge'){
       // The private binding must authenticate the Worker and bind temporary handles
       // to the trusted principal. No browser cookie or incoming identity header is copied.

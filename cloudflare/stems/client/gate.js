@@ -13,6 +13,10 @@ function quotaMsg(d){
   const exhausted=!d.unlimited&&Number(d.remaining)===0;
   title.textContent=d.unlimited?tt('Administração · sem limite mensal'):template('Pro Business · {used} de {max} utilizadas · {remaining} restantes',{used:d.limit-d.remaining,max:d.limit,remaining:d.remaining});
   out.append(title);
+  if(d.ok===true&&d.accompaniment===true){
+    const link=document.createElement('a');link.href='/estudio/stems/acompanhamento.html';
+    link.textContent=tt('Acompanhamento instrumental');out.append(document.createTextNode(' · '),link);
+  }
   if(exhausted)out.append(document.createTextNode(' · '+tt('Limite mensal atingido. Aguarda pelo próximo mês.')));
   if(!d.unlimited&&Number.isFinite(d.endsAt)){
    const when=new Date(d.endsAt),time=document.createElement('time');
