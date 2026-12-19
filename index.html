@@ -600,6 +600,10 @@ html[dir=rtl] .b6l-music-path-arrow{transform:scaleX(-1)}
 .b6l-screen-row{display:grid;grid-template-columns:minmax(178px,1fr) minmax(320px,2.1fr) minmax(178px,1fr);gap:clamp(.65rem,1.3vw,1.15rem);min-width:704px;max-width:1180px;margin-inline:auto;direction:ltr}
 .b6l-screen-card{box-sizing:border-box;min-width:0;display:grid;grid-template-rows:minmax(2.6em,auto) auto auto 1fr auto;align-content:start;padding:.8rem;border:1px solid #907343;border-radius:14px;background:#111b2b;color:#f4e3bf;scroll-margin-top:5rem}
 .b6l-screen-card[hidden]{display:none}
+.b6l-screen-scroll[data-single-promo] .b6l-screen-row{grid-template-columns:repeat(2,minmax(0,1fr));min-width:0}
+.b6l-promo-loading:not([hidden]){position:absolute;inset:auto 12px 50px;padding:.45rem;background:#111b2b;color:#f5dc9c;border-radius:6px;text-align:center;pointer-events:none}
+.b6l-screen-card-landscape .b6l-screen-stage video{width:100%;height:auto;max-height:none;aspect-ratio:16/9}
+@media(max-width:680px){.b6l-screen-scroll[data-single-promo] .b6l-screen-row{grid-template-columns:minmax(0,1fr)}.b6l-screen-scroll[data-single-promo] .b6l-screen-stage{min-height:0}}
 .b6l-screen-main{border-color:#d6ad61}
 .b6l-screen-feature{width:min(100%,720px);margin:1rem auto 0;grid-template-rows:auto auto 1fr auto}
 .b6l-screen-feature .b6l-screen-stage{min-height:0;aspect-ratio:16/9}
@@ -661,6 +665,14 @@ html[data-b6l-phone-desktop-view] .b6l-ad-plaque-row .b6l-ad-plaque{font-size:1.
 </video></div>
 </article>
 </template>
+<template data-rotation-extra>
+<article class="b6l-screen-card b6l-screen-card-landscape" data-first-promo>
+<h2 id="bella-cosi-bella-gala-title">Bella, così bella · Gala</h2>
+<p>BANDA 6 LATINOS · 5:07</p>
+<div class="b6l-ad-plaque-row"><span class="b6l-ad-plaque" data-ad-plaque>Advertising</span></div>
+<div class="b6l-screen-stage"><video data-rotation-clip controls playsinline muted preload="none" width="640" height="360" poster="/assets/showcase/bella-cosi-bella-gala.webp" aria-labelledby="bella-cosi-bella-gala-title" data-bella-parts></video><span class="b6l-promo-loading" data-bella-status hidden role="status"></span></div>
+</article>
+</template>
 </section>
 <p class="note" style="text-align:center;margin:.45rem 0 0"><a href="/videos/wonderland/"><span class="b6l-release-label"><span data-release-lang="en">Watch Wonderland in full</span><span data-release-lang="pt">Ver Wonderland completo</span><span data-release-lang="es">Ver Wonderland completo</span><span data-release-lang="fr">Voir Wonderland en entier</span><span data-release-lang="de">Wonderland vollständig ansehen</span><span data-release-lang="ja">Wonderland 本編を見る</span><span data-release-lang="zh">观看完整视频 Wonderland</span><span data-release-lang="ar">شاهد Wonderland كاملاً</span><span data-release-lang="ru">Смотреть Wonderland полностью</span><span data-release-lang="uk">Дивитися Wonderland повністю</span></span></a></p>
 <article class="b6l-screen-card b6l-screen-main b6l-screen-feature" id="afrika-mama-yangu-video" aria-labelledby="afrika-mama-yangu-title">
@@ -669,7 +681,7 @@ html[data-b6l-phone-desktop-view] .b6l-ad-plaque-row .b6l-ad-plaque{font-size:1.
 <div class="b6l-screen-stage"><video id="b6l-afrika-player" playsinline muted loop preload="none" width="640" height="360" poster="/assets/showcase/afrika-mama-yangu-web.webp" aria-labelledby="afrika-mama-yangu-title"></video><button type="button" class="b6l-feature-play" data-feature-play aria-controls="b6l-afrika-player">▶ <span>Play film</span></button></div>
 <a href="https://www.youtube.com/watch?v=s6ytbLXeAdg">▶ YouTube · 4K</a>
 </article>
-<script defer src="/assets/showcase/film-rotation.js?v=7-wonderland"></script>
+<script defer src="/assets/showcase/film-rotation.js?v=8-gala-sequence"></script>
 </div>
 
 <aside id="b6l-listening-lab" class="wrap b6l-listening-lab" aria-labelledby="b6l-listening-heading" data-rx-localize><div class="b6l-lab-inner">
