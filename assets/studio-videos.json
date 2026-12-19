@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T22:19:55.338252+00:00",
+  "updated": "2026-12-19T01:27:18.218410+00:00",
   "channels": {
     "disney": [
       {
@@ -12,7 +12,7 @@
       },
       {
         "youtubeId": "w7_UHIMGY2g",
-        "title": "Haliee Steinfeld & Rashida Jones on being Witches | Hexed Notes on a Scene",
+        "title": "Hailee Steinfeld & Rashida Jones on being Witches | Hexed Notes on a Scene",
         "source": "Disney",
         "published": "2026-12-18T19:30:39Z",
         "videoVerified": true,
@@ -101,6 +101,14 @@
     ],
     "warner": [
       {
+        "youtubeId": "JXOazY01qEI",
+        "title": "Dune: Part Three | Now Playing in theaters and IMAX",
+        "source": "Warner Bros.",
+        "published": "2026-12-19T01:19:19Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=JXOazY01qEI"
+      },
+      {
         "youtubeId": "eXjfhyLOas0",
         "title": "For all the questions, comments, and love every stop of the tour, THANK YOU. 🧡",
         "source": "Warner Bros.",
@@ -187,14 +195,6 @@
         "published": "2026-12-16T15:39:09Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=FSThikUI4Rw"
-      },
-      {
-        "youtubeId": "S5mZPPCO--s",
-        "title": "You never know who may show up.",
-        "source": "Warner Bros.",
-        "published": "2026-12-16T01:00:29Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=S5mZPPCO--s"
       }
     ]
   }
