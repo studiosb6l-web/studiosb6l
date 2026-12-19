@@ -1,0 +1,22 @@
+<!doctype html><html lang="pt-PT"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mesa · Acompanhamento</title>
+<link rel="stylesheet" href="acompanhamento.css"><main>
+<a href="./">← Voltar à Mesa de Stems &amp; Master</a>
+<h1>Acompanhamento instrumental</h1>
+<p>Reforço suave com gravações licenciadas. O áudio original não é alterado nem enviado. Mantém esta página aberta durante a exportação.</p>
+<p id="access" role="status">A confirmar o acesso…</p>
+<fieldset id="controls" disabled><legend>Configurar a mistura</legend>
+<label>Faixa WAV ou MP3 <input type="file" id="input" accept=".wav,.mp3,audio/wav,audio/mpeg"></label>
+<label>Instrumento <select id="instrument"><option value="">Escolher</option><option value="piano">Piano</option><option value="violin">Violino</option><option value="strings">Cordas</option><option value="brass">Metais</option><option value="synth">Sintetizador</option><option value="percussion">Percussão</option></select></label>
+<label>Intensidade <select id="preset"><option value="off">Desligado</option><option value="soft">Suave</option><option value="balanced">Equilibrado</option></select></label>
+<label>Título <input id="title" maxlength="150"></label>
+<label>ISRC da faixa base, se existir <input id="baseIsrc" maxlength="16" spellcheck="false" autocomplete="off"></label>
+<label class="check"><input id="baseNone" type="checkbox"> A faixa base não tem ISRC conhecido.</label>
+<label>ISRC desta versão <input id="isrc" maxlength="16" spellcheck="false" autocomplete="off"></label>
+<label class="check"><input id="confirmed" type="checkbox"> Confirmei que o ISRC corresponde a esta versão e registei a proveniência.</label>
+<label>Formato <select id="format"><option value="wav">WAV 24 bits / 48 kHz</option><option value="mp3">MP3 320 kbps</option></select></label>
+<button id="run" type="button">Preparar ficheiro final</button>
+</fieldset><button id="cancel" type="button" hidden>Cancelar processamento</button><p id="status" role="status" aria-live="polite"></p>
+<section hidden id="ab"><h2>Comparar ao mesmo nível</h2><p>Mesmo trecho, nivelado por energia RMS para escuta.</p><button id="listenOriginal" type="button">A · Original</button> <button id="listenTreated" type="button">B · Tratado</button> <button id="listenStop" type="button">Parar</button></section>
+<p id="hash" class="checksum"></p>
+<a id="download" hidden>Descarregar o ficheiro final</a>
+</main><script src="local-encoding-lame.js"></script><script type="module" src="acompanhamento.mjs"></script></html>
