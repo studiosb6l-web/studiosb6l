@@ -1,7 +1,23 @@
 {
-  "updated": "2026-12-19T17:28:07.824407+00:00",
+  "updated": "2026-12-19T20:28:20.768508+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "_nOoK1tyExI",
+        "title": "A Rusty Witch in Hexe?!",
+        "source": "Disney",
+        "published": "2026-12-19T19:00:24Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=_nOoK1tyExI"
+      },
+      {
+        "youtubeId": "1gEZC-EuU1w",
+        "title": "Big Summer Blowout | Frozen | Official Clip",
+        "source": "Disney",
+        "published": "2026-12-19T18:00:35Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=1gEZC-EuU1w"
+      },
       {
         "youtubeId": "i0pMPfY54_c",
         "title": "DOOM MENTIONED?!",
@@ -81,22 +97,6 @@
         "published": "2026-12-11T04:00:22Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=sOqoTo8o9NQ"
-      },
-      {
-        "youtubeId": "zOCTTXItpQc",
-        "title": "Oh what fun! 🎁",
-        "source": "Disney",
-        "published": "2026-12-10T20:00:27Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=zOCTTXItpQc"
-      },
-      {
-        "youtubeId": "YXS0JTT81kU",
-        "title": "Frozen 2 | Elsa vs the Ocean | Side by Side",
-        "source": "Disney",
-        "published": "2026-12-10T18:00:05Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=YXS0JTT81kU"
       }
     ],
     "warner": [
