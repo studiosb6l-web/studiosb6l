@@ -1,7 +1,15 @@
 {
-  "updated": "2026-12-19T12:54:50.106214+00:00",
+  "updated": "2026-12-19T17:28:07.824407+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "i0pMPfY54_c",
+        "title": "DOOM MENTIONED?!",
+        "source": "Disney",
+        "published": "2026-12-19T17:00:25Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=i0pMPfY54_c"
+      },
       {
         "youtubeId": "YsdWhPriySg",
         "title": "🔊❄️ Frozen through Sound design ❄️🔊",
@@ -89,17 +97,41 @@
         "published": "2026-12-10T18:00:05Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=YXS0JTT81kU"
-      },
-      {
-        "youtubeId": "FVDaSrqI0zU",
-        "title": "Unwrap some fun with us this Christmas morning! 🎁",
-        "source": "Disney",
-        "published": "2026-12-10T17:00:27Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=FVDaSrqI0zU"
       }
     ],
     "warner": [
+      {
+        "youtubeId": "JeldQrJB4l4",
+        "title": "Dune: Part Three | \"Zendaya & Rob\" BTS | Now Playing",
+        "source": "Warner Bros.",
+        "published": "2026-12-19T17:11:49Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=JeldQrJB4l4"
+      },
+      {
+        "youtubeId": "rUHW3qSdP9M",
+        "title": "It’s time to face what lies ahead. Dune: Part Three is NOW PLAYING in theaters and IMAX.",
+        "source": "Warner Bros.",
+        "published": "2026-12-19T17:00:03Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=rUHW3qSdP9M"
+      },
+      {
+        "youtubeId": "DvUG5u6LbiU",
+        "title": "The future is now. Experience Dune: Part Three NOW PLAYING in theaters and IMAX. #DuneMovie",
+        "source": "Warner Bros.",
+        "published": "2026-12-19T16:00:23Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=DvUG5u6LbiU"
+      },
+      {
+        "youtubeId": "vaZ5NjB9RBw",
+        "title": "The ride of a lifetime. Dune: Part Three is NOW PLAYING in theaters and IMAX. #DuneMovie",
+        "source": "Warner Bros.",
+        "published": "2026-12-19T14:00:09Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=vaZ5NjB9RBw"
+      },
       {
         "youtubeId": "JXOazY01qEI",
         "title": "Dune: Part Three | Now Playing in theaters and IMAX",
@@ -163,38 +195,6 @@
         "published": "2026-12-16T22:00:36Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=gAtN7XITvbQ"
-      },
-      {
-        "youtubeId": "-fVERjZFTFo",
-        "title": "It’s a thumper. Use the Desert Chant to show your #DuneMovie excitement, reactions, and cosplay.",
-        "source": "Warner Bros.",
-        "published": "2026-12-16T20:09:02Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=-fVERjZFTFo"
-      },
-      {
-        "youtubeId": "niQ8TNTZbo4",
-        "title": "Facing the unknown… Experience Dune: Part Three in theaters and IMAX Friday. Get tickets now.",
-        "source": "Warner Bros.",
-        "published": "2026-12-16T16:30:23Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=niQ8TNTZbo4"
-      },
-      {
-        "youtubeId": "P8YERqFOo6Q",
-        "title": "It’s meant to be. Get tickets now to experience Dune: Part Three in AMC Theatres Friday.",
-        "source": "Warner Bros.",
-        "published": "2026-12-16T16:00:10Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=P8YERqFOo6Q"
-      },
-      {
-        "youtubeId": "FSThikUI4Rw",
-        "title": "It’s yours now. Experience Dune: Part Three in theaters and IMAX Friday.",
-        "source": "Warner Bros.",
-        "published": "2026-12-16T15:39:09Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=FSThikUI4Rw"
       }
     ]
   }
