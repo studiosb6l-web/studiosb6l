@@ -52,8 +52,28 @@ jobs:
           }).catch(()=>({unavailable:true}));
           const prodWebhook=await request('https://'+worker+'.studiosb6l.workers.dev/api/billing/stripe/subscription/webhook')
             .then(r=>r.status).catch(()=>null);
+          const value = key => binds.find(x=>x.name===key&&x.type==='plain_text')?.text;
+          const planPrices = [value('STRIPE_SUBSCRIPTIONS_LIVE_MONTH_PRICE'),value('STRIPE_SUBSCRIPTIONS_LIVE_YEAR_PRICE')];
+          let proBusinessSignals = null;
+          if(planPrices.every(p=>/^price_[A-Za-z0-9]+$/.test(p||''))){
+            const checkouts=await cloudflare(dbPath+'/query',{sql:`
+              SELECT EXISTS (SELECT 1 FROM stripe_subscription_checkouts c
+                WHERE c.price_id IN (?,?) AND substr(c.checkout_id,1,8)='cs_live_') AS checkout_created,
+              EXISTS (SELECT 1 FROM paid_subscription_entitlements s
+                JOIN stripe_subscription_checkouts c ON c.account_id=s.account_id AND c.provider_subscription_id=s.provider_subscription_id
+                JOIN accounts a ON a.id=s.account_id
+                WHERE c.price_id IN (?,?) AND substr(c.checkout_id,1,8)='cs_live_'
+                AND s.plan='PRO_BUSINESS' AND s.revoked_at IS NULL AND s.paid_until>?
+                AND a.role NOT IN ('owner','visitor') AND a.verified=1 AND a.disabled=0) AS active_verified_customer`,
+              params:[...planPrices,...planPrices,Date.now()]});
+            assert.equal(checkouts[0]?.success,true);
+            const row=checkouts[0].results[0];
+            proBusinessSignals={checkoutCreated:row.checkout_created===1,activeVerifiedCustomer:row.active_verified_customer===1};
+          }
           console.log(JSON.stringify({
             productionWorker:worker,
+            proBusinessSignals,
+            mesaProduction:{enabled:value('STEMS_ENABLED')==='true',browserMode:value('STEMS_MODE')==='browser',ownerOnly:value('STEMS_OWNER_ONLY')==='true',pilotOnly:value('STEMS_PILOT_ONLY')==='true'},
             tables:Object.fromEntries(tables.map(name=>[name,found.has(name)])),
             subscriptionAccessEnabled:binds.some(x=>x.name==='PAID_SUBSCRIPTIONS_VERIFIED'&&x.type==='plain_text'&&x.text==='true'),
             liveCheckoutEnabled:binds.some(x=>x.name==='STRIPE_SUBSCRIPTIONS_LIVE_CHECKOUT_ENABLED'&&x.type==='plain_text'&&x.text==='true'),
