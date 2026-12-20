@@ -56,7 +56,7 @@ const gateCopy={
 function information(status,requested) {
   const lang=Object.hasOwn(gateCopy,requested)?requested:'en';
   const [signin,enter,limited,upgrade]=gateCopy[lang];
-  const content=status===401?`<p>${signin}</p><p><a href="/conta/">${enter}</a></p>`:
+  const content=status===401?`<p>${signin}</p><p><a href="/conta/?flow=mesa-paid&amp;lang=${lang}">${enter}</a></p>`:
     `<p>${limited}</p><p><a href="${upgradeUrl}">${upgrade}</a></p>`;
   return page(status,'Mesa de Stems &amp; Master',content,lang);
 }
