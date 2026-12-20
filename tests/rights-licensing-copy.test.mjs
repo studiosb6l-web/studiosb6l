@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const localeKeys = ['ar','de','en','es','fr','ja','pt','ru','uk','zh'];
@@ -57,4 +58,18 @@ test('ten locales keep full rights data and verify the rights of the specific re
     assert.doesNotMatch(fields[28],/\b100\s*%|One[- ]Stop/i);
   }
   assert.match(shared,/set\(document\.querySelector\('\[data-home-onestop-heading\]'\), 28\)/);
+});
+
+test('fresh heading asset loads and locale variants resolve to the correct rights copy', () => {
+  for (const file of ['index.html','catalogue.html']) {
+    const source = read(file);
+    assert.ok(source.includes('src="/assets/home-catalogue-copy.js?v=3"'));
+    const script = source.match(/<script>(const rightsTranslationIds=.*?)<\/script>/s)[1];
+    let actual;
+    const document = { documentElement: {lang:'zh-Hans'}, addEventListener(_type,handler){handler()},
+      getElementById(id) { return id==='language' ? {addEventListener(){}} :
+        (id==='rights-onestop-copy'?{set textContent(text){actual=text;}}:null); } };
+    runInNewContext(script,{document});
+    assert.match(actual,scope.zh);
+  }
 });
