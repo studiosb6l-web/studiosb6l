@@ -1,7 +1,15 @@
 {
-  "updated": "2026-12-20T14:25:21.011146+00:00",
+  "updated": "2026-12-20T18:43:28.576352+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "dYFmfZAm_-4",
+        "title": "Yoo, Hoo Big Summer Blowout!",
+        "source": "Disney",
+        "published": "2026-12-20T18:00:21Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=dYFmfZAm_-4"
+      },
       {
         "youtubeId": "_nOoK1tyExI",
         "title": "A Rusty Witch in Hexe?!",
@@ -89,14 +97,6 @@
         "published": "2026-12-12T17:30:01Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=lhVwXES1Y8U"
-      },
-      {
-        "youtubeId": "sOqoTo8o9NQ",
-        "title": "KINGDOM HEARTS IV - TGA 2026 Trailer",
-        "source": "Disney",
-        "published": "2026-12-11T04:00:22Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=sOqoTo8o9NQ"
       }
     ],
     "warner": [
