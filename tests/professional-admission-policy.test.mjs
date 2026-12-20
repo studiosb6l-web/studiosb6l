@@ -74,6 +74,15 @@ test('private end-to-end: confirmation unlocks a professional account without co
   assert.equal(reservation.account_id,accountId);
   assert.equal(reservation.checkout_id,null);
   assert.equal(db.prepare('SELECT count(*) n FROM paid_subscription_entitlements').get().n,0);
+  const studioEnv={...env,PAID_SUBSCRIPTIONS_VERIFIED:'true'};
+  for(const name of ['010_ambassador_sessions.sql','015_ambassador_studio_exceptions.sql']){
+   db.exec(readFileSync(new URL('../cloudflare/migrations/'+name,import.meta.url),'utf8'));
+  }
+  assert.equal(await loadPaidMembership(accountId,studioEnv,now,{studio:true}),null);
+  // Only a verified subscription ledger fixture grants the paid studio entitlement.
+  db.prepare('INSERT INTO paid_subscription_entitlements (account_id,provider_subscription_id,plan,verified_at,paid_until) VALUES(?,?,?,?,?)').run(accountId,'sub_isolated_fixture','PRO_BUSINESS',now-1,now+60000);
+  assert.deepEqual(await loadPaidMembership(accountId,studioEnv,now,{studio:true}),{disabled:false,paymentVerified:true,plan:'PRO_BUSINESS',paidUntil:now+60000});
+  assert.equal(db.prepare('SELECT count(*) n FROM payhip_admission_payments').get().n,0);
   assert.equal((await call('verify-email',{token})).status,400);
   assert.doesNotMatch(await(await call('resume-admission',credentials)).text(),/checkoutUrl|payhip/);
  }finally{db.close();}
