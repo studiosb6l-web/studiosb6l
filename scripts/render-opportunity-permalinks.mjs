@@ -6,6 +6,14 @@ import { vocalistOpportunities, VOCALIST_OPPORTUNITIES, VOCALIST_APPLICATIONS, L
 import { validatePublicFeed } from './validate-music-opportunities.mjs';
 
 const base='/oportunidades/ofertas/';
+// Public employer listing reviewed individually; never populate this from private destinations.
+const confirmedEmployerSources = new Map([
+ ['curadoria-hk-marriott-hot', {
+  name:'Marriott Careers',
+  url:'https://careers.marriott.com/event-coordinator/job/P1-6312384-0',
+  verified:'2026-12-20', displayDate:'20/12/2026',
+ }],
+]);
 const sectionRE=/<section id="([a-z]+)"><h2>(.*?)<\/h2>([\s\S]*?)<\/section>/g;
 const articleRE=/<article data-expires="([^"]+)"[^>]*>[\s\S]*?<\/article>/g;
 const entity={'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&#39;':"'"};
@@ -44,12 +52,13 @@ function layout({title,description,path,expires,archive=false,body}){
 export function renderOffer(row){
  const dest=new URL(row.cta);
  if(!/^[a-z0-9-]+$/.test(row.slug)||dest.origin!==ACCOUNT_ORIGIN||![VOCALIST_APPLICATIONS,LEGACY_APPLICATION].includes(dest.pathname)||dest.username||dest.password)throw Error('Unexpected public application gateway');
+ const external=confirmedEmployerSources.get(row.slug);
  const title=row.title, desc=[row.place,row.category,row.detail].filter(Boolean).join('. ').slice(0,185);
  return layout({title:row.place?`${title} | ${row.place}`:title,description:desc,path:pathFor(row),expires:row.expires,body:`<article data-opportunity-expiry="${enc(row.expires)}">
 <p class="eyebrow">${enc(row.category)}</p><p class="location">${enc(row.place)}</p><h1>${enc(title)}</h1>
-${row.detail?`<p>${enc(row.detail)}</p>`:''}${row.source?`<p><strong>Fonte:</strong> ${enc(row.source)}</p>`:''}
+${row.detail?`<p>${enc(row.detail)}</p>`:''}${external?`<p><strong>Fonte direta:</strong> <a rel="nofollow" href="${enc(external.url)}">${enc(external.name)}</a> · Verificado em <time datetime="${external.verified}">${external.displayDate}</time>.</p>`:row.source?`<p><strong>Fonte:</strong> ${enc(row.source)}</p>`:''}
 ${row.date?`<p><strong>${row.dated?'Data indicada':'Disponível até'}:</strong> ${enc(row.date)}</p>`:''}
-<div class="apply" data-opportunity-active><p>O link de candidatura está reservado a subscritores ativos PRO, Intermédio e PRO Business.</p><a class="cta" rel="nofollow" href="${enc(row.cta)}">Área de candidatura para subscritores</a></div>
+${external?`<div class="apply" data-opportunity-active><p>Candidatura externa gratuita — feita diretamente no portal do empregador, sem pagamento à STUDIOSB6L.</p><a class="cta" rel="nofollow" href="${enc(external.url)}">Candidatar-me no portal do empregador</a></div>`:`<div class="apply" data-opportunity-active><p>O link de candidatura está reservado a subscritores ativos PRO, Intermédio e PRO Business.</p><a class="cta" rel="nofollow" href="${enc(row.cta)}">Área de candidatura para subscritores</a></div>`}
 <p data-opportunity-closed hidden><strong>Esta oportunidade já encerrou.</strong> <a href="${base}">Vê as ofertas ativas.</a></p>
 <p class="fine">Anúncio de terceiros selecionado pela STUDIOSB6L. Confirma as condições junto da entidade responsável.</p>
 </article>`});
