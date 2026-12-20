@@ -112,7 +112,7 @@ test('official portraits and reciprocal localized profiles use a single Person i
 
 test('founder profile uses consistent English metadata and keeps the birthplace abbreviated across languages', () => {
   const page = read('benvindo-da-silva/index.html');
-  assert.match(page, /<title>Benvindo da Silva \| Portuguese Composer &amp; STUDIOSB6L Founder<\/title>/);
+  assert.match(page, /<title>Benvindo da Silva \| Founder &amp; CEO of STUDIOSB6L<\/title>/);
   assert.match(page, /<h1 id="artist-name"><bdi>Benvindo da Silva<\/bdi><\/h1>/);
   assert.match(page, /Official biography of Benvindo da Silva, a Portuguese composer and producer based in Barcelona/);
   const bio = page.match(/<section class="panel bio founder-longform" id="biography"[\s\S]*?<\/section>/)?.[0];
