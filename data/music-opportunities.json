@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "updatedAt": "2026-12-16T07:36:00Z",
+  "updatedAt": "2026-12-20T07:35:00Z",
   "collection": "verified_mixed_snapshot",
   "items": [
     {
@@ -691,27 +691,6 @@
       "city": "Fort Worth",
       "role": "Professor de música",
       "verificationMethod": "editorial_primary_source"
-    },
-    {
-      "id": "official-us-universal-hollywood-163605409",
-      "title": "Universal Studios Hollywood: estágio em design de áudio e vídeo",
-      "role": "Design audiovisual",
-      "country": "Estados Unidos",
-      "countryCode": "US",
-      "city": "Universal City",
-      "languages": [
-        "en"
-      ],
-      "category": "contratacao",
-      "source": "Universal Studios Hollywood",
-      "description": "Estágio remunerado de verão para apoiar o desenvolvimento audiovisual de experiências de entretenimento.",
-      "deadlineDate": "2026-12-18",
-      "expiresAt": "2026-12-19T07:55:00Z",
-      "url": "/oportunidades/ver/?id=official-us-universal-hollywood-163605409",
-      "verified": true,
-      "verifiedAt": "2026-12-03T19:56:42.969350Z",
-      "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
     }
   ]
 }
