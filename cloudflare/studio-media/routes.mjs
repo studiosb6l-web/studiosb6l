@@ -158,7 +158,8 @@ export async function studioMedia(request,env) {
     const mp3Only = !studioOwner&&membership?.plan==='MASTER_PRO'&&id==='raio-x'&&intermediateRxActive(env);
     if (!studioOwner&&!mp3Only&&membership?.plan!=='PRO_BUSINESS') {
       const otherPlan = ['PRO','MASTER_PRO'].includes(membership?.plan);
-      const message = otherPlan ? 'A regra de utilização do teu plano ainda está por definir.'
+      const message = id==='label' ? 'A Label requer uma conta profissional ativa e uma subscrição PRO BUSINESS confirmada.'
+        : otherPlan ? 'A regra de utilização do teu plano ainda está por definir.'
         : 'É necessária a inscrição profissional paga e uma subscrição confirmada.';
       return !file ? page(403,studio.title,`<p>${message}</p><p>${account} · ${plans}</p>`)
         : json(403,otherPlan?'plan_allowance_pending':'paid_subscription_required');
