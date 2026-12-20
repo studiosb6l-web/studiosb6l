@@ -56,6 +56,11 @@ jobs:
             productionWorker:worker,
             tables:Object.fromEntries(tables.map(name=>[name,found.has(name)])),
             subscriptionAccessEnabled:binds.some(x=>x.name==='PAID_SUBSCRIPTIONS_VERIFIED'&&x.type==='plain_text'&&x.text==='true'),
+            liveCheckoutEnabled:binds.some(x=>x.name==='STRIPE_SUBSCRIPTIONS_LIVE_CHECKOUT_ENABLED'&&x.type==='plain_text'&&x.text==='true'),
+            liveWebhookEnabled:binds.some(x=>x.name==='STRIPE_SUBSCRIPTIONS_LIVE_WEBHOOK_ENABLED'&&x.type==='plain_text'&&x.text==='true'),
+            proBusinessSkuReady:[['PRODUCT','prod_'],['MONTH_PRICE','price_'],['YEAR_PRICE','price_']].every(([suffix,prefix])=>binds.some(x=>x.name==='STRIPE_SUBSCRIPTIONS_LIVE_'+suffix&&x.type==='plain_text'&&typeof x.text==='string'&&x.text.startsWith(prefix))),
+            liveWebhookRateLimitBound:binds.some(x=>x.name==='STRIPE_SUBSCRIPTION_WEBHOOK_RATE_LIMIT'),
+            emergencyStop:binds.some(x=>x.name==='STOP_SERVICE'&&x.type==='plain_text'&&x.text==='true'),
             stripeBillingSecretBindingCount:binds.filter(x=>x.type==='secret_text'&&/STRIPE/i.test(x.name)&&/(BILLING|SUBSCRIPTION)/i.test(x.name)&&!/TEST|SANDBOX/i.test(x.name)).length,
             existingAuth:auth,
             liveSubscriptionWebhookGetStatus:prodWebhook
