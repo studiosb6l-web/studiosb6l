@@ -2,6 +2,10 @@
   'use strict';
   const extra = ['es', 'fr', 'de', 'ja', 'zh', 'ar', 'ru', 'uk'];
   const copy = {
+    "This page shows a guided tour of the studio.": ["Esta página muestra una visita guiada al estudio.", "Cette page propose une visite guidée du studio.", "Diese Seite bietet einen geführten Studiorundgang.", "このページではスタジオのガイドツアーをご覧いただけます。", "此页提供录音室导览。", "تعرض هذه الصفحة جولة إرشادية في الاستوديو.", "На этой странице представлена экскурсия по студии.", "Ця сторінка містить екскурсію студією."],
+    "Studio recording and export are reserved for active PRO BUSINESS accounts.": ["La grabación y la exportación en el estudio están reservadas a cuentas PRO BUSINESS activas.", "L’enregistrement et l’export sont réservés aux comptes PRO BUSINESS actifs.", "Aufnahme und Export sind aktiven PRO-BUSINESS-Konten vorbehalten.", "スタジオでの録音と書き出しには有効なPRO BUSINESSアカウントが必要です。", "录音室录制和导出仅对有效的PRO BUSINESS账户开放。", "التسجيل والتصدير في الاستوديو متاحان لحسابات PRO BUSINESS النشطة.", "Запись и экспорт доступны активным аккаунтам PRO BUSINESS.", "Запис та експорт доступні активним обліковим записам PRO BUSINESS."],
+    "Free VISITOR registration is separate.": ["El registro VISITOR es gratuito e independiente.", "L’inscription VISITOR est gratuite et distincte.", "Die VISITOR-Registrierung ist kostenlos und unabhängig davon.", "VISITOR登録は無料で、別の手続きです。", "VISITOR注册免费且独立。", "التسجيل في VISITOR مجاني ومنفصل.", "Регистрация VISITOR бесплатна и оформляется отдельно.", "Реєстрація VISITOR безплатна й оформлюється окремо."],
+
     "Navigation": ["Navegación", "Navigation", "Navigation", "ナビゲーション", "导航", "التنقل", "Навигация", "Навігація"],
     "Home": ["Inicio", "Accueil", "Startseite", "ホーム", "首页", "الرئيسية", "Главная", "Головна"],
     "Raio-X catalogue": ["Catálogo Raio-X", "Catalogue Raio-X", "Raio-X-Katalog", "Raio-X カタログ", "Raio-X 目录", "دليل Raio-X", "Каталог Raio-X", "Каталог Raio-X"],

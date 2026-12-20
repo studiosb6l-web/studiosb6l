@@ -30,10 +30,20 @@ test('home routes remain localized public guides and do not bypass plans or sign
 test('label preserves the masthead and studio link; motion is optional and plays only twice',()=>{
  const label=read('label/index.html'),css=read('assets/studio-online.css');
  assert.match(label,/<svg class="label-lockup"/);
- assert.match(label,/<p class="studio-kicker">Records · Recording Studio <strong class="b6l-online-badge">ONLINE<\/strong>/);
+ assert.match(label,/<p class="studio-kicker">Records · Recording Studio <strong class="b6l-online-badge">BETA<\/strong>/);
  assert.match(label,/Records · Estúdio de Gravação/);
  assert.match(label,/href="https:\/\/studiosb6l-artists-api.studiosb6l.workers.dev\/estudio\/\?sala=label">Open recording studio/);
  assert.match(css,/@media \(prefers-reduced-motion: no-preference\)/);
  assert.match(css,/animation: b6l-online-glow 1.25s ease-in-out 2;/);
  assert.doesNotMatch(css,/infinite|opacity/);
+});
+
+test('Label tour is not a purchase or recording surface, and account offers real no-script help',()=>{
+ const label=read('label/index.html'), demo=read('assets/studio-previews/explainer.js'), account=read('conta/index.html');
+ assert.match(label,/data-studio-preview="label" data-preview-only/);
+ assert.match(label,/Studio recording and export are reserved for active PRO BUSINESS accounts/);
+ assert.match(label,/Free VISITOR registration is separate/);
+ assert.match(demo,/if\(!previewOnly\)topActions.append\(topPlan\)/);
+ assert.match(demo,/select.value=lang/);
+ assert.match(account,/<noscript>.*mailto:studiosb6l@gmail\.com.*registration support.*<\/noscript>/);
 });
