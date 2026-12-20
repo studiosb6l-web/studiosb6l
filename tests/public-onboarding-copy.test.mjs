@@ -13,7 +13,7 @@ for(const p of ['index.html','catalogue.html']) test(p+' presents current sign-u
  const page=read(p);
  assert.match(page, /id="professional-access-note">Cria uma conta VISITOR gratuita/);
  assert.match(page, /data-nosnippet id="b6l-membership-preview"/);
- assert.match(page,/pending checkout validation/);
+ assert.match(page,/Check the plans available in your account before subscribing\. Automatic renewal until cancellation\./);
  assert.doesNotMatch(page,/INSTITUTIONAL PREMIUM|INSTITUCIONAL PREMIUM|358[.,]80/i);
  assert.match(page,/PRO BUSINESS/);
  assert.doesNotMatch(page,/Direct file uploads remain in preparation|Les comptes privés et les téléchargements directs sont en cours de développement/);
