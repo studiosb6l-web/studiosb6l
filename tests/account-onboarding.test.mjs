@@ -101,10 +101,10 @@ test('changing category after entering through an actor link submits the selecte
  assert.equal(payload.role,'company');assert.equal(payload.area,'school');
 });
 
-test('paid-entry dialog transparently presents a one-off fee without creating a checkout',()=>{
+test('historical registration dialog does not advertise an admission fee or create a checkout',()=>{
  const dialog=html.match(/<dialog id="admission-dialog"[^>]*>[\s\S]*?<\/dialog>/)?.[0];
- assert.ok(dialog);assert.match(dialog,/€2\.99.*One-time payment, no renewal/);
- assert.match(dialog,/Confirm your email before paying/);
+ assert.ok(dialog);assert.doesNotMatch(dialog,/€\s*2[.,]99|2[.,]99\s*€/);
+ assert.match(dialog,/Registration does not start a subscription/);
  assert.match(dialog,/Continue as a free VISITOR/);
  assert.doesNotMatch(dialog,/href=|payhip|type="submit"/i);
 });

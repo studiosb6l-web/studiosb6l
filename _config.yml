@@ -3,3 +3,8 @@ exclude:
   - cloudflare/studio-media/client
 
   - cloudflare/stems
+
+  # Superseded professional-admission implementation notes; retain in Git only.
+  - docs/account-registration-progress-20261123.md
+  - docs/payhip-paypal-rollout-20261124.md
+  - cloudflare/payhip-recurring-rollout.md
