@@ -396,7 +396,7 @@ body:has(.b6l-support-floater:not([hidden])) #b6l-support-robot .b6l-support-per
 <div class="b6l-support-chat" id="b6l-support-robot" data-support-chat><a class="b6l-support-fallback" href="https://studiosb6l-artists-api.studiosb6l.workers.dev/ajuda/">Contact support</a></div>
 <section id="b6l-home-sync" aria-labelledby="b6l-home-sync-title">
 <div class="b6l-sync-summary"><p class="b6l-sync-kicker" data-home-sync="0">Music for picture</p><h2 id="b6l-home-sync-title" data-home-sync="1">Sync licensing</h2><p data-home-sync="2">Looking for music for a film, series, trailer or campaign? Tell us about your project.</p></div>
-<a id="b6l-home-sync-link" href="/film-tv-music-licensing.html#clearance"><span data-home-sync="3">Request a sync licence</span><span class="b6l-sync-arrow" aria-hidden="true">→</span></a>
+<a id="b6l-home-sync-link" href="/licenciamento/#clearance"><span data-home-sync="3">Request a sync licence</span><span class="b6l-sync-arrow" aria-hidden="true">→</span></a>
 </section>
 <script id="b6l-home-sync-language">
 (() => {
@@ -407,7 +407,7 @@ body:has(.b6l-support-floater:not([hidden])) #b6l-support-robot .b6l-support-per
     const current = document.documentElement.lang.toLowerCase().split('-')[0];
     const locale = Object.hasOwn(words,current) ? current : 'en';
     for (const text of panel.querySelectorAll('[data-home-sync]')) text.textContent = words[locale][Number(text.dataset.homeSync)];
-    link.href = '/film-tv-music-licensing.html?lang=' + locale + '#clearance';
+    link.href = '/licenciamento/?lang=' + locale + '#clearance';
   };
   apply();
   new MutationObserver(apply).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
