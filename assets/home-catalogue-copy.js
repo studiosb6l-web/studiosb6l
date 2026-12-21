@@ -50,8 +50,56 @@
     uk: ["ПРАВА НА ВИКОРИСТАННЯ ТА МУЗИЧНІ ЛІЦЕНЗІЇ", "Музичні твори, представлені BANDA 6 LATINOS | STUDIOSB6L, є частиною незалежного каталогу музичного виробництва. STUDIOSB6L заявляє, що має комерційні дозволи й ліцензії, які застосовуються до використання, розповсюдження й експлуатації записів з її каталогу згідно з відповідними договірними умовами. STUDIOSB6L безпосередньо керує правами й запитами на синхронізацію, відтворення та комерційне використання в межах прав і дозволів, якими вона фактично володіє.", "STUDIOSB6L · Незалежне музичне виробництво та ліцензування · Усі застосовні права застережено."],
   };
   const labels = Object.fromEntries(Object.entries(copy).map(([lang, value]) => [lang, value.split('|')]));
+  const auditNotice = {
+    "en": [
+      "We are still verifying payment and account activation in production.",
+      "Videos are provided by their respective channels. Showing them does not imply a partnership or endorsement."
+    ],
+    "pt": [
+      "A validação do pagamento e da ativação da conta em produção ainda está em curso.",
+      "Os vídeos são fornecidos pelos respetivos canais. A sua apresentação não indica parceria nem apoio."
+    ],
+    "es": [
+      "La verificación del pago y de la activación de la cuenta en producción sigue en curso.",
+      "Los vídeos proceden de sus respectivos canales. Mostrarlos no implica colaboración ni respaldo."
+    ],
+    "fr": [
+      "La vérification du paiement et de l’activation du compte en production est toujours en cours.",
+      "Les vidéos proviennent de leurs chaînes respectives. Leur présentation n’implique ni partenariat ni soutien."
+    ],
+    "de": [
+      "Die Prüfung von Zahlung und Kontoaktivierung im Livebetrieb läuft noch.",
+      "Die Videos stammen von den jeweiligen Kanälen. Ihre Anzeige bedeutet weder Partnerschaft noch Unterstützung."
+    ],
+    "ja": [
+      "本番環境での決済とアカウント有効化の確認は進行中です。",
+      "動画は各チャンネルが提供しています。掲載は提携や推奨を意味しません。"
+    ],
+    "zh": [
+      "正在验证正式环境中的支付和账户激活流程。",
+      "视频由各自的频道提供，展示不代表合作或认可。"
+    ],
+    "ar": [
+      "لا يزال التحقق من الدفع وتفعيل الحساب في بيئة الإنتاج جارياً.",
+      "تقدم القنوات المعنية مقاطع الفيديو. ولا يعني عرضها وجود شراكة أو تأييد."
+    ],
+    "ru": [
+      "Проверка платежей и активации аккаунта в рабочей среде ещё продолжается.",
+      "Видео предоставлены соответствующими каналами. Их показ не означает партнёрства или одобрения."
+    ],
+    "uk": [
+      "Перевірка оплати й активації облікового запису в робочому середовищі ще триває.",
+      "Відео надані відповідними каналами. Їх показ не означає партнерства чи підтримки."
+    ]
+  };
   function render() {
     const lang = document.documentElement.lang.split('-')[0];
+    const [checkoutNotice, tvDisclaimer] = Object.hasOwn(auditNotice, lang) ? auditNotice[lang] : auditNotice.en;
+    const checkoutNote = document.querySelector('[data-audit-checkout-note]');
+    if (checkoutNote) checkoutNote.textContent = checkoutNotice;
+    const videoNote = document.querySelector('[data-audit-tv-disclaimer]');
+    if (videoNote) videoNote.textContent = tvDisclaimer;
+    document.querySelector('[data-audit-contact-link]')?.setAttribute('href', '/contacto/?lang=' + (['pt','es'].includes(lang) ? lang : 'en'));
     const t = Object.hasOwn(labels, lang) ? labels[lang] : labels.en;
     const set = (node, i) => { if (node) node.textContent = t[i]; };
     const root = document.querySelector('#b6l-professional-directory');

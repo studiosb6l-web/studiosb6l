@@ -1,5 +1,6 @@
 /* Match the live homepage layout on mobile devices. No gesture interception. */
 (() => {
+  if (document.documentElement.hasAttribute('data-b6l-native-mobile')) return;
   const size = Math.min(window.screen.width, window.screen.height);
   const nav = window.navigator;
   const mobileDevice = /\b(?:Android|iPhone|iPad|iPod)\b/i.test(nav.userAgent) ||
