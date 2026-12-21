@@ -49,9 +49,20 @@
 };
   const scopeCopy = {"en":["Media / platform","Territory","Licence term","Paid advertising","Music duration in the project","Indicative budget and currency (optional)","Select if known","Yes","No","Not sure","Optional project details (if known)","e.g. 1,500 EUR","Track / title or link (if known)","Preferred language for the licence document (optional)","e.g. English, 日本語, हिन्दी","Additional notes (optional)","End client / licensee (for agencies)","Project type (e.g. film, series, trailer, ad)","Type of music use (e.g. background, opening, credits, promo)"],"pt":["Meio / plataforma","Território","Prazo da licença","Publicidade paga","Duração da música no projeto","Orçamento indicativo e moeda (opcional)","Selecionar se souber","Sim","Não","Não sei","Detalhes opcionais do projeto (se conhecidos)","ex.: 1 500 EUR","Faixa / título ou ligação (se souber)","Idioma preferido para o documento de licença (opcional)","ex.: português, English, 日本語","Notas adicionais (opcional)","Cliente final / licenciado (para agências)","Tipo de projeto (ex.: filme, série, trailer, anúncio)","Tipo de utilização musical (ex.: fundo, abertura, créditos, promoção)"],"es":["Medio / plataforma","Territorio","Plazo de la licencia","Publicidad de pago","Duración de la música en el proyecto","Presupuesto orientativo y moneda (opcional)","Seleccionar si se conoce","Sí","No","No lo sé","Detalles opcionales del proyecto (si se conocen)","p. ej., 1.500 EUR","Pista / título o enlace (si se conoce)","Idioma preferido para el documento de licencia (opcional)","p. ej., español, English, हिन्दी","Notas adicionales (opcional)","Cliente final / licenciatario (para agencias)","Tipo de proyecto (p. ej., película, serie, tráiler, anuncio)","Tipo de uso de la música (p. ej., fondo, apertura, créditos, promoción)"]};
   const section = document.getElementById('clearance');
-  const locale = document.documentElement.lang.split('-')[0];
+  const pageWords = {"pt":["Pedido de licença musical","Conte-nos onde, como e durante quanto tempo quer usar a música.","Contacto e projeto","Faixa, cena e utilização","Orçamento e notas","Voltar à página inicial","Idiomas","Abre um rascunho na sua aplicação de email; o site não envia nem guarda os dados.","Pode também escrever para","Música para imagem • STUDIOS B6L"],"en":["Music licensing request","Tell us where, how and for how long you’d like to use the music.","Contact and project","Track, scene and usage","Budget and notes","Back to home","Languages","Opens a draft in your email app; the site does not send or store your details.","You can also write to","Made for picture • STUDIOS B6L"],"es":["Solicitud de licencia musical","Cuéntenos dónde, cómo y durante cuánto tiempo quiere utilizar la música.","Contacto y proyecto","Pista, escena y uso","Presupuesto y notas","Volver al inicio","Idiomas","Abre un borrador en su aplicación de correo; el sitio no envía ni guarda sus datos.","También puede escribir a","Música para imagen • STUDIOS B6L"]};
+  const dedicated = section.hasAttribute('data-dedicated-clearance');
+  const locale = dedicated ? (new URLSearchParams(location.search).get('lang') || 'pt').toLowerCase().split('-')[0] : document.documentElement.lang.split('-')[0];
   const lang = Object.hasOwn(copy,locale) ? locale : 'en';
   const text = copy[lang];
+  if (dedicated) {
+    const page = pageWords[lang];
+    document.documentElement.lang = lang==='pt' ? 'pt-PT' : lang;
+    document.title = page[0] + ' | STUDIOSB6L';
+    for (const elem of document.querySelectorAll('[data-request-page]')) elem.textContent = page[Number(elem.dataset.requestPage)];
+    for (const elem of document.querySelectorAll('[data-request-page-label]')) elem.setAttribute('aria-label', page[Number(elem.dataset.requestPageLabel)]);
+    document.querySelector('.request-languages a[href="?lang=' + lang + '#clearance"]').setAttribute('aria-current','page');
+    for (const id of ['request-home','request-home-back']) document.getElementById(id).href = '/?lang=' + lang;
+  }
   section.lang = lang==='pt' ? 'pt-PT' : lang;
   for (const node of section.querySelectorAll('[data-clearance]')) {
     node.textContent = text[Number(node.dataset.clearance)];
