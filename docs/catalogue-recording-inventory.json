@@ -54,7 +54,11 @@
     },
     {
       "title": "Ela Vem Sambar",
-      "recording": "https://soundcloud.com/banda6latinos/ela-vem-sambar"
+      "recording": "https://soundcloud.com/banda6latinos/ela-vem-sambar",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/ela-vem-sambar/",
+        "en": "https://www.studiosb6l.com/en/works/ela-vem-sambar/"
+      }
     },
     {
       "title": "Titan’s Bagpipes",
@@ -1142,7 +1146,11 @@
     },
     {
       "title": "EL LLAMADO DE LAS LEGIONES",
-      "recording": "https://soundcloud.com/banda6latinos/el-llamado-de-las-legiones"
+      "recording": "https://soundcloud.com/banda6latinos/el-llamado-de-las-legiones",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/el-llamado-de-las-legiones/",
+        "en": "https://www.studiosb6l.com/en/works/el-llamado-de-las-legiones/"
+      }
     },
     {
       "title": "MARTELO DE ÓRBITA",
