@@ -30,7 +30,11 @@
     },
     {
       "title": "What Is a Life Worth",
-      "recording": "https://soundcloud.com/banda6latinos/what-is-a-life-worth"
+      "recording": "https://soundcloud.com/banda6latinos/what-is-a-life-worth",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/what-is-a-life-worth/",
+        "en": "https://www.studiosb6l.com/en/works/what-is-a-life-worth/"
+      }
     },
     {
       "title": "Salve Regina: Symphony of Mercy",
@@ -157,7 +161,11 @@
     },
     {
       "title": "The Wise Men's Journey",
-      "recording": "https://soundcloud.com/banda6latinos/the-wise-mens-journey"
+      "recording": "https://soundcloud.com/banda6latinos/the-wise-mens-journey",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/the-wise-mens-journey/",
+        "en": "https://www.studiosb6l.com/en/works/the-wise-mens-journey/"
+      }
     },
     {
       "title": "The Shepherds Path",
