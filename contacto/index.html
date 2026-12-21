@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Contact the STUDIOSB6L studio for general enquiries, account support and music licensing.">
+<title>Contact STUDIOSB6L</title><link rel="canonical" href="https://www.studiosb6l.com/contacto/">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1525;color:#f5f0e5;font:1rem/1.6 system-ui,sans-serif}
+main{width:min(100%,48rem);padding:clamp(1.25rem,5vw,3rem);margin:auto}nav{display:flex;flex-wrap:wrap;gap:1em}
+section{margin-block:1.75rem;padding:1.3rem;background:#142238;border:1px solid #576580;border-radius:.9rem}
+h1,h2{line-height:1.2}a{color:#ffdc9b;overflow-wrap:anywhere}a:focus-visible{outline:2px solid #ffdc9b;outline-offset:3px}
+</style></head>
+<body><main>
+<nav aria-label="Language"><a href="?lang=en" lang="en">English</a><a href="?lang=pt" lang="pt">Português</a><a href="?lang=es" lang="es">Español</a></nav>
+<p><a data-copy="0" data-locale-path="/" href="/">Home</a></p>
+<h1 data-copy="1">Contact STUDIOSB6L</h1>
+<section><h2 data-copy="2">General enquiries</h2><p data-copy="3">Email the studio. The link opens your email app so you can review and send the message yourself. Do not send passwords, payment details or large files.</p><p><a href="mailto:studiosb6l@gmail.com">studiosb6l@gmail.com</a></p></section>
+<section><h2 data-copy="4">Account support</h2><p><a data-copy="5" data-locale-path="/" data-hash="#b6l-support-robot" href="/#b6l-support-robot">Open website support</a></p></section>
+<section><h2 data-copy="6">Film, television and advertising licensing</h2><p><a data-copy="7" data-locale-path="/film-tv-music-licensing.html" data-hash="#clearance" href="/film-tv-music-licensing.html#clearance">Licensing information</a></p></section>
+</main><script>
+(()=>{const texts={
+pt:['Início','Contactar a STUDIOSB6L','Pedidos gerais','Escreve ao estúdio. O link abre a tua aplicação de email para poderes rever e enviar a mensagem. Não envies palavras-passe, dados de pagamento ou ficheiros grandes.','Apoio à conta','Abrir o apoio do site','Licenciamento para cinema, televisão e publicidade','Informações de licenciamento'],
+es:['Inicio','Contactar con STUDIOSB6L','Consultas generales','Escribe al estudio. El enlace abre tu aplicación de correo para que puedas revisar y enviar el mensaje. No envíes contraseñas, datos de pago ni archivos grandes.','Ayuda con la cuenta','Abrir la ayuda del sitio','Licencias para cine, televisión y publicidad','Información sobre licencias']
+};const choice=new URLSearchParams(location.search).get('lang');const lang=Object.hasOwn(texts,choice)?choice:'en';
+document.documentElement.lang=lang;
+if(texts[lang]){document.title=texts[lang][1];document.querySelectorAll('[data-copy]').forEach(node=>{node.textContent=texts[lang][Number(node.dataset.copy)];});}
+document.querySelectorAll('[data-locale-path]').forEach(node=>{node.setAttribute('href',node.dataset.localePath+'?lang='+lang+(node.dataset.hash||''));});
+})();
+</script></body></html>
