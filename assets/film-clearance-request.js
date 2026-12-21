@@ -47,7 +47,7 @@
     "Correo profesional:"
   ]
 };
-  const scopeCopy = {"en":["Media / platform","Territory","Licence term","Paid advertising","Music duration in the project","Indicative budget and currency (optional)","Select if known","Yes","No","Not sure","Optional project details (if known)","e.g. 1,500 EUR"],"pt":["Meio / plataforma","Território","Prazo da licença","Publicidade paga","Duração da música no projeto","Orçamento indicativo e moeda (opcional)","Selecionar se souber","Sim","Não","Não sei","Detalhes opcionais do projeto (se conhecidos)","ex.: 1 500 EUR"],"es":["Medio / plataforma","Territorio","Plazo de la licencia","Publicidad de pago","Duración de la música en el proyecto","Presupuesto orientativo y moneda (opcional)","Seleccionar si se conoce","Sí","No","No lo sé","Detalles opcionales del proyecto (si se conocen)","p. ej., 1.500 EUR"]};
+  const scopeCopy = {"en":["Media / platform","Territory","Licence term","Paid advertising","Music duration in the project","Indicative budget and currency (optional)","Select if known","Yes","No","Not sure","Optional project details (if known)","e.g. 1,500 EUR","Track / title or link (if known)","Preferred language for the licence document (optional)","e.g. English, 日本語, हिन्दी"],"pt":["Meio / plataforma","Território","Prazo da licença","Publicidade paga","Duração da música no projeto","Orçamento indicativo e moeda (opcional)","Selecionar se souber","Sim","Não","Não sei","Detalhes opcionais do projeto (se conhecidos)","ex.: 1 500 EUR","Faixa / título ou ligação (se souber)","Idioma preferido para o documento de licença (opcional)","ex.: português, English, 日本語"],"es":["Medio / plataforma","Territorio","Plazo de la licencia","Publicidad de pago","Duración de la música en el proyecto","Presupuesto orientativo y moneda (opcional)","Seleccionar si se conoce","Sí","No","No lo sé","Detalles opcionales del proyecto (si se conocen)","p. ej., 1.500 EUR","Pista / título o enlace (si se conoce)","Idioma preferido para el documento de licencia (opcional)","p. ej., español, English, हिन्दी"]};
   const section = document.getElementById('clearance');
   const locale = document.documentElement.lang.split('-')[0];
   const lang = Object.hasOwn(copy,locale) ? locale : 'en';
@@ -61,8 +61,10 @@
     node.textContent = scope[Number(node.dataset.clearanceScope)];
   }
   section.querySelector('#clearance-budget').placeholder = scope[11];
+  section.querySelector('#clearance-document-language').placeholder = scope[14];
   const requiredIds = ['name','project','email','use'];
-  const scopeIds = ['media','territory','term','advertising','duration','budget'];
+  const scopeIds = ['media','territory','term','advertising','duration','budget','track','document-language'];
+  const scopeLabels = [0,1,2,3,4,5,12,13];
   const inputs = ids => ids.map(id => section.querySelector('#clearance-'+id));
   const fields = inputs(requiredIds);
   const scopeFields = inputs(scopeIds);
@@ -78,7 +80,7 @@
       if (!field.reportValidity()) return;
       const raw = field.value.trim();
       const value = i === 3 ? (Object.hasOwn(ads,raw) ? scope[ads[raw]] : '') : raw;
-      if (value) lines.push(scope[i]+': '+clean(value));
+      if (value) lines.push(scope[scopeLabels[i]]+': '+clean(value));
     }
     const body = lines.join('\r\n');
     const subject = text[0]+' | STUDIOS B6L';
