@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "updatedAt": "2026-12-20T07:35:00Z",
+  "updatedAt": "2026-12-21T08:00:00.000Z",
   "collection": "verified_mixed_snapshot",
   "items": [
     {
@@ -505,28 +505,6 @@
       "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
     },
     {
-      "id": "official-hk-phil-share-stage-2027",
-      "title": "Share the Stage — Hong Kong Philharmonic 2026/27",
-      "role": "Instrumentistas de orquestra",
-      "country": "Hong Kong",
-      "countryCode": "HK",
-      "city": "Hong Kong",
-      "languages": [
-        "en",
-        "zh"
-      ],
-      "category": "ensino",
-      "source": "Hong Kong Philharmonic Orchestra",
-      "url": "/oportunidades/ver/?id=official-hk-phil-share-stage-2027",
-      "description": "Programa educativo de participação com a orquestra, com candidatura antes de 21 de dezembro de 2026. Ensaios e apresentação em janeiro e fevereiro de 2027. Não é uma oferta de emprego.",
-      "deadlineDate": "2026-12-21",
-      "expiresAt": "2026-12-21T00:00:00.000Z",
-      "verified": true,
-      "verifiedAt": "2026-12-02T18:11:59.605Z",
-      "verificationMethod": "editorial_primary_source",
-      "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
-    },
-    {
       "id": "official-it-teatro-scala-principal-trumpet-2027",
       "title": "Teatro alla Scala — trompete principal",
       "role": "Trompetista",
@@ -568,26 +546,6 @@
       "verifiedAt": "2026-12-03T17:20:44.437Z",
       "verificationMethod": "editorial_primary_source",
       "sourceLicense": "Factual editorial summary; no blanket republication licence asserted"
-    },
-    {
-      "id": "official-nz-gisborne-1hb24d-musica",
-      "title": "Professor de música · Gisborne Girls’ High School",
-      "country": "Nova Zelândia",
-      "countryCode": "NZ",
-      "languages": [
-        "en"
-      ],
-      "category": "contratacao",
-      "source": "Gisborne Girls’ High School · Education Gazette",
-      "url": "/oportunidades/ver/?id=official-nz-gisborne-1hb24d-musica",
-      "description": "Contrato a prazo e a tempo parcial em 2027. Exige registo docente na Nova Zelândia e autorização de trabalho já válida. São valorizadas competências em composição, gravação digital e gestão de grupos. Prazo às 13h locais.",
-      "expiresAt": "2026-12-21T00:00:00.000Z",
-      "deadlineDate": "2026-12-21",
-      "verified": true,
-      "verifiedAt": "2026-12-12T00:31:47.458Z",
-      "city": "Gisborne",
-      "role": "Professor de música",
-      "verificationMethod": "editorial_primary_source"
     },
     {
       "id": "official-nz-marist-1hb24f-voz",
