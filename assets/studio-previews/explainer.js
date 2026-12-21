@@ -6,8 +6,10 @@
  if(!root)return;
  const kind=root.dataset.studioPreview;
  const previewOnly=root.hasAttribute('data-preview-only');
- const previewStatus={en:'Presentation only. Audio processing is not yet available.',pt:'Só apresentação. O processamento de áudio ainda não está disponível.',es:'Solo presentación. El procesamiento de audio aún no está disponible.',fr:'Présentation uniquement. Le traitement audio n’est pas encore accessible.',de:'Nur Vorschau. Die Audioverarbeitung ist noch nicht verfügbar.',ja:'紹介のみ。音声処理はまだ利用できません。',zh:'仅供演示。音频处理尚未开放。',ar:'عرض توضيحي فقط. معالجة الصوت غير متاحة بعد.',ru:'Только демонстрация. Обработка аудио пока недоступна.',uk:'Лише демонстрація. Обробка аудіо ще недоступна.'};
+ const labelPreviewStatus={"en": "Public studio tour. Recording and export take place in the studio.", "pt": "Visita pública ao estúdio. A gravação e a exportação são feitas dentro do estúdio.", "es": "Visita pública al estudio. La grabación y la exportación se hacen en el estudio.", "fr": "Visite publique du studio. L’enregistrement et l’export se font dans le studio.", "de": "Öffentlicher Studiorundgang. Aufnahme und Export erfolgen im Studio.", "ja": "公開スタジオツアー。録音と書き出しはスタジオ内で行います。", "zh": "公开录音室导览。录制和导出在录音室内进行。", "ar": "جولة عامة في الاستوديو. التسجيل والتصدير يتمان داخل الاستوديو.", "ru": "Открытая экскурсия по студии. Запись и экспорт выполняются в студии.", "uk": "Відкрита екскурсія студією. Запис та експорт виконуються у студії."};
+ const defaultPreviewStatus={en:'Presentation only. Audio processing is not yet available.',pt:'Só apresentação. O processamento de áudio ainda não está disponível.',es:'Solo presentación. El procesamiento de audio aún no está disponible.',fr:'Présentation uniquement. Le traitement audio n’est pas encore accessible.',de:'Nur Vorschau. Die Audioverarbeitung ist noch nicht verfügbar.',ja:'紹介のみ。音声処理はまだ利用できません。',zh:'仅供演示。音频处理尚未开放。',ar:'عرض توضيحي فقط. معالجة الصوت غير متاحة بعد.',ru:'Только демонстрация. Обработка аудио пока недоступна.',uk:'Лише демонстрація. Обробка аудіо ще недоступна.'};
  if(!['label','mesa'].includes(kind))return;
+ const previewStatus=kind==='label'?labelPreviewStatus:defaultPreviewStatus;
  const previewEnd={en:'Export options',pt:'Opções de exportação',es:'Opciones de exportación',fr:'Options d’exportation',de:'Exportoptionen',ja:'書き出し形式',zh:'导出选项',ar:'خيارات التصدير',ru:'Параметры экспорта',uk:'Варіанти експорту'};
  const starts=[0,9,18,27], end=36;
  const make=(tag,cls)=>{const a=document.createElement(tag);if(cls)a.className=cls;return a;};
@@ -16,7 +18,8 @@
  surface.id='studio-demo-body';toggle.type='button';toggle.setAttribute('aria-controls',surface.id);toggle.setAttribute('aria-expanded','true');
  const video=make('video'),tabs=make('nav','sp-chapters'),card=make('section','sp-card'),title=make('h3'),p=make('p'),controls=make('div','sp-controls');
  const repeat=make('button'),next=make('button'),plans=make('a','sp-plans'), counter=make('p','sp-counter');
- let chapter=0,lang='en', boundary=false,cues=null,seekPending=null;
+ const requestedLang=kind==='label'?String(new URLSearchParams(location.search).get('lang')||document.documentElement.lang||'en').toLowerCase().split(/[-_]/)[0]:'en';
+ let chapter=0,lang=Object.hasOwn(catalog,requestedLang)?requestedLang:'en', boundary=false,cues=null,seekPending=null;
  let directSource='', fullSource=null, fullPending=null, seekSeq=0;
  const dictionary=()=>catalog[lang];
  const selected=()=>previewOnly&&chapter===3
@@ -67,7 +70,7 @@
  for(const [code,name] of Object.entries({en:'English',pt:'Português',es:'Español',fr:'Français',de:'Deutsch',ja:'日本語',zh:'中文',ar:'العربية',ru:'Русский',uk:'Українська'})){
    const a=make('option');a.value=code;a.textContent=name;a.lang=code;select.append(a);
  }
- select.value='en';select.onchange=()=>{lang=select.value;show();changeCues();};
+ select.value=lang;select.onchange=()=>{lang=select.value;show();changeCues();};
  langLabel.append(document.createTextNode('Language '),select);if(!previewOnly)topActions.append(topPlan);topActions.append(toggle);header.append(h,topActions);
  repeat.type=next.type='button';repeat.onclick=()=>pick(chapter,true);next.onclick=()=>pick(Math.min(chapter+1,starts.length-1),true);
  plans.href=topPlan.href=root.dataset.plans||'/conta/?tipo=professional&plan=PRO_BUSINESS&period=monthly#registration-panel';
