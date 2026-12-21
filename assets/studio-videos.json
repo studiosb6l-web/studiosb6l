@@ -1,7 +1,31 @@
 {
-  "updated": "2026-12-21T16:53:47.247461+00:00",
+  "updated": "2026-12-21T23:27:38.860237+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "RWbW32Sl7M0",
+        "title": "Amber Glenn Skates to “Let It Go” | Disney’s Make the Holidays Magic",
+        "source": "Disney",
+        "published": "2026-12-21T21:30:26Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=RWbW32Sl7M0"
+      },
+      {
+        "youtubeId": "9Pg8zru5IpU",
+        "title": "Mirror Mirror on the wall.....🍎🪞",
+        "source": "Disney",
+        "published": "2026-12-21T20:00:33Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=9Pg8zru5IpU"
+      },
+      {
+        "youtubeId": "vxI3W2iOeI8",
+        "title": "The Evil Queen: Fairest of All | A Villains Saga",
+        "source": "Disney",
+        "published": "2026-12-21T17:30:29Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=vxI3W2iOeI8"
+      },
       {
         "youtubeId": "dYFmfZAm_-4",
         "title": "Yoo, Hoo Big Summer Blowout!",
@@ -73,33 +97,17 @@
         "published": "2026-12-15T19:00:02Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=Ly8yQE6fnjs"
-      },
-      {
-        "youtubeId": "icmnCrwtS10",
-        "title": "Disney's Hexed | Billie & Beef's MAGICAL Ambiance",
-        "source": "Disney",
-        "published": "2026-12-14T18:00:10Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=icmnCrwtS10"
-      },
-      {
-        "youtubeId": "evIumJkQ8c4",
-        "title": "The Prestige | 20th Anniversary Trailer | Returns to Theaters January 29",
-        "source": "Disney",
-        "published": "2026-12-14T17:00:36Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=evIumJkQ8c4"
-      },
-      {
-        "youtubeId": "lhVwXES1Y8U",
-        "title": "Elsa vs the Ocean 🌊",
-        "source": "Disney",
-        "published": "2026-12-12T17:30:01Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=lhVwXES1Y8U"
       }
     ],
     "warner": [
+      {
+        "youtubeId": "CNKbai3eq0A",
+        "title": "All paths have led to this. Dune: Part Three is NOW PLAYING in theaters and IMAX. #DuneMovie",
+        "source": "Warner Bros.",
+        "published": "2026-12-21T17:00:21Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=CNKbai3eq0A"
+      },
       {
         "youtubeId": "JeldQrJB4l4",
         "title": "Dune: Part Three | \"Zendaya & Rob\" BTS | Now Playing",
@@ -187,14 +195,6 @@
         "published": "2026-12-17T14:00:06Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=stKjMnrBBk0"
-      },
-      {
-        "youtubeId": "gAtN7XITvbQ",
-        "title": "The vision is clear. Experience Dune: Part Three in theaters and IMAX Friday. Get tickets now.",
-        "source": "Warner Bros.",
-        "published": "2026-12-16T22:00:36Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=gAtN7XITvbQ"
       }
     ]
   }
