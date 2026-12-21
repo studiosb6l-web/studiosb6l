@@ -27,11 +27,14 @@ test('home routes remain localized public guides and do not bypass plans or sign
   assert.match(guide, /id="plans"[^>]+href="\/guias-estudio\/planos\/\?lang=en"/);
  }
 });
-test('label preserves the masthead and studio link; motion is optional and plays only twice',()=>{
+test('label labels the public console Beta while keeping the studio link and motion safeguards',()=>{
  const label=read('label/index.html'),css=read('assets/studio-online.css');
  assert.match(label,/<svg class="label-lockup"/);
- assert.match(label,/<p class="studio-kicker">Records · Recording Studio <strong class="b6l-online-badge">ONLINE<\/strong>/);
+ assert.match(label,/<p class="studio-kicker">Records · Recording Studio <strong class="studio-preview-badge">Beta · Preview<\/strong>/);
  assert.match(label,/Records · Estúdio de Gravação/);
+ assert.match(label,/Beta · Pré-visualização/);
+ assert.doesNotMatch(label,/<p class="studio-kicker">[^\n]*?\bONLINE\b/);
+ assert.match(label,/<p class="ctrl-note"><strong>Public preview only\.<\/strong> This console does not open your microphone or camera, record, or export\. For recording and export, sign in to the separate studio with PRO Business\./);
  assert.match(label,/href="https:\/\/studiosb6l-artists-api.studiosb6l.workers.dev\/estudio\/\?sala=label">Open recording studio/);
  assert.match(css,/@media \(prefers-reduced-motion: no-preference\)/);
  assert.match(css,/animation: b6l-online-glow 1.25s ease-in-out 2;/);
