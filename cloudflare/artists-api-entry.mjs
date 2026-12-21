@@ -1,3 +1,4 @@
+import {publicLocaleResponse} from './public-country-locale.mjs';
 import {vocalistOpportunities,VOCALIST_OPPORTUNITIES,VOCALIST_APPLICATIONS,LEGACY_APPLICATION} from './vocalist-opportunities.mjs';
 import {privateInboxApi} from './private-inbox-api.mjs';
 import {musicStoreQuoteApi} from './music-store-quote.mjs';
@@ -51,6 +52,7 @@ const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':
 const reply=(status,body)=>new Response(JSON.stringify(body),{status,headers});
 async function dispatch(request,env={},ctx){
   const path=new URL(request.url).pathname;
+  if(path==='/api/public/locale')return publicLocaleResponse(request);
   // Private generated Stems assets are only read through stemsRoutes.
   if(path===LOCAL_ASSETS.slice(0,-1)||path.startsWith(LOCAL_ASSETS)||path===STUDIO_ASSET_PREFIX.slice(0,-1)||path.startsWith(STUDIO_ASSET_PREFIX))return reply(404,{error:'Not found'});
   // Founder suspension: reject storage routes before auth, body parsing or bindings.
