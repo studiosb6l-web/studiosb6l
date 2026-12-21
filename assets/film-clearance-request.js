@@ -12,7 +12,7 @@
     "Nome",
     "Empresa/Projeto",
     "Email profissional",
-    "Uso pretendido",
+    "Descrição da cena e uso pretendido",
     "O botão abre um rascunho na sua aplicação de email. Revise-o antes de enviar: nada é enviado nem guardado por este site.",
     "Email profissional:"
   ],
@@ -27,7 +27,7 @@
     "Name",
     "Company/Project",
     "Professional email",
-    "Intended use",
+    "Scene and intended use description",
     "The button opens a draft in your email app. Review it before sending: nothing is sent or saved by this site.",
     "Professional email:"
   ],
@@ -42,12 +42,12 @@
     "Nombre",
     "Empresa/Proyecto",
     "Correo profesional",
-    "Uso previsto",
+    "Descripción de la escena y uso previsto",
     "El botón abre un borrador en tu aplicación de correo. Revísalo antes de enviarlo: este sitio no envía ni guarda los datos.",
     "Correo profesional:"
   ]
 };
-  const scopeCopy = {"en":["Media / platform","Territory","Licence term","Paid advertising","Music duration in the project","Indicative budget and currency (optional)","Select if known","Yes","No","Not sure","Optional project details (if known)","e.g. 1,500 EUR","Track / title or link (if known)","Preferred language for the licence document (optional)","e.g. English, 日本語, हिन्दी","Additional notes (optional)"],"pt":["Meio / plataforma","Território","Prazo da licença","Publicidade paga","Duração da música no projeto","Orçamento indicativo e moeda (opcional)","Selecionar se souber","Sim","Não","Não sei","Detalhes opcionais do projeto (se conhecidos)","ex.: 1 500 EUR","Faixa / título ou ligação (se souber)","Idioma preferido para o documento de licença (opcional)","ex.: português, English, 日本語","Notas adicionais (opcional)"],"es":["Medio / plataforma","Territorio","Plazo de la licencia","Publicidad de pago","Duración de la música en el proyecto","Presupuesto orientativo y moneda (opcional)","Seleccionar si se conoce","Sí","No","No lo sé","Detalles opcionales del proyecto (si se conocen)","p. ej., 1.500 EUR","Pista / título o enlace (si se conoce)","Idioma preferido para el documento de licencia (opcional)","p. ej., español, English, हिन्दी","Notas adicionales (opcional)"]};
+  const scopeCopy = {"en":["Media / platform","Territory","Licence term","Paid advertising","Music duration in the project","Indicative budget and currency (optional)","Select if known","Yes","No","Not sure","Optional project details (if known)","e.g. 1,500 EUR","Track / title or link (if known)","Preferred language for the licence document (optional)","e.g. English, 日本語, हिन्दी","Additional notes (optional)","End client / licensee (for agencies)","Project type (e.g. film, series, trailer, ad)","Type of music use (e.g. background, opening, credits, promo)"],"pt":["Meio / plataforma","Território","Prazo da licença","Publicidade paga","Duração da música no projeto","Orçamento indicativo e moeda (opcional)","Selecionar se souber","Sim","Não","Não sei","Detalhes opcionais do projeto (se conhecidos)","ex.: 1 500 EUR","Faixa / título ou ligação (se souber)","Idioma preferido para o documento de licença (opcional)","ex.: português, English, 日本語","Notas adicionais (opcional)","Cliente final / licenciado (para agências)","Tipo de projeto (ex.: filme, série, trailer, anúncio)","Tipo de utilização musical (ex.: fundo, abertura, créditos, promoção)"],"es":["Medio / plataforma","Territorio","Plazo de la licencia","Publicidad de pago","Duración de la música en el proyecto","Presupuesto orientativo y moneda (opcional)","Seleccionar si se conoce","Sí","No","No lo sé","Detalles opcionales del proyecto (si se conocen)","p. ej., 1.500 EUR","Pista / título o enlace (si se conoce)","Idioma preferido para el documento de licencia (opcional)","p. ej., español, English, हिन्दी","Notas adicionales (opcional)","Cliente final / licenciatario (para agencias)","Tipo de proyecto (p. ej., película, serie, tráiler, anuncio)","Tipo de uso de la música (p. ej., fondo, apertura, créditos, promoción)"]};
   const section = document.getElementById('clearance');
   const locale = document.documentElement.lang.split('-')[0];
   const lang = Object.hasOwn(copy,locale) ? locale : 'en';
@@ -63,8 +63,8 @@
   section.querySelector('#clearance-budget').placeholder = scope[11];
   section.querySelector('#clearance-document-language').placeholder = scope[14];
   const requiredIds = ['name','project','email','use'];
-  const scopeIds = ['media','territory','term','advertising','duration','budget','track','document-language','notes'];
-  const scopeLabels = [0,1,2,3,4,5,12,13,15];
+  const scopeIds = ['media','territory','term','advertising','duration','budget','track','document-language','notes','end-client','project-type','music-use'];
+  const scopeLabels = [0,1,2,3,4,5,12,13,15,16,17,18];
   const inputs = ids => ids.map(id => section.querySelector('#clearance-'+id));
   const fields = inputs(requiredIds);
   const scopeFields = inputs(scopeIds);
