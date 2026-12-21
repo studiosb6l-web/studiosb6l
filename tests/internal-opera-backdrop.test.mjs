@@ -33,6 +33,13 @@ test('public inner HTML receives the shared opera photograph and the main page u
    continue;
   }
   if(/^google[0-9a-f]+\.html$/.test(p)||/<meta\b[^>]*http-equiv=["']?refresh/i.test(source))continue;
+  if(p==='contacto/index.html'){
+   // The compact contact entry has its own responsive, high-contrast surface.
+   assert.match(source, /<link rel="canonical" href="https:\/\/www\.studiosb6l\.com\/contacto\/">/);
+   assert.match(source, /background:#0b1525;color:#f5f0e5/);
+   assert.match(source, /section\{[^}]*background:#142238/);
+   continue;
+  }
   assert.ok(direct(source)||editor(source)||artist(source),p);count++;
  }
  assert.ok(count>100);
