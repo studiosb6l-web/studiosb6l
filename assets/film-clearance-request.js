@@ -51,7 +51,7 @@
   const section = document.getElementById('clearance');
   const pageWords = {"pt":["Pedido de licença musical","Conte-nos onde, como e durante quanto tempo quer usar a música.","Contacto e projeto","Faixa, cena e utilização","Orçamento e notas","Voltar à página inicial","Idiomas","Abre um rascunho na sua aplicação de email; o site não envia nem guarda os dados.","Pode também escrever para","Música para imagem • STUDIOS B6L"],"en":["Music licensing request","Tell us where, how and for how long you’d like to use the music.","Contact and project","Track, scene and usage","Budget and notes","Back to home","Languages","Opens a draft in your email app; the site does not send or store your details.","You can also write to","Made for picture • STUDIOS B6L"],"es":["Solicitud de licencia musical","Cuéntenos dónde, cómo y durante cuánto tiempo quiere utilizar la música.","Contacto y proyecto","Pista, escena y uso","Presupuesto y notas","Volver al inicio","Idiomas","Abre un borrador en su aplicación de correo; el sitio no envía ni guarda sus datos.","También puede escribir a","Música para imagen • STUDIOS B6L"]};
   const dedicated = section.hasAttribute('data-dedicated-clearance');
-  const locale = dedicated ? (new URLSearchParams(location.search).get('lang') || 'pt').toLowerCase().split('-')[0] : document.documentElement.lang.split('-')[0];
+  const locale = dedicated ? (new URLSearchParams(location.search).get('lang') || document.documentElement.lang).toLowerCase().split('-')[0] : document.documentElement.lang.split('-')[0];
   const lang = Object.hasOwn(copy,locale) ? locale : 'en';
   const text = copy[lang];
   if (dedicated) {
