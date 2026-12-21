@@ -215,3 +215,13 @@ test('Mesa continuation travels only with a VISITOR signup',async()=>{
  assert.equal(JSON.parse(request.options.body).continuation,'mesa-trial');
  assert.equal(JSON.parse(request.options.body).role,'visitor');
 });
+
+test('account offers non-JavaScript VISITOR guidance and persistent support if the form script fails',()=>{
+ const status=html.match(/<p id="registration-readiness"[^>]*>([^<]*)<\/p>/)?.[1];
+ assert.match(status,/If the form does not load/);
+ assert.match(html,/<a id="visitor-registration-support" href="mailto:studiosb6l@gmail\.com\?subject=VISITOR%20registration%20support">/);
+ const noscript=html.match(/<noscript>(.*?)<\/noscript>/s)?.[1];
+ assert.match(noscript,/<p lang="pt">.*contacta o apoio ao registo/s);
+ assert.match(noscript,/<p lang="en">.*registration support/s);
+ assert.match(noscript,/Online registration requires JavaScript/);
+});
