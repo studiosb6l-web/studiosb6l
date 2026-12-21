@@ -30,7 +30,7 @@ test('published directory and generator output agree without altering listing ro
  assert.equal(html,renderDirectory(rows));
  assert.match(html,/<link rel="canonical" href="https:\/\/www\.studiosb6l\.com\/oportunidades\/ofertas\/">/);
  assert.match(html,/<script src="\/assets\/opportunity-permalink\.js" defer><\/script>/);
- assert.match(html,/<script src="\/assets\/opportunity-index-language\.js\?v=1" defer><\/script>/);
+ assert.match(html,/<script src="\/assets\/opportunity-index-language\.js\?v=2" defer><\/script>/);
  assert.deepEqual([...html.matchAll(/<option value="([^"]+)"/g)].map(([,value])=>value),locales);
  assert.ok([...rows.matchAll(/data-opportunity-expiry="[^"]+" data-opportunity-index/g)].length>100);
  const offer=renderOffer({title:'Example',slug:'example',expires:'2027-01-01T12:00:00Z',cta:ACCOUNT_ORIGIN+LEGACY_APPLICATION+'?lang=pt&id=example'});
@@ -67,4 +67,12 @@ test('explicit locale beats preference, defaults to Portuguese, and changes pres
  assert.equal(document.documentElement.lang,'fr');
  assert.equal(history.next.href,'https://www.studiosb6l.com/oportunidades/ofertas/?q=piano&lang=fr#list');
  assert.equal(storage.saved,'fr');
+});
+
+test('verified external applications are described without implying a universal subscription requirement',()=>{
+ const pt=testPage().element('[data-offer-guidance]').textContent;
+ const en=testPage({query:'?lang=en'}).element('[data-offer-guidance]').textContent;
+ assert.match(pt,/Quando a fonte direta estiver verificada, podes candidatar-te junto da entidade responsável sem pagar à STUDIOSB6L/);
+ assert.match(en,/Where a direct source has been verified, apply with the organiser without paying STUDIOSB6L/);
+ assert.doesNotMatch(html,/A candidatura oficial é reservada aos subscritores/);
 });
