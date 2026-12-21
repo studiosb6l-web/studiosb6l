@@ -323,6 +323,17 @@ body:has(.b6l-support-floater:not([hidden])) #b6l-support-robot .b6l-support-per
 @keyframes b6l-free-mesa-glow{0%,100%{box-shadow:0 0 0 0 #f6d17780}70%{box-shadow:0 0 0 7px #f6d17700}}
 @media(prefers-reduced-motion:reduce){#mesa-free-trial{animation:none;box-shadow:0 0 0 2px #f6d17755}}
 </style>
+<style id="b6l-home-sync-style">
+#b6l-home-sync{box-sizing:border-box;display:grid;grid-template-columns:1fr;align-items:center;gap:18px;width:calc(100% - 32px);max-width:1180px;margin:20px auto;padding:clamp(18px,4vw,36px);border:1px solid #d6b574;border-inline-start:5px solid #d6b574;border-radius:12px;background:linear-gradient(125deg,#241a36,#132139 64%);color:#f7f1e7;isolation:isolate}
+#b6l-home-sync .b6l-sync-kicker{color:#f3ce88;font-size:.81rem;font-weight:750;letter-spacing:.1em;text-transform:uppercase}
+#b6l-home-sync h2{margin:4px 0 8px;color:#fff4db;font-family:Georgia,serif;font-size:clamp(1.45rem,4vw,2.1rem);line-height:1.16;overflow-wrap:anywhere}
+#b6l-home-sync p{margin:0;line-height:1.55}
+#b6l-home-sync-link{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:10px 15px;border-radius:8px;background:#ffe0a2;color:#1b1624;text-decoration:none;font-weight:750;text-align:center;line-height:1.35}
+#b6l-home-sync-link:hover{background:#ffedc7;color:#1b1624}
+#b6l-home-sync-link:focus-visible{outline:2px solid #fff;outline-offset:3px}
+[dir=rtl] #b6l-home-sync .b6l-sync-arrow{transform:scaleX(-1)}
+@media(min-width:730px){#b6l-home-sync{grid-template-columns:minmax(0,1fr) minmax(0,auto)}#b6l-home-sync-link{max-width:21rem}}
+</style>
 </head><body class="b6l-cinematic-home">
 <div class="b6l-theatre-backdrop" aria-hidden="true"></div>
 <header><div class="nav"><a class="brand official-brand-link" href="#home"><img class="official-brand-badge" src="/assets/brand/studiosb6l-logo-navy.png" alt="" width="58" height="58"><span class="official-brand-signature" lang="en" dir="ltr"><span class="official-brand-wordmark">STUDIOSB6L</span><span class="official-brand-subtitle">International Music Platform</span></span></a><nav aria-label="Main navigation"><a href="#vision" data-vip-nav-secondary>VISION</a><a hidden data-founder-catalogue-secondary href="/catalogue.html#artist" data-vip-nav-secondary>BANDA 6 LATINOS</a><a hidden data-founder-catalogue-secondary href="/catalogue.html#music" data-vip-nav-secondary>MUSIC</a><a hidden data-founder-catalogue-secondary href="/catalogue.html#selected-works" id="selected-nav">WORKS</a><a href="/catalogue.html#catalogue" id="catalog-nav">MUSIC CATALOGUE</a><a href="/catalogue.html#where-to-listen" id="where-to-listen-nav"><span class="b6l-release-label"><span data-release-lang="en">Where to listen</span><span data-release-lang="pt">Onde ouvir</span><span data-release-lang="es">Dónde escuchar</span><span data-release-lang="fr">Où écouter</span><span data-release-lang="de">Wo du hören kannst</span><span data-release-lang="ja">音楽を聴く</span><span data-release-lang="zh">在哪里听</span><span data-release-lang="ar">أين تستمع</span><span data-release-lang="ru">Где слушать</span><span data-release-lang="uk">Де слухати</span></span></a><a hidden data-founder-catalogue-secondary href="/catalogue.html#stage" data-vip-nav-secondary>OPERA & THEATRE</a><a href="#listen" data-vip-nav-secondary>LISTEN</a><a href="#founder">FOUNDER</a><a href="/catalogue.html#licensing" id="sync-nav"><span class="b6l-release-label"><span data-release-lang="en">Licensing for film &amp; TV</span><span data-release-lang="pt">Licenciamento para cinema e TV</span><span data-release-lang="es">Licencias para cine y televisión</span><span data-release-lang="fr">Licences pour le cinéma et la télévision</span><span data-release-lang="de">Musiklizenzen für Film und TV</span><span data-release-lang="ja">映画・テレビ向けライセンス</span><span data-release-lang="zh">影视音乐授权</span><span data-release-lang="ar">ترخيص الموسيقى للسينما والتلفزيون</span><span data-release-lang="ru">Лицензирование музыки для кино и ТВ</span><span data-release-lang="uk">Ліцензування музики для кіно й ТБ</span></span></a><a href="#industry" data-vip-nav-secondary id="industry-nav">FOR PRODUCERS</a><a hidden data-founder-catalogue-secondary href="/benvindo-da-silva/#film-festival-submissions" data-vip-nav-secondary id="festival-nav">FILMFREEWAY</a><a href="/contacto/" id="b6l-nav-support" data-audit-contact-link>CONTACT</a></nav><label for="language" style="font-size:.75rem;color:#d9b978">LANG <select class="lang-picker" id="language" aria-label="Choose website language"><option value="es">🇪🇸 ES</option><option value="en" selected>🇬🇧 EN</option><option value="fr">🇫🇷 FR</option><option value="de">🇩🇪 DE</option><option value="pt">🇵🇹 PT</option><option value="ja">🇯🇵 日本語</option><option value="zh">🇨🇳 简体中文</option><option value="ar">🇸🇦 العربية</option><option value="ru">🇷🇺 RU</option><option value="uk">🇺🇦 UK</option></select></label></div>
@@ -383,6 +394,25 @@ body:has(.b6l-support-floater:not([hidden])) #b6l-support-robot .b6l-support-per
  </div>
 </div>
 <div class="b6l-support-chat" id="b6l-support-robot" data-support-chat><a class="b6l-support-fallback" href="https://studiosb6l-artists-api.studiosb6l.workers.dev/ajuda/">Contact support</a></div>
+<section id="b6l-home-sync" aria-labelledby="b6l-home-sync-title">
+<div class="b6l-sync-summary"><p class="b6l-sync-kicker" data-home-sync="0">Music for picture</p><h2 id="b6l-home-sync-title" data-home-sync="1">Sync licensing</h2><p data-home-sync="2">Looking for music for a film, series, trailer or campaign? Tell us about your project.</p></div>
+<a id="b6l-home-sync-link" href="/film-tv-music-licensing.html#clearance"><span data-home-sync="3">Request a sync licence</span><span class="b6l-sync-arrow" aria-hidden="true">→</span></a>
+</section>
+<script id="b6l-home-sync-language">
+(() => {
+  const panel = document.getElementById('b6l-home-sync');
+  const link = document.getElementById('b6l-home-sync-link');
+  const words = {"en":["Music for picture","Sync licensing","Looking for music for a film, series, trailer or campaign? Tell us about your project.","Request a sync licence"],"pt":["Música para imagem","Licenciamento de música para cinema e TV","Procura música para um filme, série, trailer ou campanha? Conte-nos sobre o seu projeto.","Pedir licença de sincronização"],"es":["Música para la imagen","Licencias de música para cine y televisión","¿Busca música para una película, serie, tráiler o campaña? Cuéntenos su proyecto.","Solicitar una licencia de sincronización"],"fr":["Musique à l’image","Licences de musique pour le cinéma et la télévision","Vous cherchez de la musique pour un film, une série, une bande-annonce ou une campagne ? Parlez-nous de votre projet.","Demander une licence de synchronisation"],"de":["Musik zu Bildern","Musiklizenzen für Film und Fernsehen","Suchen Sie Musik für einen Film, eine Serie, einen Trailer oder eine Kampagne? Erzählen Sie uns von Ihrem Projekt.","Synchronisationslizenz anfragen"],"ja":["映像のための音楽","映画・テレビ向け音楽ライセンス","映画、シリーズ、予告編、キャンペーンの音楽をお探しですか？企画についてお聞かせください。","シンクロ利用を問い合わせる"],"zh":["影像音乐","影视音乐授权","正在为电影、剧集、预告片或宣传活动寻找音乐？请告诉我们您的项目。","申请音乐同步授权"],"ar":["موسيقى للصورة","ترخيص الموسيقى للسينما والتلفزيون","هل تبحث عن موسيقى لفيلم أو مسلسل أو إعلان تشويقي أو حملة؟ أخبرنا عن مشروعك.","اطلب ترخيص المزامنة الموسيقية"],"ru":["Музыка для экрана","Лицензирование музыки для кино и телевидения","Ищете музыку для фильма, сериала, трейлера или кампании? Расскажите нам о вашем проекте.","Запросить лицензию на синхронизацию"],"uk":["Музика для екрана","Ліцензування музики для кіно й телебачення","Шукаєте музику для фільму, серіалу, трейлера чи кампанії? Розкажіть нам про ваш проєкт.","Запросити ліцензію на синхронізацію"]};
+  const apply = () => {
+    const current = document.documentElement.lang.toLowerCase().split('-')[0];
+    const locale = Object.hasOwn(words,current) ? current : 'en';
+    for (const text of panel.querySelectorAll('[data-home-sync]')) text.textContent = words[locale][Number(text.dataset.homeSync)];
+    link.href = '/film-tv-music-licensing.html?lang=' + locale + '#clearance';
+  };
+  apply();
+  new MutationObserver(apply).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+})();
+</script>
 <section id="home-opportunities" class="b6l-opportunity-hub" aria-labelledby="home-opportunities-title">
  <div class="b6l-opportunity-hub-heading">
   <p class="eyebrow" data-home-flow="5">AUDITIONS, CASTINGS &amp; JOBS</p>
