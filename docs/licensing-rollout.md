@@ -1,37 +1,33 @@
-# Venda de licença: rascunho privado e critérios para ativação
+# Licenciamento: rascunho privado e transferência manual
 
 O percurso de demonstração em `/administracao/fatura-licenca/` é exclusivo
-do proprietário com sessão verificada e MFA. É GET, não persiste dados, tem
-CSP sem rede nem submissão e usa ligações fictícias. Não é um checkout.
+do proprietário com sessão verificada e MFA. A rota é GET; a política de
+conteúdo bloqueia rede e submissão. Todos os estados são simulados e locais.
+Não há integração de faturação, pagamentos, assinatura ou envio.
 
-| Estado | Ação ou evento necessário | Resultado |
+| Estado | Ação ou evento necessário no processo real | Papel do painel |
 | --- | --- | --- |
-| Rascunho | Proprietário define cliente, faixa, condições e montante | Pode rever sem criar cobrança |
-| Proposta criada | Proprietário partilha o primeiro link | Cliente revê a proposta privada |
-| Aceite | Cliente identificado aceita a versão exata | Registo de versão, identidade e data no painel |
-| Pagamento autorizado | Proprietário escolhe partilhar o segundo link | Link abre o checkout só para aquela versão aceita |
-| Pago | Aviso verificado do prestador coincide com referência, valor e moeda | Fatura emitida pelo prestador conforme o modelo confirmado; nunca é enviado automaticamente um contrato |
-| Licença enviada | Proprietário revê PDF e destinatário e confirma o envio | Sistema envia uma vez e guarda o resultado; apenas para licenças |
+| Rascunho | Proprietário confirma faixa, direitos e proposta | Permite rever com dados fictícios |
+| Proposta criada | Proprietário partilha a proposta separadamente | Mostra um endereço fictício de ensaio, sem valor nem dados pessoais no endereço |
+| Aceite | Cliente identificado aceita a versão exata | Simula o aceite, sem recolher consentimento real |
+| Fatura fiscal emitida fora da plataforma | Contabilista ou sistema fiscal espanhol aplicável emite a fatura, externamente | Apenas simula o registo dessa etapa; não emite documentos fiscais |
+| A aguardar transferência | Proprietário envia separadamente as instruções reais após emitir a fatura; uma única transferência integral | Prepara texto fictício; não cria ligação de pagamento e não guarda dados bancários |
+| Pago | Proprietário confere o crédito, montante integral, moeda e referência da fatura no banco, externamente | Simula o registo manual; não contacta o banco; não aceita pagamento parcial |
+| Licença expedida | Proprietário revê a versão aceite, assina e envia o documento fora da plataforma | Simula o registo da expedição; não assina nem envia |
 
-O catálogo público dirá «Venda de licença · Preço sob proposta» sem publicar
-o valor negociado. O PDF deverá ser disponibilizado em castelhano e inglês,
-com termos equivalentes e ligados à mesma versão aceite, créditos e códigos
-confirmados, selo e assinatura a fornecer pelo proprietário. A venda de
-música não desencadeia envio de contrato de licença.
+O preço negociado não aparece no catálogo. As futuras licenças de produção
+devem ligar os termos e a assinatura à versão aceite. Este rascunho não
+altera o modelo público nem as vendas de música, preços ou subscrições.
 
 ## Condições para sair do rascunho
 
-1. Confirmar quais as faixas e direitos efetivamente disponíveis. Rever o modelo
-   bilingue e recolher a assinatura aprovada sem a colocar em ficheiros públicos.
-2. Confirmar por escrito o prestador, a elegibilidade da licença comercial de
-   preço negociado e o emissor fiscal. Sem esta confirmação, não ativar a cobrança.
-3. Implementar a persistência privada, referências que não revelem cliente ou
-   preço, revogação/expiração dos links e aceitação documentada. Não alterar uma
-   versão aceite: criar outra e revogar a anterior antes de pagamento; depois
-   de pago, não reescrever os termos.
-4. Em testes, validar assinatura do aviso de pagamento, valor, moeda, referência,
-   duplicados e a ausência de envios sem a aprovação explícita do proprietário.
-   Registar o envio confirmado pelo serviço; não marcar falhas como enviadas.
-5. Validar o painel numa prévia isolada e identificar a versão ativa e reversão
-   antes de alterar o Worker de produção. Preservar login, cobranças atuais,
-   subscrições e outras funcionalidades.
+1. Confirmar faixas e direitos efetivamente disponíveis, quem emite a fatura
+   externa e quais dados ficam com o contabilista. Não introduzir dados
+   fiscais ou bancários neste rascunho.
+2. Rever o modelo bilingue com identificação, direitos e termos verificados.
+3. Definir registo privado de versões e prova de aceitação com revogação das
+   versões anteriores. Se a fatura já saiu e houver revisão, tratar primeiro
+   a fatura fora do painel. Depois de pago, não reescrever os termos.
+4. Validar o painel numa prévia isolada, com uma sessão de proprietário
+   autorizada, sem produção. Identificar versão ativa e reversão antes de
+   qualquer mudança do Worker.
