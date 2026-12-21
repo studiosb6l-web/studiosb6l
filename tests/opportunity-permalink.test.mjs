@@ -10,6 +10,12 @@ const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const sitemap=read('sitemap.xml');
 const titles=[...sitemap.matchAll(/<loc>https:\/\/www\.studiosb6l\.com(\/oportunidades\/ofertas\/[a-z0-9-]+\/)\<\/loc>/g)].map(m=>m[1]);
 const index=read('oportunidades/ofertas/index.html');
+const verifiedAdditional={
+  "/oportunidades/ofertas/curadoria-derby-aud/": "https://derbytheatre.co.uk/job/sound-technician-2/",
+  "/oportunidades/ofertas/curadoria-eto-cond/": "https://englishtouringopera.org.uk/about-eto/jobs/current-vacancies/music-director/",
+  "/oportunidades/ofertas/curadoria-jundiai/": "https://jundiai.sp.gov.br/noticias/2026/12/10/prazo-de-inscricoes-para-o-nucleo-profissional-do-coral-municipal-de-jundiai-e-prorrogado-ate-7-de-janeiro/",
+  "/oportunidades/ofertas/curadoria-strasbourg-db/": "https://philharmonique.strasbourg.eu/-/contrebasse-solo"
+};
 
 test('all published offer URLs are unique, canonical, visible in the directory and keep gates except for explicitly verified public employer sources',()=>{
  assert.ok(titles.length>0);
@@ -26,6 +32,7 @@ test('all published offer URLs are unique, canonical, visible in the directory a
    const url=new URL(href.replaceAll('&amp;','&'));
    if(url.origin===WEBSITE_ORIGIN){assert.equal(url.pathname,path);continue;}
    if(path===base+'curadoria-hk-marriott-hot/'&&url.href==='https://careers.marriott.com/event-coordinator/job/P1-6312384-0')continue;
+   if(verifiedAdditional[path]===url.href)continue;
    assert.equal(url.origin,ACCOUNT_ORIGIN);assert.ok([VOCALIST_APPLICATIONS,LEGACY_APPLICATION].includes(url.pathname));
   }
  }
@@ -68,4 +75,15 @@ test('public artists directory describes MusicBrainz without implying member cou
  assert.match(html,/Diretório de referência com base em dados públicos \(MusicBrainz\)/);
  assert.doesNotMatch(html,/<strong[^>]*>4\.500<\/strong>|getElementById\("b6l-artist-counter-number"\)/);
  assert.match(html,/localCatalog=data;globalMode=true;searchLocal\(true\)/);
+});
+
+test('new individually verified offers publish only approved employer sources and verification date',()=>{
+ for(const [path,url] of Object.entries(verifiedAdditional)){
+  const html=read(path.slice(1)+'index.html');
+  assert.ok(html.includes('href="'+url+'"'));
+  assert.match(html,/<time datetime="2026-12-21">21\/12\/2026<\/time>/);
+  assert.match(html,/Candidatura externa gratuita/);
+  assert.doesNotMatch(html,/candidatura para subscritores|workers\.dev/);
+ }
+ assert.doesNotMatch(index,/A candidatura oficial é reservada aos subscritores/);
 });
