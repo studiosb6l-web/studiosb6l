@@ -20,104 +20,145 @@
   const row = area.querySelector('.b6l-screen-row');
   const middle = area.querySelector('#return-to-atlantis-film');
   if (!row || !middle) return;
-  const extraCard = area.querySelector('[data-rotation-extra]')?.content.firstElementChild?.cloneNode(true);
-  if (extraCard) {
-    extraCard.hidden = true;
-    row.append(extraCard);
+  for (const template of area.querySelectorAll('[data-rotation-extra]')) {
+    const card = template.content.firstElementChild?.cloneNode(true);
+    if (card) {
+      card.hidden = true;
+      row.append(card);
+    }
   }
   const clips = [...row.querySelectorAll('video[data-rotation-clip]')];
   const cards = clips.map(clip => clip.closest('article'));
-  if (clips.length < 2 || cards.some(card => !card)) return;
+  const centerVideo = middle.querySelector('video');
+  if (clips.length < 2 || !centerVideo || cards.some(card => !card)) return;
   const plaques = [...(area.closest('.b6l-screen-wrap') || area).querySelectorAll('[data-ad-plaque]')];
   const adLabel = { en:'Advertising', pt:'Publicidade', es:'Publicidad', fr:'Publicité', de:'Werbung', ja:'広告', zh:'广告', ar:'إعلانات', ru:'Реклама', uk:'Реклама' };
-  let enabled = !preference.matches;
+  const feature = document.querySelector('#afrika-mama-yangu-video');
+  const featureVideo = feature?.querySelector('video');
+  const featurePlay = feature?.querySelector('[data-feature-play]');
+  const featureLabel = { en:'Play film', pt:'Ver filme', es:'Ver película', fr:'Voir le film', de:'Film abspielen', ja:'映像を再生', zh:'播放影片', ar:'تشغيل الفيلم', ru:'Смотреть фильм', uk:'Дивитися фільм' };
+  const independent = [centerVideo, featureVideo].filter(Boolean);
+  const knownVideos = [...clips, ...independent];
+  const internalPause = new WeakSet();
+  const unavailable = new Set();
+  let active = Math.max(0, cards.findIndex(card => card.hasAttribute('data-first-promo')));
+  let enabled = !preference.matches && 'IntersectionObserver' in window;
   let visible = false;
-  let first = 0;
   let requested = 0;
   let starting = false;
-  const centerVideo = middle.querySelector('video');
-  if (!centerVideo) return;
-  const allVideos = [...clips, centerVideo];
-  const activeClips = () => [clips[first], clips[(first + 1) % clips.length]];
-  const internalPause = new WeakSet();
-  const finished = new Set();
-  const canPlay = () => visible && !document.hidden;
+  const bella = clips.find(clip => clip.hasAttribute('data-bella-parts'));
+  const bellaStatus = bella?.parentElement.querySelector('[data-bella-status]');
+  const bellaLoadingLabel = { en:'Loading film…', pt:'A carregar o vídeo…', es:'Cargando vídeo…', fr:'Chargement de la vidéo…', de:'Video wird geladen…', ja:'映像を読み込み中…', zh:'正在加载视频…', ar:'جارٍ تحميل الفيديو…', ru:'Загрузка видео…', uk:'Завантаження відео…' };
+  let bellaLoading;
+  function preparePromo(clip) {
+    if (clip !== bella || clip.src) return Promise.resolve();
+    if (bellaLoading) return bellaLoading;
+    if (bellaStatus) {
+      const lang = (document.documentElement.lang || 'en').toLowerCase().split('-')[0];
+      bellaStatus.textContent = bellaLoadingLabel[lang] || bellaLoadingLabel.en;
+      bellaStatus.hidden = false;
+    }
+    const signal = typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(60000) : undefined;
+    bellaLoading = Promise.all(Array.from({length:6}, async (_, index) => {
+      const response = await fetch('/assets/showcase/bella-cosi-bella-gala-part-' + index + '.bin', {signal});
+      if (!response.ok) throw new Error('Film unavailable');
+      return response.arrayBuffer();
+    })).then(parts => {
+      if (parts.reduce((sum, part) => sum + part.byteLength, 0) !== 19530854) throw new Error('Incomplete film');
+      clip.src = URL.createObjectURL(new Blob(parts, {type:'video/mp4'}));
+    }).finally(() => {
+      bellaLoading = undefined;
+      if (bellaStatus) bellaStatus.hidden = true;
+    });
+    return bellaLoading;
+  }
+
   function paint() {
     const lang = (document.documentElement.lang || 'en').toLowerCase().split('-')[0];
     button.textContent = (copy[lang] || copy.en)[enabled ? 1 : 0];
+    button.setAttribute('aria-pressed', String(enabled));
     plaques.forEach(plaque => { plaque.textContent = adLabel[lang] || adLabel.en; });
-    const featureText = featurePlay?.querySelector('span');
-    if (featureText) featureText.textContent = featureLabel[lang] || featureLabel.en;
+    const text = featurePlay?.querySelector('span');
+    if (text) text.textContent = featureLabel[lang] || featureLabel.en;
   }
   function stopVideo(video) {
-    if (video.paused) return;
-    internalPause.add(video);
-    video.pause();
+    if (!video.paused) {
+      internalPause.add(video);
+      video.pause();
+    }
   }
   function suspend() {
-    if (featureVideo) stopVideo(featureVideo);
     requested++;
     starting = false;
-    allVideos.forEach(stopVideo);
+    clips.forEach(stopVideo);
   }
   function stop() {
     enabled = false;
     suspend();
     paint();
   }
+  function select(index) {
+    suspend();
+    active = index;
+    cards.forEach((card, i) => { card.hidden = i !== index; });
+    row.insertBefore(cards[index], middle);
+  }
+  function advance() {
+    for (let distance = 1; distance <= clips.length; distance++) {
+      const index = (active + distance) % clips.length;
+      const clip = clips[index];
+      if (unavailable.has(clip)) continue;
+      select(index);
+      clip.currentTime = 0;
+      clip.muted = true;
+      start();
+      return;
+    }
+    stop();
+  }
   function start() {
-    if (!enabled || !canPlay()) return;
-    startFeature();
-    if (starting) return;
-    const pending = [...activeClips(), centerVideo].filter(clip => clip.paused && !finished.has(clip));
-    if (!pending.length) return;
+    if (!enabled || !visible || document.hidden || starting) return;
+    const clip = clips[active];
+    if (unavailable.has(clip)) return advance();
+    if (!clip.paused) return;
+    if (clip.ended) clip.currentTime = 0;
+    independent.forEach(stopVideo);
     const request = ++requested;
     starting = true;
-    Promise.all(pending.map(clip => {
-      clip.muted = true;
-      if (clip.ended) clip.currentTime = 0;
-      return clip.play();
-    })).then(() => {
+    preparePromo(clip).catch(error => {
+      unavailable.add(clip);
+      throw error;
+    }).then(() => {
+      if (request === requested && enabled && visible && !document.hidden) return clip.play();
+    }).then(() => {
       if (request === requested) starting = false;
     }).catch(() => {
-      if (request === requested && enabled && canPlay()) stop();
+      if (request !== requested) return;
+      if (unavailable.has(clip)) advance();
+      else stop();
     });
   }
-  clips.forEach(clip => {
+  clips.forEach((clip, index) => {
     clip.addEventListener('ended', () => {
-      if (!enabled || !activeClips().includes(clip)) return;
-      finished.add(clip);
-      if (!activeClips().every(video => finished.has(video))) return;
-      finished.clear();
-      first = (first + 1) % clips.length;
-      const second = (first + 1) % clips.length;
-      cards.forEach((card, index) => { card.hidden = index !== first && index !== second; });
-      row.insertBefore(cards[first], middle);
-      row.append(cards[second]);
-      activeClips().forEach(video => { video.currentTime = 0; video.muted = true; });
-      starting = false;
-      start();
+      if (index === active && enabled) advance();
+    });
+    clip.addEventListener('error', () => {
+      unavailable.add(clip);
+      if (enabled && index === active) advance();
     });
     clip.addEventListener('play', () => {
-      if (document.hidden) return stopVideo(clip);
-      if (enabled && !clip.ended) finished.delete(clip);
+      if (index !== active || document.hidden) { stopVideo(clip); return; }
+      independent.forEach(stopVideo);
     });
     clip.addEventListener('pause', () => {
-      if (internalPause.delete(clip)) return;
-      if (enabled && !clip.ended) stop();
+      if (!internalPause.delete(clip) && enabled && index === active && !clip.ended) stop();
     });
   });
-  centerVideo.addEventListener('pause', () => {
-    if (!internalPause.delete(centerVideo) && enabled && !centerVideo.ended) stop();
-  });
-  const feature = document.querySelector('#afrika-mama-yangu-video');
-  const featureVideo = feature?.querySelector('video');
-  const featurePlay = feature?.querySelector('[data-feature-play]');
-  const featureLabel = { en:'Play film', pt:'Ver filme', es:'Ver película', fr:'Voir le film', de:'Film abspielen', ja:'映像を再生', zh:'播放影片', ar:'تشغيل الفيلم', ru:'Смотреть фильм', uk:'Дивитися фільм' };
-  const audible = featureVideo ? [...allVideos, featureVideo] : allVideos;
-  audible.forEach(clip => clip.addEventListener('volumechange', () => {
-    if (clip.muted || clip.volume === 0) return;
-    audible.forEach(other => { if (other !== clip && !other.muted) other.muted = true; });
+  independent.forEach(video => video.addEventListener('play', () => stop()));
+  knownVideos.forEach(clip => clip.addEventListener('volumechange', () => {
+    if (!clip.muted && clip.volume > 0) {
+      knownVideos.forEach(other => { if (other !== clip && !other.muted) other.muted = true; });
+    }
   }));
   let featurePreparation;
   let featureStarting = false;
@@ -141,17 +182,6 @@
     });
     return featurePreparation;
   }
-  function startFeature() {
-    if (!featureVideo || !featurePlay || !featureVideo.paused || featureStarting) return;
-    featureStarting = true;
-    prepareFeature().then(() => {
-      if (!enabled || !canPlay() || !featureVideo.paused) return;
-      if (featureVideo.ended) featureVideo.currentTime = 0;
-      featureVideo.muted = true;
-      return featureVideo.play();
-    }).catch(() => { /* The showcase can still play if this film is unavailable. */ })
-      .finally(() => { featureStarting = false; });
-  }
   featurePlay?.addEventListener('click', async () => {
     if (!featureVideo || featurePlay.disabled) return;
     try {
@@ -159,9 +189,6 @@
       featureVideo.muted = true;
       await featureVideo.play();
     } catch { /* The direct 4K link remains available. */ }
-  });
-  featureVideo?.addEventListener('pause', () => {
-    if (!internalPause.delete(featureVideo) && enabled && !featureVideo.ended) stop();
   });
   button.addEventListener('click', () => {
     if (enabled) { stop(); return; }
@@ -171,21 +198,20 @@
     start();
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) suspend();
+    if (document.hidden) { suspend(); independent.forEach(stopVideo); }
     else start();
   });
   preference.addEventListener?.('change', event => { if (event.matches) stop(); });
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
-      const wasVisible = visible;
       visible = entry.isIntersecting;
-      if (!visible && enabled) suspend();
-      else if (visible && !wasVisible) start();
-    }, { threshold: 0.01 }).observe(area.closest('.b6l-screen-wrap') || area);
-  } else {
-    enabled = false;
+      if (visible) start();
+      else suspend();
+    }, { threshold: 0.01 }).observe(area);
   }
   new MutationObserver(paint).observe(document.documentElement, { attributeFilter: ['lang'] });
+  select(active);
+  area.setAttribute('data-single-promo', '');
   paint();
   button.hidden = false;
 })();

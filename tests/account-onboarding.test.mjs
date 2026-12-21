@@ -101,10 +101,10 @@ test('changing category after entering through an actor link submits the selecte
  assert.equal(payload.role,'company');assert.equal(payload.area,'school');
 });
 
-test('paid-entry dialog transparently presents a one-off fee without creating a checkout',()=>{
+test('historical registration dialog does not advertise an admission fee or create a checkout',()=>{
  const dialog=html.match(/<dialog id="admission-dialog"[^>]*>[\s\S]*?<\/dialog>/)?.[0];
- assert.ok(dialog);assert.match(dialog,/€2\.99.*One-time payment, no renewal/);
- assert.match(dialog,/Confirm your email before paying/);
+ assert.ok(dialog);assert.doesNotMatch(dialog,/€\s*2[.,]99|2[.,]99\s*€/);
+ assert.match(dialog,/Registration does not start a subscription/);
  assert.match(dialog,/Continue as a free VISITOR/);
  assert.doesNotMatch(dialog,/href=|payhip|type="submit"/i);
 });
@@ -214,4 +214,14 @@ test('Mesa continuation travels only with a VISITOR signup',async()=>{
  const request=p.calls.find(c=>c.path==='/api/auth/register');
  assert.equal(JSON.parse(request.options.body).continuation,'mesa-trial');
  assert.equal(JSON.parse(request.options.body).role,'visitor');
+});
+
+test('account offers non-JavaScript VISITOR guidance and persistent support if the form script fails',()=>{
+ const status=html.match(/<p id="registration-readiness"[^>]*>([^<]*)<\/p>/)?.[1];
+ assert.match(status,/If the form does not load/);
+ assert.match(html,/<a id="visitor-registration-support" href="mailto:studiosb6l@gmail\.com\?subject=VISITOR%20registration%20support">/);
+ const noscript=html.match(/<noscript>(.*?)<\/noscript>/s)?.[1];
+ assert.match(noscript,/<p lang="pt">.*contacta o apoio ao registo/s);
+ assert.match(noscript,/<p lang="en">.*registration support/s);
+ assert.match(noscript,/Online registration requires JavaScript/);
 });

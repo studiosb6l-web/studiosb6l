@@ -1,14 +1,17 @@
 {
   "source": "music-store.html",
   "statusNotes": {
-    "pages": "Mapped six psalms, eighteen Romeo and Juliet scenes and four separate Vivaldi and Beethoven reworkings. Other published routes are not yet fully reconciled.",
+    "pages": "Includes the six psalms, eighteen Romeo and Juliet scenes, four Vivaldi and Beethoven reworkings, and fourteen existing Portuguese pages reconciled by matching the official recording URL. Other published routes are not yet fully reconciled.",
     "unmapped": "An absent page mapping is not a rights rejection or proof that a page is missing. Reconcile existing listening pages before creating new ones.",
     "artwork": "Psalmus III and Psalmus XXIV share one official image. The Four Seasons and Summer Tempest Parts 1 and 2 also share the artwork returned by each official upload. The new Romeo and Juliet pages for Act I, Scenes II and IV use the same official image, also used by Scene I."
   },
   "recordings": [
     {
       "title": "Before Forever",
-      "recording": "https://soundcloud.com/banda6latinos/before-forever"
+      "recording": "https://soundcloud.com/banda6latinos/before-forever",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/before-forever/"
+      }
     },
     {
       "title": "Titan’s Arrival",
@@ -20,11 +23,18 @@
     },
     {
       "title": "Theatrical Vicious Circle",
-      "recording": "https://soundcloud.com/banda6latinos/theatrical-vicious-circle"
+      "recording": "https://soundcloud.com/banda6latinos/theatrical-vicious-circle",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/theatrical-vicious-circle/"
+      }
     },
     {
       "title": "What Is a Life Worth",
-      "recording": "https://soundcloud.com/banda6latinos/what-is-a-life-worth"
+      "recording": "https://soundcloud.com/banda6latinos/what-is-a-life-worth",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/what-is-a-life-worth/",
+        "en": "https://www.studiosb6l.com/en/works/what-is-a-life-worth/"
+      }
     },
     {
       "title": "Salve Regina: Symphony of Mercy",
@@ -48,7 +58,11 @@
     },
     {
       "title": "Ela Vem Sambar",
-      "recording": "https://soundcloud.com/banda6latinos/ela-vem-sambar"
+      "recording": "https://soundcloud.com/banda6latinos/ela-vem-sambar",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/ela-vem-sambar/",
+        "en": "https://www.studiosb6l.com/en/works/ela-vem-sambar/"
+      }
     },
     {
       "title": "Titan’s Bagpipes",
@@ -96,7 +110,10 @@
     },
     {
       "title": "The Sentence",
-      "recording": "https://soundcloud.com/banda6latinos/the-sentence"
+      "recording": "https://soundcloud.com/banda6latinos/the-sentence",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/the-sentence/"
+      }
     },
     {
       "title": "Psalmus II (Quare Fremuerunt Gentes)",
@@ -144,7 +161,11 @@
     },
     {
       "title": "The Wise Men's Journey",
-      "recording": "https://soundcloud.com/banda6latinos/the-wise-mens-journey"
+      "recording": "https://soundcloud.com/banda6latinos/the-wise-mens-journey",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/the-wise-mens-journey/",
+        "en": "https://www.studiosb6l.com/en/works/the-wise-mens-journey/"
+      }
     },
     {
       "title": "The Shepherds Path",
@@ -184,15 +205,24 @@
     },
     {
       "title": "Kingdom of Ash and Stone",
-      "recording": "https://soundcloud.com/banda6latinos/kingdom-of-ash-and-stone"
+      "recording": "https://soundcloud.com/banda6latinos/kingdom-of-ash-and-stone",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/kingdom-of-ash-and-stone/"
+      }
     },
     {
       "title": "Realm of Poseidon",
-      "recording": "https://soundcloud.com/banda6latinos/realm-of-poseidon"
+      "recording": "https://soundcloud.com/banda6latinos/realm-of-poseidon",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/realm-of-poseidon/"
+      }
     },
     {
       "title": "Return to Atlantis",
-      "recording": "https://soundcloud.com/banda6latinos/return-to-atlantis"
+      "recording": "https://soundcloud.com/banda6latinos/return-to-atlantis",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/return-to-atlantis/"
+      }
     },
     {
       "title": "Reclaim the Throne",
@@ -268,7 +298,10 @@
     },
     {
       "title": "Moyo Wa Afrika",
-      "recording": "https://soundcloud.com/banda6latinos/moyo-wa-afrika"
+      "recording": "https://soundcloud.com/banda6latinos/moyo-wa-afrika",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/moyo-wa-afrika/"
+      }
     },
     {
       "title": "Afrika, Mama Yangu",
@@ -599,7 +632,10 @@
     },
     {
       "title": "The Ring of Destiny",
-      "recording": "https://soundcloud.com/banda6latinos/the-ring-of-destiny"
+      "recording": "https://soundcloud.com/banda6latinos/the-ring-of-destiny",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/the-ring-of-destiny/"
+      }
     },
     {
       "title": "The Force of the Stars",
@@ -627,11 +663,17 @@
     },
     {
       "title": "Clash of Armor",
-      "recording": "https://soundcloud.com/banda6latinos/clash-of-armor"
+      "recording": "https://soundcloud.com/banda6latinos/clash-of-armor",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/clash-of-armor/"
+      }
     },
     {
       "title": "O Fortuna",
-      "recording": "https://soundcloud.com/banda6latinos/o-fortuna"
+      "recording": "https://soundcloud.com/banda6latinos/o-fortuna",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/o-fortuna/"
+      }
     },
     {
       "title": "Finlandia (Re-Imagined)",
@@ -643,7 +685,10 @@
     },
     {
       "title": "Siegfrieds Funeral March",
-      "recording": "https://soundcloud.com/banda6latinos/siegfrieds-funeral-march"
+      "recording": "https://soundcloud.com/banda6latinos/siegfrieds-funeral-march",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/siegfrieds-funeral-march/"
+      }
     },
     {
       "title": "Kinetic Grid Overture",
@@ -975,7 +1020,10 @@
     },
     {
       "title": "Pater Noster",
-      "recording": "https://soundcloud.com/banda6latinos/pater-noster"
+      "recording": "https://soundcloud.com/banda6latinos/pater-noster",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/pater-noster/"
+      }
     },
     {
       "title": "Sky of Bronze and Ash",
@@ -983,7 +1031,10 @@
     },
     {
       "title": "Die Decima Tertia Maii",
-      "recording": "https://soundcloud.com/banda6latinos/die-decima-tertia-maii"
+      "recording": "https://soundcloud.com/banda6latinos/die-decima-tertia-maii",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/die-decima-tertia-maii/"
+      }
     },
     {
       "title": "Antiquus Hymnus — Kyrie Lucis",
@@ -1003,7 +1054,10 @@
     },
     {
       "title": "The Last Gate of Europe",
-      "recording": "https://soundcloud.com/banda6latinos/the-last-gate-of-europe"
+      "recording": "https://soundcloud.com/banda6latinos/the-last-gate-of-europe",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/the-last-gate-of-europe/"
+      }
     },
     {
       "title": "Banda 6 Latinos",
@@ -1087,7 +1141,12 @@
     },
     {
       "title": "Tin Roof Blues",
-      "recording": "https://soundcloud.com/banda6latinos/tin-roof-blues"
+      "recording": "https://soundcloud.com/banda6latinos/tin-roof-blues",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/tin-roof-blues/",
+        "en": "https://www.studiosb6l.com/en/works/tin-roof-blues/"
+      },
+      "editorialSource": "Official BANDA 6 LATINOS recording; 1923 sheet music, York University: https://yorkspace.library.yorku.ca/items/9ce8a5ba-4535-4574-ace5-6ff75b11a0da"
     },
     {
       "title": "The weight of my own chains",
@@ -1095,7 +1154,11 @@
     },
     {
       "title": "EL LLAMADO DE LAS LEGIONES",
-      "recording": "https://soundcloud.com/banda6latinos/el-llamado-de-las-legiones"
+      "recording": "https://soundcloud.com/banda6latinos/el-llamado-de-las-legiones",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/el-llamado-de-las-legiones/",
+        "en": "https://www.studiosb6l.com/en/works/el-llamado-de-las-legiones/"
+      }
     },
     {
       "title": "MARTELO DE ÓRBITA",

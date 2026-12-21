@@ -22,7 +22,7 @@ async function call(path,payload){
 }
 async function readiness(){
  const retry=byId('retry-registration'),status=byId('registration-readiness');retry.disabled=true;status.textContent=tr('A verificar a disponibilidade das inscrições…');
- try{const d=await call('/api/auth/status');const visitorOption=[...(byId('register-role').options||[])].find(o=>o.value==='visitor');if(visitorOption){visitorOption.disabled=d.visitorRegistrationEnabled!==true;visitorOption.hidden=visitorOption.disabled;}if(requestedVisitor&&d.visitorRegistrationEnabled!==true)throw Error('VISITOR indisponível');professionalRegistrationFree=d.professionalRegistrationFree===true;document.documentElement?.setAttribute('data-b6l-free-professional',professionalRegistrationFree?'true':'false');const enabled=d.registrationEnabled===true||d.visitorRegistrationEnabled===true;byId('registration-panel').hidden=!enabled||!!token;status.textContent=enabled?(professionalRegistrationFree?tr('Inscrições disponíveis. Cria a tua conta grátis. Só pagas se escolheres uma subscrição.'):tr('Inscrições disponíveis. VISITOR gratuito quando indicado; contas profissionais com entrada única de 2,99 €.')):tr('Novas inscrições temporariamente indisponíveis. Se já tens conta, usa o portal de acesso acima.');retry.hidden=enabled;}
+ try{const d=await call('/api/auth/status');const visitorOption=[...(byId('register-role').options||[])].find(o=>o.value==='visitor');if(visitorOption){visitorOption.disabled=d.visitorRegistrationEnabled!==true;visitorOption.hidden=visitorOption.disabled;}if(requestedVisitor&&d.visitorRegistrationEnabled!==true)throw Error('VISITOR indisponível');professionalRegistrationFree=d.professionalRegistrationFree===true;document.documentElement?.setAttribute('data-b6l-free-professional',professionalRegistrationFree?'true':'false');const enabled=d.registrationEnabled===true||d.visitorRegistrationEnabled===true;byId('registration-panel').hidden=!enabled||!!token;status.textContent=enabled?(professionalRegistrationFree?tr('Inscrições disponíveis. Cria a tua conta grátis. Só pagas se escolheres uma subscrição.'):tr('Inscrições disponíveis. Escolhe o tipo de conta que queres criar.')):tr('Novas inscrições temporariamente indisponíveis. Se já tens conta, usa o portal de acesso acima.');retry.hidden=enabled;}
  catch{byId('registration-panel').hidden=true;status.textContent=tr('Não foi possível verificar a disponibilidade. Tenta novamente ou contacta o apoio.');retry.hidden=false;}
  finally{retry.disabled=false;}
 }
@@ -90,7 +90,7 @@ resume?.addEventListener('click',async ()=>{
    result.hidden=false;resumeLogin.hidden=false;status.textContent=tr('A tua inscrição já está ativa. Não voltes a pagar.');return;
   }
   resumeCheckout.href=validatedCheckout(d).href;resumeCheckout.hidden=false;result.hidden=false;
-  status.textContent=tr('Email confirmado. Usa o mesmo email na Payhip. Se já pagaste, não repitas o pagamento: contacta o apoio.');
+  status.textContent=tr('Email confirmado. Se o acesso ainda não estiver disponível, contacta o apoio. Se houver um pagamento anterior, não o repitas.');
  }catch(error){status.textContent=error.status===401?tr('Não foi possível retomar. Verifica os dados. Se ainda não confirmaste o email, pede uma nova confirmação.'):error.message;}
  finally{resetRegistrationPasswords();resume.disabled=false;}
 });
@@ -110,7 +110,7 @@ byId('verify-email').addEventListener('click',async e=>{
   }
   const url=validatedCheckout(d);
   byId('admission-checkout').href=url.href;byId('admission-checkout').hidden=false;byId('after-checkout').hidden=false;const back=byId('account-return');if(back&&Object.hasOwn(areaRoles,requestedArea))back.href='https://studiosb6l-artists-api.studiosb6l.workers.dev/conta/?area='+requestedArea;
-  status.textContent=tr('Email confirmado. Continua para o Payhip e paga uma única vez, com o mesmo email da conta. O acesso ficará disponível após confirmação do pagamento.');token='';button.hidden=true;
+  status.textContent=tr('Email confirmado. Se o acesso ainda não estiver disponível, contacta o apoio.');token='';button.hidden=true;
  }catch(error){
   status.textContent=error.status===400?tr('Esta ligação é inválida, expirou ou já foi utilizada. Pede uma nova confirmação no registo.'):error.message;
   byId('verification-recovery').hidden=false;button.disabled=false;

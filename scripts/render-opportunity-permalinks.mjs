@@ -6,6 +6,30 @@ import { vocalistOpportunities, VOCALIST_OPPORTUNITIES, VOCALIST_APPLICATIONS, L
 import { validatePublicFeed } from './validate-music-opportunities.mjs';
 
 const base='/oportunidades/ofertas/';
+// Public employer listing reviewed individually; never populate this from private destinations.
+const confirmedEmployerSources = new Map([
+ ['curadoria-hk-marriott-hot', {
+  name:'Marriott Careers',
+  url:'https://careers.marriott.com/event-coordinator/job/P1-6312384-0',
+  verified:'2026-12-20', displayDate:'20/12/2026',
+ }],
+ ['curadoria-derby-aud', {
+  name:"Derby Theatre", url:"https://derbytheatre.co.uk/job/sound-technician-2/",
+  verified:'2026-12-21', displayDate:'21/12/2026', directions:true,
+ }],
+ ['curadoria-eto-cond', {
+  name:"English Touring Opera", url:"https://englishtouringopera.org.uk/about-eto/jobs/current-vacancies/music-director/",
+  verified:'2026-12-21', displayDate:'21/12/2026', directions:true,
+ }],
+ ['curadoria-jundiai', {
+  name:"Prefeitura de Jundiaí", url:"https://jundiai.sp.gov.br/noticias/2026/12/10/prazo-de-inscricoes-para-o-nucleo-profissional-do-coral-municipal-de-jundiai-e-prorrogado-ate-7-de-janeiro/",
+  verified:'2026-12-21', displayDate:'21/12/2026', directions:true,
+ }],
+ ['curadoria-strasbourg-db', {
+  name:"Orchestre philharmonique de Strasbourg", url:"https://philharmonique.strasbourg.eu/-/contrebasse-solo",
+  verified:'2026-12-21', displayDate:'21/12/2026', directions:true,
+ }],
+]);
 const sectionRE=/<section id="([a-z]+)"><h2>(.*?)<\/h2>([\s\S]*?)<\/section>/g;
 const articleRE=/<article data-expires="([^"]+)"[^>]*>[\s\S]*?<\/article>/g;
 const entity={'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&#39;':"'"};
@@ -33,7 +57,7 @@ function layout({title,description,path,expires,archive=false,body}){
  const absolute=WEBSITE_ORIGIN+path;
  const robots=archive?'noindex,follow':expires?'index,follow,unavailable_after: '+expires:'index,follow';
  const isDirectory=path===base;
- const directoryAssets=isDirectory?'<script src="/assets/opportunity-index-language.js?v=1" defer></script><script src="/assets/unified-language-picker.js?v=1" defer></script>':'';
+ const directoryAssets=isDirectory?'<script src="/assets/opportunity-index-language.js?v=2" defer></script><script src="/assets/unified-language-picker.js?v=1" defer></script>':'';
  const picker=isDirectory?'<select id="b6l-directory-lang" aria-label="Escolher idioma"><option value="pt">Português</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="ja">日本語</option><option value="zh">简体中文</option><option value="ar">العربية</option><option value="ru">Русский</option><option value="uk">Українська</option></select>':'';
 
  return `<!doctype html>
@@ -44,18 +68,19 @@ function layout({title,description,path,expires,archive=false,body}){
 export function renderOffer(row){
  const dest=new URL(row.cta);
  if(!/^[a-z0-9-]+$/.test(row.slug)||dest.origin!==ACCOUNT_ORIGIN||![VOCALIST_APPLICATIONS,LEGACY_APPLICATION].includes(dest.pathname)||dest.username||dest.password)throw Error('Unexpected public application gateway');
+ const external=confirmedEmployerSources.get(row.slug);
  const title=row.title, desc=[row.place,row.category,row.detail].filter(Boolean).join('. ').slice(0,185);
  return layout({title:row.place?`${title} | ${row.place}`:title,description:desc,path:pathFor(row),expires:row.expires,body:`<article data-opportunity-expiry="${enc(row.expires)}">
 <p class="eyebrow">${enc(row.category)}</p><p class="location">${enc(row.place)}</p><h1>${enc(title)}</h1>
-${row.detail?`<p>${enc(row.detail)}</p>`:''}${row.source?`<p><strong>Fonte:</strong> ${enc(row.source)}</p>`:''}
+${row.detail?`<p>${enc(row.detail)}</p>`:''}${external?`<p><strong>Fonte direta:</strong> <a rel="nofollow" href="${enc(external.url)}">${enc(external.name)}</a> · Verificado em <time datetime="${external.verified}">${external.displayDate}</time>.</p>`:row.source?`<p><strong>Fonte:</strong> ${enc(row.source)}</p>`:''}
 ${row.date?`<p><strong>${row.dated?'Data indicada':'Disponível até'}:</strong> ${enc(row.date)}</p>`:''}
-<div class="apply" data-opportunity-active><p>O link de candidatura está reservado a subscritores ativos PRO, Intermédio e PRO Business.</p><a class="cta" rel="nofollow" href="${enc(row.cta)}">Área de candidatura para subscritores</a></div>
+${external?`<div class="apply" data-opportunity-active><p>${external.directions?"Candidatura externa gratuita — segue as instruções da entidade responsável, sem pagamento à STUDIOSB6L.":'Candidatura externa gratuita — feita diretamente no portal do empregador, sem pagamento à STUDIOSB6L.'}</p><a class="cta" rel="nofollow" href="${enc(external.url)}">${external.directions?'Abrir anúncio oficial':'Candidatar-me no portal do empregador'}</a></div>`:`<div class="apply" data-opportunity-active><p>A página de apoio à candidatura da STUDIOSB6L está reservada a subscritores ativos PRO, Intermédio e PRO Business. Esta ficha ainda não tem ligação oficial verificada.</p><a class="cta" rel="nofollow" href="${enc(row.cta)}">Área de candidatura para subscritores</a></div>`}
 <p data-opportunity-closed hidden><strong>Esta oportunidade já encerrou.</strong> <a href="${base}">Vê as ofertas ativas.</a></p>
 <p class="fine">Anúncio de terceiros selecionado pela STUDIOSB6L. Confirma as condições junto da entidade responsável.</p>
 </article>`});
 }
 export function renderDirectory(index){
- return layout({title:'Oportunidades de trabalho e audições',description:'Consulta vagas, audições e oportunidades de música por cargo e cidade, com uma página pública para cada oferta.',path:base,body:`<h1 data-offer-title>Oportunidades de trabalho e audições</h1><p data-offer-guidance>Consulta o anúncio, a localização e as datas. A candidatura oficial é reservada aos subscritores.</p><p class="fine" data-offer-source-language hidden>Os títulos dos anúncios são apresentados em português.</p><ul lang="pt" dir="ltr">${index}</ul><p><a href="/oportunidades/musica/pt/" data-offer-category>Ver a lista por categoria</a></p>`});
+ return layout({title:'Oportunidades de trabalho e audições',description:'Consulta vagas, audições e oportunidades de música por cargo e cidade, com uma página pública para cada oferta.',path:base,body:`<h1 data-offer-title>Oportunidades de trabalho e audições</h1><p data-offer-guidance>Consulta a localização e as datas. Quando a fonte direta estiver verificada, podes candidatar-te junto da entidade responsável sem pagar à STUDIOSB6L. Algumas fichas têm uma área adicional para subscritores.</p><p class="fine" data-offer-source-language hidden>Os títulos dos anúncios são apresentados em português.</p><ul lang="pt" dir="ltr">${index}</ul><p><a href="/oportunidades/musica/pt/" data-offer-category>Ver a lista por categoria</a></p>`});
 }
 export async function generate(root='.',now=Date.now()){
  const read=p=>readFileSync(join(root,p),'utf8');

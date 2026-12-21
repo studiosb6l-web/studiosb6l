@@ -7,22 +7,24 @@ const root=new URL('../',import.meta.url);
 const read=file=>readFileSync(new URL(file,root),'utf8');
 const enabled=/src="\/assets\/platform-desktop-layout\.js\?v=1" data-b6l-platform-layout/;
 const viewport=/<meta\b(?=[^>]*\bname\s*=\s*["']viewport["'])[^>]*>/i;
-function run(script,{width,height,coarse,navigator,search=''}) {
+function run(script,{width,height,coarse,navigator,search='',nativeMobile=false}) {
   const meta={content:'width=device-width,initial-scale=1'};
   const attributes=[];
-  runInNewContext(script,{URLSearchParams,window:{screen:{width,height},navigator,location:{search},matchMedia:()=>({matches:coarse})},document:{querySelector:()=>meta,documentElement:{setAttribute:name=>attributes.push(name)}}});
+  runInNewContext(script,{URLSearchParams,window:{screen:{width,height},navigator,location:{search},matchMedia:()=>({matches:coarse})},document:{querySelector:()=>meta,documentElement:{hasAttribute:name=>name==='data-b6l-native-mobile'&&nativeMobile,setAttribute:name=>attributes.push(name)}}});
   return {meta:meta.content,attributes};
 }
 test('interior viewport matches the homepage rules including iPad desktop UA and compact opt-out',()=>{
   const inner=read('assets/platform-desktop-layout.js');
   const home=read('index.html').match(/<script id="b6l-home-phone-desktop-view">([\s\S]*?)<\/script>/)[1];
-  for(const sample of [
+  const samples = [
     {width:390,height:844,coarse:true,navigator:{userAgent:'Mozilla/5.0 (iPhone)'}},
     {width:834,height:1194,coarse:false,navigator:{userAgent:'Mozilla/5.0 (Macintosh)',platform:'MacIntel',maxTouchPoints:5}},
     {width:800,height:1280,coarse:true,navigator:{userAgent:'Mozilla/5.0 (Android 16)'}},
     {width:1280,height:950,coarse:false,navigator:{userAgent:'Mozilla/5.0 (Macintosh)',platform:'MacIntel',maxTouchPoints:0}},
     {width:390,height:844,coarse:true,navigator:{userAgent:'Mozilla/5.0 (iPhone)'},search:'?lang=pt&view=mobile'}
-  ]) assert.deepEqual(run(inner,sample),run(home,sample));
+  ];
+  for(const sample of samples) assert.deepEqual(run(inner,sample),run(home,sample));
+  for(const sample of samples) assert.deepEqual(run(inner,{...sample,nativeMobile:true}),{meta:'width=device-width,initial-scale=1',attributes:[]});
 });
 test('all public HTML with a viewport uses the shared layout directly or via a verified generated-page loader',()=>{
   const files=execFileSync('git',['ls-files','-z','--','*.html'],{cwd:new URL('.',root),encoding:'utf8'}).split('\0').filter(Boolean);
@@ -35,6 +37,21 @@ test('all public HTML with a viewport uses the shared layout directly or via a v
     if(!viewport.test(html))continue;
     if(file==='index.html'){assert.match(html,/b6l-home-phone-desktop-view/);continue;}
     if(html.includes('src="/assets/artist-profile-language.js')){profile++;continue;}
+    if(file==='connect.html'){
+      assert.match(html, /<html lang="en" data-b6l-native-mobile>/);
+      assert.match(html, /src="\/assets\/platform-desktop-layout\.js\?v=2-connect-native" data-b6l-platform-layout/);
+      assert.match(html, /<a id="connect-home" href="\/"[^>]*>Home<\/a>/);
+      assert.match(html, /<noscript>[\s\S]*?<a href="\/contacto\/">/);
+      direct++;
+      continue;
+    }
+    if(file==='contacto/index.html'){
+      assert.match(html, /<meta name="viewport" content="width=device-width, initial-scale=1">/);
+      assert.match(html, /<a href="mailto:studiosb6l@gmail\.com">/);
+      assert.match(html, /href="\/#b6l-support-robot"/);
+      assert.doesNotMatch(html, /1440|platform-desktop-layout|<form\b/);
+      continue;
+    }
     if(enabled.test(html)){direct++;continue;}
     if(/<main\b[^>]*\bclass="b6l-direct-listen"/.test(html)&&/<script defer src="\/assets\/catalogue-share\.js\?v=1"><\/script>/.test(html)){listen++;continue;}
     missing.push(file);

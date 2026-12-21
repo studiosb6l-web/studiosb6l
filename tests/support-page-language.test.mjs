@@ -54,6 +54,9 @@ test('ten locales fill every support section, tier, disclaimer and payment actio
     assert.match(element('[data-corporate-receipt]').textContent,/PayPal.*Payhip/);
     assert.match(element('corp-card-description').textContent,/Come What May.*WAV/);
     assert.ok(element('donation-impact').textContent,locale);
+    assert.match(element('card-description').textContent,/Come What May.*Payhip/);
+    assert.match(element('corp-card-description').textContent,/Come What May.*WAV.*Payhip/);
+    if(locale==='pt')assert.match(element('card-description').textContent,/Antes de pagar, confirma o total e remove/);
   }
 });
 
