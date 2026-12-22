@@ -1,7 +1,15 @@
 {
-  "updated": "2026-12-22T18:11:22.498066+00:00",
+  "updated": "2026-12-22T23:11:00.071506+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "61MjMnZrWzA",
+        "title": "Mickey's Once Upon a Christmas | The Harmonica & Watch | Official Clip",
+        "source": "Disney",
+        "published": "2026-12-22T20:00:02Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=61MjMnZrWzA"
+      },
       {
         "youtubeId": "t68SH37zI_U",
         "title": "Which Dwarf name is YOUR favorite? 💎⛏️",
@@ -89,17 +97,17 @@
         "published": "2026-12-18T19:30:39Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=w7_UHIMGY2g"
-      },
-      {
-        "youtubeId": "7FcRfxMe6Zw",
-        "title": "DOOM MENTIONED in the Disney Universe?! | Official Compilation",
-        "source": "Disney",
-        "published": "2026-12-18T18:03:21Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=7FcRfxMe6Zw"
       }
     ],
     "warner": [
+      {
+        "youtubeId": "SZVsnujDS6Y",
+        "title": "The Hans Zimmer effect. Dune: Part Three is NOW PLAYING in theaters",
+        "source": "Warner Bros.",
+        "published": "2026-12-22T22:00:19Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=SZVsnujDS6Y"
+      },
       {
         "youtubeId": "5QnO32kzJfc",
         "title": "A love story that leaves you guessing. #RemainMovie comes to theaters February 5.",
@@ -187,14 +195,6 @@
         "published": "2026-12-17T22:00:00Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=SdOQnMXy5uw"
-      },
-      {
-        "youtubeId": "yHh_UCF1HrY",
-        "title": "Are you worried? You should be. #RemainMovie comes to theaters February 5.",
-        "source": "Warner Bros.",
-        "published": "2026-12-17T20:00:07Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=yHh_UCF1HrY"
       }
     ]
   }
