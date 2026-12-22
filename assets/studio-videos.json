@@ -1,7 +1,23 @@
 {
-  "updated": "2026-12-22T11:27:43.839889+00:00",
+  "updated": "2026-12-22T18:11:22.498066+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "t68SH37zI_U",
+        "title": "Which Dwarf name is YOUR favorite? 💎⛏️",
+        "source": "Disney",
+        "published": "2026-12-22T18:00:35Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=t68SH37zI_U"
+      },
+      {
+        "youtubeId": "i9Id1jtENzc",
+        "title": "Disney’s First Feature: The Making of Snow White and the Seven Dwarfs | Disney+ Full Documentary",
+        "source": "Disney",
+        "published": "2026-12-22T17:30:31Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=i9Id1jtENzc"
+      },
       {
         "youtubeId": "RWbW32Sl7M0",
         "title": "Amber Glenn Skates to “Let It Go” | Disney’s Make the Holidays Magic",
@@ -81,25 +97,25 @@
         "published": "2026-12-18T18:03:21Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=7FcRfxMe6Zw"
-      },
-      {
-        "youtubeId": "puGXRYQq7JU",
-        "title": "Frozen | Wolf Chase | Sound Design Breakdown",
-        "source": "Disney",
-        "published": "2026-12-17T23:30:39Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=puGXRYQq7JU"
-      },
-      {
-        "youtubeId": "Ly8yQE6fnjs",
-        "title": "How many magical moments can you spot!? 💜✨",
-        "source": "Disney",
-        "published": "2026-12-15T19:00:02Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=Ly8yQE6fnjs"
       }
     ],
     "warner": [
+      {
+        "youtubeId": "5QnO32kzJfc",
+        "title": "A love story that leaves you guessing. #RemainMovie comes to theaters February 5.",
+        "source": "Warner Bros.",
+        "published": "2026-12-22T18:00:04Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=5QnO32kzJfc"
+      },
+      {
+        "youtubeId": "taN2eGogGWI",
+        "title": "Their path has always led to this. Dune: Part Three is NOW PLAYING in theaters and IMAX.",
+        "source": "Warner Bros.",
+        "published": "2026-12-22T15:00:29Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=taN2eGogGWI"
+      },
       {
         "youtubeId": "CNKbai3eq0A",
         "title": "All paths have led to this. Dune: Part Three is NOW PLAYING in theaters and IMAX. #DuneMovie",
@@ -179,22 +195,6 @@
         "published": "2026-12-17T20:00:07Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=yHh_UCF1HrY"
-      },
-      {
-        "youtubeId": "YAbP6eNuP0I",
-        "title": "It’s about that time. Dune: Part Three is NOW PLAYING in AMC Theatres. Get tickets now.",
-        "source": "Warner Bros.",
-        "published": "2026-12-17T16:00:15Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=YAbP6eNuP0I"
-      },
-      {
-        "youtubeId": "stKjMnrBBk0",
-        "title": "Long live the fans! Thank you 🧡 Dune: Part Three is NOW PLAYING in theaters and IMAX.",
-        "source": "Warner Bros.",
-        "published": "2026-12-17T14:00:06Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=stKjMnrBBk0"
       }
     ]
   }
