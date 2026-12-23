@@ -157,7 +157,11 @@
     },
     {
       "title": "Sacred Night",
-      "recording": "https://soundcloud.com/banda6latinos/sacred-night"
+      "recording": "https://soundcloud.com/banda6latinos/sacred-night",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/sacred-night/",
+        "en": "https://www.studiosb6l.com/en/works/sacred-night/"
+      }
     },
     {
       "title": "The Wise Men's Journey",
@@ -169,11 +173,19 @@
     },
     {
       "title": "The Shepherds Path",
-      "recording": "https://soundcloud.com/banda6latinos/the-shepherds-path"
+      "recording": "https://soundcloud.com/banda6latinos/the-shepherds-path",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/the-shepherds-path/",
+        "en": "https://www.studiosb6l.com/en/works/the-shepherds-path/"
+      }
     },
     {
       "title": "The Mother's Lullaby",
-      "recording": "https://soundcloud.com/banda6latinos/the-mothers-lullaby"
+      "recording": "https://soundcloud.com/banda6latinos/the-mothers-lullaby",
+      "pages": {
+        "pt": "https://www.studiosb6l.com/obras/the-mothers-lullaby/",
+        "en": "https://www.studiosb6l.com/en/works/the-mothers-lullaby/"
+      }
     },
     {
       "title": "The Silver Night",
