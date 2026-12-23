@@ -40,6 +40,10 @@
   const independent = [centerVideo, featureVideo].filter(Boolean);
   const knownVideos = [...clips, ...independent];
   const internalPause = new WeakSet();
+  const autoVisible = new Set();
+  const autoOwned = new Set();
+  const manualPaused = new Set();
+  const pendingOwned = new Set();
   const unavailable = new Set();
   let active = Math.max(0, cards.findIndex(card => card.hasAttribute('data-first-promo')));
   let enabled = !preference.matches && 'IntersectionObserver' in window;
@@ -92,9 +96,14 @@
     starting = false;
     clips.forEach(stopVideo);
   }
+  function suspendOwned(video) {
+    if (!autoOwned.delete(video)) return;
+    stopVideo(video);
+  }
   function stop() {
     enabled = false;
     suspend();
+    independent.forEach(suspendOwned);
     paint();
   }
   function select(index) {
@@ -114,7 +123,7 @@
       start();
       return;
     }
-    stop();
+    suspend();
   }
   function start() {
     if (!enabled || !visible || document.hidden || starting) return;
@@ -122,7 +131,6 @@
     if (unavailable.has(clip)) return advance();
     if (!clip.paused) return;
     if (clip.ended) clip.currentTime = 0;
-    independent.forEach(stopVideo);
     const request = ++requested;
     starting = true;
     preparePromo(clip).catch(error => {
@@ -132,9 +140,11 @@
       if (request === requested && enabled && visible && !document.hidden) return clip.play();
     }).then(() => {
       if (request === requested) starting = false;
-    }).catch(() => {
+    }).catch(error => {
       if (request !== requested) return;
+      if (error?.name === 'NotSupportedError') unavailable.add(clip);
       if (unavailable.has(clip)) advance();
+      else if (error?.name === 'NotAllowedError') suspend();
       else stop();
     });
   }
@@ -148,13 +158,40 @@
     });
     clip.addEventListener('play', () => {
       if (index !== active || document.hidden) { stopVideo(clip); return; }
-      independent.forEach(stopVideo);
     });
     clip.addEventListener('pause', () => {
       if (!internalPause.delete(clip) && enabled && index === active && !clip.ended) stop();
     });
   });
-  independent.forEach(video => video.addEventListener('play', () => stop()));
+  independent.forEach(video => {
+    video.addEventListener('play', () => {
+      if (video === featureVideo && featurePlay) featurePlay.hidden = true;
+      if (!autoOwned.has(video)) stop();
+    });
+    video.addEventListener('pause', () => {
+      if (internalPause.delete(video)) return;
+      if (autoOwned.delete(video) && !video.ended) manualPaused.add(video);
+    });
+  });
+  const allowOwnedAuto = () => enabled && !preference.matches && !document.hidden &&
+    !navigator.connection?.saveData && !['slow-2g','2g'].includes(navigator.connection?.effectiveType);
+  async function startOwned(video) {
+    if (!allowOwnedAuto() || !autoVisible.has(video) || manualPaused.has(video) ||
+        pendingOwned.has(video) || !video.paused || video.error) return;
+    pendingOwned.add(video);
+    try {
+      if (video === featureVideo) await prepareFeature();
+      if (!allowOwnedAuto() || !autoVisible.has(video) || manualPaused.has(video) || !video.paused) return;
+      video.muted = true;
+      autoOwned.add(video);
+      await video.play();
+      if (!allowOwnedAuto() || !autoVisible.has(video)) suspendOwned(video);
+    } catch {
+      autoOwned.delete(video);
+      manualPaused.add(video);
+      if (video === featureVideo && featurePlay) featurePlay.hidden = false;
+    } finally { pendingOwned.delete(video); }
+  }
   knownVideos.forEach(clip => clip.addEventListener('volumechange', () => {
     if (!clip.muted && clip.volume > 0) {
       knownVideos.forEach(other => { if (other !== clip && !other.muted) other.muted = true; });
@@ -174,7 +211,7 @@
     })).then(parts => {
       featureVideo.src = URL.createObjectURL(new Blob(parts, {type:'video/mp4'}));
       featureVideo.controls = true;
-      featurePlay.hidden = true;
+      featurePlay.disabled = false;
     }).catch(error => {
       featurePreparation = undefined;
       featurePlay.disabled = false;
@@ -194,12 +231,14 @@
     if (enabled) { stop(); return; }
     enabled = true;
     visible = true;
+    manualPaused.clear();
     paint();
     start();
+    autoVisible.forEach(startOwned);
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { suspend(); independent.forEach(stopVideo); }
-    else start();
+    if (document.hidden) { suspend(); independent.forEach(suspendOwned); independent.forEach(stopVideo); }
+    else { start(); autoVisible.forEach(startOwned); }
   });
   preference.addEventListener?.('change', event => { if (event.matches) stop(); });
   if ('IntersectionObserver' in window) {
@@ -208,7 +247,24 @@
       if (visible) start();
       else suspend();
     }, { threshold: 0.01 }).observe(area);
+    const ownedObserver = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const video = entry.target;
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.35) {
+          autoVisible.add(video);
+          void startOwned(video);
+        } else {
+          autoVisible.delete(video);
+          suspendOwned(video);
+        }
+      }
+    }, {threshold:[0,0.35]});
+    independent.forEach(video => ownedObserver.observe(video));
   }
+  navigator.connection?.addEventListener?.('change', () => {
+    if (allowOwnedAuto()) autoVisible.forEach(startOwned);
+    else independent.forEach(suspendOwned);
+  });
   new MutationObserver(paint).observe(document.documentElement, { attributeFilter: ['lang'] });
   select(active);
   area.setAttribute('data-single-promo', '');
