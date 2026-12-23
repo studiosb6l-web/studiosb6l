@@ -1,7 +1,7 @@
 name: STUDIOSB6L - Hourly production monitor
 on:
   schedule:
-    - cron: '23 * * * *'
+    - cron: '33 * * * *'
   workflow_dispatch:
 permissions:
   contents: read

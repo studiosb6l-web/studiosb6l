@@ -1,7 +1,7 @@
 name: STUDIOSB6L - Master automation supervisor
 on:
   schedule:
-    - cron: '19 */3 * * *'
+    - cron: '53 */3 * * *'
   workflow_dispatch:
 permissions:
   actions: read
