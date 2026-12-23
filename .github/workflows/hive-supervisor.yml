@@ -8,7 +8,7 @@ on:
       - '.github/workflows/hive-supervisor.yml'
   workflow_dispatch:
   schedule:
-    - cron: '7 */2 * * *'
+    - cron: '47 */2 * * *'
 permissions:
   contents: read
   actions: read
@@ -42,8 +42,26 @@ jobs:
           title="STUDIOSB6L: hive supervisor found inactive or missing bots"
           link="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           existing=$(gh issue list --state open --search "$title in:title" --json number,title --jq '.[] | select(.title == "STUDIOSB6L: hive supervisor found inactive or missing bots") | .number' | head -n1)
+          # Always retain the failed run and its artifact; post only a changed failure set.
+          signature=$(python3 - <<'PYMARK'
+          import hashlib, json
+          try:
+              with open('hive-supervisor-report.json', encoding='utf-8') as file:
+                  issues = sorted(set(json.load(file)['issues']))
+              if not issues:
+                  issues = ['audit failed without reporting a failing check']
+          except (OSError, KeyError, TypeError, ValueError):
+              issues = ['audit could not produce a report']
+          print(hashlib.sha256(json.dumps(issues).encode()).hexdigest())
+          PYMARK
+          )
+          marker="<!-- hive-audit:$signature -->"
+          body=$(printf '%s\n\n%s' "Automation coverage requires attention: $link" "$marker")
           if [ -n "$existing" ]; then
-            gh issue comment "$existing" --body "Another hive supervision failure: $link"
+            last=$(gh issue view "$existing" --json body,comments --jq '([.body] + [.comments[] | select(.author.login == "github-actions" or .author.login == "github-actions[bot]") | .body]) | map(select(contains("<!-- hive-audit:"))) | last // ""')
+            if [[ "$last" != *"$marker"* ]]; then
+              gh issue comment "$existing" --body "$body"
+            fi
           else
-            gh issue create --title "$title" --body "Automation coverage requires attention: $link"
+            gh issue create --title "$title" --body "$body"
           fi
