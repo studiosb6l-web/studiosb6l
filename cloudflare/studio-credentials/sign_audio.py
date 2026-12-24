@@ -82,7 +82,10 @@ def prepare_manifest(title, mime, *, route, capture_device_only=False, ingredien
             raise ValueError("Invalid measured technical assertion")
         facts[name] = value
     private_catalog = _catalog(catalog or {})
-    info = {"route": route, "performed_operations": list(operations)}
+    info = {
+        "artist": "BANDA 6 LATINOS", "label": "STUDIOS B6L",
+        "route": route, "performed_operations": list(operations),
+    }
     if facts:
         info.update(facts)
     # Silence or a direct microphone path is not a proof of human performance.
