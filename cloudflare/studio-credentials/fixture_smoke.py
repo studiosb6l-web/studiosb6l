@@ -25,7 +25,7 @@ def read_state(mime, data, context=None):
         return str(rd.get_validation_state()).split(".")[-1].lower()
 
 
-def smoke(out):
+def ephemeral_test_signer():
     t=datetime.now(timezone.utc)
     root_key=ec.generate_private_key(ec.SECP256R1())
     leaf_key=ec.generate_private_key(ec.SECP256R1())
@@ -41,11 +41,19 @@ def smoke(out):
     context=c2pa.Context.from_dict({'trust':{'user_anchors':root.decode()},'verify':{'verify_trust':True}})
     key=leaf_key.private_bytes(serialization.Encoding.PEM,serialization.PrivateFormat.PKCS8,serialization.NoEncryption())
     signer=c2pa.Signer.from_info(c2pa.C2paSignerInfo(b'es256',leaf+root,key,None))
-    def silence(frames):
-        b=io.BytesIO()
-        with wave.open(b,'wb') as w:
-            w.setparams((2,3,48000,0,'NONE','not compressed')); w.writeframes(bytes(frames*6))
-        return b.getvalue()
+    return context, signer, root
+
+
+def silence(frames):
+    b = io.BytesIO()
+    with wave.open(b, "wb") as w:
+        w.setparams((2, 3, 48000, 0, "NONE", "not compressed"))
+        w.writeframes(bytes(frames * 6))
+    return b.getvalue()
+
+
+def smoke(out):
+    context, signer, root = ephemeral_test_signer()
     capture, capture_report = sign_export(
         silence(24000), "TEST ONLY — simulated recording route", "audio/wav",
         sdk=c2pa, context=context, signer=signer, route="recording",
