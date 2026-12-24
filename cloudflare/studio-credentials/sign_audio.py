@@ -46,7 +46,7 @@ def _catalog(metadata):
 
 
 def prepare_manifest(title, mime, *, route, capture_device_only=False, ingredients=(),
-                     operations=("export",), catalog=None, measured=None):
+                     operations=("export",), catalog=None, measured=None, confirmed_isrc=None):
     """Use application-owned evidence, never a public form's provenance checkbox."""
     if mime not in FORMATS or route not in {"stems-master", "recording"}:
         raise ValueError("Unsupported export route or format")
@@ -82,10 +82,20 @@ def prepare_manifest(title, mime, *, route, capture_device_only=False, ingredien
             raise ValueError("Invalid measured technical assertion")
         facts[name] = value
     private_catalog = _catalog(catalog or {})
+    # Only the trusted processing job may confirm the exact code for this version.
+    if confirmed_isrc is None and "isrc" in private_catalog:
+        raise ValueError("A catalogue ISRC requires explicit trusted version confirmation")
+    if confirmed_isrc is not None:
+        confirmed = _catalog({"isrc": confirmed_isrc})["isrc"]
+        if private_catalog.get("isrc", confirmed) != confirmed:
+            raise ValueError("The catalogue ISRC does not match the confirmed version")
+        private_catalog["isrc"] = confirmed
     info = {
         "artist": "BANDA 6 LATINOS", "label": "STUDIOS B6L",
         "route": route, "performed_operations": list(operations),
     }
+    if confirmed_isrc is not None:
+        info["isrc"] = confirmed_isrc
     if facts:
         info.update(facts)
     # Silence or a direct microphone path is not a proof of human performance.
@@ -108,9 +118,19 @@ def _read(sdk, context, mime, payload):
         return json.loads(reader.json()), str(reader.get_validation_state()).split(".")[-1].lower()
 
 
+def _verify_signed_isrc(active_data, expected):
+    assertions = [item.get("data") for item in active_data.get("assertions", [])
+                  if item.get("label") == LABEL]
+    if len(assertions) != 1 or not isinstance(assertions[0], dict):
+        raise ValueError("Expected exactly one readable STUDIOS B6L signed assertion")
+    data = assertions[0]
+    if (expected is None and "isrc" in data) or (expected is not None and data.get("isrc") != expected):
+        raise ValueError("The signed ISRC did not match the confirmed version")
+
+
 def sign_export(audio, title, mime, *, sdk, context, signer, route, capture_device_only=False,
                 ingredients=(), operations=("export",), catalog=None, measured=None,
-                trust="production"):
+                trust="production", confirmed_isrc=None):
     """Return one signed final and a private report; no uploads, writes or fallback.
 
     Only an isolated trusted caller may supply the signer and trust context. Use
@@ -124,7 +144,7 @@ def sign_export(audio, title, mime, *, sdk, context, signer, route, capture_devi
     ingredients = tuple(ingredients)
     manifest, identifiers = prepare_manifest(
         title, mime, route=route, capture_device_only=capture_device_only, ingredients=ingredients,
-        operations=operations, catalog=catalog, measured=measured,
+        operations=operations, catalog=catalog, measured=measured, confirmed_isrc=confirmed_isrc,
     )
     prior = []
     with sdk.Builder(json.dumps(manifest), context=context) as builder:
@@ -155,6 +175,7 @@ def sign_export(audio, title, mime, *, sdk, context, signer, route, capture_devi
     active_data = manifests.get(active) or {}
     if not active_data or state != "trusted":
         raise ValueError("The new output credential was not verified as Trusted")
+    _verify_signed_isrc(active_data, confirmed_isrc)
     active_ingredients = active_data.get("ingredients") or []
     if len(active_ingredients) != len(prior):
         raise ValueError("Ingredient count changed during signing")
@@ -168,6 +189,7 @@ def sign_export(audio, title, mime, *, sdk, context, signer, route, capture_devi
         "rule": RULE, "sha256": sha256(final).hexdigest(), "trust_scope": trust,
         "validation_state": state, "active_manifest": active, "ingredients": prior,
         "manifest_store": manifest_store, "catalogue": identifiers, "route": route,
+        "signed_version_isrc": confirmed_isrc,
         "artist": "BANDA 6 LATINOS", "label": "STUDIOS B6L", "report_destination": "127",
     }
     if trust == "test-only":
