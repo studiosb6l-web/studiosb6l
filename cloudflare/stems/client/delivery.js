@@ -113,9 +113,10 @@ function softwareWav(riffHeader,pcm,n,sourceInfo={},layoutOnly=false,masterMetad
  const header=riffHeader.slice(0,44),enc=new TextEncoder(),v=new DataView(header);
  const brand='WWW.STUDIOSB6L.COM',items=[['ISFT',brand]];
  for(const k of ['INAM','IART','ICOP','ICRD','IGNR',...(masterMetadata?['IPUB']:[])])if(sourceInfo[k])items.push([k,sourceInfo[k]]);
- const includeSource=!masterMetadata||sourceInfo.includeWavSourceComment===true;
- const sourceSoftware=includeSource&&sourceInfo.ISFT&&sourceInfo.ISFT!==brand?'Software da fonte: '+sourceInfo.ISFT:'';
- const note=[includeSource?sourceInfo.ICMT:'',sourceSoftware,sourceInfo.exportNote].filter(Boolean).join(' | ');if(note)items.push(['ICMT',note]);
+ // Keep source comments/software independently of editable export fields.
+ // A comment can be the only recorded origin when there is no C2PA ingredient yet.
+ const sourceSoftware=sourceInfo.ISFT&&sourceInfo.ISFT!==brand?'Software da fonte: '+sourceInfo.ISFT:'';
+ const note=[sourceInfo.ICMT,sourceSoftware,sourceInfo.exportNote].filter(Boolean).join(' | ');if(note)items.push(['ICMT',note]);
  const parts=items.map(([k,s])=>[k,enc.encode(s+'\0')]);let size=12;
  for(const [,bytes] of parts)size+=8+bytes.length+(bytes.length%2);
  const list=new Uint8Array(size),w=new DataView(list.buffer);list.set(enc.encode('LIST'),0);w.setUint32(4,size-8,true);list.set(enc.encode('INFO'),8);let o=12;
@@ -195,28 +196,23 @@ for(const [key,title,max] of editableFields){
  else field.type='text';
  label.append(field);metadataGrid.append(label);metadataInputs.set(key,field);
 }
-const sourceComment=mk('input','metadata-include-wav-source'),sourceLabel=mk('label');
-sourceComment.type='checkbox';sourceLabel.htmlFor=sourceComment.id;
-sourceLabel.append(sourceComment,document.createTextNode(' '+tDelivery('Incluir comentário e software da fonte no WAV')));
-const metadataHelp=mk('p',null,'Por defeito, o comentário do WAV master contém apenas a nota que escreveres. Esta opção não altera os stems, o MP3 ou o original.');
+const metadataHelp=mk('p',null,tDelivery('Os campos editáveis não alteram a origem. Quando presentes, o comentário e o software da fonte mantêm-se no WAV.'));
 const provenanceNotice=mk('p','delivery-provenance-notice','Antes de submeter, declara a origem e o uso de IA conforme o formulário da distribuidora. Guarda o original como comprovativo.');
 const metadataButtons=mk('div');metadataButtons.className='metadata-buttons';
 const metadataClear=mk('button','metadataClear','Limpar campos editáveis'),metadataSave=mk('button','metadataSave','Aplicar aos ficheiros');
 metadataClear.type='button';metadataSave.type='submit';metadataSave.className='primary';
 const metadataStatus=mk('p','metadataStatus');metadataStatus.setAttribute('role','status');
-metadataButtons.append(metadataClear,metadataSave);metadataForm.append(metadataGrid,sourceLabel,metadataHelp,metadataButtons,metadataStatus);
+metadataButtons.append(metadataClear,metadataSave);metadataForm.append(metadataGrid,metadataHelp,metadataButtons,metadataStatus);
 exportMetadata.append(metadataSummary,metadataForm);$('deliveryTracks').closest('.dgrid').before(provenanceNotice,exportMetadata);
 const cleanedMetadata=(value,max)=>String(value??'').replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,max);
 function resetMetadata(s){
  const info=s.exportInfo||s.sourceInfo||{};
  for(const [key] of editableFields)metadataInputs.get(key).value=info[key]||'';
- sourceComment.checked=info.includeWavSourceComment===true;
  metadataStatus.textContent='';
 }
 metadataClear.onclick=()=>{
  if(!active()||exporting)return;
  for(const field of metadataInputs.values())field.value='';
- sourceComment.checked=false;
  metadataStatus.textContent=tDelivery('Campos vazios. Carrega em Aplicar aos ficheiros para guardar.');
 };
 metadataForm.onsubmit=e=>{
@@ -228,7 +224,7 @@ metadataForm.onsubmit=e=>{
  if(rawIsrc&&!/^[A-Z]{2}[A-Z0-9]{3}\d{7}$/.test(overrides.TSRC)){
   metadataStatus.textContent=tDelivery('ISRC inválido. Confirma o código antes de aplicar.');return;
  }
- s.exportInfo={...s.sourceInfo,...overrides,includeWavSourceComment:sourceComment.checked};
+ s.exportInfo={...s.sourceInfo,...overrides};
  resetMetadata(s);renderSelection();
  metadataStatus.textContent=tDelivery('Metadados atualizados para as próximas descargas.');
 };

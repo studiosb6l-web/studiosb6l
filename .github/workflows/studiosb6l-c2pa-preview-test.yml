@@ -1,0 +1,38 @@
+name: STUDIOSB6L - isolated C2PA browser proof
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - .github/workflows/studiosb6l-c2pa-preview-test.yml
+      - cloudflare/studio-credentials/**
+      - cloudflare/stems/client/index.html
+      - cloudflare/studio-media/client/label.html
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-browser-proof:
+    if: github.head_ref == 'dot/c2pa-export-staging' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - name: Checkout isolated patch
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Python 3.12
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12.12"
+      - name: Verify the shared simulated signing gate
+        run: python -B cloudflare/studio-credentials/test_isolated_signing_gate.py
+      - name: Load dedicated C2PA and browser test dependencies
+        run: |
+          python -m pip install --no-input --only-binary=:all: c2pa-python==0.39.2 cryptography==51.0.1 playwright==1.62.0
+          python -m playwright install --with-deps chromium --only-shell
+      - name: Click both controls and verify the downloads and private reports
+        run: python -B cloudflare/studio-credentials/test_preview_browser.py
