@@ -35,6 +35,27 @@ O cliente codifica áudio no dispositivo. O caminho da assinatura terá de reuti
 - `python -B cloudflare/studio-credentials/test_sign_audio.py` exercita manifesto, ausência de inferência humana e rejeição de resultados não confiáveis com uma simulação de interfaces; não é um ensaio criptográfico.
 - Ensaio real: `python -B cloudflare/studio-credentials/fixture_smoke.py --isolated-test` (filas de áudio simuladas, silêncio PCM/MP3, sem ISRC; instalar o SDK acima e `cryptography`, com FFmpeg disponível). Adiciona `--out /caminho/para/nova-pasta` para gravar um único WAV de prova e o relatório privado 127. O certificado efémero e a âncora local de teste distinguem-se da identidade da organização; não usar fora do ensaio. O ensaio verifica cadeia ligada, créditos assinados, original intacto, ausência de confiança pública da âncora de teste e rejeição de alteração de PCM. Não comprova integração das duas UIs nem confiança pública do certificado.
 
+## Abrir as duas interfaces no ensaio isolado
+
+No checkout deste ramo, com o SDK e dependências do ensaio instalados, dentro da máquina local:
+
+```sh
+python -B cloudflare/studio-credentials/isolated_preview.py --isolated-test --port 8772 --workspace /caminho/privado/nova-pasta
+python -B cloudflare/studio-credentials/test_isolated_preview.py
+```
+
+A pré-visualização abre só em `http://127.0.0.1:8772/`. Mostra os modelos reais do ramo e conserva os controlos `downloadSelected` (Stems & Master) e `label-open-export` / `label-download-continue` (Gravação). Só os botões da simulação ficam ativos. O adaptador carrega esses modelos mas **não** executa o JavaScript de produção: microfone, medições, DSP, sessões e pagamentos permanecem desligados. Os pedidos de ensaio não aceitam binários ou metadados do browser; o serviço só gera silêncio sintético. Não expor a porta fora do loopback. Com `--workspace`, a prova 127 é escrita automaticamente num diretório local novo (0700), e inclui `official_certificate_status: pending-not-configured` e `signing_certificate_scope: local-test-anchor-only`. Sem essa opção, a prova fica só em memória até ser lida na página de ensaio.
+
+Os testes por HTTP exercitam os pedidos dos dois botões (captação de ensaio sem ingredientes e master derivado com uma origem assinada ligada), confirmam que o SHA-256 corresponde ao WAV devolvido e que *não* existem upload, origem externa ou chave de produção. Isto não testa end-to-end os scripts de captação/masterização nem as rotas do Worker em produção.
+
+### Verificação da interface e das rotas atuais
+
+- No código consultado de `delivery.js` (linhas 204, 216), «Limpar campos editáveis» apaga só as substituições de dados lançados pelo operador; não é uma função de apagar uma credencial ou de mascarar a origem da faixa.
+- Em `index.html`, a opção cujo identificador é `clean` chama-se «Equilibrado» e seleciona um perfil de áudio, não uma operação sobre metadados.
+- Em `label-pilot.mjs`, «Remover crédito» remove uma linha que o operador adicionou manualmente; `clean(s)` encerra recursos de gravação. Nenhum é um controlo para remover proveniência.
+- Risco real de perda na exportação: `softwareWav()` em `delivery.js`, `wav()` em `som2030-panel.mjs` e `labelPcmWav()` / `wavFromAudio()` em `label-pilot.mjs` constroem um novo contentor WAV. Sem registrar o ficheiro original como ingrediente antes dessa exportação, criar o WAV novo não transporta por si a cadeia C2PA. Por isso, a futura finalização tem de receber a fonte original e validar a cadeia, incluindo na via alternativa de Master/Som 2030.
+- A pré-visualização não mostra nem permite ações de ocultar proveniência. Nada foi retirado do site ativo nesta fase.
+
 ## Antes de qualquer produção
 
 1. Rever um WAV assinado de ensaio, SHA-256 do WAV exato e manifesto legível/verificado com ingrediente.
