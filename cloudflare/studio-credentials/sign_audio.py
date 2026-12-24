@@ -3,6 +3,8 @@ from dataclasses import dataclass
 from hashlib import sha256
 from io import BytesIO
 import json
+import os
+from pathlib import Path
 import re
 from typing import Literal
 
@@ -124,14 +126,18 @@ def sign_export(audio, title, mime, *, sdk, context, signer, route, capture_devi
     prior = []
     with sdk.Builder(json.dumps(manifest), context=context) as builder:
         for i, item in enumerate(ingredients):
-            # For expected provenance, any read failure blocks a signed export.
-            # An optional unsigned input is still passed in full to add_ingredient.
+            # Accept a genuinely unsigned source only if policy permits it.
+            # Every readable prior manifest is checked, even if not expected.
             root = None
-            if item.require_manifest:
+            try:
                 data, state = _read(sdk, context, item.mime, item.payload)
+            except sdk.C2paError as exc:
+                if item.require_manifest or not str(exc).startswith("ManifestNotFound:"):
+                    raise
+            else:
                 root = data.get("active_manifest")
                 if not root or state not in {"valid", "trusted"}:
-                    raise ValueError("Expected ingredient credential absent or invalid")
+                    raise ValueError("Input ingredient credential absent or invalid")
             builder.add_ingredient(json.dumps({"label": f"source-{i}", "relationship": item.role}),
                                    item.mime, BytesIO(item.payload))
             prior.append({"sha256": sha256(item.payload).hexdigest(),
@@ -162,3 +168,18 @@ def sign_export(audio, title, mime, *, sdk, context, signer, route, capture_devi
         "artist": "BANDA 6 LATINOS", "label": "STUDIOS B6L", "report_destination": "127",
     }
     return final, report
+
+def save_private_report(folder_127, report):
+    """Write a new local report without changing prior evidence or sending externally."""
+    folder = Path(folder_127)
+    digest = report.get("sha256", "")
+    if folder.name != "127" or folder.is_symlink() or not folder.is_dir():
+        raise ValueError("Pass the existing private folder named 127")
+    if report.get("rule") != RULE or not re.fullmatch(r"[a-f0-9]{64}", digest):
+        raise ValueError("Invalid report")
+    name = f"{RULE}-{digest[:16]}.json"
+    payload = (json.dumps(report, ensure_ascii=False, indent=2) + "\n").encode()
+    fd = os.open(folder / name, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "wb") as stream:
+        stream.write(payload)
+    return folder / name
