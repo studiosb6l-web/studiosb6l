@@ -78,6 +78,7 @@ def smoke(out):
         manifest = rd.get_active_manifest()
     studio = next(a["data"] for a in manifest["assertions"] if a["label"] == "org.studiosb6l.production")
     assert studio["artist"] == "BANDA 6 LATINOS" and studio["label"] == "STUDIOS B6L"
+    assert "isrc" not in studio
     assert len(report["manifest_store"]["manifests"]) == 2
     assert report["ingredients"][0]["preserved_manifest"] == capture_report["active_manifest"]
     default = read_state("audio/wav", final)
@@ -104,6 +105,23 @@ def smoke(out):
         ingredients=(ingredient,), operations=("trim", "export"), trust="test-only",
     )
     assert mp3_report["validation_state"] == "trusted"
+    # Separate format-only fixture. Never the ISRC of a real recording.
+    fake_code = "ZZZZZ0000000"
+    coded, coded_report = sign_export(
+        raw, "TEST ONLY — artificial ISRC format", "audio/wav",
+        sdk=c2pa, context=context, signer=signer, route="stems-master",
+        ingredients=(ingredient,), trust="test-only", confirmed_isrc=fake_code,
+    )
+    with c2pa.Reader("audio/wav", io.BytesIO(coded), context=context) as rd:
+        assert rd.is_embedded()
+        manifest = rd.get_active_manifest()
+    assert next(a["data"]["isrc"] for a in manifest["assertions"]
+                if a["label"] == "org.studiosb6l.production") == fake_code
+    assert coded_report["ingredients"][0]["preserved_manifest"] == capture_report["active_manifest"]
+    assert hashlib.sha256(coded).hexdigest() == coded_report["sha256"]
+    assert coded.count(fake_code.encode()) == 1
+    tampered_isrc = coded.replace(fake_code.encode(), b"ZZZZZ0000001", 1)
+    assert read_state("audio/wav", tampered_isrc, context) not in {"valid", "trusted"}
     for src, capture_only in ((raw, False), (capture, True)):
         try:
             sign_export(raw, "TEST ONLY — invalid request", "audio/wav", sdk=c2pa,
@@ -132,6 +150,7 @@ def smoke(out):
         "without_test_anchor": default, "tamper_check": tamper, "manifests": 2,
         "bytes": len(final), "simulated_capture": capture_report["validation_state"],
         "simulated_stems_mp3": mp3_report["validation_state"],
+        "synthetic_isrc_readback": "verified-exact", "synthetic_isrc_tamper_check": "rejected",
     }))
 
 
