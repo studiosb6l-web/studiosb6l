@@ -36,23 +36,23 @@ CONTROL = {"stems-master": "downloadSelected", "recording": "label-download-cont
 def render_studio(template, route, token):
     """Reuse the actual branch template; disconnect live scripts and auth/DSP."""
     # Do not execute the existing studio scripts or allow private account requests.
-    doc = re.sub(r"<script\\b[^>]*>.*?</script>", "", template, flags=re.I | re.S)
-    doc = re.sub(r'<input\\b[^>]*type=["\\\']file["\\\'][^>]*>', "", doc, flags=re.I)
-    doc = re.sub(r'<(input|select|textarea)\\b(?![^>]*\\bdisabled\\b)([^>]*?)>',
-                 r"<\\1 disabled\\2>", doc, flags=re.I)
-    doc = re.sub(r'(<a\\b[^>]*?)\\s+href=["\\\'][^"\\\']*["\\\']', r"\\1", doc, flags=re.I)
+    doc = re.sub(r"<script\b[^>]*>.*?</script>", "", template, flags=re.I | re.S)
+    doc = re.sub(r"""<input\b[^>]*type=["']file["'][^>]*>""", "", doc, flags=re.I)
+    doc = re.sub(r'<(input|select|textarea)\b(?![^>]*\bdisabled\b)([^>]*?)>',
+                 r"<\1 disabled\2>", doc, flags=re.I)
+    doc = re.sub(r"""(<a\b[^>]*?)\s+href=["'][^"']*["']""", r"\1", doc, flags=re.I)
     button_ids = {CONTROL[route], "label-open-export", "label-back"}
 
     def adapt_button(match):
         tag = match[0]
-        id_match = re.search(r'\\bid="([^"]+)"', tag)
+        id_match = re.search(r'\bid="([^"]+)"', tag)
         element_id = id_match[1] if id_match else ""
         if element_id not in button_ids:
-            return re.sub(r"^<button(?![^>]*\\bdisabled\\b)", "<button disabled", tag)
-        tag = re.sub(r"\\s+disabled\\b", "", tag)
+            return re.sub(r"^<button(?![^>]*\bdisabled\b)", "<button disabled", tag)
+        tag = re.sub(r"\s+disabled\b", "", tag)
         return tag.replace(">", f' data-route="{route}">') if element_id == CONTROL[route] else tag
 
-    doc = re.sub(r"<button\\b[^>]*>", adapt_button, doc, flags=re.I)
+    doc = re.sub(r"<button\b[^>]*>", adapt_button, doc, flags=re.I)
     output = (f'<p aria-live="polite" data-status-for="{route}"></p>'
               f'<div data-links-for="{route}"></div>')
     if route == "stems-master":
@@ -231,8 +231,10 @@ def create_preview(port=0, workspace=None, read_source=None):
     server = HTTPServer(("127.0.0.1", port), PreviewHandler)
     server.context, server.signer, server.root = context, signer, root
     server.token, server.results, server.folder_127 = token_urlsafe(32), {}, None
-    checkout = Path(__file__).resolve().parents[2]
-    server.read_source = read_source or (lambda path: (checkout / path).read_text(encoding="utf-8"))
+    if read_source is None:
+        checkout = Path(__file__).resolve().parents[2]
+        read_source = lambda path: (checkout / path).read_text(encoding="utf-8")
+    server.read_source = read_source
     if workspace is not None:
         workspace.mkdir(mode=0o700, parents=False, exist_ok=False)
         server.folder_127 = workspace / "127"
