@@ -57,6 +57,20 @@ Os testes por HTTP exercitam os pedidos dos dois botões (captação de ensaio s
 - Risco real de perda na exportação: `softwareWav()` em `delivery.js`, `wav()` em `som2030-panel.mjs` e `labelPcmWav()` / `wavFromAudio()` em `label-pilot.mjs` constroem um novo contentor WAV. Sem registrar o ficheiro original como ingrediente antes dessa exportação, criar o WAV novo não transporta por si a cadeia C2PA. Por isso, a futura finalização tem de receber a fonte original e validar a cadeia, incluindo na via alternativa de Master/Som 2030.
 - A pré-visualização não mostra nem permite ações de ocultar proveniência. Nada foi retirado do site ativo nesta fase.
 
+## Ensaio do adaptador comum de assinatura
+
+`isolated_signing_gate.py` é o mesmo ponto de decisão para `recording` e `stems-master`. O ensaio não altera a pré-visualização de C2PA anterior e não chama nenhum prestador externo. `test_isolated_signing_gate.py` usa respostas simuladas para testar os dois caminhos e o bloqueio de escrita.
+
+1. Carregar a tarefa pelo ID e pela identidade já autenticada pelo servidor. Só os bytes pré-exportação e os ingredientes do trabalho autorizado alimentam os hashes; não aceitar um hash ou uma declaração escolhidos pelo navegador. Fazer corresponder tarefa, rota, ficheiro, ingredientes ordenados e token de pedido.
+2. Receber a resposta do prestador e bloquear respostas ausentes, recusadas, malformadas ou fora dessa tarefa. Exigir recibo RFC3161; o verificador de confiança deve validar o CMS e a cadeia/uso do certificado da TSA, nonce, message imprint associado ao valor de assinatura C2PA e o certificado de assinatura. Exigir também que o verificador confirme a defesa da ligação ao asset, a proveniência e os bytes exatos. Neste ensaio **todos os resultados RFC3161 são simulados**: não existe parser, TSA de produção, assinatura remota ou credencial da SSL.com nesta alteração.
+3. Só depois de verificar assinatura, cadeia de origem, vínculo ao original e timestamp é que o adaptador entrega o resultado ao callback de escrita, com os SHA-256 do ficheiro final, da assinatura e do token. O único destino descrito pelo núcleo é `MASTER OFICIAL — TESTE ISOLADO (sem produção)`; os testes usam apenas uma lista em memória. Em produção o armazenamento deverá fazer uma gravação atómica e idempotente por tarefa. Não repetir automaticamente uma escrita de resultado incerto.
+
+```sh
+python -B cloudflare/studio-credentials/test_isolated_signing_gate.py
+```
+
+As provas do adaptador ficam no relatório privado 127. Um teste do gatilho de escrita não demonstra uma assinatura comercial, um certificado oficial (pendente), um timestamp real nem uma chamada de assinatura concluída a um prestador. Não criar chaves no navegador/repositório e não ligar a um prestador real até aprovação expressa.
+
 ## Antes de qualquer produção
 
 1. Rever um WAV assinado de ensaio, SHA-256 do WAV exato e manifesto legível/verificado com ingrediente.
