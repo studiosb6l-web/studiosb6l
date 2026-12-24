@@ -170,6 +170,9 @@ def sign_export(audio, title, mime, *, sdk, context, signer, route, capture_devi
         "manifest_store": manifest_store, "catalogue": identifiers, "route": route,
         "artist": "BANDA 6 LATINOS", "label": "STUDIOS B6L", "report_destination": "127",
     }
+    if trust == "test-only":
+        report["official_certificate_status"] = "pending-not-configured"
+        report["signing_certificate_scope"] = "local-test-anchor-only"
     return final, report
 
 def save_private_report(folder_127, report):
