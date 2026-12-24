@@ -1,7 +1,15 @@
 {
-  "updated": "2026-12-24T16:42:58.896542+00:00",
+  "updated": "2026-12-24T21:37:47.876811+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "vnW0nc9qd1g",
+        "title": "The perfect hot cocoa 🍫🎁🎄",
+        "source": "Disney",
+        "published": "2026-12-24T17:00:08Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=vnW0nc9qd1g"
+      },
       {
         "youtubeId": "8jrQEvt4TVA",
         "title": "The Perfect Hot Cocoa | The Santa Clause | Official Clip",
@@ -89,14 +97,6 @@
         "published": "2026-12-19T18:00:35Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=1gEZC-EuU1w"
-      },
-      {
-        "youtubeId": "i0pMPfY54_c",
-        "title": "DOOM MENTIONED?!",
-        "source": "Disney",
-        "published": "2026-12-19T17:00:25Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=i0pMPfY54_c"
       }
     ],
     "warner": [
