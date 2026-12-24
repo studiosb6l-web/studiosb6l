@@ -32,13 +32,17 @@ class PreviewTests(unittest.TestCase):
         finally:
             with_connection.close()
 
-    def browser_controls(self):
-        status, headers, raw = self.request("GET", "/")
+    def browser_controls(self, view="/mesa-gravacao", route="recording", control="label-download-continue"):
+        status, headers, raw = self.request("GET", view)
         self.assertEqual(status, 200)
         self.assertEqual(headers["Cache-Control"], "no-store")
         self.assertNotIn(b'type="file"', raw)
-        self.assertIn(b'data-route="recording"', raw)
-        self.assertIn(b'data-route="stems-master"', raw)
+        self.assertNotIn(b'<script type="module" src="./label-pilot.mjs"', raw)
+        self.assertNotIn(b'<script src="delivery.js"', raw)
+        self.assertIn(b"Certificado oficial pendente", raw)
+        self.assertRegex(raw, rb'<button[^>]*id="' + control.encode() +
+                         rb'"[^>]*data-route="' + route.encode() + rb'"[^>]*>')
+        self.assertNotRegex(raw, rb'(?:limpar|remover|ocultar) (?:a )?proveni')
         token = re.search(rb'name="b6l-preview-token" content="([^"]+)', raw)[1].decode()
         origin = f"http://127.0.0.1:{self.port}"
         status, _, script = self.request("GET", "/preview.js")
@@ -47,9 +51,12 @@ class PreviewTests(unittest.TestCase):
         return {"Origin": origin, "X-Preview-Token": token}
 
     def test_browser_control_requests_to_independently_verified_wav(self):
-        headers = self.browser_controls()
-        for route, n in (("recording", 0), ("stems-master", 1)):
+        for view, route, control, n in (
+            ("/mesa-gravacao", "recording", "label-download-continue", 0),
+            ("/mesa-stems", "stems-master", "downloadSelected", 1),
+        ):
             with self.subTest(route=route):
+                headers = self.browser_controls(view, route, control)
                 status, _, raw = self.request("POST", "/preview/sign/" + route, headers)
                 self.assertEqual(status, 201)
                 result = json.loads(raw)
@@ -67,6 +74,9 @@ class PreviewTests(unittest.TestCase):
                 self.assertEqual(report["sha256"], result["sha256"])
                 self.assertEqual(report["sha256"], hashlib.sha256(wav).hexdigest())
                 self.assertEqual(report["catalogue"], {})
+                self.assertEqual(report["official_certificate_status"], "pending-not-configured")
+                self.assertEqual(report["signing_certificate_scope"], "local-test-anchor-only")
+                self.assertIs(report["preview_only"], True)
                 self.assertEqual(len(report["manifest_store"]["manifests"]), n + 1)
 
     def test_rejects_nonlocal_site_forged_token_and_input_file(self):
