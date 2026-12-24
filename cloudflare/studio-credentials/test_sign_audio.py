@@ -4,7 +4,10 @@ import json
 from types import SimpleNamespace
 import unittest
 
-from sign_audio import Ingredient, prepare_manifest, sign_export
+from sign_audio import LABEL, Ingredient, prepare_manifest, sign_export
+
+
+FORMAT_ONLY_ISRC = "ZZZZZ0000000"  # Synthetic format test, not a catalogue assignment.
 
 
 class FakeError(Exception):
@@ -30,7 +33,7 @@ class FakeReader:
             return json.dumps({"active_manifest": "source", "manifests": {"source": {}}})
         ingredients = [{"active_manifest": "source"}] if self.ctx.has_source else [{}]
         return json.dumps({"active_manifest": "final", "manifests": {
-            "final": {"ingredients": ingredients}, "source": {}
+            "final": {"ingredients": ingredients, "assertions": self.ctx.output_assertions}, "source": {}
         }})
 
 
@@ -49,6 +52,8 @@ class FakeBuilder:
     def sign(self, signer, mime, source, dst):
         if not self.received:
             raise AssertionError("Expected a complete source supplied to SDK")
+        self.ctx.output_assertions = (self.ctx.return_assertions if self.ctx.return_assertions is not None
+                                      else self.definition["assertions"])
         dst.write(b"signed")
 
 
@@ -95,14 +100,43 @@ class PolicyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self._sign(payload=b"broken", required=False)
 
-    def _sign(self, state="Trusted", has=True, payload=b"original", required=True):
+    def test_explicit_version_isrc_is_signed_exactly_and_keeps_source(self):
+        _, report = self._sign(confirmed_isrc=FORMAT_ONLY_ISRC, catalog={"ipi": "test-private"})
+        store = report["manifest_store"]
+        signed = next(a["data"] for a in store["manifests"]["final"]["assertions"] if a["label"] == LABEL)
+        self.assertEqual(FORMAT_ONLY_ISRC, signed["isrc"])
+        self.assertEqual(FORMAT_ONLY_ISRC, report["signed_version_isrc"])
+        self.assertEqual("source", report["ingredients"][0]["preserved_manifest"])
+        self.assertNotIn("test-private", json.dumps(store))
+
+    def test_rejects_incomplete_unconfirmed_or_reformatted_version(self):
+        for value in ("ZZZZZ", "ZZ-ZZZ-00-00000", "zzzzz0000000", " ZZZZZ0000000", 123):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                self._sign(confirmed_isrc=value)
+        with self.assertRaisesRegex(ValueError, "trusted version confirmation"):
+            self._sign(catalog={"isrc": FORMAT_ONLY_ISRC})
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            self._sign(confirmed_isrc=FORMAT_ONLY_ISRC, catalog={"isrc": "ZZZZZ0000001"})
+
+    def test_rejects_missing_wrong_unexpected_or_duplicate_readback(self):
+        exact = {"label": LABEL, "data": {"isrc": FORMAT_ONLY_ISRC}}
+        for case in ([], [{"label": LABEL, "data": {}}],
+                     [{"label": LABEL, "data": {"isrc": "ZZZZZ0000001"}}], [exact, exact]):
+            with self.subTest(case=case), self.assertRaises(ValueError):
+                self._sign(confirmed_isrc=FORMAT_ONLY_ISRC, return_assertions=case)
+        with self.assertRaisesRegex(ValueError, "signed ISRC"):
+            self._sign(return_assertions=[exact])
+
+    def _sign(self, state="Trusted", has=True, payload=b"original", required=True,
+              return_assertions=None, **options):
         sdk = SimpleNamespace(Reader=FakeReader, Builder=FakeBuilder, C2paError=FakeError)
         return sign_export(b"new audio", "Draft", "audio/wav",
                            sdk=sdk, signer=object(),
-                           context=SimpleNamespace(output_state=state, has_source=has),
+                           context=SimpleNamespace(output_state=state, has_source=has,
+                                                   return_assertions=return_assertions),
                            route="stems-master", ingredients=(Ingredient(payload, "audio/wav",
                                                                          "parentOf", required),),
-                           trust="test-only")
+                           trust="test-only", **options)
 
 
 if __name__ == "__main__":
