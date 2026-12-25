@@ -1,7 +1,31 @@
 {
-  "updated": "2026-12-25T15:49:58.309101+00:00",
+  "updated": "2026-12-25T20:58:14.691185+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "IrNCGP5n1cY",
+        "title": "aespa \"Jingle Bell Rock\"| Disney Parks Magical Christmas Day Parade",
+        "source": "Disney",
+        "published": "2026-12-25T19:00:34Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=IrNCGP5n1cY"
+      },
+      {
+        "youtubeId": "mkJ7BXch-TY",
+        "title": "Kelly Clarkson \"Run Run Rudolph\" | Disney Parks Magical Christmas Day Parade",
+        "source": "Disney",
+        "published": "2026-12-25T17:00:21Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=mkJ7BXch-TY"
+      },
+      {
+        "youtubeId": "O9q3mHPACrg",
+        "title": "Disney Parks Magical Christmas Day Parade | 2026 FULL SPECIAL",
+        "source": "Disney",
+        "published": "2026-12-25T16:00:47Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=O9q3mHPACrg"
+      },
       {
         "youtubeId": "RUEoBAXjhls",
         "title": "Oswald | Official Trailer | Streaming on Disney+ February 17",
@@ -73,33 +97,17 @@
         "published": "2026-12-21T20:00:33Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=9Pg8zru5IpU"
-      },
-      {
-        "youtubeId": "vxI3W2iOeI8",
-        "title": "The Evil Queen: Fairest of All | A Villains Saga",
-        "source": "Disney",
-        "published": "2026-12-21T17:30:29Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=vxI3W2iOeI8"
-      },
-      {
-        "youtubeId": "dYFmfZAm_-4",
-        "title": "Yoo, Hoo Big Summer Blowout!",
-        "source": "Disney",
-        "published": "2026-12-20T18:00:21Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=dYFmfZAm_-4"
-      },
-      {
-        "youtubeId": "_nOoK1tyExI",
-        "title": "A Rusty Witch in Hexe?!",
-        "source": "Disney",
-        "published": "2026-12-19T19:00:24Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=_nOoK1tyExI"
       }
     ],
     "warner": [
+      {
+        "youtubeId": "NMJNh7qds7s",
+        "title": "“Knowing that this is the last time we’re doing this, It’s important to document it.” - Zendaya",
+        "source": "Warner Bros.",
+        "published": "2026-12-25T16:01:37Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=NMJNh7qds7s"
+      },
       {
         "youtubeId": "v6vSOxVVP0k",
         "title": "“With each format, we brought to screen something special.”  - Director Denis Villeneuve",
@@ -187,14 +195,6 @@
         "published": "2026-12-18T21:00:03Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=eXjfhyLOas0"
-      },
-      {
-        "youtubeId": "vYcJPOLF4Gw",
-        "title": "Making an entrance. Dune: Part Three is NOW PLAYING in theaters and IMAX.",
-        "source": "Warner Bros.",
-        "published": "2026-12-18T19:39:45Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=vYcJPOLF4Gw"
       }
     ]
   }
