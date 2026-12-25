@@ -1,7 +1,7 @@
 {
   "source": "music-store.html",
   "statusNotes": {
-    "pages": "Includes the six psalms, eighteen Romeo and Juliet scenes, four Vivaldi and Beethoven reworkings, and fourteen existing Portuguese pages reconciled by matching the official recording URL. Other published routes are not yet fully reconciled.",
+    "pages": "Includes the six psalms, twenty Romeo and Juliet scenes, four Vivaldi and Beethoven reworkings, and fourteen existing Portuguese pages reconciled by matching the official recording URL. Other published routes are not yet fully reconciled.",
     "unmapped": "An absent page mapping is not a rights rejection or proof that a page is missing. Reconcile existing listening pages before creating new ones.",
     "artwork": "Psalmus III and Psalmus XXIV share one official image. The Four Seasons and Summer Tempest Parts 1 and 2 also share the artwork returned by each official upload. The new Romeo and Juliet pages for Act I, Scenes II and IV use the same official image, also used by Scene I."
   },
@@ -1234,12 +1234,22 @@
     {
       "title": "ACT V,  SCENE II",
       "recording": "https://soundcloud.com/banda6latinos/ato-v-cena-ii",
-      "editorialPending": "Official track metadata does not yet establish its parent opera; do not infer from act and scene numbering alone."
+      "pages": {
+        "pt": "/obras/romeu-e-julieta-ato-v-cena-ii/",
+        "en": "/en/works/romeo-and-juliet-act-v-scene-ii/"
+      },
+      "collection": "romeo-and-juliet",
+      "editorialSource": "Official BANDA 6 LATINOS SoundCloud track description and metadata; Folger Shakespeare Library for play context"
     },
     {
       "title": "Act V, Scene III - ( The End )",
       "recording": "https://soundcloud.com/banda6latinos/act-v-scene-iii",
-      "editorialPending": "Official track metadata does not yet establish its parent opera; do not infer from act and scene numbering alone."
+      "pages": {
+        "pt": "/obras/romeu-e-julieta-ato-v-cena-iii/",
+        "en": "/en/works/romeo-and-juliet-act-v-scene-iii/"
+      },
+      "collection": "romeo-and-juliet",
+      "editorialSource": "Official BANDA 6 LATINOS SoundCloud track description and metadata; Folger Shakespeare Library for play context"
     },
     {
       "title": "ACT III, SCENE V",
