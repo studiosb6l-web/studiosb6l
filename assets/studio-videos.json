@@ -1,7 +1,15 @@
 {
-  "updated": "2026-12-26T14:13:59.905930+00:00",
+  "updated": "2026-12-26T18:56:24.475141+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "MuynrNO73m8",
+        "title": "Warren Zeiders' performance of \"Last Christmas\" from EPCOT",
+        "source": "Disney",
+        "published": "2026-12-26T15:00:29Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=MuynrNO73m8"
+      },
       {
         "youtubeId": "G674APOVGs8",
         "title": "Derek Hough \"Jingle Bells\" | Disney Parks Magical Christmas Day Parade",
@@ -89,17 +97,17 @@
         "published": "2026-12-22T18:00:35Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=t68SH37zI_U"
-      },
-      {
-        "youtubeId": "i9Id1jtENzc",
-        "title": "Disney’s First Feature: The Making of Snow White and the Seven Dwarfs | Disney+ Full Documentary",
-        "source": "Disney",
-        "published": "2026-12-22T17:30:31Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=i9Id1jtENzc"
       }
     ],
     "warner": [
+      {
+        "youtubeId": "8CwVTIv7Xp4",
+        "title": "\"Because I adore this universe.\" Thank you, Denis. 🧡",
+        "source": "Warner Bros.",
+        "published": "2026-12-26T17:31:42Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=8CwVTIv7Xp4"
+      },
       {
         "youtubeId": "NMJNh7qds7s",
         "title": "“Knowing that this is the last time we’re doing this, It’s important to document it.” - Zendaya",
@@ -187,14 +195,6 @@
         "published": "2026-12-19T01:19:19Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=JXOazY01qEI"
-      },
-      {
-        "youtubeId": "eXjfhyLOas0",
-        "title": "For all the questions, comments, and love every stop of the tour, THANK YOU. 🧡",
-        "source": "Warner Bros.",
-        "published": "2026-12-18T21:00:03Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=eXjfhyLOas0"
       }
     ]
   }
