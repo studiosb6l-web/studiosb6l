@@ -1,7 +1,15 @@
 {
-  "updated": "2026-12-27T19:59:48.647107+00:00",
+  "updated": "2026-12-27T23:42:16.530477+00:00",
   "channels": {
     "disney": [
+      {
+        "youtubeId": "mvCMqk0cWgw",
+        "title": "Anthony Ramos performs \"This Christmas\" from Walt Disney World",
+        "source": "Disney",
+        "published": "2026-12-27T21:00:01Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=mvCMqk0cWgw"
+      },
       {
         "youtubeId": "nbOsvdnC8iE",
         "title": "Alanis Morissette performs \"Little Drummer Boy\" from Disneyland Park",
@@ -89,14 +97,6 @@
         "published": "2026-12-23T17:12:32Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=oi-__46g80k"
-      },
-      {
-        "youtubeId": "61MjMnZrWzA",
-        "title": "Mickey's Once Upon a Christmas | The Harmonica & Watch | Official Clip",
-        "source": "Disney",
-        "published": "2026-12-22T20:00:02Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=61MjMnZrWzA"
       }
     ],
     "warner": [
