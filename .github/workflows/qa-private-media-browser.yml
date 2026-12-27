@@ -7,17 +7,20 @@ permissions:
   contents: read
 jobs:
   local-media:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Install browser test dependencies
         run: |
           python -m pip install playwright==1.51.0
           python -m playwright install --with-deps chromium
-          ffmpeg -version | head -n 1
+          ffmpeg -version
       - name: Exercise local camera, graph rendering and downloads
         run: |
           python -u - <<'PY'
@@ -68,6 +71,7 @@ jobs:
             print('LABEL camera',p.locator('#label-preview').evaluate('(v)=>[v.videoWidth,v.videoHeight,v.paused]'),flush=True)
             a=snapshots(p);p.wait_for_timeout(2500);d=snapshots(p)
             print('LABEL canvases:',len(d),'changed:',sum(x!=y for x,y in zip(a,d)),flush=True)
+            assert len(d)>=11 and sum(x!=y for x,y in zip(a,d))>0, 'No active graphs'
             print('LABEL meters:',p.evaluate("Array.from(document.querySelectorAll('[id^=label-level-]')).map(v=>[v.id,v.value,v.textContent,v.style.width])"),flush=True)
             p.locator('#label-stop-top').click()
             expect(p.locator('#label-open-export')).to_be_enabled(timeout=15000)
@@ -92,6 +96,7 @@ jobs:
             p.locator('#rx-file').set_input_files(str(root/'signal.wav'))
             expect(p.locator('#rx-signal')).to_contain_text('Análise local pronta',timeout=30000)
             print('RAIO-X canvases',p.locator('canvas').count(),flush=True)
+            assert p.locator('#work-analysis canvas').count()>=11, 'Incomplete chart set'
             print('RAIO-X graphs',p.evaluate("Array.from(document.querySelectorAll('canvas')).map(c=>[c.width,c.height,c.getBoundingClientRect().width])"),flush=True)
             expect(p.locator('#rx-export')).to_be_enabled(timeout=10000)
             with p.expect_download(timeout=45000) as dl:p.locator('#rx-export').click()
