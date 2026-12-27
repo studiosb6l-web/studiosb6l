@@ -18,9 +18,11 @@
   const clamp = (x) => Math.min(1,Math.max(0,x));
   const ease = (x) => {const a=clamp(x);return a*a*(3-2*a);};
   const getLabels = () => labels[(document.documentElement.lang || 'en').toLowerCase().split('-')[0]] || labels.en;
+  const appLaunch = () => navigator.standalone === true ||
+    ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay'].some(mode => matchMedia(`(display-mode: ${mode})`).matches);
   let active;
   function show() {
-    if (active || motion.matches || document.hidden || location.hash ||
+    if (active || appLaunch() || motion.matches || document.hidden || location.hash ||
         !['/', '/index.html'].includes(location.pathname) || navigator.connection?.saveData) return;
     const container = document.createElement('div');
     container.id = 'b6l-door-intro';
