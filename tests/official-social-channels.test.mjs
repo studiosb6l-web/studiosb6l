@@ -16,8 +16,8 @@ const routes = new Map([
   ['uk.html', 'Офіційні соцмережі'],
 ]);
 const links = [
-  'https://www.facebook.com/122131898103307187',
-  'https://www.facebook.com/122126236976691124',
+  'https://www.facebook.com/1074964405708677',
+  'https://www.facebook.com/1045241725346384',
   'https://www.tiktok.com/@banda6latinos',
   'https://www.youtube.com/@banda6latinos',
   'https://www.linkedin.com/in/banda-6-latinos-2726b03ab/',
