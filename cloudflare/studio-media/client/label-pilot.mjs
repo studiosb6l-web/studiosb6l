@@ -59,7 +59,7 @@ const showIsrc=()=>{
 };
 isrcOptions.addEventListener('change',showIsrc);
 isrcInput.addEventListener('input',()=>{clearDownload('wav');clearDownload('both');exportStatus.textContent='';});
-openExport.onclick=()=>{const stamp=el('label-recorded-at');stamp.dateTime=take.recordedAt;stamp.textContent=new Date(take.recordedAt).toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'long'});exportStatus.textContent='';if(!exportDialog.open){exportDialog.showModal();continueDownload.focus();}};
+openExport.onclick=()=>{const stamp=el('label-recorded-at');stamp.dateTime=take.recordedAt;stamp.textContent=new Date(take.recordedAt).toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'long'});exportStatus.textContent=take.captureWarning||'';if(!exportDialog.open){exportDialog.showModal();continueDownload.focus();}};
 el('label-back').onclick=()=>exportDialog.close();
 exportDialog.addEventListener('close',()=>openExport.focus());
 function readCredits(){
@@ -149,12 +149,45 @@ let somOwner=false,somEnabled=false,somMesa=false,somPanel=null,somLoading=null,
 player.addEventListener('play',()=>somPanel?.pause?.());
 let remaining=null,busy=false,active=null,take=null,playerUrl,zoom=1,manual=false,opener,expanded,expandedKind;
 const available=()=>somOwner||Number.isInteger(remaining)&&remaining>0;
+let micState='off',micAuthorized=false;
+const micMessage={
+ off:'Microfone desligado',
+ pending:'A aguardar acesso ao microfone…',
+ denied:'Microfone não autorizado. Permite o acesso nas definições deste site no navegador.',
+ missing:'Microfone não encontrado. Confirma a ligação ou escolhe a entrada predefinida.',
+ unavailable:'Não foi possível abrir o microfone. Confirma a ligação e se outra aplicação o está a usar.',
+ disconnected:'Microfone desligado ou desconectado. Volta a ligá-lo antes de gravar.',
+};
 const say=message=>{status.textContent=message;if(exportDialog.open)exportStatus.textContent=message;};
 function signal(on,kind='',level=0){
- liveLevel.value=level>0?Math.max(0,1+db(level)/72):0;
- const text=on?'Entrada: sinal detetado'+kind:'Entrada: sem sinal'+kind;
+ const track=active?.stream?.getAudioTracks()[0];
+ const live=track?.readyState==='live';
+ liveLevel.value=live&&level>0?Math.max(0,1+db(level)/72):0;
+ const name=live?(active.inputName||'Entrada predefinida do dispositivo'):'';
+ const text=live?'Microfone ligado · '+name+' · '+(on?'Sinal detetado':'Sem sinal')+kind:
+  track?'Microfone desligado ou desconectado.':micMessage[micState];
  if(inputSignal.textContent!==text)inputSignal.textContent=text;
- inputSignal.dataset.signal=on?'on':'off';
+ inputSignal.dataset.signal=live&&on?'on':'off';
+}
+function setMicState(state){micState=state;signal(false);}
+function micFailure(error){
+ setMicState(error?.name==='NotAllowedError'?'denied':
+  error?.name==='NotFoundError'||error?.name==='OverconstrainedError'?'missing':
+  error?.name==='NotReadableError'||error?.name==='AbortError'?'unavailable':'off');
+}
+function watchInput(s){
+ const track=s.stream.getAudioTracks()[0];
+ if(!track||track.readyState!=='live')throw new Error('O navegador não abriu uma entrada de áudio ativa.');
+ micAuthorized=true;
+ const selected=mic.selectedOptions[0];
+ s.inputName=track.label||(selected?.value?selected.textContent:'Entrada predefinida do dispositivo');
+ s.checkInput=()=>{
+  if(active!==s||track.readyState==='live')return;
+  setMicState('disconnected');
+  void finish();
+ };
+ track.addEventListener('ended',s.checkInput,{once:true});
+ setMicState('off'); // Live input text comes from the acquired track, never from a listed device.
 }
 function display(){
  testInput.disabled=busy||!available()||!!(active&&!active.monitorOnly);
@@ -395,6 +428,17 @@ function loop(s){
  }
  stereoSpectrumMax(s.frequencyBands,...s.frequencyBins,s.values.spectrum);
  s.values.peak=Math.max(...s.peaks);
+ if(s.started!==undefined){
+  s.takePeak=Math.max(s.takePeak??0,s.values.peak);
+  if(!s.finishing&&now-s.started>=2000&&s.takePeak===0&&!s.warnedSilent){
+   s.warnedSilent=true;
+   s.liveSignalWarning=true;
+   say(raw>0?'Há sinal no microfone, mas não chega à mistura. Revê os níveis de entrada e saída.':'Ainda sem sinal no microfone. Confirma a entrada e se o microfone está silenciado.');
+  }else if(!s.finishing&&s.liveSignalWarning&&s.takePeak>0){
+   s.liveSignalWarning=false;
+   say('A gravar localmente…');
+  }
+ }
  s.values.maxPeak=Math.max(s.values.peak,s.values.maxPeak);
  if(s.values.peak>=.999&&!s.values.over&&s.started!==undefined&&s.firstClip===undefined)s.firstClip=(performance.now()-s.started)/1000;
  s.values.over=s.values.peak>=.999;
@@ -590,6 +634,31 @@ function clean(s){
  if(expanded&&expandedKind)paint(expanded,expandedKind,null);
  for(const meter of panel.querySelectorAll('.ctrl-vu > i'))meter.style.setProperty('--pilot-level','0%');
 }
+async function pcm24HasSamples(blob){
+ // The worklet WAV begins with a 44-byte header. Every following nonzero byte
+ // belongs to a nonzero PCM sample (the optional final RIFF padding byte is zero).
+ // Scan in small chunks so a long, silent take does not need a full WAV copy.
+ const chunkSize=256*1024;
+ for(let offset=44;offset<blob.size;offset+=chunkSize){
+  const block=new Uint8Array(await blob.slice(offset,offset+chunkSize).arrayBuffer());
+  if(block.some(value=>value!==0))return true;
+ }
+ return false;
+}
+async function compressedHasSamples(blob){
+ if(!AudioCtx||!blob?.size)return null;
+ let context;
+ try{
+  context=new AudioCtx();
+  const decoded=await context.decodeAudioData(await blob.arrayBuffer());
+  for(let channel=0;channel<decoded.numberOfChannels;channel++){
+   const samples=decoded.getChannelData(channel);
+   if(samples.some(value=>Math.abs(value)>1e-6))return true;
+  }
+  return false;
+ }catch{return null;}
+ finally{if(context)void context.close().catch(()=>{});}
+}
 async function finish(){
  const s=active;
  if(!s||s.finishing)return;
@@ -603,20 +672,35 @@ async function finish(){
   const pcm=s.pcm?.stop();
   if(s.audio?.r.state==='recording')s.audio.r.stop();
   if(s.video?.r.state==='recording')s.video.r.stop();
-  const wav=pcm?await pcm:null;
+  let wav=pcm?await pcm:null;
   if(!wav&&!s.audio)throw new Error('Não foi possível captar o áudio neste navegador.');
-  const audio=wav||await s.audio.result;
+  let audio=wav||await s.audio.result;
+  let captureWarning='',usedBackup=false;
+  if(wav&&!await pcm24HasSamples(wav)){
+   const backup=await s.audio?.result.catch(()=>null);
+   if(await compressedHasSamples(backup)===true){
+    // Prefer recoverable audio over an empty worklet take.
+    audio=backup;wav=null;usedBackup=true;
+   }else{
+    captureWarning='O WAV captado não contém sinal de áudio. Podes guardá-lo, mas para gravar som confirma a entrada e a mistura.';
+   }
+  }else if(!wav&&!(s.takePeak>0)){
+   const hasSamples=await compressedHasSamples(audio);
+   if(hasSamples!==true)captureWarning=hasSamples===false?
+    'A gravação não contém sinal de áudio detetável. Podes guardá-la, mas para gravar som confirma a entrada e a mistura.':
+    'Não foi possível confirmar sinal de áudio. Ouve a gravação antes de a descarregar.';
+  }
   let video=null;
   try {video=s.video?await s.video.result:null;}catch{}
-  take={audio,video,...(wav?{wav}:{}),recordedAt:s.recordedAt,operation:crypto.randomUUID()};
+  take={audio,video,captureWarning,...(wav?{wav}:{}),recordedAt:s.recordedAt,operation:crypto.randomUUID()};
   el('label-capture-format').textContent=wav
    ? 'Original: WAV PCM de 24 bits · '+new Intl.NumberFormat('pt-PT').format(s.pcm.rate)+' Hz · '+(s.pcm.channels===1?'mono':'estéreo')+'.'
-   : s.ownerCapture?'Captação PCM indisponível neste navegador. O WAV é convertido da gravação comprimida de segurança.':'';
+   : usedBackup?'O áudio foi recuperado da gravação de segurança. O WAV é convertido dessa gravação.':s.ownerCapture?'Captação PCM indisponível neste navegador. O WAV é convertido da gravação comprimida de segurança.':'';
   showTake();
   void presentOwnerSom(take);
   const clip=s.firstClip;
   el('label-analysis').textContent=Number.isFinite(clip)?'Pico junto a 0 dBFS aos '+clock(clip)+'; reduz o ganho se ouvires distorção.':'Não foi detetado um pico a 0 dBFS durante a medição disponível.';
-  say(s.video&&!video?'Áudio pronto. O navegador não conseguiu guardar o vídeo.':'Gravação pronta para ouvir e descarregar.');
+  say(captureWarning||(s.video&&!video?'O áudio está disponível. O navegador não conseguiu guardar o vídeo.':'Gravação pronta para ouvir e descarregar.'));
   if(!document.hidden){requestAnimationFrame(()=>{if(!openExport.disabled)openExport.focus();});}
  }catch(error){say(error.message);}
  finally{clean(s);busy=false;display();}
@@ -625,15 +709,15 @@ const inputOptions=()=>({echoCancellation:false,noiseSuppression:false,autoGainC
 testInput.onclick=async()=>{
  if(active?.monitorOnly){await finish();return;}
  if(active||busy||!available())return;
- const s={monitorOnly:true};busy=true;display();
+ const s={monitorOnly:true};busy=true;display();setMicState('pending');
  try {
   if(!navigator.mediaDevices?.getUserMedia||!AudioCtx)throw new Error('Este navegador não permite testar a entrada.');
   s.ctx=new AudioCtx();const resumed=s.ctx.resume();resumed.catch(()=>{});
   s.stream=await navigator.mediaDevices.getUserMedia({audio:inputOptions(),video:false});await resumed;await allow();
-  active=s;buildRecorderGraph(s);void listMics();
+  active=s;watchInput(s);buildRecorderGraph(s);void listMics();
   s.timer=setTimeout(()=>void finish(),60000);
   say('Microfone ligado para teste. Fala ou toca e verifica os medidores. Ainda não está a gravar.');
- }catch(error){clean(s);say(captureError(error));}
+ }catch(error){clean(s);micFailure(error);say(captureError(error));}
  finally{busy=false;display();}
 };
 async function start(){
@@ -652,12 +736,14 @@ async function start(){
   const resumed=s.ctx.resume();resumed.catch(()=>{});
   const inputs=inputOptions();
   say(video?'A ligar o microfone e a câmara…':'A ligar o microfone…');
+  setMicState('pending');
   s.stream=await navigator.mediaDevices.getUserMedia({audio:inputs,video:video?{width:{ideal:640},height:{ideal:480},frameRate:{ideal:24}}:false});
   await resumed;
   const permission=await allow();
   s.ownerCapture=permission.unlimited===true;
   clearTake();
   active=s;
+  watchInput(s);
   buildRecorderGraph(s);
   if(s.ownerCapture){
    try{s.pcm=await prepareLabelPcm(s);}catch{}
@@ -692,6 +778,7 @@ async function start(){
   if(s.audio?.r.state==='recording')s.audio.r.stop();
   if(s.video?.r.state==='recording')s.video.r.stop();
   if(s.ctx||s.stream)clean(s);
+  micFailure(error);
   say(camera.checked&&error?.name==='NotAllowedError'?'O microfone ou a câmara não foi autorizado. Revê as permissões deste site no navegador.':captureError(error));
  }finally{
   if(active!==s)el('label-countdown').textContent='● Iniciar gravação';
@@ -833,6 +920,10 @@ saveCredits.onclick=()=>{
  const link=document.createElement('a');link.href=url;link.download='studiosb6l-creditos.txt';
  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
 };
+navigator.mediaDevices?.addEventListener?.('devicechange',()=>{
+ if(micAuthorized)void listMics();
+ active?.checkInput?.();
+});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)void finish();});
 window.addEventListener('pagehide',()=>{
  const s=active;
