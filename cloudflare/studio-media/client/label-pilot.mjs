@@ -96,6 +96,49 @@ addCredit.onclick=()=>{
  creditRows.append(row);addCredit.disabled=creditRows.childElementCount>=24;name.focus();
 };
 const AudioCtx=globalThis.AudioContext||globalThis.webkitAudioContext;
+const windPreview=el('label-wind-preview');
+let windGraph=null,windEnabled=false,windPending=false;
+function setWindPreview(enabled){
+ windEnabled=enabled;
+ windPreview.setAttribute('aria-pressed',String(enabled));
+ windPreview.textContent='Reduzir ruído exterior na escuta: '+(enabled?'ligado':'desligado');
+ if(!windGraph)return;
+ const {context,dry,filtered}=windGraph;
+ dry.gain.setTargetAtTime(enabled?0:1,context.currentTime,.015);
+ filtered.gain.setTargetAtTime(enabled?1:0,context.currentTime,.015);
+}
+windPreview.onclick=async()=>{
+ if(!take||active||busy||windPending||!AudioCtx?.prototype?.createMediaElementSource)return;
+ const previous=take;
+ let stagedContext;
+ windPending=true;display();
+ try{
+  const context=windGraph?.context??(stagedContext=new AudioCtx());
+  await context.resume();
+  if(take!==previous||active||busy)return;
+  if(!windGraph){
+   const dry=context.createGain(),filtered=context.createGain();
+   const lowCut=context.createBiquadFilter();
+   lowCut.type='highpass';lowCut.frequency.value=85;lowCut.Q.value=Math.SQRT1_2;
+   filtered.gain.value=0;
+   dry.connect(context.destination);
+   lowCut.connect(filtered).connect(context.destination);
+   // Tap the local playback element only; neither recorder nor export is affected.
+   const source=context.createMediaElementSource(player);
+   source.connect(dry);source.connect(lowCut);
+   windGraph={context,dry,filtered};
+   stagedContext=null;
+  }
+  setWindPreview(!windEnabled);
+ }catch{say('Não foi possível aplicar a redução de ruído à escuta neste navegador.');}
+ finally{
+  if(stagedContext)void stagedContext.close().catch(()=>{});
+  windPending=false;display();
+ }
+};
+player.addEventListener('play',()=>{
+ if(windGraph?.context.state==='suspended')void windGraph.context.resume().catch(()=>{});
+});
 const formats={
  audio:['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'],
  video:['video/webm;codecs=vp8,opus','video/mp4','video/webm'],
@@ -122,6 +165,7 @@ function display(){
  mix.r.disabled=active?.inputChannels!==2;
  el('label-mix-r-db').textContent=mix.r.disabled?(active?'Mono · sem canal direito':'Só estéreo'):mix.r.value+' dB';
  play.disabled=!take?.audio||busy||!!active;
+ windPreview.disabled=!take?.audio||busy||!!active||windPending||!AudioCtx?.prototype?.createMediaElementSource;
  camera.disabled=mic.disabled=inputRole.disabled=busy||!!active;
  cameraExpand.disabled=!take?.video&&!active?.stream?.getVideoTracks().length;
  saveWav.disabled=!take?.audio||busy||!!active;
@@ -160,6 +204,7 @@ async function allow(operation,{quotaOptional=false}={}){
  return data;
 }
 function clearTake(){
+ setWindPreview(false);
  player.pause();
  if(playerUrl)URL.revokeObjectURL(playerUrl);
  playerUrl=null;

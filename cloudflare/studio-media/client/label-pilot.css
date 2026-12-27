@@ -101,3 +101,10 @@
 .control-room .pilot-input p,.control-room .pilot-saved-audio{font-size:.875rem;line-height:1.45;color:var(--ctrl-dim)}
 .control-room #label-device-note:empty{display:none}
 .control-room .pilot-saved-audio a{color:var(--ctrl-gold);text-decoration:underline}
+
+/* Preview-only audio filter, distinct from the recording transport. */
+.control-room .pilot-actions .pilot-wind{min-height:44px;font-weight:750;font-size:.95rem;line-height:1.35;padding:.55rem .85rem}
+.control-room .pilot-actions .pilot-wind:not(:disabled){background:#1d4ed8;color:#fff;border-color:#bfdbfe}
+.control-room .pilot-actions .pilot-wind[aria-pressed="true"]:not(:disabled){background:#172554;color:#dbeafe;border-color:#93c5fd}
+.control-room .pilot-actions .pilot-wind:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.control-room #label-wind-help{font-size:.875rem;line-height:1.45;color:var(--ctrl-dim)}
