@@ -20,7 +20,7 @@ const status=el('label-status');
 const player=el('label-playback');
 const preview=el('label-preview');
 const cameraOff=el('label-camera-off');
-const mic=el('label-mic');
+const mic=el('label-mic'),deviceNote=el('label-device-note');
 const camera=el('label-camera');
 const play=el('label-play');
 const saveWav=el('label-wav');
@@ -96,6 +96,49 @@ addCredit.onclick=()=>{
  creditRows.append(row);addCredit.disabled=creditRows.childElementCount>=24;name.focus();
 };
 const AudioCtx=globalThis.AudioContext||globalThis.webkitAudioContext;
+const windPreview=el('label-wind-preview');
+let windGraph=null,windEnabled=false,windPending=false;
+function setWindPreview(enabled){
+ windEnabled=enabled;
+ windPreview.setAttribute('aria-pressed',String(enabled));
+ windPreview.textContent='Reduzir ruído exterior na escuta: '+(enabled?'ligado':'desligado');
+ if(!windGraph)return;
+ const {context,dry,filtered}=windGraph;
+ dry.gain.setTargetAtTime(enabled?0:1,context.currentTime,.015);
+ filtered.gain.setTargetAtTime(enabled?1:0,context.currentTime,.015);
+}
+windPreview.onclick=async()=>{
+ if(!take||active||busy||windPending||!AudioCtx?.prototype?.createMediaElementSource)return;
+ const previous=take;
+ let stagedContext;
+ windPending=true;display();
+ try{
+  const context=windGraph?.context??(stagedContext=new AudioCtx());
+  await context.resume();
+  if(take!==previous||active||busy)return;
+  if(!windGraph){
+   const dry=context.createGain(),filtered=context.createGain();
+   const lowCut=context.createBiquadFilter();
+   lowCut.type='highpass';lowCut.frequency.value=85;lowCut.Q.value=Math.SQRT1_2;
+   filtered.gain.value=0;
+   dry.connect(context.destination);
+   lowCut.connect(filtered).connect(context.destination);
+   // Tap the local playback element only; neither recorder nor export is affected.
+   const source=context.createMediaElementSource(player);
+   source.connect(dry);source.connect(lowCut);
+   windGraph={context,dry,filtered};
+   stagedContext=null;
+  }
+  setWindPreview(!windEnabled);
+ }catch{say('Não foi possível aplicar a redução de ruído à escuta neste navegador.');}
+ finally{
+  if(stagedContext)void stagedContext.close().catch(()=>{});
+  windPending=false;display();
+ }
+};
+player.addEventListener('play',()=>{
+ if(windGraph?.context.state==='suspended')void windGraph.context.resume().catch(()=>{});
+});
 const formats={
  audio:['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'],
  video:['video/webm;codecs=vp8,opus','video/mp4','video/webm'],
@@ -115,13 +158,14 @@ function signal(on,kind='',level=0){
 }
 function display(){
  testInput.disabled=busy||!available()||!!(active&&!active.monitorOnly);
- testInput.textContent=active?.monitorOnly?'Parar teste da entrada':'Testar entrada';
- recordTop.disabled=busy||!!active||!available();
+ testInput.textContent=active?.monitorOnly?'Desligar microfone (teste)':'Ligar microfone (testar)';
+ recordTop.disabled=busy||!!(active&&!active.monitorOnly)||!available();
  stopTop.disabled=!active||busy||active.monitorOnly;
  stopTop.textContent=active&&!active.monitorOnly&&active.started===undefined?'■ Cancelar contagem':'■ Parar gravação';
  mix.r.disabled=active?.inputChannels!==2;
  el('label-mix-r-db').textContent=mix.r.disabled?(active?'Mono · sem canal direito':'Só estéreo'):mix.r.value+' dB';
  play.disabled=!take?.audio||busy||!!active;
+ windPreview.disabled=!take?.audio||busy||!!active||windPending||!AudioCtx?.prototype?.createMediaElementSource;
  camera.disabled=mic.disabled=inputRole.disabled=busy||!!active;
  cameraExpand.disabled=!take?.video&&!active?.stream?.getVideoTracks().length;
  saveWav.disabled=!take?.audio||busy||!!active;
@@ -160,6 +204,7 @@ async function allow(operation,{quotaOptional=false}={}){
  return data;
 }
 function clearTake(){
+ setWindPreview(false);
  player.pause();
  if(playerUrl)URL.revokeObjectURL(playerUrl);
  playerUrl=null;
@@ -451,14 +496,24 @@ function startRecorder(stream,kind){
 async function listMics(){
  try {
   const current=mic.value;
-  const devices=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==='audioinput'&&x.deviceId);
+  const devices=[...new Map((await navigator.mediaDevices.enumerateDevices())
+   .filter(x=>x.kind==='audioinput'&&x.deviceId&&x.deviceId!=='default'&&x.deviceId!=='communications')
+   .map(x=>[x.deviceId,x])).values()];
   for(const old of [...mic.options].slice(1))old.remove();
   for(const [i,device] of devices.entries()){
-   const option=new Option(device.label||'Entrada '+(i+1),device.deviceId);
+   const option=new Option(device.label||'Microfone '+(i+1),device.deviceId);
    mic.add(option);
   }
   if([...mic.options].some(x=>x.value===current))mic.value=current;
- }catch{}
+  deviceNote.textContent=current&&!mic.value?'A entrada escolhida já não está disponível. Confirma a entrada antes de gravar.':
+   devices.length?'Entradas detetadas pelo navegador: '+devices.length+'.':'O navegador não listou entradas individuais. Podes usar a entrada predefinida do dispositivo.';
+ }catch{deviceNote.textContent='O navegador não indicou as entradas disponíveis. Podes usar a entrada predefinida do dispositivo.';}
+}
+function captureError(error){
+ if(error?.name==='NotAllowedError')return 'O microfone não foi autorizado. Permite o acesso nas definições deste site no navegador e tenta de novo.';
+ if(error?.name==='NotFoundError'||error?.name==='OverconstrainedError')return 'Microfone não encontrado. Liga-o ou escolhe a entrada predefinida do dispositivo.';
+ if(error?.name==='NotReadableError'||error?.name==='AbortError')return 'Não foi possível abrir o microfone. Confirma a ligação e fecha outras aplicações que o estejam a usar.';
+ return error?.message||'Não foi possível abrir o microfone.';
 }
 function recorderFor(stream,type){
  const r=new MediaRecorder(stream,{mimeType:type});
@@ -577,12 +632,14 @@ testInput.onclick=async()=>{
   s.stream=await navigator.mediaDevices.getUserMedia({audio:inputOptions(),video:false});await resumed;await allow();
   active=s;buildRecorderGraph(s);void listMics();
   s.timer=setTimeout(()=>void finish(),60000);
-  say('Teste de entrada ativo. Fala ou toca: a luz só fica verde se chegar som. Não está a gravar.');
- }catch(error){clean(s);say(error.name==='NotAllowedError'?'Autoriza o microfone para testar a entrada.':error.message);}
+  say('Microfone ligado para teste. Fala ou toca e verifica os medidores. Ainda não está a gravar.');
+ }catch(error){clean(s);say(captureError(error));}
  finally{busy=false;display();}
 };
 async function start(){
- if(busy||active||!available())return;
+ if(busy||(active&&!active.monitorOnly)||!available())return;
+ // Stop the monitor without awaiting, keeping this tap available for permission.
+ if(active?.monitorOnly)clean(active);
  busy=true;display();
  el('label-countdown').textContent='A preparar…';
  const s={};
@@ -635,7 +692,7 @@ async function start(){
   if(s.audio?.r.state==='recording')s.audio.r.stop();
   if(s.video?.r.state==='recording')s.video.r.stop();
   if(s.ctx||s.stream)clean(s);
-  say(error.name==='NotAllowedError'?'O microfone ou a câmara não teve autorização. Revê as permissões no navegador.':error.message);
+  say(camera.checked&&error?.name==='NotAllowedError'?'O microfone ou a câmara não foi autorizado. Revê as permissões deste site no navegador.':captureError(error));
  }finally{
   if(active!==s)el('label-countdown').textContent='● Iniciar gravação';
   busy=false;display();
