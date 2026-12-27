@@ -1,0 +1,23 @@
+name: Isolated Cloudflare login QA
+on:
+  push:
+    branches: [qa/login-edge-20261227]
+    paths: ['.github/workflows/isolated-login-qa.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - name: Validate login on temporary Free Worker and D1
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node scripts/isolated-login-qa.mjs
