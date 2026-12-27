@@ -108,3 +108,30 @@
 .control-room .pilot-actions .pilot-wind[aria-pressed="true"]:not(:disabled){background:#172554;color:#dbeafe;border-color:#93c5fd}
 .control-room .pilot-actions .pilot-wind:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .control-room #label-wind-help{font-size:.875rem;line-height:1.45;color:var(--ctrl-dim)}
+
+/* Native, keyboard-accessible help next to the audio input selector. */
+.control-room .pilot-input-tools{position:relative}
+.control-room .pilot-input-tools>label{padding-inline-end:56px}
+.control-room .pilot-input-tools>select{width:min(calc(100% - 56px),32rem)}
+.control-room .pilot-input-info>summary{position:absolute;inset-block-start:0;inset-inline-end:0;box-sizing:border-box;display:grid;place-items:center;inline-size:44px;block-size:44px;list-style:none;border:1px solid #93c5fd;border-radius:6px;background:#1e3a8a;color:#fff;cursor:pointer}
+.control-room .pilot-input-info>summary::-webkit-details-marker{display:none}
+.control-room .pilot-input-info>summary:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.control-room .pilot-input-info[open]>summary{background:#1d4ed8}
+.control-room .pilot-input-info>summary span{display:grid;place-items:center;inline-size:21px;block-size:21px;box-sizing:border-box;border:2px solid currentColor;border-radius:50%;font:800 .85rem/1 system-ui,sans-serif}
+.control-room .pilot-input-info-copy{margin-block-start:.65rem;padding:.45rem .75rem;border:1px solid var(--ctrl-line);border-radius:6px;background:var(--ctrl-back);color:var(--ctrl-text);font-size:.875rem;line-height:1.45}
+.control-room .pilot-input-info-copy ul{margin:.25rem 0;padding-inline-start:1.15rem}
+.control-room .pilot-input-info-copy li+li{margin-block-start:.35rem}
+.control-room .pilot-input-info-copy p{margin:.55rem 0 .25rem}
+
+/* Keep the real camera checkbox prominent and explicitly off by default. */
+.control-room .pilot-camera-choice{box-sizing:border-box;min-height:56px;display:flex;align-items:center;gap:.8rem;margin-block-end:.8rem;padding:.7rem .85rem;border:2px solid #65a30d;border-radius:8px;background:#d9f99d;color:#1a2e05}
+.control-room .pilot-camera-choice:has(#label-camera:checked){background:#bef264;border-color:#365314}
+.control-room .pilot-camera-choice:focus-within{outline:2px solid #fff;outline-offset:3px}
+.control-room .pilot-camera-choice #label-camera{width:1.55rem;height:1.55rem;flex:none;margin:0;accent-color:#3f6212}
+.control-room .pilot-camera-choice .pilot-camera-text{min-width:0;display:grid;gap:.25rem}
+.control-room .pilot-camera-choice .pilot-camera-text strong{font-size:1.05rem}
+.control-room .pilot-camera-choice small{color:#365314}
+.control-room .pilot-camera-state{justify-self:start;padding:.15rem .5rem;border:1px solid #3f6212;border-radius:99px;background:#ecfccb;color:#1a2e05;font-size:.8rem;font-weight:750}
+.control-room .pilot-camera-state-on,.control-room #label-camera:checked+.pilot-camera-text .pilot-camera-state-off{display:none}
+.control-room #label-camera:checked+.pilot-camera-text .pilot-camera-state-on{display:inline}
+.control-room #label-camera:checked+.pilot-camera-text .pilot-camera-state{background:#365314;color:#fff}
