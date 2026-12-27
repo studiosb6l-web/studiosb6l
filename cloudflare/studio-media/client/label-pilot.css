@@ -79,10 +79,16 @@
 .pilot-source-meter{width:100%;height:.65rem;display:block;accent-color:#58d39c}
 
 /* Navigation cue for available studio entrances and panels. */
-:is(.ctrl-actions a[href],#label-open-export:enabled,#label-open-mesa:enabled,#label-mesa-ready[href]:not([hidden]),#label-camera-expand:enabled)::after{content:"Entra aqui →";content:"Entra aqui →" / "";display:inline-block;margin-inline-start:.5em;font:700 .75rem/1.2 system-ui,sans-serif;border-block-end:1px solid currentColor;vertical-align:baseline}
-:root:lang(en) :is(.ctrl-actions a[href],#label-open-export:enabled,#label-open-mesa:enabled,#label-mesa-ready[href]:not([hidden]),#label-camera-expand:enabled)::after{content:"Open here →";content:"Open here →" / ""}
+:is(.ctrl-actions a[href],#label-open-mesa:enabled,#label-mesa-ready[href]:not([hidden]),#label-camera-expand:enabled)::after{content:"Entra aqui →";content:"Entra aqui →" / "";display:inline-block;margin-inline-start:.5em;font:700 .75rem/1.2 system-ui,sans-serif;border-block-end:1px solid currentColor;vertical-align:baseline}
+:root:lang(en) :is(.ctrl-actions a[href],#label-open-mesa:enabled,#label-mesa-ready[href]:not([hidden]),#label-camera-expand:enabled)::after{content:"Open here →";content:"Open here →" / ""}
 
 /* Put live input and the export action beside the recording controls. */
 #label-live-level{flex:1 1 7rem;max-width:14rem;min-width:5rem;height:1.15rem;accent-color:#70e1a3}
-#label-open-export:enabled{background:#ebca8b;color:#101826;font-weight:750}
 @media(max-width:700px){.control-room .pilot-signal #label-live-level{flex-basis:100%;max-width:none}}
+
+/* Distinguish recording actions by text as well as color. */
+.control-room .pilot-actions button:is(.pilot-start,.pilot-stop,.pilot-download){min-height:48px;padding:.65rem .95rem;font-size:1rem;font-weight:800;line-height:1.3}
+.control-room .pilot-actions .pilot-start:not(:disabled){background:#15803d;color:#fff;border-color:#86efac}
+.control-room .pilot-actions .pilot-stop:not(:disabled){background:#b91c1c;color:#fff;border-color:#fca5a5}
+.control-room .pilot-actions .pilot-download:not(:disabled){background:#facc15;color:#211500;border-color:#fef08a}
+.control-room .pilot-actions button:is(.pilot-start,.pilot-stop,.pilot-download):focus-visible{outline:2px solid #fff;outline-offset:3px}
