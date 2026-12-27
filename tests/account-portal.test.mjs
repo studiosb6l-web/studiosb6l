@@ -17,13 +17,14 @@ test('registration links follow server readiness rather than a permanent unavail
  const base={LOGIN_ENABLED:'true',DB:{},AUTH_RATE_LIMIT:{limit:async()=>({success:true})}};
  const configured={...base,REGISTRATION_ENABLED:'true',ADMISSION_REFERENCE_SECRET:'test-reference-secret-at-least-32-chars',PAYHIP_ACTIVATION_VERIFIED:'true',PAYHIP_WEBHOOK_API_KEY:'test-payhip-secret-at-least-32-characters',PAYHIP_ADMISSION_PRODUCT_KEY:'fixture',PAYHIP_ADMISSION_CHECKOUT_URL:'https://payhip.com/b/fixture',EMAIL_SERVICE:{fetch:async()=>new Response(null,{status:202})},EMAIL_BUDGET_VERIFIED:'true',EMAIL_FREE_DAILY_QUOTA:'300',EMAIL_DAILY_BUDGET:'20'};
  const ready=await(await worker.fetch(request('/conta/'),configured)).text();
- assert.match(ready,/Criar conta · acesso único de 2,99 €/);
+ assert.match(ready,/Criar conta profissional/);
+ assert.doesNotMatch(ready,/2,99\s*€/);
  assert.match(ready,/https:\/\/www\.studiosb6l\.com\/conta\/#registration-panel/);
  assert.doesNotMatch(ready,/Novas inscrições ainda indisponíveis/);
  for(const patch of [{REGISTRATION_ENABLED:'false'},{PAYHIP_WEBHOOK_API_KEY:''},{AUTH_RATE_LIMIT:undefined}]){
   const unavailable=await(await worker.fetch(request('/conta/'),{...configured,...patch})).text();
   assert.match(unavailable,/Novas inscrições temporariamente indisponíveis/);
-  assert.doesNotMatch(unavailable,/Criar conta · acesso único/);
+  assert.doesNotMatch(unavailable,/Criar conta profissional/);
  }
 });
 test('authenticated account panel points to the manual artist application step',async()=>{
