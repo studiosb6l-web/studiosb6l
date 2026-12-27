@@ -22,8 +22,6 @@ const preview=el('label-preview');
 const cameraOff=el('label-camera-off');
 const mic=el('label-mic');
 const camera=el('label-camera');
-const record=el('label-record');
-const stop=el('label-stop');
 const play=el('label-play');
 const saveWav=el('label-wav');
 const saveVideo=el('label-video'),saveBoth=el('label-both');
@@ -118,8 +116,9 @@ function signal(on,kind='',level=0){
 function display(){
  testInput.disabled=busy||!available()||!!(active&&!active.monitorOnly);
  testInput.textContent=active?.monitorOnly?'Parar teste da entrada':'Testar entrada';
- recordTop.disabled=record.disabled=busy||!!active||!available();
- stopTop.disabled=stop.disabled=!active||busy;
+ recordTop.disabled=busy||!!active||!available();
+ stopTop.disabled=!active||busy||active.monitorOnly;
+ stopTop.textContent=active&&!active.monitorOnly&&active.started===undefined?'■ Cancelar contagem':'■ Parar gravação';
  mix.r.disabled=active?.inputChannels!==2;
  el('label-mix-r-db').textContent=mix.r.disabled?(active?'Mono · sem canal direito':'Só estéreo'):mix.r.value+' dB';
  play.disabled=!take?.audio||busy||!!active;
@@ -531,7 +530,7 @@ function clean(s){
  preview.pause();preview.srcObject=null;preview.hidden=true;cameraOff.hidden=false;
  if(active===s)active=null;
  signal(false);
- el('label-countdown').textContent='3 · 2 · 1 · Agora';
+ el('label-countdown').textContent='● Iniciar gravação';
  for(const [kind,c] of canvases)paint(c,kind,null);
  if(expanded&&expandedKind)paint(expanded,expandedKind,null);
  for(const meter of panel.querySelectorAll('.ctrl-vu > i'))meter.style.setProperty('--pilot-level','0%');
@@ -585,6 +584,7 @@ testInput.onclick=async()=>{
 async function start(){
  if(busy||active||!available())return;
  busy=true;display();
+ el('label-countdown').textContent='A preparar…';
  const s={};
  try{
   const video=camera.checked;
@@ -617,29 +617,32 @@ async function start(){
   }
   el('label-time').textContent='00:00.000';
   busy=false;display();
-  for(const n of [3,2,1]){
+  for(const n of [5,4,3,2,1]){
    if(active!==s||s.finishing)return;
    el('label-countdown').textContent=String(n);
    say('A gravação começa em '+n+'…');
    await new Promise(resolve=>setTimeout(resolve,1000));
   }
   if(active!==s||s.finishing)return;
-  el('label-countdown').textContent='Agora';
   s.pcm?.start();
   try{s.audio?.r.start(250);}catch(error){if(!s.pcm)throw error;s.audio=null;}
   s.video?.r.start(250);
   s.started=performance.now();s.recordedAt=new Date().toISOString();
   s.timer=setTimeout(()=>void finish(),360000);
+  el('label-countdown').textContent='Agora · A gravar';
   say('A gravar localmente…');
  }catch(error){
   if(s.audio?.r.state==='recording')s.audio.r.stop();
   if(s.video?.r.state==='recording')s.video.r.stop();
   if(s.ctx||s.stream)clean(s);
   say(error.name==='NotAllowedError'?'O microfone ou a câmara não teve autorização. Revê as permissões no navegador.':error.message);
- }finally{busy=false;display();}
+ }finally{
+  if(active!==s)el('label-countdown').textContent='● Iniciar gravação';
+  busy=false;display();
+ }
 }
-recordTop.onclick=record.onclick=()=>void start();
-stopTop.onclick=stop.onclick=()=>void finish();
+recordTop.onclick=()=>void start();
+stopTop.onclick=()=>void finish();
 play.onclick=()=>{if(take?.audio)void player.play().catch(()=>say('Não foi possível reproduzir a gravação.'));};
 
 async function wavFromAudio(blob){
