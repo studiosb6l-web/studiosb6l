@@ -725,7 +725,10 @@ async function save(kind){
   if(kind!=='wav'&&!s.video?.size)throw new Error('A gravação não tem vídeo para descarregar.');
   let handle=null;
   // The native picker must be invoked during this tap, before any async conversion or network call.
-  if(typeof window.showSaveFilePicker==='function'){
+  // Android may open a picker that never lets the user finish saving.
+  // Keep the link-based browser download on phones even when the API exists.
+  const touchDownload=/Android|iPhone|iPad/i.test(navigator.userAgent)||matchMedia('(pointer: coarse)').matches;
+  if(!touchDownload&&typeof window.showSaveFilePicker==='function'){
    try{
     handle=await window.showSaveFilePicker({suggestedName:file.name,types:[{accept:{[file.mime]:[file.extension]}}]});
    }catch(error){
@@ -748,14 +751,17 @@ async function save(kind){
   }
   await allow(s.operation);
   if(handle){
-   const output=await handle.createWritable();
-   try{await output.write(blob);await output.close();}
-   catch(error){await output.abort().catch(()=>{});throw error;}
-   say('Descarga finalizada.');
-  }else{
-   download(kind,blob,file.name);
-   say('Descarga pedida. Confirma nas transferências do navegador. Se não arrancar, toca em «Guardar ficheiro».');
+   let output;
+   try{
+    output=await handle.createWritable();
+    await output.write(blob);
+    await output.close();
+    say('Descarga finalizada.');
+    return;
+   }catch{await output?.abort?.().catch(()=>{});}
   }
+  download(kind,blob,file.name);
+  say('Descarga pedida. Confirma nas transferências do navegador. Se não arrancar, toca em «Guardar ficheiro».');
  }catch(error){say(error.message);}
  finally{busy=false;display();}
 }
