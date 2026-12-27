@@ -11,7 +11,7 @@ test('the homepage uses the existing photo of the auditorium behind the cards',(
 });
 test('photo change preserves the Door, media rails, desktop mobile layout and initial language',()=>{
   const html=read('index.html');
-  assert.match(html,/src="\/assets\/arrival\/door\.js\?v=1"/);
+  assert.match(html,/src="\/assets\/arrival\/door\.js\?v=2"/);
   assert.match(html,/data-b6l-wide-tablet/);
   assert.match(html,/<html lang="en">/);
   assert.match(html,/id="language"/);

@@ -9,3 +9,9 @@ body:has(#b6l-door-intro[data-curtain]) #b6l-consent-panel {visibility:hidden}
 #b6l-door-intro button {pointer-events:auto;font:650 .83rem/1.2 system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid #b99256;border-radius:22px;background:#101624;color:#fff0cd;box-shadow:0 2px 6px #0007;cursor:pointer}
 #b6l-door-intro button:focus-visible {outline:3px solid #f3cb83;outline-offset:2px}
 @media (prefers-reduced-motion:reduce), print {#b6l-door-intro {display:none!important}body:has(#b6l-door-intro[data-curtain]) #b6l-consent-panel {visibility:visible}}
+
+/* Installed apps must never wait for the decorative welcome video. */
+@media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui), (display-mode: window-controls-overlay) {
+  #b6l-door-intro {display:none!important}
+  body:has(#b6l-door-intro[data-curtain]) #b6l-consent-panel {visibility:visible}
+}

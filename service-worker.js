@@ -1,5 +1,5 @@
-const CACHE='b6l-shell-v6-opera-20261206';
-const SHELL=['/','/manifest.webmanifest','/b6l-icon.svg?v=20261126','/assets/brand/official-brand.css?v=opera-20261206','/assets/brand/studiosb6l-logo-navy.png','/assets/brand/studiosb6l-icon-192.png','/assets/brand/studiosb6l-icon-512.png'];
+const CACHE='b6l-shell-v7-pwa-start-20261227';
+const SHELL=['/','/manifest.webmanifest','/assets/arrival/door.js?v=2','/assets/arrival/door.css?v=2','/b6l-icon.svg?v=20261126','/assets/brand/official-brand.css?v=opera-20261206','/assets/brand/studiosb6l-logo-navy.png','/assets/brand/studiosb6l-icon-192.png','/assets/brand/studiosb6l-icon-512.png'];
 async function boundedFetch(request, timeout=6000) {
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),timeout);
