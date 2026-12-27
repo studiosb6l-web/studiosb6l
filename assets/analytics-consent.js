@@ -10,10 +10,21 @@ const originalAnalyticsPages=new Set(['/', '/catalogue.html', '/obras/salve-regi
 // Exact public routes only. Account, member tools and application details stay outside analytics.
 const additionalPublicPages=new Set([
  '/es.html', '/en.html', '/fr.html', '/de.html', '/ja.html', '/zh.html', '/ar.html', '/uk.html', '/ru.html',
- '/licenciamento/', '/oportunidades/', '/concertos/artistas/',
+ '/licenciamento/', '/oportunidades/', '/oportunidades/pt/', '/concertos/artistas/',
  '/obras/the-wonderful-world-of-oz/', '/en/works/the-wonderful-world-of-oz/', '/obras/moyo-wa-afrika/'
 ]);
-const approvedPage=location.origin===origin&&(originalAnalyticsPages.has(path)||additionalPublicPages.has(path));
+// Match the directory's locale redirect so a visitor is counted only at the destination.
+function isOpportunityDestination(){
+  if(path!=='/oportunidades/'&&path!=='/oportunidades/pt/')return true;
+  const supported=['es','en','fr','de','pt','ja','zh','ar','ru','uk'];
+  let locale=new URLSearchParams(location.search||'').get('lang');
+  if(!supported.includes(locale)&&path==='/oportunidades/pt/')locale='pt';
+  if(!supported.includes(locale)){
+    try{locale=localStorage.getItem('b6l-language-manual');}catch{}
+  }
+  return (locale==='pt')===(path==='/oportunidades/pt/');
+}
+const approvedPage=location.origin===origin&&(originalAnalyticsPages.has(path)||additionalPublicPages.has(path))&&isOpportunityDestination();
 const disableKey='ga-disable-'+id;
 function disable(){window[disableKey]=true;}
 if(choice()!=='yes')disable();
