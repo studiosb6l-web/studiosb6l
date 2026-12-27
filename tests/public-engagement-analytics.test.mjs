@@ -8,7 +8,7 @@ const source = read('assets/analytics-consent.js');
 const origin = 'https://www.studiosb6l.com';
 const id = 'G-5R9B2QN6V1';
 
-function analytics(pathname, initial, loaded=true, pageOrigin=origin) {
+function analytics(pathname, initial, loaded=true, pageOrigin=origin, {search='',manual=null}={}) {
   let choice=initial;
   const calls=[],scripts=[],handlers={}, windowHandlers={};
   const document={
@@ -17,8 +17,8 @@ function analytics(pathname, initial, loaded=true, pageOrigin=origin) {
     createElement(){return {style:{},appendChild(){},setAttribute(){},addEventListener(){}};},
     body:{appendChild(){}}, head:{appendChild(node){scripts.push(node);}}, getElementById(){return null;}
   };
-  const ctx={URL,document,location:{origin:pageOrigin,pathname,href:pageOrigin+pathname+'?private=secret@example.test#very-private'},
-    localStorage:{getItem(){return choice;}}, b6lAnalyticsLoaded:loaded,
+  const ctx={URL,URLSearchParams,document,location:{origin:pageOrigin,pathname,search,href:pageOrigin+pathname+'?private=secret@example.test#very-private'},
+    localStorage:{getItem(k){return k==='b6l-language-manual'?manual:choice;}}, b6lAnalyticsLoaded:loaded,
     addEventListener(type,cb){windowHandlers[type]=cb;},
     gtag(...args){calls.push(args);}};
   ctx.window=ctx;
@@ -124,4 +124,27 @@ test('the public opportunity overview does not turn on measurement for applicati
     assert.equal(h.ctx.dataLayer,undefined,path);
   }
   assert.doesNotMatch(read('pt.html'),/analytics-consent\.js/,'Portuguese redirect must not create a second page view');
+});
+
+test('opportunity language redirects do not report an extra view and both final pages require consent',()=>{
+  assert.equal((read('oportunidades/pt/index.html').match(/analytics-consent\.js/g)??[]).length,1);
+  const variants=[
+    ['/oportunidades/',{search:'?lang=pt'},false],
+    ['/oportunidades/',{manual:'pt'},false],
+    ['/oportunidades/',{search:'?lang=en',manual:'pt'},true],
+    ['/oportunidades/pt/',{search:'?lang=en'},false],
+    ['/oportunidades/pt/',{search:'?lang=pt'},true],
+    ['/oportunidades/pt/',{manual:'en'},true]
+  ];
+  for(const [path,prefs,destination] of variants){
+    for(const consent of [null,'no','yes']){
+      const x=analytics(path,consent,false,origin,prefs);
+      x.init();
+      const sent=destination&&consent==='yes';
+      assert.equal(x.scripts.length,sent?1:0,path);
+      const cfg=(x.ctx.dataLayer??[]).find(q=>q[0]==='config');
+      if(sent) assert.equal(cfg[2].page_location,origin+path);
+      else assert.equal(cfg,undefined);
+    }
+  }
 });
