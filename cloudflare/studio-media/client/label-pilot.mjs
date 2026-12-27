@@ -22,8 +22,6 @@ const preview=el('label-preview');
 const cameraOff=el('label-camera-off');
 const mic=el('label-mic');
 const camera=el('label-camera');
-const record=el('label-record');
-const stop=el('label-stop');
 const play=el('label-play');
 const saveWav=el('label-wav');
 const saveVideo=el('label-video'),saveBoth=el('label-both');
@@ -43,7 +41,7 @@ cameraDialog.addEventListener('close',()=>{cameraLarge.pause();cameraLarge.srcOb
 const saveLinks={wav:el('label-wav-link'),video:el('label-video-link'),both:el('label-both-link')};
 const mix=Object.fromEntries(['l','r','out'].map(k=>[k,el('label-mix-'+k)]));
 const recordTop=el('label-start-top'),stopTop=el('label-stop-top');
-const inputSignal=el('label-input-signal'),testInput=el('label-test-input');
+const inputSignal=el('label-input-signal'),liveLevel=el('label-live-level'),testInput=el('label-test-input');
 const creditsRoot=el('label-credits'),creditRows=el('label-credit-rows'),addCredit=el('label-credit-add'),saveCredits=el('label-credit-export');
 const exportDialog=el('label-export-dialog'),openExport=el('label-open-export'),exportStatus=el('label-export-status');
 const isrcOptions=el('label-isrc-options'),isrcInput=el('label-isrc-code');
@@ -61,7 +59,7 @@ const showIsrc=()=>{
 };
 isrcOptions.addEventListener('change',showIsrc);
 isrcInput.addEventListener('input',()=>{clearDownload('wav');clearDownload('both');exportStatus.textContent='';});
-openExport.onclick=()=>{const stamp=el('label-recorded-at');stamp.dateTime=take.recordedAt;stamp.textContent=new Date(take.recordedAt).toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'long'});exportStatus.textContent='';exportDialog.showModal();};
+openExport.onclick=()=>{const stamp=el('label-recorded-at');stamp.dateTime=take.recordedAt;stamp.textContent=new Date(take.recordedAt).toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'long'});exportStatus.textContent='';if(!exportDialog.open){exportDialog.showModal();continueDownload.focus();}};
 el('label-back').onclick=()=>exportDialog.close();
 exportDialog.addEventListener('close',()=>openExport.focus());
 function readCredits(){
@@ -109,7 +107,8 @@ player.addEventListener('play',()=>somPanel?.pause?.());
 let remaining=null,busy=false,active=null,take=null,playerUrl,zoom=1,manual=false,opener,expanded,expandedKind;
 const available=()=>somOwner||Number.isInteger(remaining)&&remaining>0;
 const say=message=>{status.textContent=message;if(exportDialog.open)exportStatus.textContent=message;};
-function signal(on,kind=''){
+function signal(on,kind='',level=0){
+ liveLevel.value=level>0?Math.max(0,1+db(level)/72):0;
  const text=on?'Entrada: sinal detetado'+kind:'Entrada: sem sinal'+kind;
  if(inputSignal.textContent!==text)inputSignal.textContent=text;
  inputSignal.dataset.signal=on?'on':'off';
@@ -117,8 +116,9 @@ function signal(on,kind=''){
 function display(){
  testInput.disabled=busy||!available()||!!(active&&!active.monitorOnly);
  testInput.textContent=active?.monitorOnly?'Parar teste da entrada':'Testar entrada';
- recordTop.disabled=record.disabled=busy||!!active||!available();
- stopTop.disabled=stop.disabled=!active||busy;
+ recordTop.disabled=busy||!!active||!available();
+ stopTop.disabled=!active||busy||active.monitorOnly;
+ stopTop.textContent=active&&!active.monitorOnly&&active.started===undefined?'■ Cancelar contagem':'■ Parar gravação';
  mix.r.disabled=active?.inputChannels!==2;
  el('label-mix-r-db').textContent=mix.r.disabled?(active?'Mono · sem canal direito':'Só estéreo'):mix.r.value+' dB';
  play.disabled=!take?.audio||busy||!!active;
@@ -340,7 +340,7 @@ function loop(s){
  const raw=Math.max(...inputs);
  if(raw>=.001)s.signalUntil=now+450;
  const track=s.stream.getAudioTracks()[0];
- signal(track?.readyState==='live' && !track.muted && now<s.signalUntil,s.inputChannels===2?' · estéreo':' · mono duplicado em L/R');
+ signal(track?.readyState==='live' && !track.muted && now<s.signalUntil,s.inputChannels===2?' · estéreo':' · mono duplicado em L/R',raw);
  for(const [i,a] of s.channels.entries()){
   const buffer=i?s.values.right:s.values.left;
   a.getFloatTimeDomainData(buffer);
@@ -402,8 +402,10 @@ function buildRecorderGraph(s){
  s.mixNodes={l,r,out};
  s.consoleOutput=out;
  source.connect(split);
+ // Keep analyser branches in the rendered graph without audible loopback.
+ const muteMonitor=ctx.createGain();muteMonitor.gain.value=0;muteMonitor.connect(ctx.destination);
  s.rawChannels=Array.from({length:s.inputChannels},(_,i)=>{
-  const a=ctx.createAnalyser();a.fftSize=1024;split.connect(a,i);return a;
+  const a=ctx.createAnalyser();a.fftSize=1024;split.connect(a,i);a.connect(muteMonitor);return a;
  });
  s.signalUntil=-Infinity;
  split.connect(l,0);l.connect(merge,0,0);
@@ -416,7 +418,7 @@ function buildRecorderGraph(s){
  const outputSplit=ctx.createChannelSplitter(2);
  out.connect(outputSplit);
  s.channels=Array.from({length:2},(_,i)=>{
-  const a=ctx.createAnalyser();a.fftSize=1024;outputSplit.connect(a,i);return a;
+  const a=ctx.createAnalyser();a.fftSize=1024;outputSplit.connect(a,i);a.connect(muteMonitor);return a;
  });
  const samples=Math.round(ctx.sampleRate*.4),fftSize=2**Math.ceil(Math.log2(samples));
  if(typeof ctx.createIIRFilter==='function'&&fftSize<=32768){
@@ -424,7 +426,7 @@ function buildRecorderGraph(s){
   const analysers=Array.from({length:2},(_,i)=>{
    const a=ctx.createAnalyser();a.fftSize=fftSize;
    const high=ctx.createIIRFilter(...shelf),low=ctx.createIIRFilter(...highpass);
-   outputSplit.connect(high,i);high.connect(low);low.connect(a);return a;
+   outputSplit.connect(high,i);high.connect(low);low.connect(a);a.connect(muteMonitor);return a;
   });
   s.loudness={analysers,buffers:analysers.map(()=>new Float32Array(fftSize)),samples,start:ctx.currentTime,last:-Infinity};
  }
@@ -528,7 +530,7 @@ function clean(s){
  preview.pause();preview.srcObject=null;preview.hidden=true;cameraOff.hidden=false;
  if(active===s)active=null;
  signal(false);
- el('label-countdown').textContent='3 · 2 · 1 · Agora';
+ el('label-countdown').textContent='● Iniciar gravação';
  for(const [kind,c] of canvases)paint(c,kind,null);
  if(expanded&&expandedKind)paint(expanded,expandedKind,null);
  for(const meter of panel.querySelectorAll('.ctrl-vu > i'))meter.style.setProperty('--pilot-level','0%');
@@ -560,6 +562,7 @@ async function finish(){
   const clip=s.firstClip;
   el('label-analysis').textContent=Number.isFinite(clip)?'Pico junto a 0 dBFS aos '+clock(clip)+'; reduz o ganho se ouvires distorção.':'Não foi detetado um pico a 0 dBFS durante a medição disponível.';
   say(s.video&&!video?'Áudio pronto. O navegador não conseguiu guardar o vídeo.':'Gravação pronta para ouvir e descarregar.');
+  if(!document.hidden){requestAnimationFrame(()=>{if(!openExport.disabled)openExport.focus();});}
  }catch(error){say(error.message);}
  finally{clean(s);busy=false;display();}
 }
@@ -581,6 +584,7 @@ testInput.onclick=async()=>{
 async function start(){
  if(busy||active||!available())return;
  busy=true;display();
+ el('label-countdown').textContent='A preparar…';
  const s={};
  try{
   const video=camera.checked;
@@ -613,29 +617,32 @@ async function start(){
   }
   el('label-time').textContent='00:00.000';
   busy=false;display();
-  for(const n of [3,2,1]){
+  for(const n of [5,4,3,2,1]){
    if(active!==s||s.finishing)return;
    el('label-countdown').textContent=String(n);
    say('A gravação começa em '+n+'…');
    await new Promise(resolve=>setTimeout(resolve,1000));
   }
   if(active!==s||s.finishing)return;
-  el('label-countdown').textContent='Agora';
   s.pcm?.start();
   try{s.audio?.r.start(250);}catch(error){if(!s.pcm)throw error;s.audio=null;}
   s.video?.r.start(250);
   s.started=performance.now();s.recordedAt=new Date().toISOString();
   s.timer=setTimeout(()=>void finish(),360000);
+  el('label-countdown').textContent='Agora · A gravar';
   say('A gravar localmente…');
  }catch(error){
   if(s.audio?.r.state==='recording')s.audio.r.stop();
   if(s.video?.r.state==='recording')s.video.r.stop();
   if(s.ctx||s.stream)clean(s);
   say(error.name==='NotAllowedError'?'O microfone ou a câmara não teve autorização. Revê as permissões no navegador.':error.message);
- }finally{busy=false;display();}
+ }finally{
+  if(active!==s)el('label-countdown').textContent='● Iniciar gravação';
+  busy=false;display();
+ }
 }
-recordTop.onclick=record.onclick=()=>void start();
-stopTop.onclick=stop.onclick=()=>void finish();
+recordTop.onclick=()=>void start();
+stopTop.onclick=()=>void finish();
 play.onclick=()=>{if(take?.audio)void player.play().catch(()=>say('Não foi possível reproduzir a gravação.'));};
 
 async function wavFromAudio(blob){
@@ -721,7 +728,10 @@ async function save(kind){
   if(kind!=='wav'&&!s.video?.size)throw new Error('A gravação não tem vídeo para descarregar.');
   let handle=null;
   // The native picker must be invoked during this tap, before any async conversion or network call.
-  if(typeof window.showSaveFilePicker==='function'){
+  // Android may open a picker that never lets the user finish saving.
+  // Keep the link-based browser download on phones even when the API exists.
+  const touchDownload=/Android|iPhone|iPad/i.test(navigator.userAgent)||matchMedia('(pointer: coarse)').matches;
+  if(!touchDownload&&typeof window.showSaveFilePicker==='function'){
    try{
     handle=await window.showSaveFilePicker({suggestedName:file.name,types:[{accept:{[file.mime]:[file.extension]}}]});
    }catch(error){
@@ -744,14 +754,17 @@ async function save(kind){
   }
   await allow(s.operation);
   if(handle){
-   const output=await handle.createWritable();
-   try{await output.write(blob);await output.close();}
-   catch(error){await output.abort().catch(()=>{});throw error;}
-   say('Descarga finalizada.');
-  }else{
-   download(kind,blob,file.name);
-   say('Descarga pedida. Confirma nas transferências do navegador. Se não arrancar, toca em «Guardar ficheiro».');
+   let output;
+   try{
+    output=await handle.createWritable();
+    await output.write(blob);
+    await output.close();
+    say('Descarga finalizada.');
+    return;
+   }catch{await output?.abort?.().catch(()=>{});}
   }
+  download(kind,blob,file.name);
+  say('Descarga pedida. Confirma nas transferências do navegador. Se não arrancar, toca em «Guardar ficheiro».');
  }catch(error){say(error.message);}
  finally{busy=false;display();}
 }
