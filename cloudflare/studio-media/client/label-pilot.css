@@ -92,3 +92,19 @@
 .control-room .pilot-actions .pilot-stop:not(:disabled){background:#b91c1c;color:#fff;border-color:#fca5a5}
 .control-room .pilot-actions .pilot-download:not(:disabled){background:#facc15;color:#211500;border-color:#fef08a}
 .control-room .pilot-actions button:is(.pilot-start,.pilot-stop,.pilot-download):focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+/* Put the capture source above transport controls on small screens. */
+.control-room .pilot-input{min-width:0;margin:.6rem 0;padding:.6rem .8rem;border:1px solid var(--ctrl-line);border-radius:8px;background:var(--ctrl-panel)}
+.control-room .pilot-input legend,.control-room .pilot-input label{font-weight:750;color:var(--ctrl-text)}
+.control-room .pilot-input label{display:block;margin-bottom:.3rem}
+.control-room .pilot-input select{width:min(100%,32rem);min-height:44px;background:var(--ctrl-back);color:var(--ctrl-text);border:1px solid var(--ctrl-line);border-radius:5px;font:inherit}
+.control-room .pilot-input p,.control-room .pilot-saved-audio{font-size:.875rem;line-height:1.45;color:var(--ctrl-dim)}
+.control-room #label-device-note:empty{display:none}
+.control-room .pilot-saved-audio a{color:var(--ctrl-gold);text-decoration:underline}
+
+/* Preview-only audio filter, distinct from the recording transport. */
+.control-room .pilot-actions .pilot-wind{min-height:44px;font-weight:750;font-size:.95rem;line-height:1.35;padding:.55rem .85rem}
+.control-room .pilot-actions .pilot-wind:not(:disabled){background:#1d4ed8;color:#fff;border-color:#bfdbfe}
+.control-room .pilot-actions .pilot-wind[aria-pressed="true"]:not(:disabled){background:#172554;color:#dbeafe;border-color:#93c5fd}
+.control-room .pilot-actions .pilot-wind:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.control-room #label-wind-help{font-size:.875rem;line-height:1.45;color:var(--ctrl-dim)}
