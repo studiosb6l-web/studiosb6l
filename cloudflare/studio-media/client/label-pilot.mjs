@@ -43,7 +43,7 @@ cameraDialog.addEventListener('close',()=>{cameraLarge.pause();cameraLarge.srcOb
 const saveLinks={wav:el('label-wav-link'),video:el('label-video-link'),both:el('label-both-link')};
 const mix=Object.fromEntries(['l','r','out'].map(k=>[k,el('label-mix-'+k)]));
 const recordTop=el('label-start-top'),stopTop=el('label-stop-top');
-const inputSignal=el('label-input-signal'),testInput=el('label-test-input');
+const inputSignal=el('label-input-signal'),liveLevel=el('label-live-level'),testInput=el('label-test-input');
 const creditsRoot=el('label-credits'),creditRows=el('label-credit-rows'),addCredit=el('label-credit-add'),saveCredits=el('label-credit-export');
 const exportDialog=el('label-export-dialog'),openExport=el('label-open-export'),exportStatus=el('label-export-status');
 const isrcOptions=el('label-isrc-options'),isrcInput=el('label-isrc-code');
@@ -61,7 +61,7 @@ const showIsrc=()=>{
 };
 isrcOptions.addEventListener('change',showIsrc);
 isrcInput.addEventListener('input',()=>{clearDownload('wav');clearDownload('both');exportStatus.textContent='';});
-openExport.onclick=()=>{const stamp=el('label-recorded-at');stamp.dateTime=take.recordedAt;stamp.textContent=new Date(take.recordedAt).toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'long'});exportStatus.textContent='';exportDialog.showModal();};
+openExport.onclick=()=>{const stamp=el('label-recorded-at');stamp.dateTime=take.recordedAt;stamp.textContent=new Date(take.recordedAt).toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'long'});exportStatus.textContent='';if(!exportDialog.open){exportDialog.showModal();continueDownload.focus();}};
 el('label-back').onclick=()=>exportDialog.close();
 exportDialog.addEventListener('close',()=>openExport.focus());
 function readCredits(){
@@ -109,7 +109,8 @@ player.addEventListener('play',()=>somPanel?.pause?.());
 let remaining=null,busy=false,active=null,take=null,playerUrl,zoom=1,manual=false,opener,expanded,expandedKind;
 const available=()=>somOwner||Number.isInteger(remaining)&&remaining>0;
 const say=message=>{status.textContent=message;if(exportDialog.open)exportStatus.textContent=message;};
-function signal(on,kind=''){
+function signal(on,kind='',level=0){
+ liveLevel.value=level>0?Math.max(0,1+db(level)/72):0;
  const text=on?'Entrada: sinal detetado'+kind:'Entrada: sem sinal'+kind;
  if(inputSignal.textContent!==text)inputSignal.textContent=text;
  inputSignal.dataset.signal=on?'on':'off';
@@ -340,7 +341,7 @@ function loop(s){
  const raw=Math.max(...inputs);
  if(raw>=.001)s.signalUntil=now+450;
  const track=s.stream.getAudioTracks()[0];
- signal(track?.readyState==='live' && !track.muted && now<s.signalUntil,s.inputChannels===2?' · estéreo':' · mono duplicado em L/R');
+ signal(track?.readyState==='live' && !track.muted && now<s.signalUntil,s.inputChannels===2?' · estéreo':' · mono duplicado em L/R',raw);
  for(const [i,a] of s.channels.entries()){
   const buffer=i?s.values.right:s.values.left;
   a.getFloatTimeDomainData(buffer);
@@ -402,8 +403,10 @@ function buildRecorderGraph(s){
  s.mixNodes={l,r,out};
  s.consoleOutput=out;
  source.connect(split);
+ // Keep analyser branches in the rendered graph without audible loopback.
+ const muteMonitor=ctx.createGain();muteMonitor.gain.value=0;muteMonitor.connect(ctx.destination);
  s.rawChannels=Array.from({length:s.inputChannels},(_,i)=>{
-  const a=ctx.createAnalyser();a.fftSize=1024;split.connect(a,i);return a;
+  const a=ctx.createAnalyser();a.fftSize=1024;split.connect(a,i);a.connect(muteMonitor);return a;
  });
  s.signalUntil=-Infinity;
  split.connect(l,0);l.connect(merge,0,0);
@@ -416,7 +419,7 @@ function buildRecorderGraph(s){
  const outputSplit=ctx.createChannelSplitter(2);
  out.connect(outputSplit);
  s.channels=Array.from({length:2},(_,i)=>{
-  const a=ctx.createAnalyser();a.fftSize=1024;outputSplit.connect(a,i);return a;
+  const a=ctx.createAnalyser();a.fftSize=1024;outputSplit.connect(a,i);a.connect(muteMonitor);return a;
  });
  const samples=Math.round(ctx.sampleRate*.4),fftSize=2**Math.ceil(Math.log2(samples));
  if(typeof ctx.createIIRFilter==='function'&&fftSize<=32768){
@@ -424,7 +427,7 @@ function buildRecorderGraph(s){
   const analysers=Array.from({length:2},(_,i)=>{
    const a=ctx.createAnalyser();a.fftSize=fftSize;
    const high=ctx.createIIRFilter(...shelf),low=ctx.createIIRFilter(...highpass);
-   outputSplit.connect(high,i);high.connect(low);low.connect(a);return a;
+   outputSplit.connect(high,i);high.connect(low);low.connect(a);a.connect(muteMonitor);return a;
   });
   s.loudness={analysers,buffers:analysers.map(()=>new Float32Array(fftSize)),samples,start:ctx.currentTime,last:-Infinity};
  }
@@ -560,6 +563,7 @@ async function finish(){
   const clip=s.firstClip;
   el('label-analysis').textContent=Number.isFinite(clip)?'Pico junto a 0 dBFS aos '+clock(clip)+'; reduz o ganho se ouvires distorção.':'Não foi detetado um pico a 0 dBFS durante a medição disponível.';
   say(s.video&&!video?'Áudio pronto. O navegador não conseguiu guardar o vídeo.':'Gravação pronta para ouvir e descarregar.');
+  if(!document.hidden){requestAnimationFrame(()=>{if(!openExport.disabled)openExport.focus();});}
  }catch(error){say(error.message);}
  finally{clean(s);busy=false;display();}
 }
