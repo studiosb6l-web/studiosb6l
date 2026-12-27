@@ -89,3 +89,39 @@ test('the existing tag config disables advertising user-data processing and neve
   assert.equal(commands[2][2].page_referrer,'');
   assert.equal(commands[2][2].send_page_view,true);
 });
+
+
+test('every added public route loads the same consent gate exactly once',()=>{
+  const publicPages = [
+    '/es.html', '/en.html', '/fr.html', '/de.html', '/ja.html', '/zh.html', '/ar.html', '/uk.html', '/ru.html',
+    '/licenciamento/', '/oportunidades/', '/concertos/artistas/',
+    '/obras/the-wonderful-world-of-oz/', '/en/works/the-wonderful-world-of-oz/', '/obras/moyo-wa-afrika/'
+  ];
+  for (const path of publicPages) {
+    const file = path.slice(1)+(path.endsWith('/')?'index.html':'');
+    assert.equal((read(file).match(/analytics-consent\.js/g)??[]).length,1,path);
+    for(const state of [null,'no','yes']){
+      const h=analytics(path,state,false);
+      h.init();
+      assert.equal(h.scripts.length,state==='yes'?1:0,path);
+      const config=(h.ctx.dataLayer??[]).find(x=>x[0]==='config');
+      if(state==='yes'){
+        assert.equal(config[2].page_location,origin+path);
+        assert.equal(config[2].page_referrer,'');
+        assert.equal(config[2].send_page_view,true);
+      }else assert.equal(config,undefined);
+      h.click('mailto:secret@example.test?subject=private',{licensed:true});
+      assert.deepEqual(h.events(),[],path+' does not add custom click tracking');
+    }
+  }
+});
+
+test('the public opportunity overview does not turn on measurement for applications or member tools',()=>{
+  for(const path of ['/oportunidades/ver/', '/conta/', '/label/', '/mesa-de-stems/', '/raio-x/estudio/']){
+    const h=analytics(path,'yes',false);
+    h.init();
+    assert.equal(h.scripts.length,0,path);
+    assert.equal(h.ctx.dataLayer,undefined,path);
+  }
+  assert.doesNotMatch(read('pt.html'),/analytics-consent\.js/,'Portuguese redirect must not create a second page view');
+});

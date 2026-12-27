@@ -7,7 +7,13 @@ const origin='https://www.studiosb6l.com';
 const path=location.pathname;
 const originalAnalyticsPages=new Set(['/', '/catalogue.html', '/obras/salve-regina/', '/obras/vivaldi/',
  '/en/works/salve-regina/', '/en/works/vivaldi/', '/instrumentos/', '/concertos/', '/concertos/barcelona/', '/concertos/lisboa/']);
-const approvedPage=location.origin===origin&&originalAnalyticsPages.has(path);
+// Exact public routes only. Account, member tools and application details stay outside analytics.
+const additionalPublicPages=new Set([
+ '/es.html', '/en.html', '/fr.html', '/de.html', '/ja.html', '/zh.html', '/ar.html', '/uk.html', '/ru.html',
+ '/licenciamento/', '/oportunidades/', '/concertos/artistas/',
+ '/obras/the-wonderful-world-of-oz/', '/en/works/the-wonderful-world-of-oz/', '/obras/moyo-wa-afrika/'
+]);
+const approvedPage=location.origin===origin&&(originalAnalyticsPages.has(path)||additionalPublicPages.has(path));
 const disableKey='ga-disable-'+id;
 function disable(){window[disableKey]=true;}
 if(choice()!=='yes')disable();
@@ -18,11 +24,16 @@ pt:['Privacidade e estatísticas','Utilizamos cookies opcionais do Google Analyt
 es:['Privacidad y estadísticas','Utilizamos cookies opcionales de Google Analytics para comprender las visitas a nuestro sitio. Puede aceptar o rechazar y cambiar su elección en cualquier momento.','Información de privacidad de Google','Rechazar','Aceptar','Preferencias de privacidad'],
 en:['Privacy & analytics','We use optional Google Analytics cookies to understand visits to our website. You can accept or reject and change your choice at any time.','Google privacy information','Reject','Accept','Privacy preferences'],
 fr:['Confidentialité et statistiques','Nous utilisons des cookies Google Analytics facultatifs pour comprendre les visites sur notre site. Vous pouvez accepter ou refuser et modifier votre choix à tout moment.','Confidentialité chez Google','Refuser','Accepter','Préférences de confidentialité'],
-de:['Datenschutz und Statistiken','Wir verwenden optionale Google-Analytics-Cookies, um Besuche auf unserer Website zu verstehen. Sie können zustimmen oder ablehnen und Ihre Auswahl jederzeit ändern.','Datenschutz bei Google','Ablehnen','Akzeptieren','Datenschutzeinstellungen']
+de:['Datenschutz und Statistiken','Wir verwenden optionale Google-Analytics-Cookies, um Besuche auf unserer Website zu verstehen. Sie können zustimmen oder ablehnen und Ihre Auswahl jederzeit ändern.','Datenschutz bei Google','Ablehnen','Akzeptieren','Datenschutzeinstellungen'],
+ja:['プライバシーと統計','サイトの利用状況を把握するため、任意の Google Analytics Cookie を使用します。許可も拒否もでき、選択はいつでも変更できます。','Google のプライバシー情報','拒否','許可','プライバシー設定'],
+zh:['隐私与统计','我们使用可选的 Google Analytics Cookie 来了解网站访问情况。您可以接受或拒绝，并随时更改选择。','Google 隐私信息','拒绝','接受','隐私设置'],
+ar:['الخصوصية والإحصاءات','نستخدم ملفات تعريف ارتباط اختيارية من Google Analytics لفهم زيارات موقعنا. يمكنك القبول أو الرفض وتغيير خيارك في أي وقت.','معلومات الخصوصية لدى Google','رفض','قبول','تفضيلات الخصوصية'],
+uk:['Конфіденційність і статистика','Ми використовуємо необов’язкові файли cookie Google Analytics, щоб розуміти, як відвідують наш сайт. Ви можете прийняти або відхилити їх і будь-коли змінити свій вибір.','Інформація про конфіденційність Google','Відхилити','Прийняти','Налаштування конфіденційності'],
+ru:['Конфиденциальность и статистика','Мы используем необязательные файлы cookie Google Analytics, чтобы понимать, как посещают наш сайт. Вы можете принять или отклонить их и изменить свой выбор в любое время.','Информация Google о конфиденциальности','Отклонить','Принять','Настройки конфиденциальности']
 };
-function lang(){var v=document.documentElement.lang||'es';return strings[v]?v:'es'}
+function lang(){var v=(document.documentElement.lang||'en').toLowerCase().split('-')[0];return Object.hasOwn(strings,v)?v:'en'}
 function load(){
-  if(!approvedPage||!originalAnalyticsPages.has(path)||choice()!=='yes')return;
+  if(!approvedPage||choice()!=='yes')return;
   window[disableKey]=false;
   if(window.b6lAnalyticsLoaded)return;
   window.b6lAnalyticsLoaded=true;
@@ -30,7 +41,7 @@ function load(){
   window.gtag=function(){window.dataLayer.push(arguments)};
   window.gtag('consent','default',{ad_user_data:'denied',ad_personalization:'denied'});
   window.gtag('js',new Date());
-  window.gtag('config',id,{page_location:origin+path,page_referrer:'',send_page_view:originalAnalyticsPages.has(path)});
+  window.gtag('config',id,{page_location:origin+path,page_referrer:'',send_page_view:true});
   var s=document.createElement('script');s.async=true;
   s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(id);
   document.head.appendChild(s);
