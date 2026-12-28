@@ -135,3 +135,5 @@
 .control-room .pilot-camera-state-on,.control-room #label-camera:checked+.pilot-camera-text .pilot-camera-state-off{display:none}
 .control-room #label-camera:checked+.pilot-camera-text .pilot-camera-state-on{display:inline}
 .control-room #label-camera:checked+.pilot-camera-text .pilot-camera-state{background:#365314;color:#fff}
+
+.control-room .pilot-camera-choice[hidden],.control-room #label-plan-note[hidden],.control-room #label-trial-note[hidden],.control-room #label-credit-export[hidden]{display:none}
