@@ -2,6 +2,7 @@ import {ACCOUNT_ORIGIN, WEBSITE_ORIGIN} from '../auth-origins.mjs';
 import {authorize} from '../authorization-policy.mjs';
 import {checkAuthRate} from '../auth-readiness.mjs';
 import {loadPaidMembership} from '../paid-subscription-store.mjs';
+import {professionalAdmissionWaiverOpen} from '../professional-admission-policy.mjs';
 import {resolveSession} from '../session-guard.mjs';
 import {som2030HandoffSession} from '../som2030-handoff-session.mjs';
 import {verifiedStudioOwner} from '../stems/admin.mjs';
@@ -61,6 +62,7 @@ const active = (env,studio,owner=false) => env[studio.flag]==='true' &&
 const account = '<a href="/conta/">Entrar na minha conta</a>';
 const plans = `<a href="${WEBSITE_ORIGIN}/#b6l-membership-preview">Ver planos</a>`;
 const register = `<a href="${WEBSITE_ORIGIN}/conta/#registration-panel">Criar conta profissional</a>`;
+const registerLabelTrial = `<a href="${WEBSITE_ORIGIN}/conta/#registration-panel">Criar conta profissional gratuita</a>`;
 
 const navigationStyle = "body{margin:0;background:#081222;color:#faf3e6;font:1rem/1.6 system-ui}main{max-width:38rem;margin:auto;padding:2rem 1.25rem}h1{color:#f4cd82;font:2rem Georgia,serif}a{color:#ffe0a6;text-underline-offset:.2em}a:focus-visible{outline:2px solid #fff;outline-offset:3px}main a[href]::after{content:\"Entra aqui →\";content:\"Entra aqui →\" / \"\";display:inline-block;margin-inline-start:.5em;font:700 .75rem/1.2 system-ui,sans-serif;border-block-end:1px solid currentColor;vertical-align:baseline}";
 const navigationHeaders = {
@@ -102,6 +104,7 @@ export async function studioAccountAvailability(env, session, {owner=false}={}) 
   if (!owner) {
     const membership=await loadPaidMembership(session.userId,env,Date.now(),{studio:true});
     if (membership?.plan==='MASTER_PRO'&&intermediateRxActive(env)) return available.includes('raio-x')?['raio-x']:[];
+    if (!membership&&available.includes('label')&&env.LABEL_FREE_TRIAL_ENABLED==='true'&&await labelTrialEligible(env.DB,session))return ['label'];
     if (membership?.plan!=='PRO_BUSINESS') return [];
   }
   return mesa ? [...available,'stems'] : available;
@@ -148,16 +151,19 @@ export async function studioMedia(request,env) {
     const session = await resolveSession(request,env);
     const studioOwner = await verifiedStudioOwner(session,env);
     if (!active(env,studio,studioOwner)) return json(503,'studio_unavailable');
-    const trialAccess=!studioOwner&&id==='label'&&env.LABEL_FREE_TRIAL_ENABLED==='true'&&
-      await labelTrialEligible(env.DB,session);
-    if (!studioOwner&&!trialAccess&&(!authorize(session,'profile:read') || ['owner','visitor'].includes(session.role))) {
-      return !file ? page(401,studio.title,`<p>Entra com a tua conta profissional.</p><p>${account} · ${register}</p>`)
+    const now = Date.now();
+    const professionalAccess=!studioOwner&&authorize(session,'profile:read')&&!['owner','visitor'].includes(session.role);
+    // Evaluate the existing paid/approved studio route first, including exceptions.
+    const membership=professionalAccess?await loadPaidMembership(session.userId,env,now,{studio:true}):null;
+    const trialFeature=id==='label'&&env.LABEL_FREE_TRIAL_ENABLED==='true';
+    const trialAccess=!studioOwner&&!membership&&trialFeature&&await labelTrialEligible(env.DB,session);
+    if (!studioOwner&&!trialAccess&&!professionalAccess) {
+      const confirmedFreeRegistration=trialFeature&&professionalAdmissionWaiverOpen(env)&&env.PROFESSIONAL_ADMISSION_FREE_PUBLIC==='true';
+      return !file ? page(401,studio.title,`<p>${confirmedFreeRegistration?'Entra com a tua conta. Para experimentar e poder subscrever depois na mesma conta, escolhe a conta profissional gratuita.':'Entra com a tua conta profissional.'}</p><p>${account} · ${confirmedFreeRegistration?registerLabelTrial:register}</p>`)
         : json(401,'sign_in_required');
     }
     if(somPair&&!studioOwner)return json(404,'not_available');
     if((somShared||somLabel)&&(trialAccess||!somAllowed(env,studioOwner)))return json(404,'not_available');
-    const now = Date.now();
-    const membership = studioOwner||trialAccess?null:await loadPaidMembership(session.userId,env,now,{studio:true});
     const mp3Only = !studioOwner&&membership?.plan==='MASTER_PRO'&&id==='raio-x'&&intermediateRxActive(env);
     if (!studioOwner&&!trialAccess&&!mp3Only&&membership?.plan!=='PRO_BUSINESS') {
       const otherPlan = ['PRO','MASTER_PRO'].includes(membership?.plan);
@@ -168,11 +174,11 @@ export async function studioMedia(request,env) {
     }
     if (api) {
       if(trialAccess){
-        if(request.method==='GET')return Response.json(await labelTrial(env.DB,session.userId,now),{headers});
+        if(request.method==='GET')return Response.json(await labelTrial(env.DB,session.userId,now,{role:session.role}),{headers});
         const action=request.headers.get('X-Label-Trial-Action');
         const operation=request.headers.get('X-Studio-Operation');
         if(!action||!operation||!await emptyBody(request))return json(400,'invalid_trial_operation');
-        const result=await labelTrial(env.DB,session.userId,now,{action,operation});
+        const result=await labelTrial(env.DB,session.userId,now,{role:session.role,action,operation});
         const status=result.ok?200:result.reason==='invalid_trial_operation'?400:result.reason==='sign_in_required'?403:409;
         return Response.json(result,{status,headers});
       }
