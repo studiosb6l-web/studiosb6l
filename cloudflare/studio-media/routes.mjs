@@ -7,6 +7,7 @@ import {som2030HandoffSession} from '../som2030-handoff-session.mjs';
 import {verifiedStudioOwner} from '../stems/admin.mjs';
 import {STUDIO_ASSET_PREFIX,stemsEnabled} from '../stems/routes.mjs';
 import {BUSINESS_LIMIT, businessUses, monthlyWindow, reserveBusinessUse, readMp3AnalysisReceipt} from './allowance.mjs';
+import {labelTrial,labelTrialEligible} from './label-free-trial.mjs';
 
 const lobby = '/estudio/';
 const studios = {
@@ -147,16 +148,18 @@ export async function studioMedia(request,env) {
     const session = await resolveSession(request,env);
     const studioOwner = await verifiedStudioOwner(session,env);
     if (!active(env,studio,studioOwner)) return json(503,'studio_unavailable');
-    if (!studioOwner&&(!authorize(session,'profile:read') || ['owner','visitor'].includes(session.role))) {
+    const trialAccess=!studioOwner&&id==='label'&&env.LABEL_FREE_TRIAL_ENABLED==='true'&&
+      await labelTrialEligible(env.DB,session);
+    if (!studioOwner&&!trialAccess&&(!authorize(session,'profile:read') || ['owner','visitor'].includes(session.role))) {
       return !file ? page(401,studio.title,`<p>Entra com a tua conta profissional.</p><p>${account} · ${register}</p>`)
         : json(401,'sign_in_required');
     }
     if(somPair&&!studioOwner)return json(404,'not_available');
-    if((somShared||somLabel)&&!somAllowed(env,studioOwner))return json(404,'not_available');
+    if((somShared||somLabel)&&(trialAccess||!somAllowed(env,studioOwner)))return json(404,'not_available');
     const now = Date.now();
-    const membership = studioOwner?null:await loadPaidMembership(session.userId,env,now,{studio:true});
+    const membership = studioOwner||trialAccess?null:await loadPaidMembership(session.userId,env,now,{studio:true});
     const mp3Only = !studioOwner&&membership?.plan==='MASTER_PRO'&&id==='raio-x'&&intermediateRxActive(env);
-    if (!studioOwner&&!mp3Only&&membership?.plan!=='PRO_BUSINESS') {
+    if (!studioOwner&&!trialAccess&&!mp3Only&&membership?.plan!=='PRO_BUSINESS') {
       const otherPlan = ['PRO','MASTER_PRO'].includes(membership?.plan);
       const message = otherPlan ? 'A regra de utilização do teu plano ainda está por definir.'
         : 'É necessária a inscrição profissional paga e uma subscrição confirmada.';
@@ -164,6 +167,16 @@ export async function studioMedia(request,env) {
         : json(403,otherPlan?'plan_allowance_pending':'paid_subscription_required');
     }
     if (api) {
+      if(trialAccess){
+        if(request.method==='GET')return Response.json(await labelTrial(env.DB,session.userId,now),{headers});
+        const action=request.headers.get('X-Label-Trial-Action');
+        const operation=request.headers.get('X-Studio-Operation');
+        if(!action||!operation||!await emptyBody(request))return json(400,'invalid_trial_operation');
+        const result=await labelTrial(env.DB,session.userId,now,{action,operation});
+        const status=result.ok?200:result.reason==='invalid_trial_operation'?400:result.reason==='sign_in_required'?403:409;
+        return Response.json(result,{status,headers});
+      }
+      if(request.method==='POST'&&request.headers.has('X-Label-Trial-Action'))return json(400,'invalid_operation');
       if (studioOwner) {
         if(request.method==='POST'&&!await emptyBody(request))return json(400,'invalid_operation');
         return Response.json({ok:true,unlimited:true,remaining:null,endsAt:null,...await somFlags(env,request,studio,true)},{headers});
@@ -194,7 +207,7 @@ export async function studioMedia(request,env) {
     if (file.endsWith('.mjs') || file.endsWith('.js')) outgoing.set('Content-Type','text/javascript; charset=utf-8');
     if (somShared&&file.endsWith('.css')) outgoing.set('Content-Type','text/css; charset=utf-8');
     for (const [name,value] of Object.entries(headers)) outgoing.set(name,value);
-    if (!file && id==='label') outgoing.set('Permissions-Policy','microphone=(self), camera=(self)');
+    if (!file && id==='label') outgoing.set('Permissions-Policy',trialAccess?'microphone=(self), camera=()':'microphone=(self), camera=(self)');
     return new Response(asset.body,{status:asset.status,headers:outgoing});
   } catch {
     return json(503,'try_later');
