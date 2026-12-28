@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stems &amp; Master Desk: Mix Review and Track Separation | STUDIOSB6L</title>
-<meta name="description" content="Preview the Mesa workflow for reviewing a mix, separating vocals and instruments, and exporting studio files. Full access requires an eligible Pro Business plan.">
+<title>Stems &amp; Master Desk: Mix Review and Vocal Separation | STUDIOSB6L</title>
+<meta name="description" content="Explore the Stems &amp; Master Desk for mix review, separating vocals and instruments, and exporting aligned WAV stems. Full tools require eligible access.">
 <link rel="canonical" href="https://www.studiosb6l.com/mesa-de-stems/">
 <link rel="stylesheet" href="/assets/internal-opera-backdrop.css"><link rel="stylesheet" href="./landing.css">
 <script src="/assets/platform-desktop-layout.js?v=1" data-b6l-platform-layout></script>
@@ -30,6 +30,11 @@
 <section id="public-stems-structure" tabindex="-1"><noscript>Enable JavaScript to explore the first stage of the Stems &amp; Master Desk.</noscript></section>
 <nav id="landingNav" aria-label="Studio access"><a class="private-launch" id="member-enter" href="https://studiosb6l-artists-api.studiosb6l.workers.dev/estudio/stems/">Open the studio →</a><a id="landingPlans" href="/conta/?tipo=professional&amp;plan=PRO_BUSINESS&amp;period=monthly#registration-panel">View plans</a><a id="landingHome" href="/">Home</a><a href="/som-2030/">Som 2030 · A/B</a></nav>
 <section class="studio-preview" data-studio-preview="mesa" data-plans="/conta/?tipo=professional&amp;plan=PRO_BUSINESS&amp;period=monthly#registration-panel"><noscript>Enable JavaScript to watch the interactive studio demo.</noscript></section>
+<section id="studio-task-path" aria-labelledby="studio-task-heading">
+<h2 id="studio-task-heading" data-studio-task="2">When to review a mix or separate stems</h2>
+<p data-studio-task="3">Review the mix to compare the balance and dynamics of the whole recording. Choose separation to work with vocals or instruments individually. Separated stems are estimates, not the original session tracks.</p>
+<ul><li><a href="/raio-x/estudio/" data-studio-task="4">Inspect the source mix with Raio-X</a></li><li><a href="/label/" data-studio-task="5">Capture a new performance in LABEL</a></li></ul>
+</section>
 <dialog id="accessDialog" aria-labelledby="gateTitle">
 <form method="dialog"><button class="close" id="closeGate" type="submit" aria-label="Close">×</button></form>
 <p class="brand">STUDIOSB6L · PRO BUSINESS</p>
@@ -37,4 +42,5 @@
 <p id="gateIntro">Subscribe to Pro Business to review and master your audio, separate vocals and instruments, and download aligned stems. Your plan includes 5 tracks per month.</p>
 <nav><a class="gold" id="gatePlans" href="/conta/?tipo=professional&amp;plan=PRO_BUSINESS&amp;period=monthly#registration-panel">View Pro Business →</a><a class="private-launch" id="open-stems" href="https://studiosb6l-artists-api.studiosb6l.workers.dev/estudio/stems/">Already subscribed? Open the studio</a></nav>
 </dialog>
-</main><script defer src="./free-trial-entry.js?v=20261220"></script></body></html>
+</main><script defer src="./free-trial-entry.js?v=20261220"></script><script>(()=>{const root=document.getElementById('studio-task-path'),text={"en":["Stems & Master Desk: Mix Review and Vocal Separation | STUDIOSB6L","Explore the Stems & Master Desk for mix review, separating vocals and instruments, and exporting aligned WAV stems. Full tools require eligible access.","When to review a mix or separate stems","Review the mix to compare the balance and dynamics of the whole recording. Choose separation to work with vocals or instruments individually. Separated stems are estimates, not the original session tracks.","Inspect the source mix with Raio-X","Capture a new performance in LABEL"],"pt":["Mesa de Stems & Master: revisão de mistura e separação da voz | STUDIOSB6L","Conhece a Mesa para rever a mistura, separar voz e instrumentos e exportar stems WAV alinhados. As ferramentas completas requerem acesso elegível.","Quando rever a mistura ou separar stems","Revê a mistura para comparar o equilíbrio e a dinâmica de toda a gravação. Escolhe a separação para trabalhar voz ou instrumentos individualmente. Os stems separados são estimativas, não as pistas originais.","Analisar a mistura de origem no Raio-X","Captar uma nova interpretação na LABEL"],"es":["Mesa de Stems y Máster: revisión de mezcla y separación de voz | STUDIOSB6L","Descubre cómo revisar una mezcla, separar voz e instrumentos y exportar pistas WAV alineadas. Las herramientas completas requieren acceso compatible.","Cuándo revisar una mezcla o separar pistas","Revisa la mezcla para comparar el equilibrio y la dinámica de toda la grabación. Elige la separación para trabajar la voz o los instrumentos por separado. Estas pistas son estimaciones, no las pistas originales.","Analizar la mezcla original con Raio-X","Capturar una nueva interpretación en LABEL"]};function paint(){const lang=document.documentElement.lang.toLowerCase().split('-')[0], has=Object.hasOwn(text,lang), copy=has?text[lang]:text.en;root.lang=has?lang:'en';if(has){document.title=copy[0];document.querySelector('meta[name="description"]').content=copy[1];}for(const node of root.querySelectorAll('[data-studio-task]')){node.textContent=copy[Number(node.dataset.studioTask)];if(node.tagName==='A'){const url=new URL(node.getAttribute('href'),location.href);if(lang==='en')url.searchParams.delete('lang');else url.searchParams.set('lang',lang);node.setAttribute('href',url.pathname+url.search);}}}paint();new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});})();</script>
+</body></html>
