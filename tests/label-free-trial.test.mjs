@@ -49,7 +49,7 @@ test('unverified, disabled, stale-role and absent sessions cannot use the trial'
  }
  assert.equal(await labelTrialEligible(db,{userId:aid,role:'visitor',verified:true}),true);
  assert.equal((await labelTrial(db,aid,1000)).remaining,1);
- assert.equal(LABEL_TRIAL_SECONDS,30);
+ assert.equal(LABEL_TRIAL_SECONDS,60);
 });
 test('competing reservations serialize; rejected or cancelled captures do not use the credit',async t=>{
  const {db}=fixture(t);
