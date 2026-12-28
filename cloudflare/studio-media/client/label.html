@@ -50,13 +50,13 @@
 <label><input type="radio" name="label-isrc-choice" value="own"> Já tenho ISRC</label>
 <label id="label-isrc-field" hidden>O meu ISRC <input id="label-isrc-code" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="12 caracteres"></label>
 <label><input type="radio" name="label-isrc-choice" value="studio" disabled> Pedir ISRC à STUDIOS B6L</label>
-</fieldset><fieldset id="label-export-formats" class="pilot-isrc"><legend>Formato da descarga</legend>
-<label><input id="label-wav" type="radio" name="label-export-format" value="wav" checked> WAV · áudio</label>
-<label><input id="label-video" type="radio" name="label-export-format" value="video" disabled> Vídeo com som</label>
-<label><input id="label-both" type="radio" name="label-export-format" value="both" disabled> WAV + vídeo com som (um ZIP)</label>
+</fieldset><fieldset id="label-export-formats" class="pilot-isrc"><legend id="label-export-format-heading">Formato da descarga</legend>
+<label><input id="label-wav" type="radio" name="label-export-format" value="wav" checked> <span id="label-wav-text">Só áudio (WAV)</span></label>
+<label><input id="label-both" type="radio" name="label-export-format" value="both" aria-describedby="label-both-unavailable" disabled> <span id="label-both-text">Áudio (WAV) e vídeo</span></label>
+<p id="label-both-unavailable">Esta gravação não tem vídeo. Só podes descarregar o áudio.</p>
 </fieldset><p role="status" id="label-export-status"></p>
 <div class="pilot-actions"><button id="label-download-continue" type="button" class="pilot-download" disabled>Descarregar ficheiro</button><button id="label-credit-export" type="button" disabled>Descarregar ficha de créditos</button></div>
-  <div class="pilot-actions"><a id="label-wav-link" hidden>Guardar ficheiro WAV</a><a id="label-video-link" hidden>Guardar ficheiro de vídeo</a><a id="label-both-link" hidden>Guardar WAV e vídeo (ZIP)</a></div></div></dialog>
+  <div class="pilot-actions"><a id="label-wav-link" hidden>Guardar ficheiro WAV</a><a id="label-video-link" hidden>Guardar ficheiro de vídeo</a></div></div></dialog>
 </section>
 <dialog id="label-camera-dialog" aria-label="Câmara ampliada"><button id="label-camera-close" type="button">Fechar câmara</button><video id="label-camera-large" muted playsinline></video></dialog>
 <div class="ctrl-nav" role="group" aria-label="Move around the console"><button type="button" data-pan="-1" aria-label="Pan left">←</button><button type="button" data-pan="1" aria-label="Pan right">→</button><button type="button" data-zoom="out" aria-label="Zoom out">−</button><output id="ctrl-zoom">100%</output><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="fit">Fit to screen</button><button type="button" data-zoom="reset">100%</button></div>
