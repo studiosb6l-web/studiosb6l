@@ -2,6 +2,7 @@ import {ACCOUNT_ORIGIN, WEBSITE_ORIGIN} from '../auth-origins.mjs';
 import {authorize} from '../authorization-policy.mjs';
 import {checkAuthRate} from '../auth-readiness.mjs';
 import {loadPaidMembership} from '../paid-subscription-store.mjs';
+import {loadActiveAmbassadorGrant} from '../ambassador-entitlement-store.mjs';
 import {professionalAdmissionWaiverOpen} from '../professional-admission-policy.mjs';
 import {resolveSession} from '../session-guard.mjs';
 import {som2030HandoffSession} from '../som2030-handoff-session.mjs';
@@ -95,6 +96,12 @@ async function emptyBody(request) {
 }
 
 const intermediateRxActive = env => env.RAIO_X_INTERMEDIATE_ENABLED==='true';
+async function trialEligibleForSession(env,session){
+  if(!await labelTrialEligible(env.DB,session))return false;
+  // Checkout is not offered for active Ambassador grants. Preserve any studio
+  // exception checked through the existing membership path above the trial.
+  return session.role==='visitor'||!await loadActiveAmbassadorGrant(env,session.userId);
+}
 
 export async function studioAccountAvailability(env, session, {owner=false}={}) {
   if (!owner && (!authorize(session,'profile:read') || ['visitor','owner'].includes(session.role))) return [];
@@ -104,7 +111,7 @@ export async function studioAccountAvailability(env, session, {owner=false}={}) 
   if (!owner) {
     const membership=await loadPaidMembership(session.userId,env,Date.now(),{studio:true});
     if (membership?.plan==='MASTER_PRO'&&intermediateRxActive(env)) return available.includes('raio-x')?['raio-x']:[];
-    if (!membership&&available.includes('label')&&env.LABEL_FREE_TRIAL_ENABLED==='true'&&await labelTrialEligible(env.DB,session))return ['label'];
+    if (!membership&&available.includes('label')&&env.LABEL_FREE_TRIAL_ENABLED==='true'&&await trialEligibleForSession(env,session))return ['label'];
     if (membership?.plan!=='PRO_BUSINESS') return [];
   }
   return mesa ? [...available,'stems'] : available;
@@ -156,7 +163,7 @@ export async function studioMedia(request,env) {
     // Evaluate the existing paid/approved studio route first, including exceptions.
     const membership=professionalAccess?await loadPaidMembership(session.userId,env,now,{studio:true}):null;
     const trialFeature=id==='label'&&env.LABEL_FREE_TRIAL_ENABLED==='true';
-    const trialAccess=!studioOwner&&!membership&&trialFeature&&await labelTrialEligible(env.DB,session);
+    const trialAccess=!studioOwner&&!membership&&trialFeature&&await trialEligibleForSession(env,session);
     if (!studioOwner&&!trialAccess&&!professionalAccess) {
       const confirmedFreeRegistration=trialFeature&&professionalAdmissionWaiverOpen(env)&&env.PROFESSIONAL_ADMISSION_FREE_PUBLIC==='true';
       return !file ? page(401,studio.title,`<p>${confirmedFreeRegistration?'Entra com a tua conta. Para experimentar e poder subscrever depois na mesma conta, escolhe a conta profissional gratuita.':'Entra com a tua conta profissional.'}</p><p>${account} · ${confirmedFreeRegistration?registerLabelTrial:register}</p>`)
