@@ -4,6 +4,18 @@ import {ROLES} from '../authorization-policy.mjs';
 // Free Label uses a separate credit from the paid shared monthly allowance.
 export const LABEL_TRIAL_SECONDS=30;
 const LEASE_MS=120_000;
+const officialAccountId=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+const off=value=>value===undefined||value==='false';
+
+// The canary is distinct from public rollout. Conflicting or malformed settings
+// never grant access. Do not retain an allowlist ID when enabling public mode.
+export function labelTrialMode(env,session){
+ const publicFlag=env.LABEL_FREE_TRIAL_ENABLED,qaFlag=env.LABEL_FREE_TRIAL_QA_ENABLED;
+ const qaId=env.LABEL_FREE_TRIAL_QA_ACCOUNT_ID;
+ if(publicFlag==='true'&&off(qaFlag)&&qaId===undefined)return 'public';
+ if(qaFlag==='true'&&off(publicFlag)&&typeof qaId==='string'&&officialAccountId.test(qaId)&&session?.verified===true&&!session.disabled&&session.userId===qaId)return 'qa';
+ return null;
+}
 const operationPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const professionalRoles=ROLES.filter(role=>!['owner','visitor'].includes(role));
 const allowedRoles=new Set(['visitor',...professionalRoles]);
