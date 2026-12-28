@@ -6,7 +6,7 @@
 
 - Uma conta profissional gratuita verificada é o percurso recomendado: confirmar o e-mail e a admissão gratuita, abrir a Label, fazer a gravação de ensaio e, se quiser continuar, abrir **Subscrição e faturação** na mesma conta. O botão não cria checkout, não pede cartão e não subscreve automaticamente.
 - Uma conta VISITOR verificada também pode gravar um ensaio. A conta não é convertida nem inscrita automaticamente. Para subscrever é necessária uma conta profissional; a Label aponta para o registo, não para o Checkout de uma conta VISITOR.
-- A elegibilidade profissional exige a confirmação de admissão gratuita conforme a política já existente. Contas com cobrança de admissão, provas de admissão revogadas, subscrição atual ou histórico de acesso pago não recebem um novo ensaio. O acesso pago e as exceções já autorizadas passam primeiro pelas verificações existentes.
+- A elegibilidade profissional exige a confirmação de admissão gratuita conforme a política já existente. Contas com cobrança de admissão, provas de admissão revogadas, subscrição atual ou histórico de acesso pago não recebem um novo ensaio. O acesso pago e as exceções já autorizadas passam primeiro pelas verificações existentes. Uma atribuição ativa de Embaixador que não permite Checkout não é encaminhada para o ensaio profissional.
 - Uma tentativa cancelada, sem microfone, interrompida antes da captura ou sem áudio descodificável não gasta o ensaio. A conta reserva temporariamente um ensaio para impedir duas abas concorrentes; a reserva caduca sem consumo. A descarga repetida devolve apenas o WAV da mesma gravação. A autorização da conta é no Worker; o sinal e a duração são validados no navegador. Nenhum áudio é enviado.
 
 ## Ordem estrita em ambiente isolado
