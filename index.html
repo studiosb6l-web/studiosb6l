@@ -377,9 +377,14 @@ body:has(.b6l-support-floater:not([hidden])) #b6l-support-robot .b6l-support-per
       <p class="studio-lead" data-studio-text="1">Record vocals and instruments, analyze your audio, and prepare your final mix.</p>
       <a class="studio-open" href="/label/" data-studio-text="2">Open the LABEL</a>
     </div>
-    <figure>
-      <video controls playsinline preload="none" poster="/assets/studio/label-demo-home.webp" aria-label="LABEL recording demonstration"><source src="/assets/studio/label-demo-home.mp4" type="video/mp4"></video>
-      <figcaption data-studio-text="3">15-second demo: live meters and WAV export.</figcaption>
+    <figure class="studio-demo">
+      <div class="studio-demo-slot">
+        <div class="studio-demo-media">
+          <video id="studio-demo-video" controls playsinline preload="none" poster="/assets/studio/label-demo-home.webp" aria-label="LABEL recording demonstration"><source src="/assets/studio/label-demo-home.mp4" type="video/mp4"></video>
+          <button type="button" class="studio-demo-toggle" aria-controls="studio-demo-video" aria-expanded="false" hidden><span data-studio-demo-icon aria-hidden="true">↗</span> <span data-studio-demo-label>Expand video</span></button>
+        </div>
+      </div>
+      <figcaption id="studio-demo-caption" data-studio-text="3">15-second demo: live meters and WAV export.</figcaption>
     </figure>
   </div>
   <div class="studio-tools">
@@ -395,6 +400,21 @@ body:has(.b6l-support-floater:not([hidden])) #b6l-support-robot .b6l-support-per
 #studio-home a{color:inherit;text-decoration:none}#studio-home a:focus-visible,#studio-home video:focus-visible{outline:3px solid #fff;outline-offset:4px}#studio-home .studio-open{display:inline-flex;align-items:center;min-height:48px;padding:.7rem 1.15rem;border-radius:9px;color:#0b1524;background:#f3d48f;font-weight:850}#studio-home .studio-open:hover{background:#ffebb7}
 #studio-home figure{margin:0;min-width:0}#studio-home video{display:block;width:100%;height:auto;max-height:300px;aspect-ratio:16/9;object-fit:contain;background:#070e19;border-radius:12px;border:1px solid #546173}#studio-home figcaption{font-size:.85rem;color:#c0ccda;margin:.55em 0 0}
 #studio-home .studio-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:clamp(16px,3vw,30px)}#studio-home .studio-tool{display:grid;grid-template-columns:1fr auto;gap:.12em .85em;align-items:center;min-height:60px;border:1px solid currentColor;border-radius:10px;padding:.65rem .85rem}#studio-home .studio-tool strong{grid-column:1;font-size:1.04rem}#studio-home .studio-tool span:not([aria-hidden]){grid-column:1;font-size:.9rem}#studio-home .studio-tool [aria-hidden=true]{grid-column:2;grid-row:1/3;font-weight:850}#studio-home .studio-tool-analysis{color:#c6e8ff;background:#172f46}#studio-home .studio-tool-stems{color:#bcefdc;background:#173a35}#studio-home .studio-tool-hub{color:#e7d5ff;background:#312544}#studio-home .studio-tool:hover{filter:brightness(1.18)}@media(max-width:680px){#studio-home .studio-intro,#studio-home .studio-tools{grid-template-columns:minmax(0,1fr)}}
+/* Keep the same player mounted, including when its frame expands. */
+#studio-home .studio-demo-media{position:relative;min-width:0}
+#studio-home .studio-demo-toggle{position:absolute;z-index:1;inset-block-start:8px;inset-inline-end:8px;display:inline-flex;align-items:center;justify-content:center;gap:.45em;min-block-size:44px;min-inline-size:44px;padding:.42em .68em;border:1px solid #f1d59a;border-radius:8px;background:#101b2c;color:#fff4d8;font:750 .86rem/1.1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+#studio-home .studio-demo-toggle:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#studio-home .studio-demo-toggle [data-studio-demo-icon]{font-size:1.25em;line-height:1}
+html[data-studio-demo-open],html[data-studio-demo-open] body{overflow:hidden!important}
+#studio-home .studio-demo-media[data-expanded]{position:fixed;inset:0;z-index:2147483645;display:grid;grid-template-rows:auto minmax(0,1fr);justify-items:center;gap:12px;padding:12px;padding-block-start:max(12px,env(safe-area-inset-top));padding-block-end:max(12px,env(safe-area-inset-bottom));background:#050a12}
+#studio-home .studio-demo-media[data-expanded] .studio-demo-toggle{position:relative;inset:auto;grid-row:1;justify-self:end}
+#studio-home .studio-demo-media[data-expanded] video{grid-row:2;align-self:stretch;width:min(100%,1500px);height:100%;min-height:0;max-height:none;aspect-ratio:auto}
+@media(min-width:1000px){
+  html[data-b6l-phone-desktop-view]:not([data-b6l-wide-tablet]) #studio-home .studio-demo-toggle{font-size:clamp(34px,3.2vw,48px);min-block-size:108px;padding:.28em .52em}
+  html[data-b6l-phone-desktop-view]:not([data-b6l-wide-tablet]) #studio-home .studio-demo-toggle::after{content:"";position:absolute;inset:-8px -6px -58px}
+  html[data-b6l-phone-desktop-view]:not([data-b6l-wide-tablet]) #studio-home .studio-demo-media[data-expanded] .studio-demo-toggle{min-block-size:176px}
+  html[data-b6l-phone-desktop-view]:not([data-b6l-wide-tablet]) #studio-home .studio-demo-media[data-expanded] .studio-demo-toggle::after{content:none}
+}
 </style>
 <script>
 (()=>{const root=document.getElementById('studio-home'),copy={
@@ -403,7 +423,51 @@ es:['Tu estudio en casa.','Graba voces e instrumentos, analiza el audio y prepar
 fr:['Votre studio à la maison.','Enregistrez voix et instruments, analysez le son et préparez votre mixage final.','Ouvrir LABEL','Démonstration de 15 secondes : mesure en direct et export WAV.','Analyser le son','Mixage, mastering et séparation des pistes','Studio','Voir les outils du studio'],
 de:['Dein Studio für zu Hause.','Nimm Gesang und Instrumente auf, analysiere dein Audio und erstelle deinen finalen Mix.','LABEL öffnen','15-Sekunden-Demo: Pegelanzeige und WAV-Export.','Audio analysieren','Mixen, mastern und Spuren trennen','Studio','Studio-Werkzeuge entdecken']};
 const edu=document.getElementById('studio-education-menu');const eduCopy={pt:'Formação musical',es:'Formación musical',fr:'Formation musicale',de:'Musikausbildung'};const nodes=Array.from(root.querySelectorAll('[data-studio-text]')),base=nodes.map(n=>n.textContent);
-function set(){const loc=document.documentElement.lang.split('-')[0].toLowerCase(),words=copy[loc]||base;nodes.forEach((n,i)=>n.textContent=words[i]);edu.textContent=eduCopy[loc]||'Music education';root.querySelector('.studio-tool-hub').href=({pt:'/pt/ferramentas-de-estudio/',es:'/es/studio-tools/',fr:'/fr/studio-tools/',de:'/de/studio-tools/'})[loc]||'/en/studio-tools/';root.querySelector('video').setAttribute('aria-label',words[3]);}
+const demo=root.querySelector('.studio-demo-media'),toggle=demo.querySelector('.studio-demo-toggle'),slot=demo.parentElement,doc=document.documentElement;
+const toggleCopy={en:['Expand video','Close expanded video'],pt:['Ampliar vídeo','Fechar vídeo ampliado'],es:['Ampliar vídeo','Cerrar vídeo ampliado']};
+const isolated=[];
+let expanded=false;
+function setToggle(){
+ const locale=doc.lang.toLowerCase().split('-')[0];
+ toggle.querySelector('[data-studio-demo-label]').textContent=(toggleCopy[locale]||toggleCopy.en)[expanded?1:0];
+ toggle.querySelector('[data-studio-demo-icon]').textContent=expanded?'✕':'↗';
+ toggle.setAttribute('aria-expanded',String(expanded));
+}
+function changeExpanded(next){
+ if(next===expanded)return;
+ expanded=next;
+ if(next){
+  slot.style.minHeight=slot.getBoundingClientRect().height+'px';
+  demo.setAttribute('data-expanded','');
+  demo.setAttribute('role','dialog');
+  demo.setAttribute('aria-modal','true');
+  demo.setAttribute('aria-labelledby','studio-demo-caption');
+  doc.setAttribute('data-studio-demo-open','');
+  // Do not reparent the player: that can interrupt playback on mobile.
+  for(let branch=demo;branch&&branch!==document.body;branch=branch.parentElement){
+   for(const sibling of branch.parentElement.children){
+    if(sibling!==branch&&!sibling.hasAttribute('inert')&&!sibling.matches('script,style,link')){
+     sibling.setAttribute('inert','');isolated.push(sibling);
+    }
+   }
+  }
+ }else{
+  for(const name of ['data-expanded','role','aria-modal','aria-labelledby'])demo.removeAttribute(name);
+  doc.removeAttribute('data-studio-demo-open');
+  slot.style.removeProperty('min-height');
+  for(const sibling of isolated.splice(0))sibling.removeAttribute('inert');
+ }
+ setToggle();toggle.focus({preventScroll:true});
+}
+toggle.addEventListener('click',()=>changeExpanded(!expanded));
+document.addEventListener('keydown',event=>{
+ if(expanded&&event.key==='Escape'){event.preventDefault();changeExpanded(false);}
+});
+document.addEventListener('focusin',event=>{
+ if(expanded&&!demo.contains(event.target))toggle.focus({preventScroll:true});
+});
+toggle.hidden=false;
+function set(){setToggle();const loc=document.documentElement.lang.split('-')[0].toLowerCase(),words=copy[loc]||base;nodes.forEach((n,i)=>n.textContent=words[i]);edu.textContent=eduCopy[loc]||'Music education';root.querySelector('.studio-tool-hub').href=({pt:'/pt/ferramentas-de-estudio/',es:'/es/studio-tools/',fr:'/fr/studio-tools/',de:'/de/studio-tools/'})[loc]||'/en/studio-tools/';root.querySelector('video').setAttribute('aria-label',words[3]);}
 set();new MutationObserver(set).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});})();
 </script>
 
