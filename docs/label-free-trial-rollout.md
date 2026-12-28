@@ -1,6 +1,6 @@
 # Label: ensaio gratuito e passagem à subscrição
 
-**Estado:** rascunho. Este código não ativa o ensaio, não aplica migrações em produção e não autoriza anúncio público. A duração de 30 segundos, só áudio, é provisória até confirmação.
+**Estado:** rascunho. Este código não ativa o ensaio, não aplica migrações em produção e não autoriza anúncio público. A duração aprovada é de 60 segundos, só áudio.
 
 ## Percursos
 

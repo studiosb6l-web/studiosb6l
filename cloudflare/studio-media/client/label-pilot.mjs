@@ -811,7 +811,7 @@ async function start(){
   await resumed;
   const permission=await allow();
   s.ownerCapture=permission.unlimited===true;
-  if(permission.trial===true){s.trial=true;s.maxSeconds=30;}
+  if(permission.trial===true){s.trial=true;s.maxSeconds=60;}
   clearTake();
   active=s;
   watchInput(s);
