@@ -21,7 +21,29 @@ async function grantInitialAccess(db,proof,row,observedAt) {
     .bind(row.account_id,proof.subscriptionId,proof.plan,observedAt,proof.paidUntil,row.account_id,row.attempt_id,proof.subscriptionId,proof.subscriptionId).run();
 }
 
-async function applyFirstPayment(stripe,db,event,config,now) {
+async function verifyBusinessAccess(db,proof,row,invoice,report) {
+  if (proof.plan!=='PRO_BUSINESS'||typeof report!=='function') return;
+  try {
+    const state=await db.prepare(`SELECT
+      EXISTS(SELECT 1 FROM paid_subscription_revocations WHERE provider_subscription_id=?) AS provider_revoked,
+      EXISTS(SELECT 1 FROM paid_subscription_entitlements WHERE account_id=? AND provider_subscription_id=? AND revoked_at IS NOT NULL) AS access_revoked,
+      EXISTS(SELECT 1 FROM paid_subscription_entitlements WHERE account_id=? AND provider_subscription_id=? AND plan=? AND revoked_at IS NULL AND paid_until>=?) AS access_confirmed`)
+      .bind(proof.subscriptionId,row.account_id,proof.subscriptionId,row.account_id,proof.subscriptionId,proof.plan,proof.paidUntil).first();
+    if (state?.provider_revoked || state?.access_revoked || state?.access_confirmed || !await confirmedAdmission(db,row.account_id)) return;
+  } catch {
+    // Reconciliation status is uncertain, not necessarily absent. Alert for operator review,
+    // without changing the existing webhook response or exposing database errors.
+  }
+  await reportBusinessIncident(proof,invoice,report);
+}
+
+async function reportBusinessIncident(proof,invoice,report) {
+  if (proof.plan==='PRO_BUSINESS'&&typeof report==='function') {
+    try { await report(invoice); } catch { /* never change payment handling due to alert failure */ }
+  }
+}
+
+async function applyFirstPayment(stripe,db,event,config,now,report) {
   const subject=event.data?.object;
   const checkoutId=stripeId(subject?.id,'cs_live_');
   const attempt=attemptId(subject?.metadata?.attempt_id);
@@ -42,11 +64,17 @@ async function applyFirstPayment(stripe,db,event,config,now) {
       !sessionMatchesReservation(checkout,row,{...config,priceObject:subscription.items?.data?.[0]?.price})) return;
   const proof=await verifiedManagedInvoice(stripe,subscription,invoice,row,config,'subscription_create',now);
   if (!proof || proof.paidUntil<=event.created*1000) return;
-  if (!await bindSubscriptionCheckout(db,row,checkoutId,subscriptionId)) throw new Error('Stripe subscription binding changed');
-  await grantInitialAccess(db,proof,row,event.created*1000);
+  try {
+    if (!await bindSubscriptionCheckout(db,row,checkoutId,subscriptionId)) throw new Error('Stripe subscription binding changed');
+    await grantInitialAccess(db,proof,row,event.created*1000);
+  } catch (error) {
+    await reportBusinessIncident(proof,invoiceId,report);
+    throw error; // Existing webhook response still lets Stripe retry a failed write.
+  }
+  await verifyBusinessAccess(db,proof,row,invoiceId,report);
 }
 
-async function applyRenewal(stripe,db,event,config,now) {
+async function applyRenewal(stripe,db,event,config,now,report) {
   const subject=event.data?.object;
   const invoiceId=stripeId(subject?.id,'in_');
   if (subject?.object!=='invoice'||subject.billing_reason!=='subscription_cycle'||!invoiceId) return;
@@ -61,12 +89,18 @@ async function applyRenewal(stripe,db,event,config,now) {
   const proof=await verifiedManagedInvoice(stripe,subscription,invoice,row,config,'subscription_cycle',now);
   const observedAt=event.created*1000;
   if (!proof||proof.paidUntil<=observedAt) return;
-  await db.prepare(`UPDATE paid_subscription_entitlements SET verified_at=?,paid_until=?
+  try {
+    await db.prepare(`UPDATE paid_subscription_entitlements SET verified_at=?,paid_until=?
     WHERE account_id=? AND provider_subscription_id=? AND plan=? AND revoked_at IS NULL AND verified_at<? AND paid_until<?
       AND NOT EXISTS(SELECT 1 FROM paid_subscription_revocations WHERE provider_subscription_id=?)
       AND EXISTS(SELECT 1 FROM accounts a JOIN account_onboarding o ON o.account_id=a.id
         WHERE a.id=? AND a.verified=1 AND a.disabled=0 AND o.email_verified_at IS NOT NULL AND o.revoked_at IS NULL AND ${professionalAdmissionEvidenceSQL})`)
-    .bind(observedAt,proof.paidUntil,row.account_id,subscriptionId,proof.plan,observedAt,proof.paidUntil,subscriptionId,row.account_id).run();
+      .bind(observedAt,proof.paidUntil,row.account_id,subscriptionId,proof.plan,observedAt,proof.paidUntil,subscriptionId,row.account_id).run();
+  } catch (error) {
+    await reportBusinessIncident(proof,invoiceId,report);
+    throw error;
+  }
+  await verifyBusinessAccess(db,proof,row,invoiceId,report);
 }
 
 async function riskInvoice(stripe,event) {
@@ -135,9 +169,9 @@ async function releaseExpiredReservation(stripe,db,event) {
   await clearExpiredCheckout(db,{...row,checkout_id:checkoutId});
 }
 
-export async function reconcileManagedSubscription(stripe,db,event,config,now) {
-  if (initialEvents.has(event.type)) return applyFirstPayment(stripe,db,event,config,now);
+export async function reconcileManagedSubscription(stripe,db,event,config,now,report) {
+  if (initialEvents.has(event.type)) return applyFirstPayment(stripe,db,event,config,now,report);
   if (event.type==='checkout.session.expired') return releaseExpiredReservation(stripe,db,event);
-  if (event.type==='invoice.paid') return applyRenewal(stripe,db,event,config,now);
+  if (event.type==='invoice.paid') return applyRenewal(stripe,db,event,config,now,report);
   if (riskEvents.has(event.type)) return applyRevocation(stripe,db,event,config);
 }

@@ -67,10 +67,10 @@ function fixture({oldLedger=false}={}) {
   const sdk=new Stripe('sk_test_fixture');
   let now=timestamp*1000,session=account,checkout,subscription,invoice,payment,charge,intent,refundInvoice;
   const attempts=new Map();
-  const calls={checkout:0,opened:0,terms:[]};
+  const calls={checkout:0,opened:0,terms:[],incidents:[]};
   const stripe={
     webhooks:sdk.webhooks,
-    prices:{retrieve:async id=>priceFor(id)},
+    prices:{retrieve:async id=>{if(calls.priceFailure)throw new Error('simulated provider outage');return priceFor(id);}},
     checkout:{sessions:{
       async create(input,{idempotencyKey}) {
         calls.checkout++;
@@ -103,7 +103,7 @@ function fixture({oldLedger=false}={}) {
     paymentIntents:{retrieve:async id=>{assert.equal(id,intent.id);return intent;}},
     charges:{retrieve:async id=>{assert.equal(id,charge.id);return charge;}}
   };
-  const deps={now:()=>now,checkAuthRate:async()=>null,resolveSession:async()=>session,createStripe:()=>stripe};
+  const deps={now:()=>now,checkAuthRate:async()=>null,resolveSession:async()=>session,createStripe:()=>stripe,queueIncident:async(_env,_ctx,code,details)=>calls.incidents.push({code,...details})};
   const checkoutRequest=(interval,patch={})=>managedSubscriptionApi(new Request(ACCOUNT_ORIGIN+MANAGED_SUBSCRIPTION_CHECKOUT,{
     method:'POST',headers:{'Content-Type':'application/json',Origin:ACCOUNT_ORIGIN},body:JSON.stringify({interval}),...patch
   }),env,deps);
@@ -414,4 +414,68 @@ test('waived admission starts a subscription without unlocking it before verifie
   assert.equal(f.sql.prepare("SELECT paid_at FROM account_onboarding WHERE account_id='fixture-account-A'").get().paid_at,null);
   assert.equal(f.sql.prepare("SELECT COUNT(*) AS n FROM payhip_admission_payments WHERE account_id='fixture-account-A'").get().n,0);
  }finally{f.sql.close();}
+});
+
+
+test('an eligible Business checkout provider failure alerts without altering the existing response',async()=>{
+  const f=fixture();
+  try {
+    f.env.STRIPE_PRO_BUSINESS_INCIDENT_ALERTS_ENABLED='true';
+    f.calls.priceFailure=true;
+    f.setSession(null);
+    assert.equal((await f.checkoutRequest('month')).status,401);
+    f.setSession(account);
+    assert.equal((await f.checkoutRequest('month')).status,503);
+    assert.deepEqual(f.calls.incidents.map(x=>[x.code,x.invoice]),[['stripe-pro-business-checkout',undefined]]);
+  } finally {f.sql.close();}
+});
+
+test('the optional incident path reports a verified paid Business invoice when D1 did not grant access',async()=>{
+  for (const [mode, enabled, status] of [['IGNORE',false,200],['IGNORE',true,200],['ABORT',true,503]]) {
+    const f=fixture();
+    try {
+      if(enabled)f.env.STRIPE_PRO_BUSINESS_INCIDENT_ALERTS_ENABLED='true';
+      assert.equal((await f.checkoutRequest('month')).status,200);
+      const {checkout}=f.markPaid();
+      const fault=mode==='IGNORE'?"RAISE(IGNORE)":"RAISE(ABORT,'fixture failed write')";
+      f.sql.exec('CREATE TRIGGER fixture_fail_access BEFORE INSERT ON paid_subscription_entitlements BEGIN SELECT '+fault+'; END');
+      assert.equal((await f.eventRequest('checkout.session.completed',checkout)).status,status);
+      assert.equal(f.sql.prepare('SELECT COUNT(*) AS total FROM paid_subscription_entitlements').get().total,0);
+      assert.deepEqual(f.calls.incidents.map(x=>[x.code,x.invoice]),enabled?[['stripe-pro-business-access','in_fixture']]:[]);
+    } finally {f.sql.close();}
+  }
+});
+
+test('alerts exclude successful access, stale successes revoked on purpose, unsigned events and unpaid checkouts',async()=>{
+  const f=fixture();
+  try {
+    f.env.STRIPE_PRO_BUSINESS_INCIDENT_ALERTS_ENABLED='true';
+    assert.equal((await f.checkoutRequest('month')).status,200);
+    assert.equal((await f.eventRequest('checkout.session.completed',f.getCheckout())).status,200);
+    const {checkout, invoice, subscription}=f.markPaid();
+    assert.equal((await f.eventRequest('checkout.session.completed',checkout,{signed:false})).status,400);
+    invoice.status='open';
+    assert.equal((await f.eventRequest('checkout.session.completed',checkout)).status,200);
+    invoice.status='paid';
+    for(let i=0;i<2;i++)assert.equal((await f.eventRequest('checkout.session.completed',checkout)).status,200);
+    f.sql.prepare('INSERT INTO paid_subscription_revocations(provider_subscription_id,account_id,observed_at) VALUES(?,?,?)').run(subscription.id,account.userId,timestamp*1000);
+    f.sql.prepare('UPDATE paid_subscription_entitlements SET revoked_at=? WHERE account_id=?').run(timestamp*1000,account.userId);
+    assert.equal((await f.eventRequest('checkout.session.completed',checkout)).status,200);
+    assert.deepEqual(f.calls.incidents,[]);
+  } finally {f.sql.close();}
+});
+
+test('failed readback after a verified paid Business renewal is reported, without changing subscription writes',async()=>{
+  const f=fixture();
+  try {
+    f.env.STRIPE_PRO_BUSINESS_INCIDENT_ALERTS_ENABLED='true';
+    assert.equal((await f.checkoutRequest('month')).status,200);
+    const {checkout}=f.markPaid();
+    assert.equal((await f.eventRequest('checkout.session.completed',checkout)).status,200);
+    const renewal=f.renew();
+    f.sql.exec('CREATE TRIGGER fixture_fail_renew BEFORE UPDATE OF paid_until ON paid_subscription_entitlements BEGIN SELECT RAISE(IGNORE); END');
+    assert.equal((await f.eventRequest('invoice.paid',renewal)).status,200);
+    assert.deepEqual(f.calls.incidents.map(x=>[x.code,x.invoice]),[['stripe-pro-business-access','in_renewal']]);
+    assert.equal(f.sql.prepare('SELECT paid_until FROM paid_subscription_entitlements WHERE account_id=?').get(account.userId).paid_until,end*1000);
+  } finally {f.sql.close();}
 });

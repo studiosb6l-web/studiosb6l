@@ -131,7 +131,7 @@ async function dispatch(request,env={},ctx){
   if(path==='/api/billing/payhip/webhook')return payhipWebhook(request,env);
   if(path==='/api/billing/stripe/music/webhook')return stripeMusicApi(request,env);
   if(path===SUBSCRIPTION_ACCOUNT_PATH)return subscriptionAccountApi(request,env);
-  if(path===MANAGED_SUBSCRIPTION_CHECKOUT||path===MANAGED_SUBSCRIPTION_WEBHOOK)return managedSubscriptionApi(request,env);
+  if(path===MANAGED_SUBSCRIPTION_CHECKOUT||path===MANAGED_SUBSCRIPTION_WEBHOOK)return managedSubscriptionApi(request,env,{},ctx);
   if(path.startsWith('/api/billing/stripe/'))return reply(404,{error:'Not found'});
   if(isLocalTrialPath(path))return mesaLocalTrial(request,env);
   const origin=request.headers.get('Origin');
