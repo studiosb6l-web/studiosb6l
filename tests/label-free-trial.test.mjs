@@ -6,7 +6,7 @@ import {ACCOUNT_ORIGIN} from '../cloudflare/auth-origins.mjs';
 import {createSessionToken,SESSION_COOKIE} from '../cloudflare/session-tokens.mjs';
 import {studioMedia,studioAccountAvailability} from '../cloudflare/studio-media/routes.mjs';
 import {canStartSubscription} from '../cloudflare/managed-subscription-records.mjs';
-import {labelTrial,labelTrialEligible,LABEL_TRIAL_SECONDS} from '../cloudflare/studio-media/label-free-trial.mjs';
+import {labelTrial,labelTrialEligible,labelTrialMode,LABEL_TRIAL_SECONDS} from '../cloudflare/studio-media/label-free-trial.mjs';
 
 const schema=readFileSync(new URL('../cloudflare/migrations/032_label_free_trials.sql',import.meta.url),'utf8');
 const one='123e4567-e89b-42d3-a456-426614174001';
@@ -177,4 +177,82 @@ test('confirmed free professionals can use trial and continue to Checkout on the
  assert.equal(upgraded.trial,undefined);
  assert.equal(upgraded.remaining,10);
  assert.equal(sql.prepare("SELECT consumed_at IS NOT NULL AS consumed FROM label_free_trials WHERE account_id='free-pro'").get().consumed,1);
+});
+
+test('canary configuration is exact, private, and fails closed on mixed or unsafe modes',()=>{
+ const id='123e4567-e89b-42d3-a456-426614174003';
+ const qa={LABEL_FREE_TRIAL_ENABLED:'false',LABEL_FREE_TRIAL_QA_ENABLED:'true',LABEL_FREE_TRIAL_QA_ACCOUNT_ID:id};
+ const signedIn={userId:id,verified:true};
+ assert.equal(labelTrialMode({},signedIn),null);
+ assert.equal(labelTrialMode(qa),null);
+ assert.equal(labelTrialMode(qa,signedIn),'qa');
+ assert.equal(labelTrialMode(qa,{...signedIn,verified:false}),null);
+ assert.equal(labelTrialMode(qa,{...signedIn,disabled:true}),null);
+ assert.equal(labelTrialMode(qa,{...signedIn,userId:id.toUpperCase()}),null);
+ assert.equal(labelTrialMode(qa,{...signedIn,userId:' '+id}),null);
+ for(const options of [
+  {...qa,LABEL_FREE_TRIAL_ENABLED:'true'},
+  {...qa,LABEL_FREE_TRIAL_ENABLED:'TRUE'},
+  {...qa,LABEL_FREE_TRIAL_QA_ENABLED:'TRUE'},
+  {...qa,LABEL_FREE_TRIAL_QA_ACCOUNT_ID:undefined},
+  {...qa,LABEL_FREE_TRIAL_QA_ACCOUNT_ID:'person@example.invalid'},
+  {...qa,LABEL_FREE_TRIAL_QA_ACCOUNT_ID:id+','+two},
+  {...qa,LABEL_FREE_TRIAL_QA_ACCOUNT_ID:id+' '},
+  {...qa,LABEL_FREE_TRIAL_ENABLED:'true',LABEL_FREE_TRIAL_QA_ENABLED:'false'},
+ ])assert.equal(labelTrialMode(options,signedIn),null,JSON.stringify(options));
+ assert.equal(labelTrialMode({LABEL_FREE_TRIAL_ENABLED:'true',LABEL_FREE_TRIAL_QA_ENABLED:'false'}),'public');
+ assert.equal(labelTrialMode({LABEL_FREE_TRIAL_ENABLED:'true'}),'public');
+});
+test('private canary admits only the exact verified account and never advertises public trial',async t=>{
+ const {db,sql}=fixture(t),qa='123e4567-e89b-42d3-a456-426614174003',other='123e4567-e89b-42d3-a456-426614174004';
+ sql.exec(`
+ CREATE TABLE sessions(token_hash TEXT PRIMARY KEY,user_id TEXT,role TEXT,verified INTEGER,mfa_verified INTEGER,disabled INTEGER,expires_at INTEGER);
+ INSERT INTO accounts VALUES('${qa}','artist',1,0),('${other}','artist',1,0);
+ INSERT INTO account_onboarding VALUES('${qa}',1,NULL,NULL,3),('${other}',1,NULL,NULL,3);
+ INSERT INTO professional_admission_waivers VALUES('${qa}',2),('${other}',2);
+ `);
+ const keys={};
+ for(const [id,role] of [[qa,'artist'],[other,'artist'],[aid,'visitor']]){
+  const token=await createSessionToken();
+  sql.prepare("INSERT INTO sessions VALUES(?,?,?,1,0,0,?)").run(token.hash,id,role,Date.now()+60_000);
+  keys[id]=token.token;
+ }
+ const env={DB:db,LABEL_RECORDING_ENABLED:'true',PAID_SUBSCRIPTIONS_VERIFIED:'true',
+  LABEL_FREE_TRIAL_ENABLED:'false',LABEL_FREE_TRIAL_QA_ENABLED:'true',LABEL_FREE_TRIAL_QA_ACCOUNT_ID:qa,
+  PROFESSIONAL_ADMISSION_FEE_SUSPENDED:'true',PROFESSIONAL_ADMISSION_FREE_PUBLIC:'true',REGISTRATION_ENABLED:'true',
+  STUDIO_MEDIA_ASSETS:{fetch:async()=>new Response('mock asset')},AUTH_RATE_LIMIT:{limit:async()=>({success:true})}};
+ const call=(account,path='acesso',action,operation=one)=>studioMedia(new Request(ACCOUNT_ORIGIN+'/estudio/label/'+path,{
+  method:action?'POST':'GET',headers:{'CF-Connecting-IP':'test-ip',...(account?{Cookie:SESSION_COOKIE+'='+keys[account]}:{}),
+   'X-Label-Trial-Account-Id':qa,
+   ...(action?{Origin:ACCOUNT_ORIGIN,'X-Studio-Operation':operation,'X-Label-Trial-Action':action}:{})}
+ }),env);
+ const session=(userId)=>({userId,role:'artist',verified:true,expiresAt:Date.now()+60_000});
+ assert.deepEqual(await studioAccountAvailability(env,session(qa)),['label']);
+ assert.deepEqual(await studioAccountAvailability(env,session(other)),[]);
+ const anon=await call(null,'');
+ assert.equal(anon.status,401);
+ assert.doesNotMatch(await anon.text(),/conta profissional gratuita|experimentar|QA|canary/i);
+ assert.equal((await call(aid)).status,401);
+ assert.equal((await call(other)).status,403);
+ assert.equal((await call(other,'acesso','reserve')).status,403);
+ assert.equal((await call(other,'label-pilot.mjs')).status,403);
+ const status=await(await call(qa)).json();
+ assert.equal(status.trialAccount,'professional');
+ assert.equal(status.remaining,1);
+ assert.doesNotMatch(JSON.stringify(status),new RegExp(qa,'i'));
+ assert.equal((await call(qa,'')).headers.get('Permissions-Policy'),'microphone=(self), camera=()');
+ assert.equal((await call(qa,'acesso','reserve')).status,200);
+ assert.equal((await call(qa,'acesso','complete')).status,200);
+ assert.equal((await call(qa,'acesso','download')).status,200);
+ assert.equal((await call(qa,'acesso','reserve',two)).status,409);
+ sql.exec("UPDATE accounts SET verified=0 WHERE id='"+qa+"'");
+ assert.equal((await call(qa)).status,403);
+ sql.exec("UPDATE accounts SET verified=1 WHERE id='"+qa+"'");
+ env.LABEL_FREE_TRIAL_ENABLED='true';
+ assert.equal((await call(qa)).status,403);
+ assert.equal((await call(other)).status,403);
+ env.LABEL_FREE_TRIAL_ENABLED='false';
+ env.LABEL_FREE_TRIAL_QA_ENABLED='false';
+ assert.equal((await call(qa)).status,403);
+ assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM label_free_trials WHERE consumed_at IS NOT NULL").get().n,1);
 });
