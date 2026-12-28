@@ -27,14 +27,12 @@ test('expired, unverified, misleading hosts and malformed or duplicate IDs canno
  assert.deepEqual(rows.map(x=>x.id),[base.id]);
  assert.deepEqual(selectFeatured({enabled:false,items:[base]},now),[]);
 });
-test('the newsletter appears once near the end and the separate panel stays hidden until verified data loads',()=>{
+test('the newsletter remains near the end without the featured opportunities panel',()=>{
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  assert.equal((html.match(/sibforms\.com\/v2\/serve/g)||[]).length,1);
- assert.match(html,/<div class="b6l-featured-row">\s*<aside class="b6l-featured">\s*<section[^>]*data-featured-opportunities hidden/);
  assert.equal((html.match(/id="newsletter-entry"/g)||[]).length,1);
- assert.ok(html.indexOf('id="newsletter-entry"')>html.indexOf('id="b6l-education"'));
- assert.match(html,/src="\/assets\/newsletter-featured\.mjs\?v=locale-parity-1"/);
- assert.match(html,/newsletter-featured\.css/);
+ assert.doesNotMatch(html,/data-featured-opportunities hidden/);
+ assert.ok(html.indexOf('id="newsletter-entry"')>html.indexOf('id="home-opportunities"'));
 });
 
 test('the same window alternates brands, even when one brand has several offers',()=>{
