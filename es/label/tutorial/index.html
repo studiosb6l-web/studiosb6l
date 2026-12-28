@@ -24,10 +24,12 @@ a{color:#ffe0a6;text-underline-offset:.2em}a:focus-visible{outline:2px solid #ff
 h1,h2{color:#f4cd82;line-height:1.17}h1{font-size:clamp(1.7rem,5vw,3rem);margin:.35em 0;max-width:25ch}
 h2{font-size:clamp(1.3rem,3vw,1.8rem)}.kicker{color:#e2c491;font-size:.81rem;letter-spacing:.08em;text-transform:uppercase}
 video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#050910;border-radius:.65rem}
-p{max-width:72ch}.video-note{padding:.75rem 1rem;border-left:3px solid #d5ab60;background:#142039}
+p{max-width:72ch}.plan-picker{margin-block:1.75rem}.plan-picker details{border:1px solid #6c5a39;border-radius:.65rem;background:#111e33;margin-block:.6rem;padding:.7rem 1rem}
+.plan-picker summary{color:#ffe0a6;font-weight:700;cursor:pointer;padding:.35rem 0}.plan-picker summary:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.plan-picker details p:last-child{margin-bottom:.2rem}.video-note{padding:.75rem 1rem;border-left:3px solid #d5ab60;background:#142039}
 li{margin-block:.5em}footer{margin-top:2rem;padding-top:1rem;border-top:1px solid #615237}
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "Cómo grabar con un micrófono o una interfaz USB en LABEL", "description": "Guía paso a paso de LABEL, el estudio de STUDIOS B6L: elige un micrófono o una interfaz USB, comprueba los niveles, graba y descarga el WAV.", "thumbnailUrl": "https://www.studiosb6l.com/assets/label-tutorials/label-tutorial-es.jpg", "uploadDate": "2026-12-28T00:45:00+01:00", "duration": "PT43S", "contentUrl": "https://www.studiosb6l.com/assets/label-tutorials/label-tutorial-es.mp4", "inLanguage": "es"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "Cómo grabar con un micrófono o una interfaz USB en LABEL", "description": "Guía paso a paso de LABEL, el estudio de STUDIOS B6L: elige un micrófono o una interfaz USB, comprueba los niveles, graba y descarga el WAV.", "thumbnailUrl": "https://www.studiosb6l.com/assets/label-tutorials/label-tutorial-es.jpg", "uploadDate": "2026-12-28T01:15:00+01:00", "duration": "PT87S", "contentUrl": "https://www.studiosb6l.com/assets/label-tutorials/label-tutorial-es.mp4", "inLanguage": "es"}</script>
 </head>
 <body>
 <main>
@@ -42,11 +44,28 @@ li{margin-block:.5em}footer{margin-top:2rem;padding-top:1rem;border-top:1px soli
 </header>
 <video controls playsinline preload="none" poster="/assets/label-tutorials/label-tutorial-es.jpg" width="1280" height="720">
   <source src="/assets/label-tutorials/label-tutorial-es.mp4" type="video/mp4">
-  
+  <track kind="captions" src="/assets/label-tutorials/label-tutorial-es.vtt" srclang="es" label="Español">
   Tu navegador no puede reproducir el vídeo integrado.
 </video>
 <p><a href="/assets/label-tutorials/label-tutorial-es.mp4" download>Descargar el vídeo</a></p>
 <p class="video-note">El vídeo muestra una sesión de demostración. La página pública de LABEL es una vista previa; para grabar y exportar en el estudio se requiere un plan PRO Business activo.</p>
+<section class="plan-picker" aria-labelledby="label-plan-title">
+<h2 id="label-plan-title">¿Qué plan necesito para usar LABEL?</h2>
+<p>Abre cada opción para ver qué puedes hacer y cómo empezar.</p>
+<details>
+  <summary>Vista previa · gratis</summary>
+  <p>Puedes ver este tutorial y explorar la demostración pública sin pagar. La vista previa no activa tu micrófono ni tu cámara, y no permite grabar ni descargar archivos. No es una prueba gratuita del estudio de grabación. VISITOR, PRO e INTERMEDIATE no habilitan la grabación ni la exportación en LABEL.</p>
+  <p><a href="/label/?lang=es">Abrir la vista previa de LABEL</a></p>
+</details>
+<details>
+  <summary>PRO Business · grabación y exportación</summary>
+  <p>Para grabar y exportar en el estudio necesitas una suscripción PRO Business activa. Los precios que muestra la web son 14,99 € al mes o 149,90 € al año.</p>
+  <p>Incluye 10 usos al mes, compartidos entre LABEL y Raio-X. No equivale a 10 descargas separadas de LABEL.</p>
+  <p>Para empezar, abre tu cuenta, entra o regístrate y comprueba la disponibilidad, el precio y la activación del plan antes de pagar.</p>
+  <p><a href="/conta/?tipo=professional&amp;plan=PRO_BUSINESS&amp;period=monthly&amp;lang=en#registration-panel">Ver PRO Business en la cuenta (en inglés)</a></p>
+</details>
+<p><a href="/?lang=es#b6l-membership-preview">Comparar planes en la web</a></p>
+</section>
 <section aria-labelledby="recording-steps">
 <h2 id="recording-steps">Pasos del tutorial</h2>
 <ol>
