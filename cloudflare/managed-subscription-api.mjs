@@ -6,6 +6,7 @@ import {canStartSubscription,stripeId} from './managed-subscription-records.mjs'
 import {MONTH_OR_YEAR,openManagedSubscriptionCheckout} from './managed-subscription-checkout.mjs';
 import {reconcileManagedSubscription} from './managed-subscription-webhook.mjs';
 import {resolveSession} from './session-guard.mjs';
+import {queueIncident} from './incident-alerts.mjs';
 
 export const MANAGED_SUBSCRIPTION_CHECKOUT = '/api/billing/stripe/subscription/checkout';
 export const MANAGED_SUBSCRIPTION_WEBHOOK = '/api/billing/stripe/subscription/webhook';
@@ -84,7 +85,7 @@ function createStripe(key) {
   return new Stripe(key,{apiVersion:'2026-11-18.endive',maxNetworkRetries:0,timeout:3500});
 }
 
-export async function managedSubscriptionApi(request,env={},deps={}) {
+export async function managedSubscriptionApi(request,env={},deps={},ctx) {
   const url=new URL(request.url);
   const checkout=url.pathname===MANAGED_SUBSCRIPTION_CHECKOUT;
   if (url.origin!==ACCOUNT_ORIGIN||(!checkout&&url.pathname!==MANAGED_SUBSCRIPTION_WEBHOOK)) return response(404,{success:false});
@@ -93,6 +94,12 @@ export async function managedSubscriptionApi(request,env={},deps={}) {
   const config=configuration(env);
   if (!config) return response(503,{success:false});
   const now=(deps.now||Date.now)();
+  const report=env.STRIPE_PRO_BUSINESS_INCIDENT_ALERTS_ENABLED==='true'?async (code,invoice)=>{
+    try {
+      const pending=(deps.queueIncident||queueIncident)(env,ctx,code,{now,invoice});
+      if(typeof ctx?.waitUntil!=='function')await pending;
+    } catch { /* alert failure must not change existing HTTP responses */ }
+  }:undefined;
   if (checkout) {
     const offers=subscriptionOffers(env);
     if (!Object.keys(offers).length) return response(503,{success:false});
@@ -111,8 +118,15 @@ export async function managedSubscriptionApi(request,env={},deps={}) {
       if (!authorize(session,'profile:edit')||session.role==='owner') return response(401,{success:false});
       if (plan==='MASTER_PRO'&&!await intermediateLedgerReady(env.DB)) return response(503,{success:false});
       if (!await canStartSubscription(env,session.userId)) return response(403,{success:false});
-      const stripe=(deps.createStripe||createStripe)(config.key);
-      const result=await openManagedSubscriptionCheckout(stripe,env.DB,session.userId,body.interval,priceId,config,now);
+      let result;
+      try {
+        const stripe=(deps.createStripe||createStripe)(config.key);
+        result=await openManagedSubscriptionCheckout(stripe,env.DB,session.userId,body.interval,priceId,config,now);
+      } catch (error) {
+        if(plan==='PRO_BUSINESS')await report?.('stripe-pro-business-checkout');
+        throw error;
+      }
+      if(plan==='PRO_BUSINESS'&&result.status>=500)await report?.('stripe-pro-business-checkout');
       return result.status===200?response(200,{success:true,checkoutUrl:result.checkoutUrl}):response(result.status,{success:false});
     } catch {return response(503,{success:false});}
   }
@@ -131,7 +145,7 @@ export async function managedSubscriptionApi(request,env={},deps={}) {
     } catch {return response(400,{success:false});}
     if (event?.object!=='event'||event.livemode!==true||event.account||event.context||
         !Number.isSafeInteger(event.created)||!Number.isSafeInteger(event.created*1000)||event.created<=0||event.created*1000>now) return response(400,{success:false});
-    await reconcileManagedSubscription(stripe,env.DB,event,config,now);
+    await reconcileManagedSubscription(stripe,env.DB,event,config,now,report&&((invoice)=>report('stripe-pro-business-access',invoice)));
     return response(200,{received:true});
   } catch {return response(503,{success:false});}
 }
