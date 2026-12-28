@@ -125,16 +125,18 @@ test('confirmed free professionals can use trial and continue to Checkout on the
  sql.exec(`
  CREATE TABLE sessions(token_hash TEXT PRIMARY KEY,user_id TEXT,role TEXT,verified INTEGER,mfa_verified INTEGER,disabled INTEGER,expires_at INTEGER);
  INSERT INTO accounts VALUES('free-pro','artist',1,0),('no-waiver','student',1,0),('revoked','producer',1,0),
- ('paid-admission','company',1,0),('paid','venue',1,0),('former-paid','promoter',1,0),('visitor-paid','visitor',1,0);
+ ('paid-admission','company',1,0),('paid','venue',1,0),('former-paid','promoter',1,0),('visitor-paid','visitor',1,0),('ambassador','artist',1,0);
  INSERT INTO account_onboarding VALUES('free-pro',1,NULL,NULL,3),('no-waiver',1,NULL,NULL,3),('revoked',1,NULL,4,3),
- ('paid-admission',1,3,NULL,4),('paid',1,NULL,NULL,3),('former-paid',1,NULL,NULL,3);
- INSERT INTO professional_admission_waivers VALUES('free-pro',2),('revoked',2),('paid',2),('former-paid',2);
+ ('paid-admission',1,3,NULL,4),('paid',1,NULL,NULL,3),('former-paid',1,NULL,NULL,3),('ambassador',1,NULL,NULL,3);
+ INSERT INTO professional_admission_waivers VALUES('free-pro',2),('revoked',2),('paid',2),('former-paid',2),('ambassador',2);
+ INSERT INTO ambassador_invites VALUES ('alpha',NULL,'ambassador',2);
+ INSERT INTO ambassador_grants VALUES ('ambassador','alpha',NULL);
  INSERT INTO payhip_admission_payments VALUES('paid-admission',NULL);
  INSERT INTO paid_subscription_entitlements VALUES('paid','PRO_BUSINESS',${Date.now()+60_000},1,NULL),('former-paid','PRO_BUSINESS',2,1,3),
  ('visitor-paid','PRO_BUSINESS',2,1,3);
  `);
  const env={DB:db,LABEL_RECORDING_ENABLED:'true',RAIO_X_PERSONAL_ENABLED:'true',PAID_SUBSCRIPTIONS_VERIFIED:'true',
-  LABEL_FREE_TRIAL_ENABLED:'true',STUDIO_MEDIA_ASSETS:{fetch:async()=>new Response('mock asset')},AUTH_RATE_LIMIT:{limit:async()=>({success:true})}};
+  AMBASSADOR_ENABLED:'true',LABEL_FREE_TRIAL_ENABLED:'true',STUDIO_MEDIA_ASSETS:{fetch:async()=>new Response('mock asset')},AUTH_RATE_LIMIT:{limit:async()=>({success:true})}};
  const session=(userId,role)=>({userId,role,verified:true,expiresAt:Date.now()+60_000});
  for(const [id,role] of [['no-waiver','student'],['revoked','producer'],['paid-admission','company'],['paid','venue'],['former-paid','promoter'],['visitor-paid','visitor']]){
   assert.equal(await labelTrialEligible(db,session(id,role)),false,id);
@@ -149,7 +151,7 @@ test('confirmed free professionals can use trial and continue to Checkout on the
   sql.prepare("INSERT INTO sessions VALUES(?,?,?,1,0,0,?)").run(token.hash,account,role,Date.now()+60_000);
   return token.token;
  }
- const cookies=Object.fromEntries(await Promise.all([['free-pro','artist'],['paid','venue'],['former-paid','promoter']].map(async([id,role])=>[id,await login(id,role)])));
+ const cookies=Object.fromEntries(await Promise.all([['free-pro','artist'],['paid','venue'],['former-paid','promoter'],['ambassador','artist']].map(async([id,role])=>[id,await login(id,role)])));
  const call=(account,path='acesso',action)=>studioMedia(new Request(ACCOUNT_ORIGIN+'/estudio/label/'+path,{
   method:action?'POST':'GET',headers:{'CF-Connecting-IP':'test-ip',Cookie:SESSION_COOKIE+'='+cookies[account],
   ...(action?{Origin:ACCOUNT_ORIGIN,'X-Studio-Operation':one,'X-Label-Trial-Action':action}:{})}
@@ -167,6 +169,9 @@ test('confirmed free professionals can use trial and continue to Checkout on the
  assert.equal((await call('paid','acesso','reserve')).status,400);
  assert.equal((await call('former-paid')).status,403);
  assert.equal(await canStartSubscription(env,'former-paid'),false);
+ assert.equal(await canStartSubscription(env,'ambassador'),false);
+ assert.deepEqual(await studioAccountAvailability(env,session('ambassador','artist')),[]);
+ assert.equal((await call('ambassador')).status,403);
  sql.exec("INSERT INTO paid_subscription_entitlements VALUES('free-pro','PRO_BUSINESS',"+(Date.now()+60_000)+",1,NULL);");
  const upgraded=await(await call('free-pro')).json();
  assert.equal(upgraded.trial,undefined);
