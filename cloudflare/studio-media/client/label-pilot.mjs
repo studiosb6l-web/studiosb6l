@@ -250,6 +250,16 @@ const trialMessage=(reason)=>({
 function showQuota(){
  el('label-plan-note').hidden=!!trialMode;
  el('label-trial-note').hidden=!trialMode;
+ const continuation=el('label-trial-next'),link=el('label-trial-next-link');
+ continuation.hidden=trialMode?.trialState!=='used';
+ if(!continuation.hidden){
+  const visitor=trialMode.trialAccount==='visitor';
+  el('label-trial-next-copy').textContent=visitor?
+   'Para subscrever é necessária uma conta profissional. A conta VISITOR não muda automaticamente.':
+   'Se quiseres continuar, abre a subscrição na tua conta profissional. Nada é contratado automaticamente.';
+  link.href=visitor?'https://www.studiosb6l.com/conta/#registration-panel':'/conta/#subscription-billing-title';
+  link.textContent=visitor?'Ver registo profissional':'Ver PRO Business na minha conta';
+ }
  el('label-quota').textContent=trialMode?
   (trialMode.trialState==='used'?trialMessage('trial_used'):
    trialMode.trialState==='in_progress'?'Teste gratuito em curso nesta conta.':'Teste gratuito de áudio · 1 disponível'):
