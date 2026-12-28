@@ -148,7 +148,8 @@ const ownerSomHost=el('label-som2030-owner'),handoff=el('label-som2030-handoff')
 let somOwner=false,somEnabled=false,somMesa=false,somPanel=null,somLoading=null,somTake=null;
 player.addEventListener('play',()=>somPanel?.pause?.());
 let remaining=null,busy=false,active=null,take=null,playerUrl,zoom=1,manual=false,opener,expanded,expandedKind;
-const available=()=>somOwner||Number.isInteger(remaining)&&remaining>0;
+let trialMode=null;
+const available=()=>trialMode?remaining===1&&!take:somOwner||Number.isInteger(remaining)&&remaining>0;
 let micState='off',micAuthorized=false;
 const micMessage={
  off:'Microfone desligado',
@@ -199,11 +200,15 @@ function display(){
  el('label-mix-r-db').textContent=mix.r.disabled?(active?'Mono · sem canal direito':'Só estéreo'):mix.r.value+' dB';
  play.disabled=!take?.audio||busy||!!active;
  windPreview.disabled=!take?.audio||busy||!!active||windPending||!AudioCtx?.prototype?.createMediaElementSource;
- camera.disabled=mic.disabled=inputRole.disabled=busy||!!active;
+ camera.disabled=!!trialMode||busy||!!active;
+ mic.disabled=inputRole.disabled=busy||!!active;
+ camera.closest('.pilot-camera-choice').hidden=!!trialMode;
  cameraExpand.disabled=!take?.video&&!active?.stream?.getVideoTracks().length;
  saveWav.disabled=!take?.audio||busy||!!active;
  saveBoth.disabled=saveVideo.disabled=!take?.video||busy||!!active;
- saveCredits.disabled=openExport.disabled=continueDownload.disabled=!take?.audio||busy||!!active;
+ openExport.disabled=continueDownload.disabled=!take?.audio||busy||!!active;
+ saveCredits.disabled=!!trialMode||openExport.disabled;
+ saveCredits.hidden=!!trialMode;
  if(!take?.video)saveWav.checked=true;
  handoff.hidden=!somMesa;
  openMesa.disabled=!somMesa||!take?.audio||busy||!!active;
@@ -219,22 +224,66 @@ async function allow(operation,{quotaOptional=false}={}){
   somOwner=data.unlimited===true;
   somEnabled=data.som2030===true;
   somMesa=data.som2030Mesa===true;
+  trialMode=data.trial===true?data:null;
   remaining=Number.isInteger(data.remaining)?data.remaining:null;
  }
  else if(data.reason==='quota_exhausted')remaining=0;
  else if([401,403].includes(response.status)) {
-  remaining=null;somOwner=somEnabled=somMesa=false;
+  remaining=null;trialMode=null;somOwner=somEnabled=somMesa=false;
   mesaReady.hidden=true;mesaReady.removeAttribute('href');
   for(const kind of Object.keys(saveLinks))clearDownload(kind);
  }
  display();
- el('label-quota').textContent=somOwner?'Administrador · sem limite':remaining===null?'Acesso indisponível':remaining+' de 10 utilizações disponíveis';
+ showQuota();
  if(!response.ok||data.ok!==true) {
   throw new Error(data.reason==='quota_exhausted'?'As 10 utilizações deste mês foram usadas.':
    response.status===503?'O estúdio está temporariamente indisponível. Tenta novamente.':'Acesso indisponível. Volta a entrar na tua conta.');
  }
- if(!operation&&!quotaOptional&&!available())throw new Error('As 10 utilizações deste mês foram usadas.');
+ if(!operation&&!quotaOptional&&!available())throw new Error(trialMode?trialMessage(trialMode.trialState==='in_progress'?'trial_in_progress':'trial_used'):'As 10 utilizações deste mês foram usadas.');
  return data;
+}
+const trialMessage=(reason)=>({
+ trial_used:'O teste gratuito já foi utilizado. Para voltar a gravar, é necessário PRO Business.',
+ trial_in_progress:'Já há um teste em curso nesta conta. Fecha o outro teste ou aguarda e atualiza.',
+ trial_lease_expired:'A reserva do teste expirou. Confirma a ligação e tenta de novo.',
+}[reason]||'Não foi possível confirmar o teste gratuito. Confirma a ligação ou volta a entrar.');
+function showQuota(){
+ el('label-plan-note').hidden=!!trialMode;
+ el('label-trial-note').hidden=!trialMode;
+ const continuation=el('label-trial-next'),link=el('label-trial-next-link');
+ continuation.hidden=trialMode?.trialState!=='used';
+ if(!continuation.hidden){
+  const visitor=trialMode.trialAccount==='visitor';
+  el('label-trial-next-copy').textContent=visitor?
+   'Para subscrever é necessária uma conta profissional. A conta VISITOR não muda automaticamente.':
+   'Se quiseres continuar, abre a subscrição na tua conta profissional. Nada é contratado automaticamente.';
+  link.href=visitor?'https://www.studiosb6l.com/conta/#registration-panel':'/conta/#subscription-billing-title';
+  link.textContent=visitor?'Ver registo profissional':'Ver PRO Business na minha conta';
+ }
+ el('label-quota').textContent=trialMode?
+  (trialMode.trialState==='used'?trialMessage('trial_used'):
+   trialMode.trialState==='in_progress'?'Teste gratuito em curso nesta conta.':'Teste gratuito de áudio · 1 disponível'):
+  somOwner?'Administrador · sem limite':remaining===null?'Acesso indisponível':remaining+' de 10 utilizações disponíveis';
+}
+async function trialRequest(action,operation){
+ const response=await fetch('./acesso',{method:'POST',headers:{'X-Label-Trial-Action':action,'X-Studio-Operation':operation},
+  cache:'no-store',credentials:'same-origin',signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(10_000):undefined});
+ const data=await response.json();
+ if(data.trial===true){trialMode=data;remaining=data.remaining;showQuota();}
+ if(!response.ok||data.ok!==true||data.trial!==true){
+  const error=new Error(trialMessage(data.reason));error.reason=data.reason;throw error;
+ }
+ return data;
+}
+async function confirmTrial(take){
+ if(take.confirmed)return;
+ try{await trialRequest('complete',take.operation);}
+ catch(error){
+  if(error.reason!=='trial_lease_expired')throw error;
+  await trialRequest('reserve',take.operation);
+  await trialRequest('complete',take.operation);
+ }
+ take.confirmed=true;
 }
 function clearTake(){
  setWindPreview(false);
@@ -634,8 +683,8 @@ function clean(s){
  if(expanded&&expandedKind)paint(expanded,expandedKind,null);
  for(const meter of panel.querySelectorAll('.ctrl-vu > i'))meter.style.setProperty('--pilot-level','0%');
 }
-async function pcm24HasSamples(blob){
- // The worklet WAV begins with a 44-byte header. Every following nonzero byte
+async function pcmHasSamples(blob){
+ // Locally generated PCM WAV begins with a 44-byte header. Every following nonzero byte
  // belongs to a nonzero PCM sample (the optional final RIFF padding byte is zero).
  // Scan in small chunks so a long, silent take does not need a full WAV copy.
  const chunkSize=256*1024;
@@ -672,11 +721,29 @@ async function finish(){
   const pcm=s.pcm?.stop();
   if(s.audio?.r.state==='recording')s.audio.r.stop();
   if(s.video?.r.state==='recording')s.video.r.stop();
+  if(s.trial){
+   const wav=await wavFromAudio(await s.audio.result,s.maxSeconds);
+   if(!await pcmHasSamples(wav)){
+    say('Não foi gravado som. O teste gratuito continua disponível. Confirma a entrada e os níveis.');
+    return;
+   }
+   take={audio:wav,wav,video:null,trial:true,recordedAt:s.recordedAt,operation:s.operation};
+   s.keepTrial=true;
+   showTake();
+   try{await confirmTrial(take);}
+   catch(error){
+    take.captureWarning='A gravação foi captada, mas o teste ainda não foi confirmado. Mantém esta página aberta e volta a tentar a descarga.';
+    say(take.captureWarning);return;
+   }
+   say('Gravação de teste pronta para ouvir e descarregar em WAV.');
+   if(!document.hidden)requestAnimationFrame(()=>{if(!openExport.disabled)openExport.focus();});
+   return;
+  }
   let wav=pcm?await pcm:null;
   if(!wav&&!s.audio)throw new Error('Não foi possível captar o áudio neste navegador.');
   let audio=wav||await s.audio.result;
   let captureWarning='',usedBackup=false;
-  if(wav&&!await pcm24HasSamples(wav)){
+  if(wav&&!await pcmHasSamples(wav)){
    const backup=await s.audio?.result.catch(()=>null);
    if(await compressedHasSamples(backup)===true){
     // Prefer recoverable audio over an empty worklet take.
@@ -703,7 +770,10 @@ async function finish(){
   say(captureWarning||(s.video&&!video?'O áudio está disponível. O navegador não conseguiu guardar o vídeo.':'Gravação pronta para ouvir e descarregar.'));
   if(!document.hidden){requestAnimationFrame(()=>{if(!openExport.disabled)openExport.focus();});}
  }catch(error){say(error.message);}
- finally{clean(s);busy=false;display();}
+ finally{
+  if(s.trial&&s.operation&&!s.keepTrial)await trialRequest('cancel',s.operation).catch(()=>{});
+  clean(s);busy=false;display();
+ }
 }
 const inputOptions=()=>({echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:{ideal:2},...(mic.value?{deviceId:{exact:mic.value}}:{})});
 testInput.onclick=async()=>{
@@ -728,7 +798,7 @@ async function start(){
  el('label-countdown').textContent='A preparar…';
  const s={};
  try{
-  const video=camera.checked;
+  const video=!trialMode&&camera.checked;
   if(!navigator.mediaDevices?.getUserMedia||!AudioCtx||(!somOwner&&!supported('audio'))||(video&&!supported('video')))throw new Error('Este navegador não suporta o modo escolhido. Experimenta apenas áudio.');
   // Request permissions and activate WebAudio within the initial tap, not
   // after a network request. Recheck access before starting capture.
@@ -741,6 +811,7 @@ async function start(){
   await resumed;
   const permission=await allow();
   s.ownerCapture=permission.unlimited===true;
+  if(permission.trial===true){s.trial=true;s.maxSeconds=30;}
   clearTake();
   active=s;
   watchInput(s);
@@ -753,6 +824,11 @@ async function start(){
   try{s.audio=startRecorder(s.processed,'audio');}
   catch(error){if(!s.pcm)throw error;}
   if(video)s.video=startRecorder(new MediaStream([...s.processed.getAudioTracks(),...s.stream.getVideoTracks()]),'video');
+  if(s.trial){
+   s.operation=crypto.randomUUID();
+   await trialRequest('reserve',s.operation);
+   if(active!==s||s.finishing){await trialRequest('cancel',s.operation).catch(()=>{});return;}
+  }
   void listMics();
   if(video){
    preview.srcObject=s.stream;preview.hidden=false;cameraOff.hidden=true;
@@ -771,12 +847,13 @@ async function start(){
   try{s.audio?.r.start(250);}catch(error){if(!s.pcm)throw error;s.audio=null;}
   s.video?.r.start(250);
   s.started=performance.now();s.recordedAt=new Date().toISOString();
-  s.timer=setTimeout(()=>void finish(),360000);
+  s.timer=setTimeout(()=>void finish(),s.trial?s.maxSeconds*1000:360000);
   el('label-countdown').textContent='Agora · A gravar';
   say('A gravar localmente…');
  }catch(error){
   if(s.audio?.r.state==='recording')s.audio.r.stop();
   if(s.video?.r.state==='recording')s.video.r.stop();
+  if(s.trial&&s.operation)await trialRequest('cancel',s.operation).catch(()=>{});
   if(s.ctx||s.stream)clean(s);
   micFailure(error);
   say(camera.checked&&error?.name==='NotAllowedError'?'O microfone ou a câmara não foi autorizado. Revê as permissões deste site no navegador.':captureError(error));
@@ -789,12 +866,13 @@ recordTop.onclick=()=>void start();
 stopTop.onclick=()=>void finish();
 play.onclick=()=>{if(take?.audio)void player.play().catch(()=>say('Não foi possível reproduzir a gravação.'));};
 
-async function wavFromAudio(blob){
+async function wavFromAudio(blob,maxSeconds=null){
  if(!AudioCtx)throw new Error('Este navegador não consegue preparar WAV.');
  const context=new AudioCtx();
  try {
   const decoded=await context.decodeAudioData(await blob.arrayBuffer());
-  const channels=decoded.numberOfChannels,length=decoded.length*channels*2;
+  const samplesCount=maxSeconds===null?decoded.length:Math.min(decoded.length,Math.floor(decoded.sampleRate*maxSeconds));
+  const channels=decoded.numberOfChannels,length=samplesCount*channels*2;
   const bytes=new ArrayBuffer(44+length),out=new DataView(bytes);
   const word=(offset,value)=>[...value].forEach((x,i)=>out.setUint8(offset+i,x.charCodeAt(0)));
   word(0,'RIFF');out.setUint32(4,36+length,true);word(8,'WAVE');word(12,'fmt ');
@@ -803,7 +881,7 @@ async function wavFromAudio(blob){
   out.setUint16(32,channels*2,true);out.setUint16(34,16,true);
   word(36,'data');out.setUint32(40,length,true);
   const data=Array.from({length:channels},(_,i)=>decoded.getChannelData(i));
-  for(let n=0,pos=44;n<decoded.length;n++)for(const samples of data){
+  for(let n=0,pos=44;n<samplesCount;n++)for(const samples of data){
    const value=Math.max(-1,Math.min(1,samples[n]));
    out.setInt16(pos,value<0?value*32768:value*32767,true);pos+=2;
   }
@@ -896,7 +974,11 @@ async function save(kind){
     {name:'studiosb6l-creditos.txt',data:new Blob([creditText(c)+'\n'])},
    ],new Date(s.recordedAt));
   }
-  await allow(s.operation);
+  if(s.trial){
+   if(kind!=='wav')throw new Error('O teste gratuito permite descarregar apenas o WAV desta gravação.');
+   await confirmTrial(s);
+   await trialRequest('download',s.operation);
+  }else await allow(s.operation);
   if(handle){
    let output;
    try{
@@ -914,7 +996,7 @@ async function save(kind){
 }
 continueDownload.onclick=()=>void save(saveBoth.checked?'both':saveVideo.checked?'video':'wav');
 saveCredits.onclick=()=>{
- if(!take||busy||active)return;
+ if(!take||take.trial||busy||active)return;
  let fields;try{fields=readCredits();}catch(error){say(error.message);return;}
  const url=URL.createObjectURL(new Blob([creditText(fields)+'\n'],{type:'text/plain;charset=utf-8'}));
  const link=document.createElement('a');link.href=url;link.download='studiosb6l-creditos.txt';
