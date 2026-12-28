@@ -57,6 +57,34 @@
   <url><loc>https://www.studiosb6l.com/obras/return-to-atlantis/</loc></url>
   <url><loc>https://www.studiosb6l.com/raio-x/</loc></url>
   <url><loc>https://www.studiosb6l.com/label/</loc></url>
+  <url>
+    <loc>https://www.studiosb6l.com/es/label/tutorial/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.studiosb6l.com/es/label/tutorial/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.studiosb6l.com/en/label/tutorial/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.studiosb6l.com/en/label/tutorial/"/>
+    <video:video>
+      <video:thumbnail_loc>https://www.studiosb6l.com/assets/label-tutorials/label-tutorial-es.jpg</video:thumbnail_loc>
+      <video:title>Cómo grabar con un micrófono o una interfaz USB en LABEL</video:title>
+      <video:description>Guía paso a paso de LABEL, el estudio de STUDIOS B6L: elige un micrófono o una interfaz USB, comprueba los niveles, graba y descarga el WAV.</video:description>
+      <video:content_loc>https://www.studiosb6l.com/assets/label-tutorials/label-tutorial-es.mp4</video:content_loc>
+      <video:duration>43</video:duration>
+      <video:publication_date>2026-12-28T00:45:00+01:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://www.studiosb6l.com/en/label/tutorial/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.studiosb6l.com/es/label/tutorial/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.studiosb6l.com/en/label/tutorial/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.studiosb6l.com/en/label/tutorial/"/>
+    <video:video>
+      <video:thumbnail_loc>https://www.studiosb6l.com/assets/label-tutorials/label-tutorial-en.jpg</video:thumbnail_loc>
+      <video:title>How to record with a microphone or USB audio interface in LABEL</video:title>
+      <video:description>A step-by-step guide to the STUDIOS B6L LABEL studio: select a microphone or USB audio interface, check input levels, record a take and download the WAV.</video:description>
+      <video:content_loc>https://www.studiosb6l.com/assets/label-tutorials/label-tutorial-en.mp4</video:content_loc>
+      <video:duration>44</video:duration>
+      <video:publication_date>2026-12-28T00:45:00+01:00</video:publication_date>
+    </video:video>
+  </url>
 
 <url><loc>https://www.studiosb6l.com/obras/psalmus-ii-quare-fremuerunt-gentes/</loc><xhtml:link rel="alternate" hreflang="pt" href="https://www.studiosb6l.com/obras/psalmus-ii-quare-fremuerunt-gentes/"/><xhtml:link rel="alternate" hreflang="en" href="https://www.studiosb6l.com/en/works/psalmus-ii-quare-fremuerunt-gentes/"/></url>
 <url><loc>https://www.studiosb6l.com/en/works/psalmus-ii-quare-fremuerunt-gentes/</loc><xhtml:link rel="alternate" hreflang="pt" href="https://www.studiosb6l.com/obras/psalmus-ii-quare-fremuerunt-gentes/"/><xhtml:link rel="alternate" hreflang="en" href="https://www.studiosb6l.com/en/works/psalmus-ii-quare-fremuerunt-gentes/"/></url>
