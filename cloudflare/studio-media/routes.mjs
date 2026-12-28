@@ -9,7 +9,7 @@ import {som2030HandoffSession} from '../som2030-handoff-session.mjs';
 import {verifiedStudioOwner} from '../stems/admin.mjs';
 import {STUDIO_ASSET_PREFIX,stemsEnabled} from '../stems/routes.mjs';
 import {BUSINESS_LIMIT, businessUses, monthlyWindow, reserveBusinessUse, readMp3AnalysisReceipt} from './allowance.mjs';
-import {labelTrial,labelTrialEligible} from './label-free-trial.mjs';
+import {labelTrial,labelTrialEligible,labelTrialMode} from './label-free-trial.mjs';
 
 const lobby = '/estudio/';
 const studios = {
@@ -111,7 +111,7 @@ export async function studioAccountAvailability(env, session, {owner=false}={}) 
   if (!owner) {
     const membership=await loadPaidMembership(session.userId,env,Date.now(),{studio:true});
     if (membership?.plan==='MASTER_PRO'&&intermediateRxActive(env)) return available.includes('raio-x')?['raio-x']:[];
-    if (!membership&&available.includes('label')&&env.LABEL_FREE_TRIAL_ENABLED==='true'&&await trialEligibleForSession(env,session))return ['label'];
+    if (!membership&&available.includes('label')&&labelTrialMode(env,session)&&await trialEligibleForSession(env,session))return ['label'];
     if (membership?.plan!=='PRO_BUSINESS') return [];
   }
   return mesa ? [...available,'stems'] : available;
@@ -162,10 +162,10 @@ export async function studioMedia(request,env) {
     const professionalAccess=!studioOwner&&authorize(session,'profile:read')&&!['owner','visitor'].includes(session.role);
     // Evaluate the existing paid/approved studio route first, including exceptions.
     const membership=professionalAccess?await loadPaidMembership(session.userId,env,now,{studio:true}):null;
-    const trialFeature=id==='label'&&env.LABEL_FREE_TRIAL_ENABLED==='true';
-    const trialAccess=!studioOwner&&!membership&&trialFeature&&await trialEligibleForSession(env,session);
+    const trialMode=id==='label'?labelTrialMode(env,session):null;
+    const trialAccess=!studioOwner&&!membership&&!!trialMode&&await trialEligibleForSession(env,session);
     if (!studioOwner&&!trialAccess&&!professionalAccess) {
-      const confirmedFreeRegistration=trialFeature&&professionalAdmissionWaiverOpen(env)&&env.PROFESSIONAL_ADMISSION_FREE_PUBLIC==='true';
+      const confirmedFreeRegistration=trialMode==='public'&&professionalAdmissionWaiverOpen(env)&&env.PROFESSIONAL_ADMISSION_FREE_PUBLIC==='true';
       return !file ? page(401,studio.title,`<p>${confirmedFreeRegistration?'Entra com a tua conta. Para experimentar e poder subscrever depois na mesma conta, escolhe a conta profissional gratuita.':'Entra com a tua conta profissional.'}</p><p>${account} · ${confirmedFreeRegistration?registerLabelTrial:register}</p>`)
         : json(401,'sign_in_required');
     }
