@@ -1,0 +1,44 @@
+// Free Label uses a separate credit from the paid shared monthly allowance.
+export const LABEL_TRIAL_SECONDS=30;
+const LEASE_MS=120_000;
+const operationPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const eligible="a.id=? AND a.role='visitor' AND a.verified=1 AND a.disabled=0";
+const accountExists="EXISTS (SELECT 1 FROM accounts a WHERE "+eligible+")";
+export async function labelTrialEligible(db,session){
+ if(session?.verified!==true||session.disabled||session.role!=='visitor'||!session.userId)return false;
+ return !!await db.prepare("SELECT 1 AS eligible FROM accounts a WHERE "+eligible).bind(session.userId).first();
+}
+export async function labelTrial(db,accountId,now,{action,operation}={}){
+ async function read(){
+  return db.prepare("SELECT operation_id,expires_at,consumed_at FROM label_free_trials WHERE account_id=?").bind(accountId).first();
+ }
+ function status(row,ok=true,reason){
+  const state=row?.consumed_at!=null?'used':row?.expires_at>now?'in_progress':'available';
+  return {ok,trial:true,remaining:state==='available'?1:0,trialState:state,maxSeconds:LABEL_TRIAL_SECONDS,...(reason?{reason}:{})};
+ }
+ if(!action)return status(await read());
+ if(!['reserve','complete','cancel','download'].includes(action)||!operationPattern.test(operation??''))return status(await read(),false,'invalid_trial_operation');
+ if(!await db.prepare("SELECT 1 AS eligible FROM accounts a WHERE "+eligible).bind(accountId).first())
+  return {ok:false,trial:true,remaining:0,trialState:'unavailable',reason:'sign_in_required'};
+ if(action==='reserve'){
+  await db.prepare(`INSERT INTO label_free_trials(account_id,operation_id,reserved_at,expires_at,consumed_at)
+    SELECT a.id,?,?,?,NULL FROM accounts a WHERE ${eligible}
+    ON CONFLICT(account_id) DO UPDATE SET operation_id=excluded.operation_id,
+      reserved_at=excluded.reserved_at,expires_at=excluded.expires_at
+    WHERE label_free_trials.consumed_at IS NULL AND label_free_trials.expires_at<=excluded.reserved_at`)
+    .bind(operation,now,now+LEASE_MS,accountId).run();
+ }else if(action==='complete'){
+  await db.prepare("UPDATE label_free_trials SET consumed_at=? WHERE account_id=? AND operation_id=? AND consumed_at IS NULL AND expires_at>? AND "+accountExists)
+    .bind(now,accountId,operation,now,accountId).run();
+ }else if(action==='cancel'){
+  await db.prepare("DELETE FROM label_free_trials WHERE account_id=? AND operation_id=? AND consumed_at IS NULL AND "+accountExists)
+    .bind(accountId,operation,accountId).run();
+ }
+ const row=await read();
+ const owned=row?.operation_id===operation;
+ if(action==='cancel')return status(row);
+ if(owned&&((action!=='reserve'&&row.consumed_at!=null)||(action==='reserve'&&row.consumed_at==null&&row.expires_at>now)))return status(row);
+ if(row?.consumed_at!=null)return status(row,false,'trial_used');
+ if(row?.expires_at>now)return status(row,false,'trial_in_progress');
+ return status(row,false,'trial_lease_expired');
+}
