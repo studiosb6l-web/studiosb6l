@@ -336,6 +336,13 @@ body:has(.b6l-support-floater:not([hidden])) #b6l-support-robot .b6l-support-per
 </style>
 
 <style id="b6l-home-focus">
+#industry,.b6l-home-more #hero-license-action,#hero-pro-action,#industry-nav{display:none!important}
+#b6l-home-sync#b6l-home-sync{max-width:760px;gap:8px;padding:12px 16px;margin-block:14px;scroll-margin-top:5rem}
+#b6l-home-sync .b6l-sync-kicker{display:none}
+#b6l-home-sync h2#b6l-home-sync-title{font-size:clamp(1.05rem,2.4vw,1.35rem);margin:0 0 .25rem}
+#b6l-home-sync .b6l-sync-summary p{margin:0}
+#b6l-home-sync a#b6l-home-sync-link{min-height:44px;padding:.4rem .65rem}
+
 /* Keep these directories available at their own URLs, off the front page. */
 .b6l-artist-discovery,
 #artists-highlight,
@@ -1268,6 +1275,7 @@ function sync(){
 }
 function follow(){
  const l=lang(),h=location.hash;
+ if(h==='#industry') document.getElementById('b6l-home-sync')?.scrollIntoView();
  if(h==='#b6l-legacy-film-rail') location.replace(roots[l]+'#b6l-founder-films');
  if(h==='#artist-window') location.replace('/concertos/artistas/?lang='+l+'#artist-window');
  if(['#behind-the-scenes','#b6l-magic-global-ed','#b6l-opening'].includes(h))location.replace(roots[l]+'#b6l-founder-media');
