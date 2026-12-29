@@ -1,3 +1,4 @@
+import {isProvenancePath,provenanceMode,provenanceRoute} from './provenance/routes.mjs';
 import {vocalistOpportunities,VOCALIST_OPPORTUNITIES,VOCALIST_APPLICATIONS,LEGACY_APPLICATION} from './vocalist-opportunities.mjs';
 import {privateInboxApi} from './private-inbox-api.mjs';
 import {musicStoreQuoteApi} from './music-store-quote.mjs';
@@ -58,6 +59,13 @@ async function dispatch(request,env={},ctx){
     return reply(503,{success:false,error:'File storage is suspended',code:'R2_SUSPENDED'});
   if(path==='/api/storage-status'&&request.method==='GET')
     return reply(200,{r2Enabled:false,uploadsEnabled:false,downloadsEnabled:false,reason:'founder_suspension'});
+  // Opt-in dedicated seal pilot. Only available in an isolated test worker.
+  if(path==='/provenance-client.mjs'&&request.method==='GET'&&provenanceMode(env,request.url)&&env.STUDIO_MEDIA_ASSETS){
+    const asset=await env.STUDIO_MEDIA_ASSETS.fetch(new Request(new URL(path,request.url)));
+    if(!asset.ok)return reply(404,{error:'Not found'});
+    return new Response(asset.body,{headers:{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+  }
+  if(isProvenancePath(path)&&provenanceMode(env,request.url))return provenanceRoute(request,env,{owner:async req=>verifiedStudioOwner(await resolveSession(req,env),env)});
   // Preview blocks all mutations, including signed webhooks, even if a base
   // configuration unexpectedly supplies production bindings or secrets.
   if(env.PREVIEW_ISOLATED==='true'){
