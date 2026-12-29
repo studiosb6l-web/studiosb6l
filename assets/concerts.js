@@ -1,15 +1,15 @@
 (() => {
   const translations = {
-    pt: ['Concertos e bilhetes', 'Concertos, ópera e festivais em Portugal, Espanha e no resto do mundo.', 'Portugal', 'Espanha', 'Em breve'],
-    es: ['Conciertos y entradas', 'Conciertos, ópera y festivales en Portugal, España y el resto del mundo.', 'Portugal', 'España', 'Próximamente'],
-    en: ['Concerts and tickets', 'Concerts, opera and festivals in Portugal, Spain and around the world.', 'Portugal', 'Spain', 'Coming soon'],
-    fr: ['Concerts et billets', 'Concerts, opéras et festivals au Portugal, en Espagne et dans le monde.', 'Portugal', 'Espagne', 'Bientôt'],
-    de: ['Konzerte und Tickets', 'Konzerte, Oper und Festivals in Portugal, Spanien und weltweit.', 'Portugal', 'Spanien', 'In Kürze'],
-    ja: ['コンサートとチケット', 'ポルトガル、スペイン、世界各地のコンサート、オペラ、音楽フェスティバル。', 'ポルトガル', 'スペイン', '近日公開'],
-    zh: ['演出与购票', '葡萄牙、西班牙及全球各地的音乐会、歌剧和音乐节。', '葡萄牙', '西班牙', '即将推出'],
-    ar: ['الحفلات والتذاكر', 'حفلات موسيقية وأوبرا ومهرجانات في البرتغال وإسبانيا وحول العالم.', 'البرتغال', 'إسبانيا', 'قريبًا'],
-    ru: ['Концерты и билеты', 'Концерты, опера и фестивали в Португалии, Испании и по всему миру.', 'Португалия', 'Испания', 'Скоро'],
-    uk: ['Концерти та квитки', 'Концерти, опера та фестивалі в Португалії, Іспанії та по всьому світу.', 'Португалія', 'Іспанія', 'Незабаром']
+    pt: ['Concertos e bilhetes', 'Concertos, ópera e espetáculos em França e Espanha.', 'França', 'Espanha', 'Em breve'],
+    es: ['Conciertos y entradas', 'Conciertos, ópera y espectáculos en Francia y España.', 'Francia', 'España', 'Próximamente'],
+    en: ['Concerts and tickets', 'Concerts, opera and shows in France and Spain.', 'France', 'Spain', 'Coming soon'],
+    fr: ['Concerts et billets', 'Concerts, opéras et spectacles en France et en Espagne.', 'France', 'Espagne', 'Bientôt'],
+    de: ['Konzerte und Tickets', 'Konzerte, Oper und Shows in Frankreich und Spanien.', 'Frankreich', 'Spanien', 'In Kürze'],
+    ja: ['コンサートとチケット', 'フランスとスペインのコンサート、オペラ、公演。', 'フランス', 'スペイン', '近日公開'],
+    zh: ['演出与购票', '法国和西班牙的音乐会、歌剧与演出。', '法国', '西班牙', '即将推出'],
+    ar: ['الحفلات والتذاكر', 'حفلات موسيقية وأوبرا وعروض في فرنسا وإسبانيا.', 'فرنسا', 'إسبانيا', 'قريبًا'],
+    ru: ['Концерты и билеты', 'Концерты, опера и спектакли во Франции и Испании.', 'Франция', 'Испания', 'Скоро'],
+    uk: ['Концерти та квитки', 'Концерти, опера та вистави у Франції та Іспанії.', 'Франція', 'Іспанія', 'Незабаром']
   };
 
   const guideActions = {
@@ -20,17 +20,19 @@
   const shortcut = document.querySelector('.b6l-concert-shortcut');
   const section = document.getElementById('concertos');
   const highlight = document.getElementById('concerts-highlight');
-  const labels = ['title', 'description', 'portugal', 'spain', 'soon'];
+  const labels = ['title', 'description', 'france', 'spain', 'soon'];
   const international = {"pt": "Agenda internacional", "es": "Agenda internacional", "en": "International concert guide", "fr": "Agenda international", "de": "Internationale Konzerttermine", "ja": "世界の公演情報", "zh": "国际演出指南", "ar": "دليل الحفلات الدولي", "ru": "Международная афиша", "uk": "Міжнародна афіша"};
 
   function translate() {
     const requested = root.lang.toLowerCase().split('-')[0];
     const language = Object.hasOwn(translations, requested) ? requested : 'en';
     const copy = translations[language];
+    if(!shortcut)return;
     shortcut.querySelector('span').textContent = copy[0];
 
     if (section) {
-      section.querySelector('[data-concert="international"]').textContent = international[language];
+      section.querySelector('[data-concert="international"]').textContent = copy[0];
+      section.querySelectorAll('[data-concert-link]').forEach(a=>{a.href='/concertos/?country='+a.dataset.concertLink+'&lang='+language+'#pesquisar';a.textContent=guideActions[language];});
       labels.forEach((label, index) => {
         section.querySelectorAll('[data-concert="' + label + '"]').forEach(element => {
           element.textContent = copy[index];
