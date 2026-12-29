@@ -1,27 +1,8 @@
 {
   "enabled": true,
-  "updatedAt": "2026-12-21T08:00:00.000Z",
+  "updatedAt": "2026-12-29T08:00:00.000Z",
   "collection": "verified_mixed_snapshot",
   "items": [
-    {
-      "id": "jobtech-31630562",
-      "title": "Norrköpings Symfoniorkester söker Alternerande stämledare valthorn",
-      "country": "Suécia",
-      "countryCode": "SE",
-      "languages": [
-        "sv"
-      ],
-      "category": "contratacao",
-      "source": "Arbetsförmedlingen JobSearch",
-      "url": "/oportunidades/ver/?id=jobtech-31630562",
-      "description": "Scenkonst Öst AB · Norrköping · Suécia. Consulta as condições e a candidatura no anúncio oficial. Título preservado no idioma original.",
-      "expiresAt": "2026-12-28T00:00:00.000Z",
-      "deadlineDate": "2026-12-28",
-      "verified": true,
-      "verifiedAt": "2026-12-02T12:41:08.935Z",
-      "city": "Norrköping",
-      "role": "Trompista — orquestra sinfónica"
-    },
     {
       "id": "jobtech-31677948",
       "title": "Stämledare violin 2",
