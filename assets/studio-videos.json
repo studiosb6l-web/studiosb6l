@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T12:51:16.191193+00:00",
+  "updated": "2026-12-29T20:33:39.915242+00:00",
   "channels": {
     "disney": [
       {
@@ -101,6 +101,22 @@
     ],
     "warner": [
       {
+        "youtubeId": "Ptdc4HMh_FI",
+        "title": "It’s all been building to this. Dune: Part Three is NOW PLAYING in theaters and IMAX.",
+        "source": "Warner Bros.",
+        "published": "2026-12-29T18:00:34Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=Ptdc4HMh_FI"
+      },
+      {
+        "youtubeId": "RMMo-ghHjYE",
+        "title": "Prepare yourself. #PanicCarefully Panic Carefully - in theaters and IMAX April 9, 2027.",
+        "source": "Warner Bros.",
+        "published": "2026-12-29T17:00:23Z",
+        "videoVerified": true,
+        "url": "https://www.youtube.com/watch?v=RMMo-ghHjYE"
+      },
+      {
         "youtubeId": "8CwVTIv7Xp4",
         "title": "\"Because I adore this universe.\" Thank you, Denis. 🧡",
         "source": "Warner Bros.",
@@ -179,22 +195,6 @@
         "published": "2026-12-19T16:00:23Z",
         "videoVerified": true,
         "url": "https://www.youtube.com/watch?v=DvUG5u6LbiU"
-      },
-      {
-        "youtubeId": "vaZ5NjB9RBw",
-        "title": "The ride of a lifetime. Dune: Part Three is NOW PLAYING in theaters and IMAX. #DuneMovie",
-        "source": "Warner Bros.",
-        "published": "2026-12-19T14:00:09Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=vaZ5NjB9RBw"
-      },
-      {
-        "youtubeId": "JXOazY01qEI",
-        "title": "Dune: Part Three | Now Playing in theaters and IMAX",
-        "source": "Warner Bros.",
-        "published": "2026-12-19T01:19:19Z",
-        "videoVerified": true,
-        "url": "https://www.youtube.com/watch?v=JXOazY01qEI"
       }
     ]
   }
