@@ -575,20 +575,21 @@ set();new MutationObserver(set).observe(document.documentElement,{attributes:tru
 .b6l-ticket-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin:.5rem 0 1.5rem}
 .b6l-ticket-grid a{min-width:0;display:grid;gap:.22rem;padding:.85rem 1rem;border:1px solid #ab8f58;border-radius:12px;background:#192a41;color:#f9e3b2;text-decoration:none;overflow-wrap:anywhere}
 .b6l-ticket-go{display:inline-grid;place-items:center;justify-self:start;min-height:44px;padding:.18rem .75rem;margin:.28rem 0 0;border-radius:4px;background:#f4d28d;color:#1b1b20!important;font-size:1rem!important;font-weight:900;letter-spacing:.015em}
-.b6l-ticket-grid a:hover{background:#233953}.b6l-ticket-grid a:focus-visible{outline:3px solid #fff;outline-offset:3px}.b6l-ticket-grid span{font-size:.92em;color:#e5e3df}
+.b6l-ticket-country{display:flex;align-items:center;gap:.55rem;font-size:1.15rem!important}.b6l-ticket-icon{width:26px;height:26px;flex:none}.b6l-ticket-fr~.b6l-ticket-go{background:#c9e2ff;color:#142e57!important}.b6l-ticket-es~.b6l-ticket-go{background:#ffdb91;color:#3b2502!important}
+/* Vintage ticket stubs, with paper, notches and a perforated edge. */
+.b6l-ticket-grid a{position:relative;padding:.9rem 1rem .9rem 2.45rem;border:1px solid #c0a475;border-radius:6px;color:#292016;background:radial-gradient(circle at 0 50%,#101d2e 0 7px,transparent 8px),radial-gradient(circle at 100% 50%,#101d2e 0 7px,transparent 8px),repeating-linear-gradient(0deg,#fff1ce,#fff1ce 3px,#f9e7bd 4px);min-height:110px}
+.b6l-ticket-grid a::before{content:"";position:absolute;inset:8px auto 8px 1.65rem;border-left:2px dashed #9a7446;pointer-events:none}
+.b6l-ticket-grid a .b6l-ticket-country,.b6l-ticket-grid a span:not(.b6l-ticket-go){color:#34271b}.b6l-ticket-country strong{font-family:Georgia,serif;font-weight:800}
+.b6l-ticket-fr~.b6l-ticket-go{background:#1d4472;color:white!important}.b6l-ticket-es~.b6l-ticket-go{background:#8c3830;color:white!important}
+.b6l-ticket-grid a:hover{border-color:#fff1b7;box-shadow:0 0 0 2px #cdb071}.b6l-ticket-grid a:focus-visible{outline:3px solid #fff;outline-offset:3px}.b6l-ticket-grid span{font-size:.92em;color:#e5e3df}
 @media(max-width:600px){.b6l-ticket-grid{grid-template-columns:1fr}}
 </style>
 <section class="wrap" id="b6l-ticket-links" aria-labelledby="b6l-ticket-heading">
 <h2 id="b6l-ticket-heading" data-b6l-ticket="0">Show tickets</h2>
 <p data-b6l-ticket="1">Affiliate links. STUDIOS B6L may earn a commission on eligible purchases. You buy directly from the ticket seller.</p>
 <div class="b6l-ticket-grid">
-<a rel="sponsored noopener noreferrer" href="https://www.awin1.com/cread.php?awinmid=12494&amp;awinaffid=3158400&amp;clickref=b6l-home-fr&amp;ued=https%3A%2F%2Fwww.fnacspectacles.com%2F"><strong data-b6l-ticket="2">Tickets in France</strong><span>Fnac Spectacles</span><span class="b6l-ticket-go" data-b6l-ticket-go>Click here</span></a>
-<a rel="sponsored noopener noreferrer" href="https://www.awin1.com/cread.php?awinmid=13034&amp;awinaffid=3158400&amp;clickref=b6l-home-es&amp;ued=https%3A%2F%2Fwww.elcorteingles.es%2Fentradas%2F"><strong data-b6l-ticket="3">Tickets in Spain</strong><span>Entradas El Corte Inglés</span><span class="b6l-ticket-go" data-b6l-ticket-go>Click here</span></a>
-</div>
-<h3 data-b6l-ticket="4">Featured shows</h3>
-<div class="b6l-ticket-grid">
-<a rel="sponsored noopener noreferrer" href="https://www.awin1.com/cread.php?awinmid=12494&amp;awinaffid=3158400&amp;clickref=b6l-home-fr-show&amp;ued=https%3A%2F%2Fwww.fnacspectacles.com%2Fevent%2Fmichel-jonasz-et-jean-yves-dangelo-saison-5-tournee-les-folies-bergere-21069268%2F"><strong>Michel Jonasz &amp; Jean-Yves d’Angelo</strong><span>Paris · Folies Bergère · <time datetime="2027-01-31">31 Jan 2027</time></span></a>
-<a rel="sponsored noopener noreferrer" href="https://www.awin1.com/cread.php?awinmid=13034&amp;awinaffid=3158400&amp;clickref=b6l-home-es-show&amp;ued=https%3A%2F%2Fwww.elcorteingles.es%2Fentradas%2Fconciertos%2Fentradas-jorge-vercillo-barcelona-60890608901966%2F"><strong>Jorge Vercillo · Tour Europa 2027</strong><span>Barcelona · <time datetime="2027-02-23">23 Feb 2027</time></span></a>
+<a rel="sponsored noopener noreferrer" href="https://www.awin1.com/cread.php?awinmid=12494&amp;awinaffid=3158400&amp;clickref=b6l-home-fr&amp;ued=https%3A%2F%2Fwww.fnacspectacles.com%2F"><span class="b6l-ticket-country b6l-ticket-fr"><svg class="b6l-ticket-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><path d="M3 5h18v4a3 3 0 0 0 0 6v4H3v-4a3 3 0 0 0 0-6V5Z"/><path stroke-dasharray="2 2" d="M15 5v14"/></svg><strong data-b6l-ticket="2">Tickets in France</strong></span><span>Fnac Spectacles</span><span class="b6l-ticket-go" data-b6l-ticket-go>Click here</span></a>
+<a rel="sponsored noopener noreferrer" href="https://www.awin1.com/cread.php?awinmid=13034&amp;awinaffid=3158400&amp;clickref=b6l-home-es&amp;ued=https%3A%2F%2Fwww.elcorteingles.es%2Fentradas%2F"><span class="b6l-ticket-country b6l-ticket-es"><svg class="b6l-ticket-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><path d="M3 5h18v4a3 3 0 0 0 0 6v4H3v-4a3 3 0 0 0 0-6V5Z"/><path stroke-dasharray="2 2" d="M15 5v14"/></svg><strong data-b6l-ticket="3">Tickets in Spain</strong></span><span>Entradas El Corte Inglés</span><span class="b6l-ticket-go" data-b6l-ticket-go>Click here</span></a>
 </div>
 </section>
 <script id="b6l-ticket-language">
@@ -606,7 +607,6 @@ const locale=document.documentElement.lang.toLowerCase().split('-')[0];
 const lang=Object.hasOwn(copies,locale)?locale:'en';
 for(const el of panel.querySelectorAll('[data-b6l-ticket]'))el.textContent=copies[lang][Number(el.dataset.b6lTicket)];
 for(const el of panel.querySelectorAll('[data-b6l-ticket-go]'))el.textContent=Object.hasOwn(buttons,locale)?buttons[locale]:buttons.en;
-for(const el of panel.querySelectorAll('time'))el.textContent=new Intl.DateTimeFormat(lang,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(el.dateTime));
 }
 localize();new MutationObserver(localize).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
