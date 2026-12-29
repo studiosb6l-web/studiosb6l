@@ -201,7 +201,7 @@
  root.lang = locale === 'zh' ? 'zh-Hans' : locale;
  root.dir = locale === 'ar' ? 'rtl' : 'ltr';
  const localizedLink = document.querySelector('#ios-guide a[href="/"]');
- if (localizedLink) localizedLink.href = '/?lang=' + locale;
+ if (localizedLink) { const home = new URL('/', location.origin); home.searchParams.set('lang', locale); localizedLink.href = home.href; }
  window.b6lAppCopy = (i, fallback) => t?.[i] || fallback;
  if (!t) return;
  document.title = t[0];

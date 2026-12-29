@@ -1,0 +1,40 @@
+#b6l-ticket-agenda,#b6l-ticket-highlights{color:#f3e8d0}
+#b6l-ticket-agenda{max-width:1180px;margin:auto;padding:20px;box-sizing:border-box;font-family:system-ui,sans-serif}
+#b6l-ticket-agenda h1,#b6l-ticket-highlights h2{color:#ffe0a2;font-family:Georgia,serif;font-weight:600}
+#b6l-ticket-agenda h1{font-size:clamp(2rem,4vw,3rem);margin:.5em 0}
+#b6l-ticket-agenda .ticket-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#b6l-ticket-agenda .ticket-nav a{color:#ffe0a2}
+#b6l-ticket-agenda .ticket-panel{background:#122135;border:1px solid #aa8d55;border-radius:16px;padding:clamp(16px,3vw,30px);margin:18px 0}
+#b6l-ticket-agenda select,#b6l-ticket-agenda input,#b6l-ticket-agenda button,#b6l-ticket-highlights button{font:inherit;min-height:44px;background:#1a2e47;border:1px solid #b69a63;color:#ffedc8;border-radius:8px;padding:.65rem;box-sizing:border-box;min-width:0}
+#b6l-ticket-agenda .ticket-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+#b6l-ticket-agenda input[type=search]{grid-column:1/-1;width:100%}
+#b6l-ticket-agenda .ticket-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#b6l-ticket-agenda .ticket-event{display:flex;flex-direction:column;min-width:0;overflow:hidden;background:#101b30;border:1px solid #b69a63;border-radius:12px}
+#b6l-ticket-agenda .ticket-event img{width:100%;height:auto;aspect-ratio:16/10;object-fit:contain;background:#101321;padding:0}
+#b6l-ticket-agenda .ticket-event-body{padding:14px;display:flex;flex:1;flex-direction:column;gap:6px;min-width:0}
+#b6l-ticket-agenda .ticket-event-body h3{margin:0;color:#ffe0a2;font:600 clamp(1.05rem,2vw,1.35rem) Georgia,serif;overflow-wrap:anywhere}
+#b6l-ticket-agenda .ticket-event-body p{margin:3px 0;overflow-wrap:anywhere}
+#b6l-ticket-agenda .ticket-kicker{font-size:.82rem;color:#c9ae76}
+#b6l-ticket-agenda .ticket-buy,#b6l-ticket-agenda #ticket-all{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:.65rem 1rem;background:#efcf89;color:#172135;font-weight:800;border-radius:8px;text-decoration:none;margin-top:auto;box-sizing:border-box}
+#b6l-ticket-agenda #ticket-all{width:fit-content;margin:1rem 0}
+#b6l-ticket-agenda .ticket-pager{display:flex;align-items:center;justify-content:center;gap:12px;margin:20px 0}
+#b6l-ticket-agenda button:disabled{opacity:.5}
+#b6l-ticket-agenda #ticket-status{scroll-margin-top:5rem}
+#b6l-ticket-highlights{background:#102034;border:1px solid #a68a55;border-radius:18px;padding:clamp(12px,3vw,26px);box-sizing:border-box;text-align:center;margin:15px auto 28px}
+#b6l-ticket-highlights h2{font-size:clamp(1.35rem,3vw,2rem);margin:5px 0}
+#b6l-ticket-highlights [data-highlight-grid]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2vw,18px)}
+#b6l-ticket-highlights .highlight-card{border:1px solid #9c8050;background:#111b2c;border-radius:12px;overflow:hidden;padding:clamp(8px,1.5vw,16px);min-width:0}
+#b6l-ticket-highlights .highlight-card h3{color:#ffe0a2;font-size:clamp(1.15rem,2.4vw,1.65rem);margin:0 0 .65rem}
+#b6l-ticket-highlights .highlight-poster{display:block;color:#ffe0a2;text-decoration:none;min-width:0}
+#b6l-ticket-highlights .highlight-poster img{display:block;width:100%;height:clamp(150px,24vw,280px);object-fit:contain;background:#0a1220;border-radius:8px}
+#b6l-ticket-highlights .highlight-body{display:grid;gap:6px;padding:.6rem 0;min-height:108px;align-content:center}
+#b6l-ticket-highlights .highlight-body strong{color:#ffe0a2;overflow-wrap:anywhere;font-size:clamp(.88rem,1.8vw,1.2rem)}
+#b6l-ticket-highlights .highlight-body span{font-size:clamp(.78rem,1.4vw,1rem)}
+#b6l-ticket-highlights .highlight-buy{display:inline-flex;justify-content:center;align-items:center;min-height:44px;background:#efce86;color:#142135!important;border-radius:7px;font-weight:800;padding:6px 8px}
+#b6l-ticket-highlights .highlight-controls{display:flex;align-items:center;justify-content:center;gap:10px}
+#b6l-ticket-highlights .highlight-controls button{min-width:44px}
+#b6l-ticket-highlights .highlight-all{display:inline-flex;align-items:center;min-height:44px;color:#ffe0a2;text-decoration:underline}
+#b6l-ticket-highlights [data-highlight-pause]{margin:12px 0 0}
+#b6l-ticket-highlights [data-agenda-copy="31"]{font-size:.87rem;color:#d9d3c7}
+@media(max-width:720px){#b6l-ticket-agenda .ticket-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#b6l-ticket-agenda .ticket-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:390px){#b6l-ticket-agenda{padding:10px}#b6l-ticket-agenda .ticket-grid{grid-template-columns:1fr}}
