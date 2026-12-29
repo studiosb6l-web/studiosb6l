@@ -336,6 +336,11 @@ body:has(.b6l-support-floater:not([hidden])) #b6l-support-robot .b6l-support-per
 </style>
 
 <style id="b6l-home-focus">
+body.b6l-cinematic-home .header-shortcuts{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;max-width:760px;margin-inline:auto}
+body.b6l-cinematic-home .header-shortcuts a[data-shortcut="account"]{grid-column:1/-1}
+body.b6l-cinematic-home .header-shortcuts :is(#studio-education-menu,#sync-nav){display:flex!important;align-items:center;justify-content:center;text-align:center;min-height:44px;min-width:0;padding:7px 8px;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box}
+body.b6l-cinematic-home #music-for-film{display:none!important}
+
 #industry,.b6l-home-more #hero-license-action,#hero-pro-action,#industry-nav{display:none!important}
 #b6l-home-sync#b6l-home-sync{max-width:760px;gap:8px;padding:12px 16px;margin-block:14px;scroll-margin-top:5rem}
 #b6l-home-sync .b6l-sync-kicker{display:none}
@@ -362,10 +367,11 @@ a[href^="/distribuidores/"] { display: none !important; }
 </style>
 </head><body class="b6l-cinematic-home">
 <div class="b6l-theatre-backdrop" aria-hidden="true"></div>
-<header><div class="nav"><a class="brand official-brand-link" href="#home"><img class="official-brand-badge" src="/assets/brand/studiosb6l-logo-navy.png" alt="" width="58" height="58"><span class="official-brand-signature" lang="en" dir="ltr"><span class="official-brand-wordmark">STUDIOSB6L</span><span class="official-brand-subtitle">International Music Platform</span></span></a><nav aria-label="Main navigation"><a href="#vision" data-vip-nav-secondary>VISION</a><a hidden data-founder-catalogue-secondary href="/catalogue.html#artist" data-vip-nav-secondary>BANDA 6 LATINOS</a><a hidden data-founder-catalogue-secondary href="/catalogue.html#music" data-vip-nav-secondary>MUSIC</a><a hidden data-founder-catalogue-secondary href="/catalogue.html#selected-works" id="selected-nav">WORKS</a><a href="/catalogue.html#catalogue" id="catalog-nav">MUSIC CATALOGUE</a><a href="/catalogue.html#where-to-listen" id="where-to-listen-nav"><span class="b6l-release-label"><span data-release-lang="en">Where to listen</span><span data-release-lang="pt">Onde ouvir</span><span data-release-lang="es">Dónde escuchar</span><span data-release-lang="fr">Où écouter</span><span data-release-lang="de">Wo du hören kannst</span><span data-release-lang="ja">音楽を聴く</span><span data-release-lang="zh">在哪里听</span><span data-release-lang="ar">أين تستمع</span><span data-release-lang="ru">Где слушать</span><span data-release-lang="uk">Де слухати</span></span></a><a hidden data-founder-catalogue-secondary href="/catalogue.html#stage" data-vip-nav-secondary>OPERA & THEATRE</a><a href="#listen" data-vip-nav-secondary>LISTEN</a><a href="#founder">FOUNDER</a><a href="/licenciamento/#original-music-for-film" id="sync-nav"><span class="b6l-release-label"><span data-release-lang="en">Licensing for film &amp; TV</span><span data-release-lang="pt">Licenciamento para cinema e TV</span><span data-release-lang="es">Licencias para cine y televisión</span><span data-release-lang="fr">Licences pour le cinéma et la télévision</span><span data-release-lang="de">Musiklizenzen für Film und TV</span><span data-release-lang="ja">映画・テレビ向けライセンス</span><span data-release-lang="zh">影视音乐授权</span><span data-release-lang="ar">ترخيص الموسيقى للسينما والتلفزيون</span><span data-release-lang="ru">Лицензирование музыки для кино и ТВ</span><span data-release-lang="uk">Ліцензування музики для кіно й ТБ</span></span></a><a href="#industry" data-vip-nav-secondary id="industry-nav">FOR PRODUCERS</a><a hidden data-founder-catalogue-secondary href="/benvindo-da-silva/#film-festival-submissions" data-vip-nav-secondary id="festival-nav">FILMFREEWAY</a><a href="/contacto/" id="b6l-nav-support" data-audit-contact-link>CONTACT</a></nav><label for="language" style="font-size:.75rem;color:#d9b978">LANG <select class="lang-picker" id="language" aria-label="Choose website language"><option value="es">🇪🇸 ES</option><option value="en" selected>🇬🇧 EN</option><option value="fr">🇫🇷 FR</option><option value="de">🇩🇪 DE</option><option value="pt">🇵🇹 PT</option><option value="ja">🇯🇵 日本語</option><option value="zh">🇨🇳 简体中文</option><option value="ar">🇸🇦 العربية</option><option value="ru">🇷🇺 RU</option><option value="uk">🇺🇦 UK</option></select></label></div>
+<header><div class="nav"><a class="brand official-brand-link" href="#home"><img class="official-brand-badge" src="/assets/brand/studiosb6l-logo-navy.png" alt="" width="58" height="58"><span class="official-brand-signature" lang="en" dir="ltr"><span class="official-brand-wordmark">STUDIOSB6L</span><span class="official-brand-subtitle">International Music Platform</span></span></a><nav aria-label="Main navigation"><a href="#vision" data-vip-nav-secondary>VISION</a><a hidden data-founder-catalogue-secondary href="/catalogue.html#artist" data-vip-nav-secondary>BANDA 6 LATINOS</a><a hidden data-founder-catalogue-secondary href="/catalogue.html#music" data-vip-nav-secondary>MUSIC</a><a hidden data-founder-catalogue-secondary href="/catalogue.html#selected-works" id="selected-nav">WORKS</a><a href="/catalogue.html#catalogue" id="catalog-nav">MUSIC CATALOGUE</a><a href="/catalogue.html#where-to-listen" id="where-to-listen-nav"><span class="b6l-release-label"><span data-release-lang="en">Where to listen</span><span data-release-lang="pt">Onde ouvir</span><span data-release-lang="es">Dónde escuchar</span><span data-release-lang="fr">Où écouter</span><span data-release-lang="de">Wo du hören kannst</span><span data-release-lang="ja">音楽を聴く</span><span data-release-lang="zh">在哪里听</span><span data-release-lang="ar">أين تستمع</span><span data-release-lang="ru">Где слушать</span><span data-release-lang="uk">Де слухати</span></span></a><a hidden data-founder-catalogue-secondary href="/catalogue.html#stage" data-vip-nav-secondary>OPERA & THEATRE</a><a href="#listen" data-vip-nav-secondary>LISTEN</a><a href="#founder">FOUNDER</a><a href="#industry" data-vip-nav-secondary id="industry-nav">FOR PRODUCERS</a><a hidden data-founder-catalogue-secondary href="/benvindo-da-silva/#film-festival-submissions" data-vip-nav-secondary id="festival-nav">FILMFREEWAY</a><a href="/contacto/" id="b6l-nav-support" data-audit-contact-link>CONTACT</a></nav><label for="language" style="font-size:.75rem;color:#d9b978">LANG <select class="lang-picker" id="language" aria-label="Choose website language"><option value="es">🇪🇸 ES</option><option value="en" selected>🇬🇧 EN</option><option value="fr">🇫🇷 FR</option><option value="de">🇩🇪 DE</option><option value="pt">🇵🇹 PT</option><option value="ja">🇯🇵 日本語</option><option value="zh">🇨🇳 简体中文</option><option value="ar">🇸🇦 العربية</option><option value="ru">🇷🇺 RU</option><option value="uk">🇺🇦 UK</option></select></label></div>
 <nav class="header-shortcuts" aria-label="Services">
 <a data-shortcut="account" href="/conta/">Sign in / Create an account</a>
 <a id="studio-education-menu" href="/educacao/">Music education</a>
+<a href="/licenciamento/#original-music-for-film" id="sync-nav"><span class="b6l-release-label"><span data-release-lang="en">Licensing for film &amp; TV</span><span data-release-lang="pt">Licenciamento para cinema e TV</span><span data-release-lang="es">Licencias para cine y televisión</span><span data-release-lang="fr">Licences pour le cinéma et la télévision</span><span data-release-lang="de">Musiklizenzen für Film und TV</span><span data-release-lang="ja">映画・テレビ向けライセンス</span><span data-release-lang="zh">影视音乐授权</span><span data-release-lang="ar">ترخيص الموسيقى للسينما والتلفزيون</span><span data-release-lang="ru">Лицензирование музыки для кино и ТВ</span><span data-release-lang="uk">Ліцензування музики для кіно й ТБ</span></span></a>
 </nav>
 
 <style>
@@ -526,25 +532,7 @@ set();new MutationObserver(set).observe(document.documentElement,{attributes:tru
  </div>
 </div>
 <div class="b6l-support-chat" id="b6l-support-robot" data-support-chat><a class="b6l-support-fallback" href="https://studiosb6l-artists-api.studiosb6l.workers.dev/ajuda/">Contact support</a></div>
-<section id="b6l-home-sync" aria-labelledby="b6l-home-sync-title">
-<div class="b6l-sync-summary"><p class="b6l-sync-kicker" data-home-sync="0">Music for picture</p><h2 id="b6l-home-sync-title" data-home-sync="1">Sync licensing</h2><p data-home-sync="2">Looking for music for a film, series, trailer or campaign? Tell us about your project.</p></div>
-<a id="b6l-home-sync-link" href="/licenciamento/#clearance"><span data-home-sync="3">Request a sync licence</span><span class="b6l-sync-arrow" aria-hidden="true">→</span></a>
-</section>
-<script id="b6l-home-sync-language">
-(() => {
-  const panel = document.getElementById('b6l-home-sync');
-  const link = document.getElementById('b6l-home-sync-link');
-  const words = {"en":["Music for picture","Sync licensing","Looking for music for a film, series, trailer or campaign? Tell us about your project.","Request a sync licence"],"pt":["Música para imagem","Licenciamento de música para cinema e TV","Procura música para um filme, série, trailer ou campanha? Conte-nos sobre o seu projeto.","Pedir licença de sincronização"],"es":["Música para la imagen","Licencias de música para cine y televisión","¿Busca música para una película, serie, tráiler o campaña? Cuéntenos su proyecto.","Solicitar una licencia de sincronización"],"fr":["Musique à l’image","Licences de musique pour le cinéma et la télévision","Vous cherchez de la musique pour un film, une série, une bande-annonce ou une campagne ? Parlez-nous de votre projet.","Demander une licence de synchronisation"],"de":["Musik zu Bildern","Musiklizenzen für Film und Fernsehen","Suchen Sie Musik für einen Film, eine Serie, einen Trailer oder eine Kampagne? Erzählen Sie uns von Ihrem Projekt.","Synchronisationslizenz anfragen"],"ja":["映像のための音楽","映画・テレビ向け音楽ライセンス","映画、シリーズ、予告編、キャンペーンの音楽をお探しですか？企画についてお聞かせください。","シンクロ利用を問い合わせる"],"zh":["影像音乐","影视音乐授权","正在为电影、剧集、预告片或宣传活动寻找音乐？请告诉我们您的项目。","申请音乐同步授权"],"ar":["موسيقى للصورة","ترخيص الموسيقى للسينما والتلفزيون","هل تبحث عن موسيقى لفيلم أو مسلسل أو إعلان تشويقي أو حملة؟ أخبرنا عن مشروعك.","اطلب ترخيص المزامنة الموسيقية"],"ru":["Музыка для экрана","Лицензирование музыки для кино и телевидения","Ищете музыку для фильма, сериала, трейлера или кампании? Расскажите нам о вашем проекте.","Запросить лицензию на синхронизацию"],"uk":["Музика для екрана","Ліцензування музики для кіно й телебачення","Шукаєте музику для фільму, серіалу, трейлера чи кампанії? Розкажіть нам про ваш проєкт.","Запросити ліцензію на синхронізацію"]};
-  const apply = () => {
-    const current = document.documentElement.lang.toLowerCase().split('-')[0];
-    const locale = Object.hasOwn(words,current) ? current : 'en';
-    for (const text of panel.querySelectorAll('[data-home-sync]')) text.textContent = words[locale][Number(text.dataset.homeSync)];
-    link.href = '/licenciamento/?lang=' + locale + '#clearance';
-  };
-  apply();
-  new MutationObserver(apply).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-})();
-</script>
+
 <style>
 /* Keep the account entrances below the photograph, with a solid backdrop. */
 .b6l-hero-access{background:#0d192b;border-block:1px solid #554829}
@@ -1275,7 +1263,7 @@ function sync(){
 }
 function follow(){
  const l=lang(),h=location.hash;
- if(h==='#industry') document.getElementById('b6l-home-sync')?.scrollIntoView();
+ if(h==='#industry') document.getElementById('sync-nav')?.scrollIntoView();
  if(h==='#b6l-legacy-film-rail') location.replace(roots[l]+'#b6l-founder-films');
  if(h==='#artist-window') location.replace('/concertos/artistas/?lang='+l+'#artist-window');
  if(['#behind-the-scenes','#b6l-magic-global-ed','#b6l-opening'].includes(h))location.replace(roots[l]+'#b6l-founder-media');
