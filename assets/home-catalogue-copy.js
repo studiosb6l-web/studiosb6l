@@ -119,7 +119,8 @@
     }
     const membership = document.querySelector('#b6l-membership-preview');
     if (membership) {
-      set(membership.querySelector('#b6l-membership-title'), 17);
+      const membershipTitle=membership.querySelector('#b6l-membership-title');
+      if(!membershipTitle?.hasAttribute('data-b6l-static-membership-title')) set(membershipTitle, 17);
       set(membership.querySelector(':scope > p:first-of-type'), 18);
       const visitor = membership.querySelector('a[href^="/conta/"]');
       set(visitor, location.pathname === '/catalogue.html' ? 20 : 19);
