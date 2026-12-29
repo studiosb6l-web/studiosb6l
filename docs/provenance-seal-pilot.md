@@ -49,3 +49,14 @@ código não adiciona bindings, rotas ou flags à configuração instalada.
 A emissão fica reservada à conta proprietária autenticada e com MFA; a
 consulta de integridade está aberta. O verificador não deve ser interpretado
 como um certificado público de direitos ou uma certificação C2PA.
+
+### Salvaguarda de proveniência da fonte
+Para o percurso de selo, a Mesa verifica a fonte local antes da descarga
+e da assinatura. Quando deteta uma referência/credencial de origem que
+a integração não consegue conservar de forma verificável, não cria a
+cópia pelo percurso de selo nem assina. Se o formato ou os metadados
+da fonte são inconclusivos, não emite selo. O piloto suporta fontes
+RIFF/WAV com estrutura inspecionável e pode selar o WAV ou MP3 resultante.
+A inspeção por contentor não valida C2PA; para aceitar uma fonte com
+credenciais é necessária validação e ligação de ingredientes no exportador.
+O SHA-256 é sempre dos bytes finais, sem reescrever o ficheiro.

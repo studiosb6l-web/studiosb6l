@@ -39,3 +39,17 @@ test('refuses unverifiable keys and mislabelled independent time attestations',a
  await assert.rejects(verifyEnvelope(r,{keys:[{...publicKey,d:'secret'}]},hash));
  await assert.rejects(verifyEnvelope(await envelope({timestamp_status:'attested'}),{keys:[publicKey]},hash));
 });
+
+test('source check detects embedded credentials and refuses unknown containers without modifying bytes',async()=>{
+ const {inspectSealSource}=await import('../assets/provenance-client.mjs');
+ const make=(chunks)=>{
+  const body=Buffer.concat(chunks.map(([name,bytes])=>{const h=Buffer.alloc(8);h.write(name);h.writeUInt32LE(bytes.length,4);return Buffer.concat([h,bytes,Buffer.alloc(bytes.length%2)]);}));
+  const h=Buffer.from('RIFF0000WAVE');h.writeUInt32LE(body.length+4,4);return new Blob([h,body],{type:'audio/wav'});
+ };
+ const pcm=[['fmt ',Buffer.alloc(16)],['data',Buffer.alloc(6)]];
+ assert.equal(await inspectSealSource(make(pcm)),'no_credential_found');
+ assert.equal(await inspectSealSource(make([...pcm,['C2PA',Buffer.from([1])]])),'credential');
+ assert.equal(await inspectSealSource(make([...pcm,['LIST',Buffer.from('INFO created using Suno')]])),'credential');
+ assert.equal(await inspectSealSource(make([...pcm,['axml',Buffer.from('unknown XML')]])),'unverified');
+ assert.equal(await inspectSealSource(new Blob(['ID3 unknown'])), 'unverified');
+});

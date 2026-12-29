@@ -522,15 +522,25 @@ async function exportRows(rows,filename,pickHandle=null){
   if(rows.length===1){
    const r=rows[0],file=await make(r);
    if(!valid())return;
+   const issue=provenanceIssue,eligible=!!issue&&browserOnly()&&(r.id==='master'||r.id==='master-mp3')&&r.kind==='master'&&
+    (r.format==='mp3'||(r.format==='wav'&&B6LFormats.suffix(r.snapshot)==='24bit-48kHz'));
+   let sourceStatus;
+   if(eligible){
+    issue.clear();
+    sourceStatus=await issue.inspectSource(sourceFile);
+    if(!valid())return;
+    if(sourceStatus==='credential'){
+     issue.holdForProvenance();
+     throw Error(tDelivery('A fonte contém proveniência. A exportação e o selo requerem preservação verificável.'));
+    }
+   }
    saveAs(r.path.split('/').pop(),file,r.format==='mp3'?'audio/mpeg':'audio/wav');
-   // The optional test record observes the same bytes already handed to the
-   // existing download. It never grants download access or alters the Blob.
-   if(provenanceIssue){
-    provenanceIssue.clear();
-    const eligibleFormat=r.format==='mp3' || (r.format==='wav'&&B6LFormats.suffix(r.snapshot)==='24bit-48kHz');
-    if(browserOnly()&&(r.id==='master'||r.id==='master-mp3')&&r.kind==='master'&&eligibleFormat){
+   // The seal observes exact final bytes, never rewrites a file or replaces C2PA.
+   if(eligible){
+    if(sourceStatus!=='no_credential_found')issue.holdForProvenance();
+    else{
      const info=r.snapshot.exportInfo||r.snapshot.sourceInfo||{};
-     provenanceIssue.offer(file,{valid,trackTitle:info.INAM||r.snapshot.title,trackIsrc:info.TSRC});
+     issue.offer(file,{valid,trackTitle:info.INAM||r.snapshot.title,trackIsrc:info.TSRC});
     }
    }
   }

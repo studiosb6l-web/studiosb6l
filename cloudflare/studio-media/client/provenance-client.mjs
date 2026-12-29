@@ -25,6 +25,31 @@ export async function fingerprint(file){
  const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
  return [...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,'0')).join('');
 }
+// Conservative eligibility check, not a C2PA validator. Unknown metadata stays unsealed.
+export async function inspectSealSource(blob){
+ if(!(blob instanceof Blob)||blob.size<12||blob.size>250*1024*1024)return 'unverified';
+ const read=(p,n)=>blob.slice(p,p+n).arrayBuffer(),tag=(v,p)=>String.fromCharCode(v.getUint8(p),v.getUint8(p+1),v.getUint8(p+2),v.getUint8(p+3));
+ const header=new DataView(await read(0,12));
+ if(tag(header,0)!=='RIFF'||tag(header,8)!=='WAVE'||header.getUint32(4,true)!==blob.size-8)return 'unverified';
+ let offset=12,count=0,fmt=false,data=false,unknown=false;
+ while(offset+8<=blob.size&&count++<256){
+  const h=new DataView(await read(offset,8)),kind=tag(h,0).toLowerCase(),n=h.getUint32(4,true),end=offset+8+n+(n%2);
+  if(end>blob.size)return 'unverified';
+  if(['c2pa','jumb'].includes(kind))return 'credential';
+  if(kind==='fmt ')fmt=n>=16;
+  else if(kind==='data')data=n>0;
+  else if(kind==='list'&&n>=4){
+   const b=new DataView(await read(offset+8,4));
+   if(tag(b,0)!=='INFO'||n>262144)unknown=true;
+   else {
+    const s=new TextDecoder().decode(await read(offset+8,n));
+    if(/c2pa|urn:jumbf|content credentials|suno|generative|provenance/i.test(s))return 'credential';
+   }
+  }else if(!['fact','junk','pad '].includes(kind))unknown=true;
+  offset=end;
+ }
+ return fmt&&data&&!unknown&&offset===blob.size?'no_credential_found':'unverified';
+}
 function signatureBytes(s){
  if(typeof s!=='string'||s.length!==86||!base64url.test(s))throw Error('Invalid signature');
  const a=Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')+'=='),x=>x.charCodeAt(0));
@@ -124,12 +149,16 @@ export async function mountIssuer(box,origin=location.origin){
   }catch{if(!req.signal.aborted&&valid())show(status,L[8]);}
   finally{if(currentRequest===req){currentRequest=null;submit.disabled=false;}}
  });
+ function holdForProvenance(){
+   clear();box.hidden=false;form.hidden=true;
+   show(status,labels()===messages.pt?'Selo não emitido: não foi possível confirmar a preservação da proveniência da fonte.':'Seal not issued: preservation of the source provenance could not be verified.');
+ }
  return {
-  clear,
+  clear,holdForProvenance,inspectSource:inspectSealSource,
   offer(blob,{valid,trackTitle,trackIsrc}){
    clear();if(!(blob instanceof Blob)||blob.size<1||blob.size>MAX_FILE||!valid())return;
    candidate={blob,valid};title.value=String(trackTitle||'').slice(0,120);isrc.value=String(trackIsrc||'').slice(0,21);
-   submit.disabled=false;box.hidden=false;
+   submit.disabled=false;form.hidden=false;box.hidden=false;
   }
  };
 }
