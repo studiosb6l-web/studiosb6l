@@ -719,92 +719,6 @@ html[dir=rtl] .b6l-music-path-arrow{transform:scaleX(-1)}
  paint();
 })();
 </script>
-<div class="wrap b6l-screen-wrap" id="b6l-legacy-film-rail">
-<style>
-.wrap.b6l-screen-wrap{padding-block:0;margin-block:clamp(16px,1.8vw,26px) clamp(24px,2.4vw,36px);min-width:0}
-#b6l-listening-lab.wrap{padding-block-start:0}
-.b6l-screen-scroll{overflow-x:auto;padding:3px 3px .5rem;scrollbar-color:#ad873f #0a1019;overscroll-behavior-inline:contain}
-.b6l-screen-row{display:grid;grid-template-columns:minmax(178px,1fr) minmax(320px,2.1fr) minmax(178px,1fr);gap:clamp(.65rem,1.3vw,1.15rem);min-width:704px;max-width:1180px;margin-inline:auto;direction:ltr}
-.b6l-screen-card{box-sizing:border-box;min-width:0;display:grid;grid-template-rows:minmax(2.6em,auto) auto auto 1fr auto;align-content:start;padding:.8rem;border:1px solid #907343;border-radius:14px;background:#111b2b;color:#f4e3bf;scroll-margin-top:5rem}
-.b6l-screen-card[hidden]{display:none}
-.b6l-screen-scroll[data-single-promo] .b6l-screen-row{grid-template-columns:repeat(2,minmax(0,1fr));min-width:0}
-.b6l-promo-loading:not([hidden]){position:absolute;inset:auto 12px 50px;padding:.45rem;background:#111b2b;color:#f5dc9c;border-radius:6px;text-align:center;pointer-events:none}
-.b6l-screen-card-landscape .b6l-screen-stage video{width:100%;height:auto;max-height:none;aspect-ratio:16/9}
-@media(max-width:680px){.b6l-screen-scroll[data-single-promo] .b6l-screen-row{grid-template-columns:minmax(0,1fr)}.b6l-screen-scroll[data-single-promo] .b6l-screen-stage{min-height:0}}
-.b6l-screen-main{border-color:#d6ad61}
-.b6l-screen-feature{width:min(100%,720px);margin:1rem auto 0;grid-template-rows:auto auto 1fr auto}
-.b6l-screen-feature .b6l-screen-stage{min-height:0;aspect-ratio:16/9}
-.b6l-feature-play{position:absolute;inset:auto auto 14px 14px;padding:.55rem .85rem;color:#f5dc9c;background:#111b2b;border:1px solid #d6ad61;border-radius:7px;cursor:pointer;font:inherit}
-.b6l-feature-play:focus-visible{outline:2px solid #fff;outline-offset:3px}
-.b6l-screen-card h2{color:#f0d18c;margin:0;font:600 clamp(1.05rem,2vw,1.55rem)/1.15 Georgia,serif}
-.b6l-screen-card p{color:#d7c6a9;margin:.2rem 0 .65rem;font-size:.81rem}
-.b6l-screen-stage{position:relative;min-width:0;display:flex;align-items:center;justify-content:center;min-height:290px;background:#0a1019;border-radius:8px;overflow:hidden}
-.b6l-ad-banner-wrap{text-align:center;margin:0 0 .85rem;scroll-margin-top:5rem}
-.b6l-ad-plaque-row{display:flex;justify-content:center;align-items:flex-start;min-height:2.5rem;padding:0 2px}
-.b6l-ad-plaque{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;max-width:100%;box-sizing:border-box;padding:.38em .75em;border:1px solid #f6dd9f;border-radius:6px;background:linear-gradient(180deg,#f7dfa3 0%,#d1a85b 47%,#ad7830 51%,#e0b873 100%);color:#281606;box-shadow:0 3px 10px #000a,inset 0 0 0 1px #70481180;font:700 .82rem/1.1 Georgia,serif;letter-spacing:.11em;text-transform:uppercase}
-.b6l-ad-banner{margin:0;font-size:clamp(1.35rem,3vw,2.4rem);gap:.65em;padding:.35em .8em}
-html[data-b6l-phone-desktop-view] .b6l-ad-banner{font-size:clamp(2.7rem,4.2vw,3.8rem)}
-html[data-b6l-phone-desktop-view] .b6l-ad-plaque-row{min-height:3.1rem}
-html[data-b6l-phone-desktop-view] .b6l-ad-plaque-row .b6l-ad-plaque{font-size:1.35rem;letter-spacing:.05em}
-.b6l-ad-plaque::before,.b6l-ad-plaque::after{content:"";flex:none;width:4px;height:4px;border-radius:50%;background:#765021;box-shadow:0 1px 0 #f7dfa3}
-.b6l-screen-stage video{display:block;width:auto;max-width:100%;height:auto;max-height:350px;background:#0a1019}
-.b6l-screen-main .b6l-screen-stage video{width:100%;max-height:none;aspect-ratio:16/9}
-.b6l-screen-card a{display:inline-block;margin-top:.7rem;color:#f0d18c;text-decoration:underline;justify-self:start}
-.b6l-screen-rotation-toggle{margin:0 0 .65rem;padding:.45rem .8rem;border:1px solid #ad873f;border-radius:7px;background:#111b2b;color:#f0d18c;font:inherit;font-size:.81rem;cursor:pointer}
-.b6l-screen-rotation-toggle:focus-visible,.b6l-screen-scroll:focus-visible{outline:2px solid #f0d18c;outline-offset:2px}
-</style>
-<section class="b6l-screen-scroll" data-b6l-film-rotation aria-label="STUDIOSB6L · Cinema" tabindex="0">
-<button hidden type="button" class="b6l-screen-rotation-toggle" data-rotation-toggle>Play videos</button>
-<div class="b6l-screen-row">
-<article class="b6l-screen-card">
-<h2 id="before-forever-wine-title">Before Forever</h2>
-<p>BANDA 6 LATINOS · 0:25</p>
-<div class="b6l-screen-stage"><video data-rotation-clip controls playsinline muted preload="none" width="720" height="1280" poster="/assets/showcase/before-forever-wine.webp" aria-labelledby="before-forever-wine-title">
-<source src="/assets/showcase/before-forever-wine.mp4" type="video/mp4">
-</video></div>
-</article>
-<article class="b6l-screen-card b6l-screen-main" id="return-to-atlantis-film" aria-labelledby="return-to-atlantis-film-title">
-<h2 id="return-to-atlantis-film-title">Return to Atlantis</h2>
-<p>BANDA 6 LATINOS · 2:00</p>
-<div class="b6l-screen-stage"><video controls playsinline muted loop preload="none" width="640" height="360" poster="/assets/showcase/return-to-atlantis-poster.webp" aria-labelledby="return-to-atlantis-film-title">
-<source src="/assets/showcase/return-to-atlantis-film.mp4" type="video/mp4">
-</video></div>
-</article>
-<article class="b6l-screen-card">
-<h2 id="the-last-gate-of-europe-car-title">The Last Gate of Europe</h2>
-<p>BANDA 6 LATINOS · 0:21</p>
-<div class="b6l-screen-stage"><video data-rotation-clip controls playsinline muted preload="none" width="720" height="1280" poster="/assets/showcase/the-last-gate-of-europe-car.webp" aria-labelledby="the-last-gate-of-europe-car-title">
-<source src="/assets/showcase/the-last-gate-of-europe-car.mp4" type="video/mp4">
-</video></div>
-</article>
-</div>
-<template data-rotation-extra>
-<article class="b6l-screen-card">
-<h2 id="wonderland-film-title">Wonderland</h2>
-<p>BANDA 6 LATINOS · 2:00</p>
-<div class="b6l-screen-stage"><video data-rotation-clip controls playsinline muted preload="none" width="540" height="960" poster="/assets/showcase/wonderland-film.webp" aria-labelledby="wonderland-film-title">
-<source src="/assets/showcase/wonderland-web.mp4" type="video/mp4">
-</video></div>
-</article>
-</template>
-<template data-rotation-extra>
-<article class="b6l-screen-card b6l-screen-card-landscape" data-first-promo>
-<h2 id="bella-cosi-bella-gala-title">Bella, così bella · Gala</h2>
-<p>BANDA 6 LATINOS · 5:07</p>
-<div class="b6l-screen-stage"><video data-rotation-clip controls playsinline muted preload="none" width="640" height="360" poster="/assets/showcase/bella-cosi-bella-gala.webp" aria-labelledby="bella-cosi-bella-gala-title" data-bella-parts></video><span class="b6l-promo-loading" data-bella-status hidden role="status"></span></div>
-</article>
-</template>
-</section>
-<p class="note" style="text-align:center;margin:.45rem 0 0"><a href="/videos/wonderland/"><span class="b6l-release-label"><span data-release-lang="en">Watch Wonderland in full</span><span data-release-lang="pt">Ver Wonderland completo</span><span data-release-lang="es">Ver Wonderland completo</span><span data-release-lang="fr">Voir Wonderland en entier</span><span data-release-lang="de">Wonderland vollständig ansehen</span><span data-release-lang="ja">Wonderland 本編を見る</span><span data-release-lang="zh">观看完整视频 Wonderland</span><span data-release-lang="ar">شاهد Wonderland كاملاً</span><span data-release-lang="ru">Смотреть Wonderland полностью</span><span data-release-lang="uk">Дивитися Wonderland повністю</span></span></a></p>
-<article class="b6l-screen-card b6l-screen-main b6l-screen-feature" id="afrika-mama-yangu-video" aria-labelledby="afrika-mama-yangu-title">
-<h2 id="afrika-mama-yangu-title">Afrika, Mama Yangu</h2>
-<p>BANDA 6 LATINOS · 4K · 5:04</p>
-<div class="b6l-screen-stage"><video id="b6l-afrika-player" playsinline muted loop preload="none" width="640" height="360" poster="/assets/showcase/afrika-mama-yangu-web.webp" aria-labelledby="afrika-mama-yangu-title"></video><button type="button" class="b6l-feature-play" data-feature-play aria-controls="b6l-afrika-player">▶ <span>Play film</span></button></div>
-<a href="https://www.youtube.com/watch?v=s6ytbLXeAdg">▶ YouTube · 4K</a>
-</article>
-<script defer src="/assets/showcase/film-rotation.js?v=8-gala-sequence"></script>
-</div>
-
 <aside id="b6l-listening-lab" class="wrap b6l-listening-lab" aria-labelledby="b6l-listening-heading" data-rx-localize><div class="b6l-lab-inner">
 <h2 id="b6l-listening-heading" dir="ltr">STUDIOSB6L - RAIO-X</h2>
 <p data-rx-copy="intro">Eight charts to explore what you hear</p>
@@ -1354,6 +1268,7 @@ function sync(){
 }
 function follow(){
  const l=lang(),h=location.hash;
+ if(h==='#b6l-legacy-film-rail') location.replace(roots[l]+'#b6l-founder-films');
  if(h==='#artist-window') location.replace('/concertos/artistas/?lang='+l+'#artist-window');
  if(['#behind-the-scenes','#b6l-magic-global-ed','#b6l-opening'].includes(h))location.replace(roots[l]+'#b6l-founder-media');
  if(h==='#b6l-oz-journey')location.replace((l==='pt'?'/obras/the-wonderful-world-of-oz/':'/en/works/the-wonderful-world-of-oz/')+'?lang='+l);
