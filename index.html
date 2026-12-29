@@ -347,7 +347,10 @@ a[href^="/artistas/"],
 a[href^="/audio-profissionais.html"],
 #b6l-find [data-home-flow="1"],
 #founder .b6l-ecosystem-item:is(:nth-child(1),:nth-child(2),:nth-child(3),:nth-child(8),:nth-child(10),:nth-child(14)),
-a[data-shortcut="promoters"] { display: none !important; }
+#business-highlight,
+a[href^="/promotores/"],
+a[href^="/empresas/"],
+a[href^="/distribuidores/"] { display: none !important; }
 .b6l-secondary-discovery { grid-template-columns: minmax(0, 1fr) !important; }
 </style>
 </head><body class="b6l-cinematic-home">
@@ -615,22 +618,8 @@ localize();new MutationObserver(localize).observe(document.documentElement,{attr
 <nav class="secondary-shortcuts" aria-label="Services">
 <a data-shortcut="concerts" href="/concertos/">Concertos e bilhetes</a>
 <a data-shortcut="instruments" href="/instrumentos/">Instrumentos</a>
-<a data-shortcut="promoters" href="/promotores/">Promotores</a>
-<a data-shortcut="business" href="/empresas/">Empresas</a>
 <a data-shortcut="support" class="header-support" href="/support.html">Apoiar o projeto</a>
 </nav>
-<div class="b6l-secondary-discovery"><div class="b6l-distributor-discovery">
- <a href="/distribuidores/" class="b6l-distributor-discovery-link" aria-label="Explorar distribuidores musicais internacionais">
-  <span aria-hidden="true">◈</span><span><strong>DISTRIBUIDORES MUSICAIS INTERNACIONAIS</strong><small>Empresas, editoras e distribuição musical</small></span><b>EXPLORAR ›</b>
- </a>
-</div>
-<div class="b6l-artist-discovery">
- <a href="/concertos/artistas/" class="b6l-artist-discovery-link" aria-label="Explorar diretório internacional de artistas na STUDIOSB6L">
-  <span class="b6l-artist-discovery-icon" aria-hidden="true">✦</span>
-  <span class="b6l-artist-discovery-copy"><strong id="b6l-artist-banner-title">DESCUBRA ARTISTAS DE TODO O MUNDO</strong><small id="b6l-artist-banner-subtitle">Explore o diretório internacional de artistas na nossa plataforma</small></span>
-  <span class="b6l-artist-discovery-action" id="b6l-artist-banner-action">EXPLORAR ARTISTAS ›</span>
- </a>
-</div></div>
 <script>(function(){var d={pt:['Conservatórios e Escolas','Conservatórios, Escolas e Formação Musical','Espaço para instituições, professores e alunos. Perfis privados e candidaturas sujeitos a validação antes da ativação.','Contactar para inscrição'],es:['Conservatorios y Escuelas','Conservatorios, Escuelas y Formación Musical','Espacio para instituciones, docentes y estudiantes. Perfiles privados y solicitudes sujetos a validación antes de su activación.','Contactar para inscribirse'],en:['Conservatories & Schools','Conservatories, Schools & Music Education','A space for institutions, teachers and students. Private profiles and applications require validation before activation.','Contact us to register'],fr:['Conservatoires et Écoles','Conservatoires, Écoles et Formation Musicale','Espace pour établissements, enseignants et élèves. Profils privés et candidatures soumis à validation.','Nous contacter'],de:['Konservatorien & Schulen','Konservatorien, Schulen und Musikausbildung','Bereich für Einrichtungen, Lehrkräfte und Lernende. Private Profile und Anmeldungen werden vor Freischaltung geprüft.','Kontakt aufnehmen']};function apply(requested){var l=requested||document.querySelector('#language')?.value||document.documentElement.lang||'en';l=l.slice(0,2);var a=d[l]||d.en;['b6l-education-shortcut','b6l-education-title','b6l-education-description','b6l-education-contact'].forEach(function(id,i){var e=document.getElementById(id);if(e)e.textContent=a[i]})}window.b6lApplyEducationLanguage=apply;document.addEventListener('DOMContentLoaded',function(){apply()});apply()})();</script><section id="b6l-global-distribution" aria-label="B6L Global Distribution — coming soon" lang="en" style="display:block!important;position:relative;width:100%;margin:0;padding:0;background:#080b10;border-block:1px solid #b99a60;overflow:hidden"><div style="position:relative;background:radial-gradient(ellipse at center,#25232a,#080b10);display:grid;place-items:center"><div style="text-align:center;color:#d9b978;padding:12px"><strong style="font-family:Georgia,serif;font-size:clamp(16px,4vw,36px)">B6L GLOBAL DISTRIBUTION</strong><div>Distribute your music with us.</div><small>COMING SOON</small></div></div></section><div id="professional-services" class="wrap" aria-label="Artists and professional services" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin:24px auto"><aside id="concerts-highlight" class="b6l-shop-feature" aria-labelledby="concerts-highlight-title">
   <h2 id="concerts-highlight-title">Concerts and tickets</h2>
   <p>Concerts, opera and festivals in Portugal, Spain and around the world.</p>
