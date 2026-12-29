@@ -408,6 +408,53 @@ a[href^="/distribuidores/"] { display: none !important; }
 .b6l-home-more .cta,.b6l-listen-gateways .cta{display:inline-flex;align-items:center;min-height:44px;margin:0;white-space:normal}
 </style>
 <span id="home" tabindex="-1" aria-hidden="true"></span>
+<section id="b6l-studio-promo" aria-labelledby="b6l-studio-promo-name">
+ <style>
+ #b6l-studio-promo{box-sizing:border-box;width:calc(100% - 32px);max-width:1180px;margin:18px auto 10px;padding:clamp(12px,2.4vw,25px);text-align:center;background:radial-gradient(ellipse at 50% 2%,#26374b,#0a1422 65%);border:1px solid #b8975b;border-radius:17px;color:#fce7ac;font-family:system-ui,sans-serif}
+ #b6l-studio-promo *{box-sizing:border-box}#b6l-studio-promo h2{color:#f4d18a;font:700 clamp(1.7rem,4vw,3rem)/1.15 Georgia,serif;letter-spacing:.07em;margin:0 0 .4em;text-shadow:0 3px 10px #000}
+ #b6l-studio-promo .promo-rig{display:grid;grid-template-columns:minmax(24px,8%) minmax(0,1fr) minmax(24px,8%);gap:clamp(5px,1vw,12px);align-items:stretch;max-width:980px;margin:auto}
+ #b6l-studio-promo .promo-speaker{border:2px solid #79664a;border-radius:9px;background:linear-gradient(100deg,#181c25,#38404b 50%,#101723);box-shadow:0 4px 14px #0009,inset 0 0 0 4px #0e1621;display:grid;align-content:space-evenly;justify-items:center;min-width:0;padding:5px}
+ #b6l-studio-promo .promo-speaker i{width:90%;aspect-ratio:1;border-radius:50%;border:1px solid #756d60;background:radial-gradient(circle,#111a28 0 16%,#c0a470 17% 19%,#425063 20% 27%,#151f2c 28% 42%,#59606b 43% 46%,#171d25 47% 60%,#050a12 61%);box-shadow:inset 0 0 8px #000,0 1px 5px #0007}
+ #b6l-studio-promo .promo-tv{border:clamp(3px,.75vw,9px) solid #242b35;border-radius:11px;background:#050a14;box-shadow:0 0 0 1px #cfb47a,0 8px 22px #0009;overflow:hidden;padding:clamp(3px,.8vw,10px)}
+ #b6l-studio-promo .promo-channels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;direction:ltr}#b6l-studio-promo .promo-channel{display:flex;flex-direction:column;min-width:0;background:#111e30;border:1px solid #7e6a47;text-decoration:none;color:#f9dd9f!important}
+ #b6l-studio-promo .promo-channel video{display:block;width:100%;aspect-ratio:8/5;object-fit:contain;background:#101b30;pointer-events:none}
+ #b6l-studio-promo .promo-channel strong{flex:1;padding:.5em .1em;line-height:1.2;font-size:clamp(.65rem,1.55vw,1.08rem);min-height:44px;display:grid;place-items:center;overflow-wrap:anywhere}
+ #b6l-studio-promo .promo-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px auto 0;max-width:980px}
+ #b6l-studio-promo .promo-actions a{display:grid;place-items:center;min-height:48px;padding:.55em .3em;border:1px solid #e8c680;border-radius:8px;text-align:center;text-decoration:none;color:#fce5b5!important;background:#152236;font-weight:800;font-size:clamp(.78rem,1.5vw,1.1rem);line-height:1.3}
+ #b6l-studio-promo .promo-actions a:nth-child(2){background:linear-gradient(145deg,#ffe4a0,#c79844);color:#091422!important;border-color:#fff1b7}
+ #b6l-studio-promo .promo-caption{font-size:clamp(.73rem,1.25vw,.94rem);color:#cdd7e3;line-height:1.4;margin:.8rem 0 0}
+ #b6l-studio-promo .promo-pause{min-height:44px;margin:6px auto 0;border:1px solid #9a8050;border-radius:7px;background:#111f31;color:#fbe2aa;padding:.36em .65em;cursor:pointer;font:inherit}
+ #b6l-studio-promo a:focus-visible,#b6l-studio-promo button:focus-visible{outline:2px solid white;outline-offset:3px}
+ html[data-b6l-phone-desktop-view] #b6l-studio-promo .promo-actions a{font-size:clamp(1.2rem,2.8vw,2rem);min-height:66px}
+ html[data-b6l-phone-desktop-view] #b6l-studio-promo .promo-channel strong{font-size:clamp(1.1rem,2vw,1.55rem)}
+ @media(max-width:450px){#b6l-studio-promo{width:calc(100% - 16px);padding:10px}#b6l-studio-promo .promo-speaker{padding:2px}#b6l-studio-promo .promo-rig{grid-template-columns:23px minmax(0,1fr) 23px}#b6l-studio-promo .promo-actions{gap:4px}#b6l-studio-promo .promo-actions a{font-size:.77rem}}
+ </style>
+ <h2 id="b6l-studio-promo-name" dir="ltr">STUDIOS B6L</h2>
+ <div class="promo-rig" dir="ltr"><div class="promo-speaker" aria-hidden="true"><i></i><i></i><i></i></div><div class="promo-tv"><div class="promo-channels">
+ <a class="promo-channel" href="/mesa-de-stems/"><video muted playsinline loop preload="none" poster="/assets/showcase/studio-mesa.webp" data-promo-src="/assets/showcase/studio-mesa.mp4" aria-hidden="true"></video><strong data-promo-copy="0">MESA · Mixing &amp; mastering</strong></a>
+ <a class="promo-channel" href="/label/"><video muted playsinline loop preload="none" poster="/assets/showcase/studio-label.webp" data-promo-src="/assets/showcase/studio-label.mp4" aria-hidden="true"></video><strong data-promo-copy="1">LABEL Recording</strong></a>
+ <a class="promo-channel" href="/raio-x/estudio/"><video muted playsinline loop preload="none" poster="/assets/showcase/studio-raio.webp" data-promo-src="/assets/showcase/studio-raio.mp4" aria-hidden="true"></video><strong data-promo-copy="2">Raio-X analysis</strong></a>
+ </div></div><div class="promo-speaker" aria-hidden="true"><i></i><i></i><i></i></div></div>
+ <nav class="promo-actions" aria-label="Studio access"><a href="/conta/?tipo=visitor#registration-panel" data-promo-copy="3">Create your free profile</a><a href="/mesa-de-stems/#mesa-free-trial" data-promo-copy="4">Try the Mesa for free</a><a href="/guias-estudio/planos/" data-promo-copy="5">Choose your plan</a></nav>
+ <p class="promo-caption" data-promo-copy="6">Free Mesa trial with a verified account, no card needed. Other tools may require a plan.</p>
+ <button class="promo-pause" type="button" data-promo-motion hidden>Pause demonstrations</button>
+ <script>(()=>{const el=document.getElementById('b6l-studio-promo'),doc=document.documentElement,copy={
+ en:['MESA · Mixing & mastering','LABEL Recording','Raio-X analysis','Create your free profile','Try the Mesa for free','Choose your plan','Free Mesa trial with a verified account, no card needed. Other tools may require a plan.','Pause demonstrations','Play demonstrations'],
+ pt:['Mesa · Mistura e masterização','LABEL · Gravadora','Raio-X · Análise','Cria o teu perfil grátis','Experimenta a Mesa grátis','Adere a um dos nossos planos','Teste grátis da Mesa com conta verificada, sem cartão. As outras ferramentas podem exigir um plano.','Pausar demonstrações','Reproduzir demonstrações'],
+ es:['Mesa · Mezcla y masterización','LABEL · Grabación','Raio-X · Análisis','Crea tu perfil gratis','Prueba la Mesa gratis','Elige uno de nuestros planes','Prueba gratuita de Mesa con cuenta verificada, sin tarjeta. Las otras herramientas pueden requerir un plan.','Pausar demostraciones','Reproducir demostraciones'],
+ fr:['Mixage et mastering','LABEL · Enregistrement','Raio-X · Analyse','Crée ton profil gratuit','Essaie la Mesa gratuitement','Choisis une de nos offres','Essai gratuit de la Mesa avec compte vérifié, sans carte. Les autres outils peuvent nécessiter une offre.','Mettre en pause','Lire les démonstrations'],
+ de:['Mixing und Mastering','LABEL · Aufnahme','Raio-X · Analyse','Erstelle dein kostenloses Profil','Teste die Mesa kostenlos','Wähle deinen Tarif','Kostenloser Mesa-Test mit verifiziertem Konto, ohne Karte. Andere Werkzeuge erfordern ggf. einen Tarif.','Demos pausieren','Demos abspielen'],
+ ja:['ミックス・マスタリング','LABEL · 録音','Raio-X · 分析','無料プロフィールを作成','Mesa を無料で試す','プランを選ぶ','認証済みアカウントで Mesa を無料体験。カード不要。ほかの機能にはプランが必要な場合があります。','デモを一時停止','デモを再生'],
+ zh:['混音与母带处理','LABEL · 录音','Raio-X · 分析','创建免费个人资料','免费试用 Mesa','选择我们的套餐','通过已验证的账户免费试用 Mesa，无需银行卡。其他工具可能需要订阅。','暂停演示','播放演示'],
+ ar:['المزج والماسترينغ','LABEL · التسجيل','Raio-X · التحليل','أنشئ ملفك الشخصي مجاناً','جرّب Mesa مجاناً','اختر إحدى خططنا','تجربة Mesa مجانية بحساب موثّق ودون بطاقة. قد تتطلب الأدوات الأخرى خطة اشتراك.','إيقاف العروض مؤقتاً','تشغيل العروض'],
+ ru:['Сведение и мастеринг','LABEL · Запись','Raio-X · Анализ','Создай бесплатный профиль','Попробуй Mesa бесплатно','Выбери наш тариф','Бесплатная проба Mesa с подтверждённым аккаунтом, без карты. Для других инструментов может потребоваться тариф.','Приостановить демо','Воспроизвести демо'],
+ uk:['Зведення та мастеринг','LABEL · Запис','Raio-X · Аналіз','Створи безкоштовний профіль','Спробуй Mesa безкоштовно','Обери наш тариф','Безкоштовна проба Mesa з підтвердженим обліковим записом, без картки. Інші інструменти можуть потребувати тарифу.','Призупинити демо','Відтворити демо']};
+ const vids=[...el.querySelectorAll('video')],btn=el.querySelector('[data-promo-motion]'),mq=matchMedia('(prefers-reduced-motion: reduce)');let paused=mq.matches,visible=false;
+ function paint(){const lang=(doc.lang||'en').split('-')[0],labels=copy[lang]||copy.en;el.querySelectorAll('[data-promo-copy]').forEach(n=>n.textContent=labels[Number(n.dataset.promoCopy)]);el.querySelectorAll('a').forEach(n=>{const u=new URL(n.getAttribute('href'),location.origin);if(u.origin!==location.origin||!/^https?:$/.test(u.protocol))return;u.searchParams.set('lang',copy[lang]?lang:'en');n.href=u.href});btn.textContent=labels[paused?8:7]}
+ function sync(){vids.forEach(v=>{if(visible&&!paused&&!document.hidden){v.muted=true;if(!v.getAttribute('src'))v.src=v.dataset.promoSrc;v.play().catch(()=>{})}else v.pause()});paint()}
+ btn.hidden=false;btn.addEventListener('click',()=>{paused=!paused;sync()});new MutationObserver(paint).observe(doc,{attributes:true,attributeFilter:['lang']});document.addEventListener('visibilitychange',sync);mq.addEventListener('change',()=>{paused=mq.matches;sync()});if('IntersectionObserver'in window){new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync()},{threshold:.35}).observe(el)}else{visible=true;sync()}paint()})();</script>
+</section>
+
 <section id="studio-home" class="studio-home" aria-labelledby="studio-home-title">
   <div class="studio-intro">
     <div>
