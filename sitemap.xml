@@ -35,7 +35,7 @@
 <url><loc>https://www.studiosb6l.com/empresas/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 <url><loc>https://www.studiosb6l.com/parceiros-awin/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://www.studiosb6l.com/connect.html</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
-<url><loc>https://www.studiosb6l.com/oportunidades/</loc><xhtml:link rel="alternate" hreflang="en" href="https://www.studiosb6l.com/oportunidades/"/><xhtml:link rel="alternate" hreflang="pt" href="https://www.studiosb6l.com/oportunidades/pt/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://www.studiosb6l.com/oportunidades/"/></url><url><loc>https://www.studiosb6l.com/oportunidades/pt/</loc><xhtml:link rel="alternate" hreflang="en" href="https://www.studiosb6l.com/oportunidades/"/><xhtml:link rel="alternate" hreflang="pt" href="https://www.studiosb6l.com/oportunidades/pt/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://www.studiosb6l.com/oportunidades/"/></url><url><loc>https://www.studiosb6l.com/concertos/artistas/</loc><lastmod>2026-11-19</lastmod></url>
+
 <url><loc>https://www.studiosb6l.com/music-connect/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
 <url><loc>https://www.studiosb6l.com/audio-profissionais.html</loc></url>
 <url><loc>https://www.studiosb6l.com/feedback/</loc></url>
@@ -126,10 +126,10 @@
   <url><loc>https://www.studiosb6l.com/obras/romeu-e-julieta-ato-iv-cena-iii/</loc><lastmod>2026-12-10</lastmod><xhtml:link rel="alternate" hreflang="pt" href="https://www.studiosb6l.com/obras/romeu-e-julieta-ato-iv-cena-iii/"/><xhtml:link rel="alternate" hreflang="en" href="https://www.studiosb6l.com/en/works/romeo-and-juliet-act-iv-scene-iii/"/></url>
   <url><loc>https://www.studiosb6l.com/en/works/romeo-and-juliet-act-iv-scene-iii/</loc><lastmod>2026-12-10</lastmod><xhtml:link rel="alternate" hreflang="pt" href="https://www.studiosb6l.com/obras/romeu-e-julieta-ato-iv-cena-iii/"/><xhtml:link rel="alternate" hreflang="en" href="https://www.studiosb6l.com/en/works/romeo-and-juliet-act-iv-scene-iii/"/></url>
 <url><loc>https://www.studiosb6l.com/videos/wonderland/</loc><lastmod>2026-12-11</lastmod><video:video><video:thumbnail_loc>https://www.studiosb6l.com/assets/showcase/wonderland-film.webp</video:thumbnail_loc><video:title>Wonderland | BANDA 6 LATINOS</video:title><video:description>The two-minute BANDA 6 LATINOS music video presented by STUDIOSB6L, with filmed palace interiors, gardens and fountains.</video:description><video:content_loc>https://www.studiosb6l.com/assets/showcase/wonderland-web.mp4</video:content_loc><video:duration>120</video:duration></video:video></url>
-<url><loc>https://www.studiosb6l.com/oportunidades/musica/</loc><lastmod>2026-12-11</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://www.studiosb6l.com/oportunidades/musica/"/><xhtml:link rel="alternate" hreflang="pt" href="https://www.studiosb6l.com/oportunidades/musica/pt/"/></url>
-<url><loc>https://www.studiosb6l.com/oportunidades/musica/pt/</loc><lastmod>2026-12-11</lastmod><xhtml:link rel="alternate" hreflang="en" href="https://www.studiosb6l.com/oportunidades/musica/"/><xhtml:link rel="alternate" hreflang="pt" href="https://www.studiosb6l.com/oportunidades/musica/pt/"/></url>
+
+
 <!-- BEGIN OPPORTUNITY URLS -->
-<url><loc>https://www.studiosb6l.com/oportunidades/ofertas/</loc></url>
+
 <url><loc>https://www.studiosb6l.com/oportunidades/ofertas/curadoria-amaala-supervisor-hot/</loc></url>
 <url><loc>https://www.studiosb6l.com/oportunidades/ofertas/curadoria-amaala-tech-hot/</loc></url>
 <url><loc>https://www.studiosb6l.com/oportunidades/ofertas/curadoria-amsterdam-db/</loc></url>

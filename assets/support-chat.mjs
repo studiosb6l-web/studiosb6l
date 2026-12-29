@@ -11,6 +11,7 @@ const languageNames={en:'English',pt:'Português',es:'Español',fr:'Français',d
 const safeLang=s=>String(s||'').toLowerCase().split('-')[0];
 if(host){
  const fallback=host.querySelector('a');
+ const countUnresolvedOnly=host.hasAttribute('data-count-unresolved-only');
  // The main site keeps its wide layout on phones. Size this control in
  // visual pixels without replacing that layout or intercepting pinch zoom.
  const vv=window.visualViewport;
@@ -133,7 +134,7 @@ if(host){
  }
  function showAnswer(item){
   if(!item){anotherAttempt();return;}
-  attempts++;
+  if(!countUnresolvedOnly)attempts++;
   foot.hidden=true; log.replaceChildren();
   addBubble(item.label);
   const bubble=addBubble(item.id==='plans'?hints[5]:item.id==='stems'?hints[6]:item.answer);
@@ -141,7 +142,7 @@ if(host){
    const link=label(make('a','b6l-support-info'),item.id==='plans'?hints[7]:hints[8]);
    link.href=item.id==='plans'?'/conta/':'/mesa-de-stems/';bubble.append(link);
   }
-  const unresolved=button(hints[2],'b6l-support-topic');unresolved.onclick=anotherAttempt;
+  const unresolved=button(hints[2],'b6l-support-topic');unresolved.onclick=()=>{if(countUnresolvedOnly)attempts++;anotherAttempt();};
   log.append(unresolved);backButton();unresolved.focus({preventScroll:true});
  }
  function render(){
