@@ -20,13 +20,13 @@ const allowedImageHosts=new Set(['www.fnacspectacles.com','ecientradasproprofd-a
 function imgURL(s){try{const u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password&&allowedImageHosts.has(u.hostname)?u.href:''}catch{return ''}}
 function today(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function dateLabel(s){try{return new Intl.DateTimeFormat(l,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(s+'T00:00:00Z'))}catch{return s}}
-function buy(c,p){return /^\d{1,20}$/.test(String(p))?'https://www.awin1.com/pclick.php?p='+p+'&a=3158400&m='+merchant[c]:official[c]}
+function buy(c,p){const country=c==='fr'?'fr':'es';if(!/^\d{1,20}$/.test(String(p)))return official[country];const u=new URL('https://www.awin1.com/pclick.php');u.searchParams.set('p',String(p));u.searchParams.set('a','3158400');u.searchParams.set('m',merchant[country]);return u.href;}
 function adLink(label,href,cl){const a=tag('a',label,cl);a.href=href;a.rel='sponsored noopener noreferrer';a.target='_blank';return a}
-function agendaHref(c){return '/concertos/?country='+c+'&lang='+l+'#pesquisar'}
+function agendaHref(c){const u=new URL('/concertos/',location.origin);u.searchParams.set('country',c==='fr'?'fr':'es');u.searchParams.set('lang',supported.includes(l)?l:'en');u.hash='pesquisar';return u.href;}
 function image(v){const img=tag('img');const url=imgURL(v.i);img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';if(url)img.src=url;else img.hidden=true;img.onerror=()=>{img.hidden=true};return img}
 const genres=['concert','opera','festival','theatre','dance','show'];
 function category(k){return t[8+genres.indexOf(k)]||t[13]}
-const updateCopy=()=>{l=lang();t=x[l]||x.en;document.querySelectorAll('[data-agenda-copy]').forEach(e=>text(e,t[+e.dataset.agendaCopy]));for(const a of document.querySelectorAll('#b6l-ticket-links a[href^="/concertos/"]')){const u=new URL(a.href);u.searchParams.set('lang',l);a.href=u.pathname+u.search+u.hash;}}
+const updateCopy=()=>{l=lang();t=x[l]||x.en;document.querySelectorAll('[data-agenda-copy]').forEach(e=>text(e,t[+e.dataset.agendaCopy]));for(const a of document.querySelectorAll('#b6l-ticket-links a[href^="/concertos/"]')){const u=new URL(a.href);u.searchParams.set('lang',l);if(u.origin===location.origin&&/^https?:$/.test(u.protocol))a.href=u.href;}}
 new MutationObserver(updateCopy).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});updateCopy();
 const agenda=document.getElementById('b6l-ticket-agenda');
 if(agenda){

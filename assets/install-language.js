@@ -30,7 +30,7 @@
    el.textContent=current[el.dataset.installCopy];
   }
   by('device-guide').setAttribute('aria-label',current.devices);
-  by('home-link').href='/?lang='+lang;
+  const home=new URL('/',location.origin);home.searchParams.set('lang',lang);by('home-link').href=home.href;
   by('share-status').textContent=status?current[status]:'';
  }
  render(valid(href.searchParams.get('lang'))||valid(saved)||'pt');
