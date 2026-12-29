@@ -574,6 +574,7 @@ set();new MutationObserver(set).observe(document.documentElement,{attributes:tru
 #b6l-ticket-links h2,#b6l-ticket-links h3{margin:0 0 .45rem;color:#ffe1a3}#b6l-ticket-links p{margin:0 0 .9rem}
 .b6l-ticket-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin:.5rem 0 1.5rem}
 .b6l-ticket-grid a{min-width:0;display:grid;gap:.22rem;padding:.85rem 1rem;border:1px solid #ab8f58;border-radius:12px;background:#192a41;color:#f9e3b2;text-decoration:none;overflow-wrap:anywhere}
+.b6l-ticket-go{display:inline-grid;place-items:center;justify-self:start;min-height:44px;padding:.18rem .75rem;margin:.28rem 0 0;border-radius:4px;background:#f4d28d;color:#1b1b20!important;font-size:1rem!important;font-weight:900;letter-spacing:.015em}
 .b6l-ticket-grid a:hover{background:#233953}.b6l-ticket-grid a:focus-visible{outline:3px solid #fff;outline-offset:3px}.b6l-ticket-grid span{font-size:.92em;color:#e5e3df}
 @media(max-width:600px){.b6l-ticket-grid{grid-template-columns:1fr}}
 </style>
@@ -581,8 +582,8 @@ set();new MutationObserver(set).observe(document.documentElement,{attributes:tru
 <h2 id="b6l-ticket-heading" data-b6l-ticket="0">Show tickets</h2>
 <p data-b6l-ticket="1">Affiliate links. STUDIOS B6L may earn a commission on eligible purchases. You buy directly from the ticket seller.</p>
 <div class="b6l-ticket-grid">
-<a rel="sponsored noopener noreferrer" href="https://www.awin1.com/cread.php?awinmid=12494&amp;awinaffid=3158400&amp;clickref=b6l-home-fr&amp;ued=https%3A%2F%2Fwww.fnacspectacles.com%2F"><strong data-b6l-ticket="2">Tickets in France</strong><span>Fnac Spectacles</span></a>
-<a rel="sponsored noopener noreferrer" href="https://www.awin1.com/cread.php?awinmid=13034&amp;awinaffid=3158400&amp;clickref=b6l-home-es&amp;ued=https%3A%2F%2Fwww.elcorteingles.es%2Fentradas%2F"><strong data-b6l-ticket="3">Tickets in Spain</strong><span>Entradas El Corte Inglés</span></a>
+<a rel="sponsored noopener noreferrer" href="https://www.awin1.com/cread.php?awinmid=12494&amp;awinaffid=3158400&amp;clickref=b6l-home-fr&amp;ued=https%3A%2F%2Fwww.fnacspectacles.com%2F"><strong data-b6l-ticket="2">Tickets in France</strong><span>Fnac Spectacles</span><span class="b6l-ticket-go" data-b6l-ticket-go>Click here</span></a>
+<a rel="sponsored noopener noreferrer" href="https://www.awin1.com/cread.php?awinmid=13034&amp;awinaffid=3158400&amp;clickref=b6l-home-es&amp;ued=https%3A%2F%2Fwww.elcorteingles.es%2Fentradas%2F"><strong data-b6l-ticket="3">Tickets in Spain</strong><span>Entradas El Corte Inglés</span><span class="b6l-ticket-go" data-b6l-ticket-go>Click here</span></a>
 </div>
 <h3 data-b6l-ticket="4">Featured shows</h3>
 <div class="b6l-ticket-grid">
@@ -599,10 +600,12 @@ es:['Entradas para espectáculos','Enlaces de afiliado. STUDIOS B6L puede recibi
 pt:['Bilhetes para espetáculos','Ligações de afiliado. A STUDIOS B6L pode receber uma comissão por compras elegíveis. A compra é feita na bilheteira oficial.','Bilhetes em França','Bilhetes em Espanha','Espetáculos em destaque'],
 fr:['Billets de spectacles','Liens affiliés. STUDIOS B6L peut toucher une commission sur les achats éligibles. Achetez directement auprès de la billetterie officielle.','Billets en France','Billets en Espagne','Spectacles à la une']
 };
+const buttons={en:'Click here',es:'Haz clic aquí',pt:'Clica aqui',fr:'Cliquez ici',de:'Hier klicken',ja:'ここをクリック',zh:'点击这里',ar:'اضغط هنا',ru:'Нажмите здесь',uk:'Натисніть тут'};
 function localize(){
 const locale=document.documentElement.lang.toLowerCase().split('-')[0];
 const lang=Object.hasOwn(copies,locale)?locale:'en';
 for(const el of panel.querySelectorAll('[data-b6l-ticket]'))el.textContent=copies[lang][Number(el.dataset.b6lTicket)];
+for(const el of panel.querySelectorAll('[data-b6l-ticket-go]'))el.textContent=Object.hasOwn(buttons,locale)?buttons[locale]:buttons.en;
 for(const el of panel.querySelectorAll('time'))el.textContent=new Intl.DateTimeFormat(lang,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(el.dateTime));
 }
 localize();new MutationObserver(localize).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
