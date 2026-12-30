@@ -31,5 +31,5 @@ test('homepage discovery links to the English-default public Raio-X guide',()=>{
  assert.match(home,/id="b6l-listening-lab"/);
  const discovery=home.split('id="b6l-listening-lab"')[1].split('</aside>')[0];
  assert.match(discovery,/<a id="b6l-guide-explore" href="\/guias-estudio\/explorar\/" data-b6l-guide="explorar">Explore Raio-X<\/a>/);
- assert.ok(home.indexOf('id="b6l-listening-lab"')<home.indexOf('id="catalogue"'));
+ assert.match(home, /href="\/catalogue\.html#catalogue"/);
 });

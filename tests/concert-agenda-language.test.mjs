@@ -26,7 +26,10 @@ const init = (search, preference) => {
 
 test('concerts keep the one canonical route and translate search, ticket and result controls in ten languages', () => {
   assert.match(page, /rel="canonical" href="https:\/\/www.studiosb6l.com\/concertos\/"/);
-  assert.match(page, /assets\/concert-agenda-language\.js.*\n<script>\n\(function\(\)\{\nconst ui/s);
+  assert.match(page, /assets\/ticket-agenda\/agenda\.js/);
+  for (const id of ['ticket-country','ticket-city','ticket-query','ticket-results','ticket-all'])
+    assert.ok(page.includes('id="'+id+'"'), id);
+  assert.match(page,/rel="sponsored noopener noreferrer"/);
   const locales = ['pt','en','es','fr','de','ja','zh','ar','ru','uk'];
   const labels = new Set();
   for (const lang of locales) {

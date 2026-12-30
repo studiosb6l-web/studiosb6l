@@ -94,7 +94,7 @@ test('the existing tag config disables advertising user-data processing and neve
 test('every added public route loads the same consent gate exactly once',()=>{
   const publicPages = [
     '/es.html', '/en.html', '/fr.html', '/de.html', '/ja.html', '/zh.html', '/ar.html', '/uk.html', '/ru.html',
-    '/licenciamento/', '/oportunidades/', '/concertos/artistas/',
+    '/licenciamento/',
     '/obras/the-wonderful-world-of-oz/', '/en/works/the-wonderful-world-of-oz/', '/obras/moyo-wa-afrika/'
   ];
   for (const path of publicPages) {
@@ -127,7 +127,11 @@ test('the public opportunity overview does not turn on measurement for applicati
 });
 
 test('opportunity language redirects do not report an extra view and both final pages require consent',()=>{
-  assert.equal((read('oportunidades/pt/index.html').match(/analytics-consent\.js/g)??[]).length,1);
+  for (const file of ['oportunidades/index.html','oportunidades/pt/index.html']) {
+    const retired=read(file);
+    assert.match(retired,/<meta name="robots" content="noindex,follow">/);
+    assert.doesNotMatch(retired,/analytics-consent\.js|googletagmanager|<script\b/i);
+  }
   const variants=[
     ['/oportunidades/',{search:'?lang=pt'},false],
     ['/oportunidades/',{manual:'pt'},false],

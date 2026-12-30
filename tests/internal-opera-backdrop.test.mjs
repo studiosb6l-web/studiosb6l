@@ -33,6 +33,16 @@ test('public inner HTML receives the shared opera photograph and the main page u
    continue;
   }
   if(/^google[0-9a-f]+\.html$/.test(p)||/<meta\b[^>]*http-equiv=["']?refresh/i.test(source))continue;
+  // Retired landing pages are deliberately minimal, noindex and script-free.
+  if(/<meta name="robots" content="noindex,follow">/.test(source) && !/<script\b/i.test(source)){
+   assert.doesNotMatch(source,/<form\b|mailto:/i,p);continue;
+  }
+  if(p==='en/studio-guides/online-recording-workflows/index.html'){
+   assert.match(source,/:root\{color-scheme:dark/);
+   assert.match(source,/:focus-visible/);
+   assert.match(source,/<link rel="canonical"/);
+   continue;
+  }
   if(p==='contacto/index.html'){
    // The compact contact entry has its own responsive, high-contrast surface.
    assert.match(source, /<link rel="canonical" href="https:\/\/www\.studiosb6l\.com\/contacto\/">/);

@@ -77,7 +77,9 @@ test('request portal is authenticated, has matching CSP and no mailto publicatio
  const {env}=fixture();assert.equal((await worker.fetch(req('/pedidos/',null),env)).status,302);
  const response=await worker.fetch(req('/pedidos/','a'),env),html=await response.text();assert.equal(response.status,200);
  const script=html.split('<script>')[1].split('</script>')[0];new vm.Script(script);assert.ok(response.headers.get('Content-Security-Policy').includes(createHash('sha256').update(script).digest('base64')));assert.ok(html.includes('Participação em royalties'));assert.ok(!script.includes('innerHTML'));
- const page=readFileSync('oportunidades/index.html','utf8');assert.ok(page.includes('/pedidos/'));assert.ok(!page.includes('mailto:'));assert.ok(page.includes('/api/profiles/requests/public'));
+ const page=readFileSync('oportunidades/index.html','utf8');
+ assert.match(page,/<meta name="robots" content="noindex,follow">/);
+ assert.doesNotMatch(page,/<form\b|<script\b|mailto:/i);
 });
 
 test('disabled or unpublished advertisers disappear from public and personalized discovery',async()=>{const {env,sql}=fixture(),id=await create(env);await review(env,id);for(const statement of ["UPDATE accounts SET disabled=1 WHERE id='a'","DELETE FROM professional_publications WHERE account_id='a'"]){sql.exec(statement);assert.equal((await(await call(env,'requests/public',null)).json()).items.length,0);assert.equal((await(await call(env,'opportunities','b')).json()).items.length,0);sql.prepare("INSERT INTO inbox_preferences VALUES('b',1) ON CONFLICT DO NOTHING").run();const target=sql.prepare("SELECT id FROM professional_profiles WHERE account_id='a'").get();assert.equal((await worker.fetch(req('/api/inbox/messages','b',{id:crypto.randomUUID(),toProfile:target.id,opportunityId:id,body:'Resposta ao pedido profissional.'}),env)).status,403);sql.exec("UPDATE accounts SET disabled=0 WHERE id='a'");}});

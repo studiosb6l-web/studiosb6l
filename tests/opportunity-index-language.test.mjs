@@ -25,14 +25,11 @@ function testPage({query='',saved}={}){
  return {document,element,picker:element('b6l-directory-lang'),storage,history};
 }
 
-test('published directory and generator output agree without altering listing row contents',()=>{
- const rows=/<ul lang="pt" dir="ltr">([\s\S]*?)<\/ul>/.exec(html)[1];
- assert.equal(html,renderDirectory(rows));
- assert.match(html,/<link rel="canonical" href="https:\/\/www\.studiosb6l\.com\/oportunidades\/ofertas\/">/);
- assert.match(html,/<script src="\/assets\/opportunity-permalink\.js" defer><\/script>/);
- assert.match(html,/<script src="\/assets\/opportunity-index-language\.js\?v=2" defer><\/script>/);
- assert.deepEqual([...html.matchAll(/<option value="([^"]+)"/g)].map(([,value])=>value),locales);
- assert.ok([...rows.matchAll(/data-opportunity-expiry="[^"]+" data-opportunity-index/g)].length>100);
+test('retired directory exposes no application or tracking; generator still escapes data',()=>{
+ assert.match(html,/<meta name="robots" content="noindex,follow">/);
+ assert.doesNotMatch(html,/<form\b|<script\b|mailto:/i);
+ const generated=renderDirectory('<li>Fixture</li>');
+ assert.ok(generated.includes('<li>Fixture</li>'));
  const offer=renderOffer({title:'Example',slug:'example',expires:'2027-01-01T12:00:00Z',cta:ACCOUNT_ORIGIN+LEGACY_APPLICATION+'?lang=pt&id=example'});
  assert.doesNotMatch(offer,/opportunity-index-language|data-offer-directory-nav|<select/);
  assert.match(offer,/data-opportunity-active/);

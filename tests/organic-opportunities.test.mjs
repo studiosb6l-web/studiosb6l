@@ -11,11 +11,12 @@ function mount(navigator){
   navigator,location:{search:'?lang=fr&invite=private'},URLSearchParams});
  return {nodes,click:handlers.share};
 }
-test('search metadata and a public no-card registration entry stay available without scripting',()=>{
- assert.ok(html.includes('rel="canonical" href="'+url+'"'));
- assert.ok(html.includes('property="og:url" content="'+url+'"'));
- assert.ok(html.includes('id="opportunities-visitor" href="/conta/?tipo=visitor#registration-panel"'));
+test('retired opportunity landing cannot collect or share visitor data',()=>{
+ assert.match(html,/<meta name="robots" content="noindex,follow">/);
+ assert.doesNotMatch(html,/<form\b|<script\b|mailto:/i);
+ assert.ok(html.includes('href="/?lang=pt"'));
 });
+
 test('native voluntary share uses the canonical directory, never the incoming query',async()=>{
  let received;
  const {nodes,click}=mount({share:async v=>{received=v.url;}});

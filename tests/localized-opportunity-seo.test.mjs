@@ -16,16 +16,13 @@ test('all eleven landing pages reference the same ten actual alternatives, inclu
   assert.equal(alts.get('x-default'),host,page);
  }
 });
-test('opportunities use crawlable English default and a reciprocal Portuguese alternative',()=>{
- const pages=[['en','oportunidades/index.html',host+'oportunidades/','Auditions, jobs and opportunities in music and dance'],['pt','oportunidades/pt/index.html',host+'oportunidades/pt/','Audições, vagas e oportunidades em música e dança']];
+test('retired opportunities are not presented as indexable landing pages',()=>{
  const sitemap=read('sitemap.xml');
- for(const [lang,path,url,heading] of pages){
+ for(const path of ['oportunidades/index.html','oportunidades/pt/index.html']){
   const html=read(path);
-  assert.ok(html.includes('<html lang="'+lang+'">'));
-  assert.ok(html.includes('<h1>'+heading+'</h1>'));
-  assert.ok(html.includes('<link rel="canonical" href="'+url+'">'));
-  assert.match(html,/<meta name="robots" content="index,follow">/);
-  assert.ok(sitemap.includes('<loc>'+url+'</loc>'));
-  for(const [code,,href] of [...pages,['x-default','',pages[0][2]]])assert.ok(html.includes('hreflang="'+code+'" href="'+href+'"'));
+  assert.match(html,/<meta name="robots" content="noindex,follow">/);
+  assert.doesNotMatch(html,/<form\b|<script\b|mailto:/i);
  }
+ for(const url of [host+'oportunidades/',host+'oportunidades/pt/'])
+  assert.ok(!sitemap.includes('<loc>'+url+'</loc>'));
 });
