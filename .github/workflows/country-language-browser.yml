@@ -1,0 +1,35 @@
+name: Country language browser validation
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'catalogue.html'
+      - 'label/**'
+      - 'raio-x/estudio/**'
+      - 'mesa-de-stems/**'
+      - 'assets/country-language.js'
+      - 'assets/platform-desktop-layout.js'
+      - 'cloudflare/public-country-locale.mjs'
+      - 'tests/browser-country-language.mjs'
+      - '.github/workflows/country-language-browser.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated browser test dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/b6l-pw" --no-save --ignore-scripts playwright@1.55.1
+          "$RUNNER_TEMP/b6l-pw/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Validate public pages in Chromium
+        env:
+          B6L_PLAYWRIGHT_ROOT: ${{ runner.temp }}/b6l-pw
+        run: node tests/browser-country-language.mjs
