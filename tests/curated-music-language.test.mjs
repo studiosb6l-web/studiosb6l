@@ -9,16 +9,12 @@ test('curated music public shell has complete ten-locale copy and preserves cano
   const values = Array.from(body.matchAll(/^    (\w+): '([^\n]*)'/gm));
   assert.deepEqual(values.map(([,lang])=>lang), ['en','pt','es','fr','de','ja','zh','ar','ru','uk']);
   assert.ok(values.every(([, ,copy])=>copy.split('|').length===23));
-  const root='oportunidades/musica/';
-  for (const [file,lang] of [[root+'index.html','en'],[root+'pt/index.html','pt']]) {
+  for (const file of ['oportunidades/musica/index.html','oportunidades/musica/pt/index.html']) {
     const source=read(file);
-    assert.ok(source.includes('<html lang="'+lang+'">'));
-    assert.match(source, /<link rel="canonical" href="https:\/\/www\.studiosb6l\.com\/oportunidades\/musica\/(?:pt\/)?"/);
-    assert.match(source, /curated-music-language.*?curated-music-opportunities/s);
-    assert.match(source, /<a class="cta" href="https:\/\/studiosb6l-artists-api.studiosb6l.workers.dev\/oportunidades\/vocalistas\/candidaturas\/(?:\?lang=pt)?"/);
-    assert.ok([...source.matchAll(/<article data-expires="/g)].length>=60);
-    assert.ok(source.includes('<select id="b6l-curated-language" class="b6l-unified-language-picker" hidden>'));
+    assert.match(source,/<meta name="robots" content="noindex,follow">/);
+    assert.doesNotMatch(source,/<form\b|<script\b|mailto:/i);
   }
+
 });
 
 test('locale chooser keeps hash/filters intact and retains existing EN/PT crawlable routes', () => {

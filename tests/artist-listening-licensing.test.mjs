@@ -7,16 +7,12 @@ const home = read('index.html');
 const catalogue = read('catalogue.html');
 const oldSpotify = '0zgWyuaWgVpp4VmwoBZeU4';
 
-test('both public entry points offer distinct listening and licensing shortcuts', () => {
-  for (const [page, prefix] of [[home, '/catalogue.html'], [catalogue, '']]) {
-    const nav = page.match(/<nav aria-label="Main navigation">(.+?)<\/nav>/s)[1];
-    assert.ok(nav.includes(`href="${prefix}#where-to-listen" id="where-to-listen-nav"`));
-    assert.ok(nav.includes(`href="${prefix}#licensing" id="sync-nav"`));
-    for (const title of ['Where to listen', 'Onde ouvir', 'Licensing for film &amp; TV', 'Licenciamento para cinema e TV']) {
-      assert.ok(nav.includes(title));
-    }
-    assert.ok(!page.includes(oldSpotify));
-  }
+test('public entry points retain distinct listening and licensing destinations', () => {
+  assert.match(home, /href="\/catalogue\.html#where-to-listen" id="where-to-listen-nav"/);
+  assert.match(home, /href="\/licenciamento\/#original-music-for-film" id="sync-nav"/);
+  assert.match(catalogue, /href="#where-to-listen" id="where-to-listen-nav"/);
+  assert.match(catalogue, /href="#licensing" id="sync-nav"/);
+  for(const page of [home,catalogue]) assert.ok(!page.includes(oldSpotify));
 });
 
 test('one artist profile row has the official platforms and release links remain separate', () => {

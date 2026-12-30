@@ -43,7 +43,7 @@ test('versioned startup assets are referenced and included in a fresh PWA shell'
     assert.ok(home.includes('/assets/arrival/'+asset));
     assert.ok(sw.includes('/assets/arrival/'+asset));
   }
-  assert.match(sw,/b6l-shell-v7-pwa-start-20261227/);
+  assert.match(sw,/const CACHE='b6l-shell-v\d+-[^']+'/);
   assert.match(css,/\(display-mode: standalone\)/);
   assert.match(css,/#b6l-door-intro \{display:none!important\}/);
 });

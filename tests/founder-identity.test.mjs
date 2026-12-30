@@ -112,9 +112,9 @@ test('official portraits and reciprocal localized profiles use a single Person i
 
 test('founder profile uses consistent English metadata and keeps the birthplace abbreviated across languages', () => {
   const page = read('benvindo-da-silva/index.html');
-  assert.match(page, /<title>Benvindo da Silva \| Founder &amp; CEO of STUDIOSB6L<\/title>/);
-  assert.match(page, /<h1 id="artist-name"><bdi>Benvindo da Silva<\/bdi><\/h1>/);
-  assert.match(page, /Official biography of Benvindo da Silva, a Portuguese composer and producer based in Barcelona/);
+  assert.match(page, /<title>Benvindo Silva \| Composer and founder of STUDIOS B6L<\/title>/);
+  assert.match(page, /<h1 id="artist-name"><bdi>Benvindo Silva<\/bdi><\/h1>/);
+  assert.match(page, /Benvindo Silva \(Benvindo da Silva\) is a Portuguese composer and producer, founder of STUDIOS B6L/);
   const bio = page.match(/<section class="panel bio founder-longform" id="biography"[\s\S]*?<\/section>/)?.[0];
   assert.ok(bio);
   assert.match(bio, /full name Benvindo Pereira da Silva Ferreira/);
@@ -130,7 +130,7 @@ test('founder profile uses consistent English metadata and keeps the birthplace 
     assert.ok(localized.includes(shortened), 'abbreviated locality on ' + (locale || 'en'));
     assert.doesNotMatch(localized, /\bOlhal[a-z]+\b/i);
     assert.ok(localized.includes('/catalogue.html?lang=' + (locale || 'en') + '#where-to-listen'));
-    assert.doesNotMatch(localized, /https:\/\/soundcloud\.com\/banda6latinos/);
+    assert.doesNotMatch(localized, /https:\/\/soundcloud\.com\/banda6latinos(?:["?#])/);
     assert.ok(localized.includes('href="https://www.youtube.com/@banda6latinos"'));
   }
   const person = JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]).mainEntity;

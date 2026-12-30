@@ -3,24 +3,18 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read = file => readFileSync(new URL('../'+file,import.meta.url),'utf8');
 
-test('both original city paths retain server-rendered dates, names, canonicals and official ticket links', () => {
-  for (const [city, language, total, domains] of [
-    ['lisboa','pt',6,['www.ccb.pt','gulbenkian.pt','www.metropolitana.pt']],
-    ['barcelona','es',3,['www.bcnclassics.cat']]
-  ]) {
-    const source = read('concertos/'+city+'/index.html');
-    assert.match(source,new RegExp('<html lang="'+language+'" data-concert-city="'+city+'"'));
-    assert.ok(source.includes('rel="canonical" href="https://www.studiosb6l.com/concertos/'+city+'/"'));
-    const events = [...source.matchAll(/<article>([\s\S]*?)<\/article>/g)];
-    assert.equal(events.length,total);
-    for (const [,event] of events) {
-      assert.match(event,/<time[^>]* datetime="[^"]+"/);
-      assert.ok(event.includes('lang="'+language+'" dir="ltr"'));
-      assert.ok(domains.includes(new URL(event.match(/href="(https:[^"]+)"/)[1]).hostname));
-    }
-    assert.ok(source.includes('id="b6l-city-concert-language" class="b6l-unified-language-picker" hidden'));
-    assert.ok(source.includes('defer src="/assets/city-concert-language.js'));
+test('legacy city paths point to the canonical France/Spain agenda', () => {
+  for (const city of ['lisboa','barcelona']) {
+    const source=read('concertos/'+city+'/index.html');
+    assert.match(source, /<meta name="robots" content="noindex,follow">/);
+    assert.ok(source.includes('rel="canonical" href="https://www.studiosb6l.com/concertos/"'));
+    assert.match(source,/href="\/concertos\//);
+    assert.doesNotMatch(source,/<form\b|<script\b/i);
   }
+  const agenda=read('concertos/index.html');
+  assert.match(agenda,/assets\/ticket-agenda\/agenda\.js/);
+  assert.match(agenda,/id="ticket-country"/);
+  assert.match(agenda,/rel="sponsored noopener noreferrer"/);
 });
 
 test('the city agenda translations all cover the same 24 labels', () => {

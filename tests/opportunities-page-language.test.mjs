@@ -54,15 +54,11 @@ test('direct links override remembered preference and invalid values are ignored
   assert.equal(run({saved:'invalid',query:'?lang=__proto__'}).state.lang,'en');
 });
 
-test('both canonical documents load locale copy before shared discovery and inline filters',()=>{
-  for(const path of ['oportunidades/index.html','oportunidades/pt/index.html']){
-    const html=read(path);
-    assert.match(html,/<script src="\/assets\/opportunities-page-language\.js\?v=1"><\/script><script src="\/assets\/discovery-roles\.js\?v=1"><\/script>/);
-    assert.match(html,/<input id="filter-keyword" type="search"/);
-    assert.match(html,/id="filter-profession"/);
-    assert.match(html,/id="filter-instrument"/);
-    assert.match(html,/id="filter-locality"/);
-    assert.match(html,/new Intl\.DateTimeFormat\(document\.documentElement\.lang/);
-    assert.match(html,/window\.b6lDiscovery/);
-  }
+test('retired opportunity landing pages cannot submit or track visitors',()=>{
+ for(const path of ['oportunidades/index.html','oportunidades/pt/index.html']){
+  const html=read(path);
+  assert.match(html,/<meta name="robots" content="noindex,follow">/);
+  assert.doesNotMatch(html,/<form\b|<script\b|mailto:/i);
+  assert.match(html,/href="\/educacao\/"/);
+ }
 });

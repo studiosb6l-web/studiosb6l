@@ -30,11 +30,22 @@ test('all public HTML with a viewport uses the shared layout directly or via a v
   const files=execFileSync('git',['ls-files','-z','--','*.html'],{cwd:new URL('.',root),encoding:'utf8'}).split('\0').filter(Boolean);
   let profile=0,direct=0,listen=0;
   const missing=[];
+  // These retired routes are intentionally minimal, non-indexable and script-free.
+  const retired=new Set([
+    'concertos/artistas/index.html','concertos/barcelona/index.html','concertos/lisboa/index.html',
+    'oportunidades/index.html','oportunidades/pt/index.html','oportunidades/musica/index.html',
+    'oportunidades/musica/pt/index.html','oportunidades/ofertas/index.html'
+  ]);
   assert.match(read('assets/artist-profile-language.js'),/layout\.src='\/assets\/platform-desktop-layout\.js\?v=1'/);
   for(const file of files) {
     if(/^(?:cloudflare|tests|docs|scripts)\//.test(file))continue;
     const html=read(file);
     if(!viewport.test(html))continue;
+    if(retired.has(file)){
+      assert.match(html,/<meta name="robots" content="noindex,follow">/,file);
+      assert.doesNotMatch(html,/<form\b|<script\b|mailto:/i,file);
+      continue;
+    }
     if(file==='index.html'){assert.match(html,/b6l-home-phone-desktop-view/);continue;}
     if(html.includes('src="/assets/artist-profile-language.js')){profile++;continue;}
     if(file==='connect.html'){
