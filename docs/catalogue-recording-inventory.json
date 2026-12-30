@@ -1283,6 +1283,20 @@
       "pt": "/obras/colecao-romeu-e-julieta/",
       "en": "/en/works/romeo-and-juliet-collection/",
       "coverage": "Four scenes with official recording descriptions that identify the underlying play. Other Act/Scene titles are not grouped by numbering alone."
+    },
+    "theatrical-opera-beyond-eternity": {
+      "pt": "/obras/theatrical-opera-beyond-eternity/",
+      "en": "/en/works/theatrical-opera-beyond-eternity/",
+      "coverage": "Album project page, six tracks in the official album sequence. Existing individual recording mappings preserved.",
+      "officialAlbum": "https://music.amazon.ca/albums/B0HWFLKN5T",
+      "officialPlaylist": "https://soundcloud.com/banda6latinos/sets/theatrical-opera"
+    },
+    "tristan-und-isolde": {
+      "pt": "/obras/tristan-und-isolde/",
+      "en": "/en/works/tristan-und-isolde/",
+      "coverage": "Album project page, six tracks in the official album sequence. Existing individual recording mappings preserved.",
+      "officialAlbum": "https://music.amazon.ca/albums/B0HWDWZH27",
+      "officialPlaylist": "https://soundcloud.com/banda6latinos/sets/richard-wagner-b6l-tristan-und"
     }
   }
 }
