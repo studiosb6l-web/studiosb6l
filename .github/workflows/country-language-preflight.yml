@@ -1,0 +1,42 @@
+name: Read-only Cloudflare language preflight
+on:
+  push:
+    branches: [dot/country-language-shared-stage-20261230]
+    paths: ['.github/workflows/country-language-preflight.yml']
+permissions: {}
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify existing worker and quota without deployment
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          node --input-type=module - <<'JS'
+          const token=process.env.CLOUDFLARE_API_TOKEN;
+          if(!token || token.length<20) throw Error('Read token unavailable; no changes made');
+          const account='8ada1c4a636906c35b369d4d682f6d4e', worker='studiosb6l-artists-api';
+          const headers={Authorization:'Bearer '+token,'Content-Type':'application/json'};
+          async function get(path){
+            const r=await fetch('https://api.cloudflare.com/client/v4'+path,{headers,redirect:'error',signal:AbortSignal.timeout(15000)});
+            if(!r.ok) throw Error('Cloudflare read failed HTTP '+r.status);
+            const d=await r.json(); if(d.success!==true) throw Error('Cloudflare read not confirmed'); return d.result;
+          }
+          const prefix='/accounts/'+account+'/workers/scripts/'+worker;
+          const settings=await get(prefix+'/settings');
+          const deployments=await get(prefix+'/deployments');
+          const versions=deployments?.deployments?.[0]?.versions;
+          if(!Array.isArray(versions)||!versions.length||versions.some(v=>!v.version_id)) throw Error('Rollback version unavailable');
+          const db=settings?.bindings?.some(b=>b.name==='DB'&&b.type==='d1'&&b.id==='f53175d9-50a7-4b6a-a868-1b10c997efc8');
+          if(!db) throw Error('Unexpected database binding');
+          const now=new Date(),day=now.toISOString().slice(0,10);
+          const query='query Usage($accountTag: string, $start: string, $end: string, $day: Date!) { viewer { accounts(filter: {accountTag: $accountTag}) { workersInvocationsAdaptive(limit: 1, filter: {datetime_geq: $start, datetime_leq: $end}) { sum { requests } } d1AnalyticsAdaptiveGroups(limit: 1, filter: {date_geq: $day, date_leq: $day}) { sum { rowsRead rowsWritten } } } } }';
+          const r=await fetch('https://api.cloudflare.com/client/v4/graphql',{method:'POST',headers,redirect:'error',signal:AbortSignal.timeout(15000),body:JSON.stringify({query,variables:{accountTag:account,start:day+'T00:00:00Z',end:now.toISOString(),day}})});
+          const d=await r.json(),a=d?.data?.viewer?.accounts;
+          if(!r.ok||d.errors?.length||a?.length!==1) throw Error('Quota data unavailable');
+          function sum(rows,key){if(!Array.isArray(rows))throw Error('Missing quota dataset');return rows.reduce((n,row)=>{const v=row.sum?.[key];if(!Number.isSafeInteger(v)||v<0)throw Error('Invalid quota data');return n+v},0)}
+          const requests=sum(a[0].workersInvocationsAdaptive,'requests'), reads=sum(a[0].d1AnalyticsAdaptiveGroups,'rowsRead'), writes=sum(a[0].d1AnalyticsAdaptiveGroups,'rowsWritten');
+          if(requests+1000>70000||reads+1000>3500000||writes+1000>70000) throw Error('Insufficient free quota margin');
+          console.log(JSON.stringify({readOnly:true,workerVerified:true,dbBindingVerified:true,rollbackVersions:versions.map(v=>v.version_id),quotaMarginVerified:true,requests,reads,writes}));
+          JS
