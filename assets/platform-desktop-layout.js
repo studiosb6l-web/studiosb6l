@@ -39,6 +39,7 @@
 // Opt in only public pages with a shared, translated studio interface.
 // Account, payment and licensing routes retain their own language handling.
 (() => {
+  if (typeof location === 'undefined' || !document.head) return;
   const paths = new Set(['/', '/catalogue.html', '/label/', '/raio-x/estudio/', '/mesa-de-stems/']);
   if (!paths.has(location.pathname) || document.querySelector('script[data-b6l-country-language]')) return;
   const script = document.createElement('script');
