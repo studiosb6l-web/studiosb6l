@@ -1,0 +1,80 @@
+name: Publish scoped account language correction
+on:
+  push:
+    branches: [maintenance/account-language-20261231]
+    paths: ['cloudflare/account-locale.mjs']
+permissions:
+  contents: read
+concurrency:
+  group: studiosb6l-cloudflare-production
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check change scope
+        run: |
+          set -eu
+          git diff --name-only HEAD^ HEAD | while read -r path; do
+            case "$path" in
+              cloudflare/account-locale.mjs|cloudflare/account-portal.mjs|cloudflare/artists-api-entry.mjs|tests/account-language.test.mjs|tests/account-portal.test.mjs|scripts/verify-account-language-deployment.mjs|.github/workflows/account-language-deploy.yml) ;;
+              *) echo "Unexpected change: $path"; exit 1 ;;
+            esac
+          done
+      - name: Test account language and authentication regressions
+        run: node --test tests/account-language.test.mjs tests/account-portal.test.mjs tests/account-overview.test.mjs tests/mesa-trial-return.test.mjs tests/mesa-paid-return.test.mjs tests/transmission-account-portal.test.mjs tests/ambassador-registration-portal.test.mjs
+      - name: Build parent version for comparison
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          git worktree add --detach /tmp/account-language-parent HEAD^
+          ln -s "$PWD/node_modules" /tmp/account-language-parent/node_modules
+          cd /tmp/account-language-parent
+          npm run check:worker
+      - name: Verify the active production version and preserve rollback identifiers
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          BASELINE_BUNDLE: /tmp/account-language-parent/.wrangler/dry-run/artists-api-entry.js
+        run: node scripts/verify-account-language-deployment.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: account-language-rollback-${{ github.run_id }}
+          path: .wrangler/account-language-guard.json
+          retention-days: 30
+          if-no-files-found: error
+      - name: Build proposed Worker without publishing
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: npm run check:worker
+      - name: Recheck active production version immediately before publishing
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          BASELINE_BUNDLE: /tmp/account-language-parent/.wrangler/dry-run/artists-api-entry.js
+        run: node scripts/verify-account-language-deployment.mjs
+      - name: Publish code only, retaining existing bindings and variables
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: '8ada1c4a636906c35b369d4d682f6d4e'
+          WRANGLER_SEND_METRICS: 'false'
+        run: npx --no-install wrangler deploy
+      - name: Verify public language selection and protected session
+        run: |
+          node --input-type=module - <<'JS'
+          import assert from 'node:assert/strict';
+          const base='https://studiosb6l-artists-api.studiosb6l.workers.dev';
+          async function get(path){const r=await fetch(base+path,{redirect:'error',signal:AbortSignal.timeout(15000)});assert.equal(r.status,200);return r;}
+          const en=await(await get('/conta/')).text();assert.match(en,/<html lang="en">/);assert.match(en,/<h1>Account sign-in<\/h1>/);
+          const pt=await get('/conta/?lang=pt');assert.match(pt.headers.get('set-cookie')||'',/b6l_account_lang=pt/);assert.match(await pt.text(),/<html lang="pt">/);
+          const remembered=await fetch(base+'/conta/',{headers:{Cookie:'b6l_account_lang=pt'},redirect:'error',signal:AbortSignal.timeout(15000)});assert.match(await remembered.text(),/<html lang="pt">/);
+          const session=await fetch(base+'/api/auth/session',{redirect:'error',signal:AbortSignal.timeout(15000)});assert.equal(session.status,401);
+          console.log('English default, Portuguese selection, preference and anonymous access verified.');
+          JS
