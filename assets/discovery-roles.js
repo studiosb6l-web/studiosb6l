@@ -2,12 +2,12 @@
 (() => {
  'use strict';
  const roles={
-  musician:['Músico','Musician','Músico','Musicien','Musiker','musico musician instrumentista instrumentalist musicien musiker organista kantor kyrkomusiker orquestra orchestra','/concertos/artistas/'],
+  musician:['Músico','Musician','Músico','Musicien','Musiker','musico musician instrumentista instrumentalist musicien musiker organista kantor kyrkomusiker orquestra orchestra','/artistas/'],
   actor:['Ator / atriz','Actor','Actor / actriz','Acteur / actrice','Schauspiel','ator atriz actores actors actor actress interprete casting comedien comedienne schauspieler','/theatre-cinema/'],
   dancer:['Bailarino / coreógrafo','Dancer / choreographer','Bailarín / coreógrafo','Danse / chorégraphie','Tanz / Choreografie','bailarino bailarina bailarinos bailarinas danca dance dancer danse ballet choreographer coreografo','/dance/'],
-  vocalist:['Vocalista / cantor','Singer / vocalist','Cantante / vocalista','Chant / voix','Gesang','vocalista vocalist vocalistas cantor cantora singer singing soprano tenor baritono baritone coro choir chœurs choeur opera','/concertos/artistas/'],
-  band:['Banda / grupo','Band / ensemble','Banda / grupo','Groupe / ensemble','Band / Ensemble','banda bandas band bands ensemble grupo','/concertos/artistas/#b6l-band-directory'],
-  conductor:['Maestro / maestro de banda','Conductor / band director','Director de orquesta o banda','Direction musicale','Dirigat','maestro conductor dirigent chef-d-orchestre direction-musicale diretor-musical musical-director','/concertos/artistas/'],
+  vocalist:['Vocalista / cantor','Singer / vocalist','Cantante / vocalista','Chant / voix','Gesang','vocalista vocalist vocalistas cantor cantora singer singing soprano tenor baritono baritone coro choir chœurs choeur opera','/artistas/'],
+  band:['Banda / grupo','Band / ensemble','Banda / grupo','Groupe / ensemble','Band / Ensemble','banda bandas band bands ensemble grupo','/artistas/#candidatura'],
+  conductor:['Maestro / maestro de banda','Conductor / band director','Director de orquesta o banda','Direction musicale','Dirigat','maestro conductor dirigent chef-d-orchestre direction-musicale diretor-musical musical-director','/artistas/'],
   audio:['Técnico / engenheiro de som','Audio technician / engineer','Técnico / ingeniero de sonido','Technique / ingénierie du son','Tontechnik','som audio sound engineer tecnico-de-som tontechnik sound-design design-audiovisual','/audio-profissionais.html'],
   composer:['Compositor / arranjador','Composer / arranger','Compositor / arreglista','Composition / arrangement','Komposition / Arrangement','compositor composer composition arranjador arranjo arranger komponist compositeur','/music-connect/'],
   producer:['Produtor / audiovisual','Producer / audiovisual','Productor / audiovisual','Production / audiovisuel','Produktion / Audiovisuelles','produtor producer production producao produtor-cultural production-audiovisuelle audiovisual filmmaker','/music-connect/'],

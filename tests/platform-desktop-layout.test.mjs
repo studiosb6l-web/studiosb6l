@@ -30,11 +30,16 @@ test('all public HTML with a viewport uses the shared layout directly or via a v
   const files=execFileSync('git',['ls-files','-z','--','*.html'],{cwd:new URL('.',root),encoding:'utf8'}).split('\0').filter(Boolean);
   let profile=0,direct=0,listen=0;
   const missing=[];
-  assert.match(read('assets/artist-profile-language.js'),/layout\.src='\/assets\/platform-desktop-layout\.js\?v=1'/);
+  const retired=new Set(['concertos/artistas/index.html', 'concertos/barcelona/index.html', 'concertos/lisboa/index.html', 'oportunidades/index.html', 'oportunidades/pt/index.html', 'oportunidades/musica/index.html', 'oportunidades/musica/pt/index.html', 'oportunidades/ofertas/index.html']);
   for(const file of files) {
     if(/^(?:cloudflare|tests|docs|scripts)\//.test(file))continue;
     const html=read(file);
     if(!viewport.test(html))continue;
+    if(retired.has(file)){
+      assert.match(html,/<meta name="robots" content="noindex,follow">/,file);
+      assert.doesNotMatch(html,/<form\b|<article\b/i,file);
+      continue;
+    }
     if(file==='index.html'){assert.match(html,/b6l-home-phone-desktop-view/);continue;}
     if(html.includes('src="/assets/artist-profile-language.js')){profile++;continue;}
     if(file==='connect.html'){
@@ -59,7 +64,7 @@ test('all public HTML with a viewport uses the shared layout directly or via a v
   assert.deepEqual(missing,[],'Public pages missing the platform layout');
   assert.ok(direct>=140);
   assert.ok(listen>=200,'The generated catalogue listener family is covered');
-  assert.ok(profile>=10000);
+  assert.equal(profile,0,'Retired artist profiles must not be published');
 });
 
 test('standalone catalogue listening loader installs exact shared script once and preserves compact opt-out',()=>{

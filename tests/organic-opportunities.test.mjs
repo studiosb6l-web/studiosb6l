@@ -12,9 +12,10 @@ function mount(navigator){
  return {nodes,click:handlers.share};
 }
 test('search metadata and a public no-card registration entry stay available without scripting',()=>{
- assert.ok(html.includes('rel="canonical" href="'+url+'"'));
- assert.ok(html.includes('property="og:url" content="'+url+'"'));
- assert.ok(html.includes('id="opportunities-visitor" href="/conta/?tipo=visitor#registration-panel"'));
+ assert.match(html,/<meta name="robots" content="noindex,follow">/);
+ assert.match(html,/Opportunities section removed/);
+ assert.ok(html.includes('href="/?lang=pt"'));
+ assert.doesNotMatch(html,/<form\b|opportunities-organic\.js/);
 });
 test('native voluntary share uses the canonical directory, never the incoming query',async()=>{
  let received;

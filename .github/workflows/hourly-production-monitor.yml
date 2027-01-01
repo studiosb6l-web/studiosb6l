@@ -16,7 +16,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for path in / /concertos/artistas/ /instalar.html /robots.txt /sitemap.xml /sitemap-artistas.xml; do
+          for path in / /instalar.html /robots.txt /sitemap.xml; do
             url="https://www.studiosb6l.com${path}"
             code=$(curl --location --silent --show-error --output /dev/null --max-time 20 --retry 2 --write-out '%{http_code}' "$url")
             echo "$url -> $code"

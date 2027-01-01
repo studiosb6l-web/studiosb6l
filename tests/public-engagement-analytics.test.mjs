@@ -94,7 +94,7 @@ test('the existing tag config disables advertising user-data processing and neve
 test('every added public route loads the same consent gate exactly once',()=>{
   const publicPages = [
     '/es.html', '/en.html', '/fr.html', '/de.html', '/ja.html', '/zh.html', '/ar.html', '/uk.html', '/ru.html',
-    '/licenciamento/', '/oportunidades/', '/concertos/artistas/',
+    '/licenciamento/',
     '/obras/the-wonderful-world-of-oz/', '/en/works/the-wonderful-world-of-oz/', '/obras/moyo-wa-afrika/'
   ];
   for (const path of publicPages) {
@@ -126,25 +126,10 @@ test('the public opportunity overview does not turn on measurement for applicati
   assert.doesNotMatch(read('pt.html'),/analytics-consent\.js/,'Portuguese redirect must not create a second page view');
 });
 
-test('opportunity language redirects do not report an extra view and both final pages require consent',()=>{
-  assert.equal((read('oportunidades/pt/index.html').match(/analytics-consent\.js/g)??[]).length,1);
-  const variants=[
-    ['/oportunidades/',{search:'?lang=pt'},false],
-    ['/oportunidades/',{manual:'pt'},false],
-    ['/oportunidades/',{search:'?lang=en',manual:'pt'},true],
-    ['/oportunidades/pt/',{search:'?lang=en'},false],
-    ['/oportunidades/pt/',{search:'?lang=pt'},true],
-    ['/oportunidades/pt/',{manual:'en'},true]
-  ];
-  for(const [path,prefs,destination] of variants){
-    for(const consent of [null,'no','yes']){
-      const x=analytics(path,consent,false,origin,prefs);
-      x.init();
-      const sent=destination&&consent==='yes';
-      assert.equal(x.scripts.length,sent?1:0,path);
-      const cfg=(x.ctx.dataLayer??[]).find(q=>q[0]==='config');
-      if(sent) assert.equal(cfg[2].page_location,origin+path);
-      else assert.equal(cfg,undefined);
-    }
-  }
+test('retired public routes never load analytics or emit events',()=>{
+ for(const path of ['/oportunidades/','/oportunidades/pt/','/concertos/artistas/','/concertos/barcelona/','/concertos/lisboa/']){
+  if(path!=='/concertos/artistas/')assert.doesNotMatch(read(path.slice(1)+'index.html'),/analytics-consent\.js/);
+  const h=analytics(path,'yes',false);h.init();h.click('mailto:private@example.test',{licensed:true});
+  assert.equal(h.scripts.length,0,path);assert.deepEqual(h.events(),[],path);
+ }
 });

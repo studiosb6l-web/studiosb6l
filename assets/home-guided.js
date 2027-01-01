@@ -9,7 +9,7 @@
  let mode='';
  const buttons=[...nav.querySelectorAll('a[data-guide-mode]')];
  function destination(){
-  if(mode==='talent')return data.roles[role.value]?.[6]||'/concertos/artistas/';
+  if(mode==='talent')return data.roles[role.value]?.[6]||'/artistas/';
   const q=new URLSearchParams();
   if(!role.value&&mode==='work'){
    const query=document.querySelector('#b6l-service-query, #b6l-find-input')?.value.trim().slice(0,100);

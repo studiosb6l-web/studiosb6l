@@ -1,58 +1,37 @@
-name: Apply artist editorial publication hold
+name: Publish cleaned STUDIOSB6L static site
 on:
-  workflow_dispatch:
   push:
     branches: [main]
     paths:
-      - 'scripts/build_artist_directory.py'
-      - 'scripts/apply-editorial-hold.py'
       - '.github/workflows/build-artists.yml'
-concurrency:
-  group: studiosb6l-artist-directory-build
-  cancel-in-progress: false
+      - 'scripts/audit-editorial-readiness.py'
+  workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
+concurrency:
+  group: studiosb6l-static-pages
+  cancel-in-progress: false
 jobs:
-  hold:
+  publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: main
-          persist-credentials: true
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Apply editorial hold without importing content
-        run: python scripts/apply-editorial-hold.py
-      - name: Verify inventory safeguards
-        run: python scripts/audit-editorial-readiness.py
-      - name: Commit profile indexing corrections
-        shell: bash
-        run: |
-          set -euo pipefail
-          git config user.name "STUDIOSB6L Directory Bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- concertos/artistas sitemap-artistas.xml
-          if ! git diff --cached --quiet; then
-            git commit -m "Exclude unfinished artist templates pending editorial review"
-            git pull --rebase origin main
-            git push origin HEAD:main
-          fi
-      - name: Recheck the exact deployment source
-        run: python scripts/audit-editorial-readiness.py
+      - name: Verify retired content is absent
+        run: python3 scripts/audit-editorial-readiness.py
       - uses: actions/configure-pages@v5
-      - name: Exclude authenticated studio clients from the static site
+      - name: Exclude authenticated studio clients from static site
         run: rm -r -- cloudflare/studio-media/client
       - uses: actions/upload-pages-artifact@v3
         with:
           path: '.'
-      - name: Publish corrected static site
+      - name: Publish cleaned static site
         id: deployment
         uses: actions/deploy-pages@v4

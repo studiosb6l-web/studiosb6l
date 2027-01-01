@@ -33,7 +33,6 @@
 <url><loc>https://www.studiosb6l.com/empresas/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 <url><loc>https://www.studiosb6l.com/parceiros-awin/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://www.studiosb6l.com/connect.html</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
-
 <url><loc>https://www.studiosb6l.com/music-connect/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
 <url><loc>https://www.studiosb6l.com/audio-profissionais.html</loc></url>
 <url><loc>https://www.studiosb6l.com/feedback/</loc></url>
@@ -55,7 +54,6 @@
   <url><loc>https://www.studiosb6l.com/obras/return-to-atlantis/</loc></url>
   <url><loc>https://www.studiosb6l.com/raio-x/</loc></url>
   <url><loc>https://www.studiosb6l.com/label/</loc></url>
-
 <url><loc>https://www.studiosb6l.com/obras/psalmus-ii-quare-fremuerunt-gentes/</loc><xhtml:link rel="alternate" hreflang="pt" href="https://www.studiosb6l.com/obras/psalmus-ii-quare-fremuerunt-gentes/"/><xhtml:link rel="alternate" hreflang="en" href="https://www.studiosb6l.com/en/works/psalmus-ii-quare-fremuerunt-gentes/"/></url>
 <url><loc>https://www.studiosb6l.com/en/works/psalmus-ii-quare-fremuerunt-gentes/</loc><xhtml:link rel="alternate" hreflang="pt" href="https://www.studiosb6l.com/obras/psalmus-ii-quare-fremuerunt-gentes/"/><xhtml:link rel="alternate" hreflang="en" href="https://www.studiosb6l.com/en/works/psalmus-ii-quare-fremuerunt-gentes/"/></url>
 <url><loc>https://www.studiosb6l.com/obras/psalmus-iii-domine-quid-multiplicati-sunt/</loc><xhtml:link rel="alternate" hreflang="pt" href="https://www.studiosb6l.com/obras/psalmus-iii-domine-quid-multiplicati-sunt/"/><xhtml:link rel="alternate" hreflang="en" href="https://www.studiosb6l.com/en/works/psalmus-iii-domine-quid-multiplicati-sunt/"/></url>
@@ -124,10 +122,7 @@
   <url><loc>https://www.studiosb6l.com/obras/romeu-e-julieta-ato-iv-cena-iii/</loc><lastmod>2026-12-10</lastmod><xhtml:link rel="alternate" hreflang="pt" href="https://www.studiosb6l.com/obras/romeu-e-julieta-ato-iv-cena-iii/"/><xhtml:link rel="alternate" hreflang="en" href="https://www.studiosb6l.com/en/works/romeo-and-juliet-act-iv-scene-iii/"/></url>
   <url><loc>https://www.studiosb6l.com/en/works/romeo-and-juliet-act-iv-scene-iii/</loc><lastmod>2026-12-10</lastmod><xhtml:link rel="alternate" hreflang="pt" href="https://www.studiosb6l.com/obras/romeu-e-julieta-ato-iv-cena-iii/"/><xhtml:link rel="alternate" hreflang="en" href="https://www.studiosb6l.com/en/works/romeo-and-juliet-act-iv-scene-iii/"/></url>
 <url><loc>https://www.studiosb6l.com/videos/wonderland/</loc><lastmod>2026-12-11</lastmod><video:video><video:thumbnail_loc>https://www.studiosb6l.com/assets/showcase/wonderland-film.webp</video:thumbnail_loc><video:title>Wonderland | BANDA 6 LATINOS</video:title><video:description>The two-minute BANDA 6 LATINOS music video presented by STUDIOSB6L, with filmed palace interiors, gardens and fountains.</video:description><video:content_loc>https://www.studiosb6l.com/assets/showcase/wonderland-web.mp4</video:content_loc><video:duration>120</video:duration></video:video></url>
-
-
 <!-- BEGIN OPPORTUNITY URLS -->
-
 <url><loc>https://www.studiosb6l.com/oportunidades/ofertas/curadoria-amaala-supervisor-hot/</loc></url>
 <url><loc>https://www.studiosb6l.com/oportunidades/ofertas/curadoria-amaala-tech-hot/</loc></url>
 <url><loc>https://www.studiosb6l.com/oportunidades/ofertas/curadoria-amsterdam-db/</loc></url>
@@ -262,11 +257,6 @@
 <url><loc>https://www.studiosb6l.com/en/works/dominus-regnavit/</loc><xhtml:link rel="alternate" hreflang="pt" href="https://www.studiosb6l.com/obras/dominus-regnavit/"/><xhtml:link rel="alternate" hreflang="en" href="https://www.studiosb6l.com/en/works/dominus-regnavit/"/></url>
   <url><loc>https://www.studiosb6l.com/obras/by-the-mondego/</loc><xhtml:link rel="alternate" hreflang="pt" href="https://www.studiosb6l.com/obras/by-the-mondego/"/><xhtml:link rel="alternate" hreflang="en" href="https://www.studiosb6l.com/en/works/by-the-mondego/"/></url>
   <url><loc>https://www.studiosb6l.com/en/works/by-the-mondego/</loc><xhtml:link rel="alternate" hreflang="pt" href="https://www.studiosb6l.com/obras/by-the-mondego/"/><xhtml:link rel="alternate" hreflang="en" href="https://www.studiosb6l.com/en/works/by-the-mondego/"/></url>
-  <url><loc>https://www.studiosb6l.com/concertos/artistas/ana-free-q6367/</loc></url>
-  <url><loc>https://www.studiosb6l.com/concertos/artistas/frances-ruffelle-q466934/</loc></url>
-  <url><loc>https://www.studiosb6l.com/concertos/artistas/joan-almedilla-q539331/</loc></url>
-  <url><loc>https://www.studiosb6l.com/concertos/artistas/kerry-ellis-q463608/</loc></url>
-  <url><loc>https://www.studiosb6l.com/concertos/artistas/rory-gallagher-q331922/</loc></url>
   <url><loc>https://www.studiosb6l.com/obras/reclaim-the-throne/</loc><xhtml:link rel="alternate" hreflang="pt" href="https://www.studiosb6l.com/obras/reclaim-the-throne/"/><xhtml:link rel="alternate" hreflang="en" href="https://www.studiosb6l.com/en/works/reclaim-the-throne/"/></url>
   <url><loc>https://www.studiosb6l.com/en/works/reclaim-the-throne/</loc><xhtml:link rel="alternate" hreflang="pt" href="https://www.studiosb6l.com/obras/reclaim-the-throne/"/><xhtml:link rel="alternate" hreflang="en" href="https://www.studiosb6l.com/en/works/reclaim-the-throne/"/></url>
   <url><loc>https://www.studiosb6l.com/obras/the-confession/</loc><xhtml:link rel="alternate" hreflang="pt" href="https://www.studiosb6l.com/obras/the-confession/"/><xhtml:link rel="alternate" hreflang="en" href="https://www.studiosb6l.com/en/works/the-confession/"/></url>

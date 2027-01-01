@@ -43,7 +43,10 @@ test('versioned startup assets are referenced and included in a fresh PWA shell'
     assert.ok(home.includes('/assets/arrival/'+asset));
     assert.ok(sw.includes('/assets/arrival/'+asset));
   }
-  assert.match(sw,/b6l-shell-v7-pwa-start-20261227/);
+  const cache = sw.match(/const CACHE='b6l-shell-v(\d+)-[^']+';/);
+  assert.ok(cache, 'versioned cache name is required');
+  assert.ok(Number(cache[1]) >= 8, 'do not reuse the pre-retirement v7 cache');
+  assert.match(sw,/key!==CACHE/); // old shell caches are removed on activation
   assert.match(css,/\(display-mode: standalone\)/);
   assert.match(css,/#b6l-door-intro \{display:none!important\}/);
 });
