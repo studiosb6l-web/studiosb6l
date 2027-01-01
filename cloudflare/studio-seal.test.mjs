@@ -24,3 +24,59 @@ test('Ed25519 receipt verifies and rejects a changed payload',async()=>{
   const changed=new TextEncoder().encode(JSON.stringify({...result.payload,filename:'changed.wav'}));
   assert.equal(await webcrypto.subtle.verify({name:'Ed25519'},keys.publicKey,signature,changed),false);
 });
+
+import worker from './artists-api-entry.mjs';
+
+const token='A'.repeat(43);
+const origin='https://www.studiosb6l.com';
+const accountOrigin='https://studiosb6l-artists-api.studiosb6l.workers.dev';
+const sessionRow={user_id:'artist-1',role:'artist',verified:1,mfa_verified:0,disabled:0,expires_at:Date.now()+60_000};
+function sealEnv({paid=null,preview=false}={}){
+  return {
+    PREVIEW_ISOLATED:preview?'true':'false',
+    LABEL_RECORDING_ENABLED:'true',
+    PAID_SUBSCRIPTIONS_VERIFIED:'true',
+    B6L_SEAL_PRIVATE_KEY_PKCS8:'',
+    AUTH_RATE_LIMIT:{limit:async()=>({success:true})},
+    STUDIO_MEDIA_ASSETS:{fetch:async()=>new Response(null)},
+    DB:{prepare(sql){return {bind(){return {first:async()=>{
+      if(sql.includes('SELECT user_id, role'))return sessionRow;
+      if(sql.includes('WITH studio_request'))return paid;
+      return null;
+    }}}}}},
+  };
+}
+function sealRequest(){
+  return new Request(accountOrigin+'/api/studio-seal/issue',{
+    method:'POST',
+    headers:{Origin:origin,Cookie:'__Host-b6l_session='+token,'CF-Connecting-IP':'192.0.2.10','Content-Type':'application/json'},
+    body:JSON.stringify(input),
+  });
+}
+
+test('preview isolation blocks seal issuance before session or signing-key checks',async()=>{
+  const response=await worker.fetch(sealRequest(),sealEnv({preview:true}));
+  assert.equal(response.status,503);
+  assert.match((await response.json()).error,/Preview operations are disabled/);
+});
+
+test('an unpaid non-owner cannot obtain a seal from the signing endpoint',async()=>{
+  const keys=await webcrypto.subtle.generateKey({name:'Ed25519'},true,['sign','verify']);
+  const env=sealEnv();
+  env.B6L_SEAL_PRIVATE_KEY_PKCS8=Buffer.from(await webcrypto.subtle.exportKey('pkcs8',keys.privateKey)).toString('base64');
+  const response=await worker.fetch(sealRequest(),env);
+  assert.equal(response.status,403);
+});
+
+test('a paid studio account can request a seal after server-side entitlement checks',async()=>{
+  const keys=await webcrypto.subtle.generateKey({name:'Ed25519'},true,['sign','verify']);
+  const env=sealEnv({paid:{plan:'PRO_BUSINESS',paid_until:Date.now()+60_000,studio_exception:0}});
+  env.B6L_SEAL_PRIVATE_KEY_PKCS8=Buffer.from(await webcrypto.subtle.exportKey('pkcs8',keys.privateKey)).toString('base64');
+  const response=await worker.fetch(sealRequest(),env);
+  assert.equal(response.status,201);
+  const body=await response.json();
+  const valid=await webcrypto.subtle.verify(
+    {name:'Ed25519'},keys.publicKey,decode(body.receipt.signature),new TextEncoder().encode(JSON.stringify(body.receipt.payload))
+  );
+  assert.equal(valid,true);
+});
