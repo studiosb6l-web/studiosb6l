@@ -17,7 +17,7 @@ const codes={invalid_operation:400,sign_in_required:401,pro_business_required:40
 const json=(status,obj)=>Response.json(obj,{status,headers});
 const notAvailable=()=>json(503,deny('try_later'));
 const links=[['/estudio/raio-x/','RAIO-X'],['/estudio/label/','LABEL'],['/estudio/stems/','Mesa de Stems &amp; Master']];
-const assetNames=new Set(['index.html','true-peak.js','som2030-mesa.mjs','som2030-panel.mjs','som2030-panel.css','som2030-dsp.mjs','som2030-worker.mjs','som2030-tonal-qa.mjs','ui.js','engine.js','delivery.js','integration.js','console.js','gate.js','auto-eq.js','style-metadata.js','ui-locale.js','wav-formats.js','zip-transport.js','export-init.js','b6l-seal.mjs','main.css','console.css','raiox-opera-house.webp']);
+const assetNames=new Set(['index.html','true-peak.js','som2030-mesa.mjs','som2030-panel.mjs','som2030-panel.css','som2030-dsp.mjs','som2030-worker.mjs','som2030-tonal-qa.mjs','ui.js','engine.js','delivery.js','integration.js','console.js','gate.js','auto-eq.js','style-metadata.js','ui-locale.js','wav-formats.js','zip-transport.js','export-init.js','b6l-seal.mjs','b6l-seal-verify.mjs','main.css','console.css','raiox-opera-house.webp']);
 const privateSomAsset=path=>/^\/estudio\/stems\/(?:som2030-(?:mesa\.mjs|panel\.(?:mjs|css)|dsp\.mjs|worker\.mjs|tonal-qa\.mjs)|true-peak\.js)$/.test(path);
 const browserAssets=new Map([
   ['local-mode.js','text/javascript; charset=utf-8'],

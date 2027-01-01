@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {webcrypto} from 'node:crypto';
 import {embedB6LSeal,verifyB6LSeal,inspectB6LMp3Source} from '../assets/b6l-seal-verify.mjs';
+import {inspectSealSource,createB6LSeal} from './studio-media/client/b6l-seal.mjs';
 
 const enc=new TextEncoder(),b64url=bytes=>Buffer.from(bytes).toString('base64url');
 async function receiptFor(bytes,privateKey){
@@ -44,4 +45,14 @@ test('Mesa accepts MP3 without credentials and blocks credential or unknown ID3 
  assert.equal(inspectB6LMp3Source(credential),'credential');
  const unknown=tagged.slice();unknown.set(enc.encode('APIC'),10);
  assert.equal(inspectB6LMp3Source(unknown),'unverified');
+});
+
+test('LABEL and Mesa source inspection keep the WAV provenance guard',async()=>{
+ const chunk=(tag,body)=>{const h=new Uint8Array(8+body.length+(body.length&1));h.set(enc.encode(tag));new DataView(h.buffer).setUint32(4,body.length,true);h.set(body,8);return h;};
+ const riff=chunks=>{const body=new Uint8Array(4+chunks.reduce((n,x)=>n+x.length,0));body.set(enc.encode('WAVE'));let p=4;for(const x of chunks){body.set(x,p);p+=x.length;}const out=new Uint8Array(8+body.length);out.set(enc.encode('RIFF'));new DataView(out.buffer).setUint32(4,body.length,true);out.set(body,8);return out;};
+ const fmt=chunk('fmt ',new Uint8Array(16)),data=chunk('data',Uint8Array.of(1,2));
+ assert.equal(await inspectSealSource(new Blob([riff([fmt,data])],{type:'audio/wav'})),'no_credential_found');
+ assert.equal(await inspectSealSource(new Blob([riff([fmt,chunk('c2pa',Uint8Array.of(1)),data])],{type:'audio/wav'})),'credential');
+ assert.equal(await inspectSealSource(new Blob(['not wav'],{type:'audio/wav'})),'unverified');
+ await assert.rejects(createB6LSeal(new Blob(['not wav'],{type:'audio/wav'}),'take.wav','mesa','unverified'),/proveniência/);
 });

@@ -17,7 +17,7 @@ const studios = {
     flag:'LABEL_RECORDING_ENABLED', title:'Label · Estúdio de gravação', preview:'/label/',
     action:'studio_finalize', page:'label.html', files:[
       'label-pilot.css','label-pilot.mjs','label-followup.mjs','label-credits.mjs','label-meter-dsp.mjs','label-pcm-worklet.mjs',
-      'b6l-seal.mjs',
+      'b6l-seal.mjs','b6l-seal-verify.mjs',
     ],
   },
   'raio-x': {

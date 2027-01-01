@@ -1,4 +1,4 @@
-import {embedB6LSeal,inspectB6LMp3Source} from '/assets/b6l-seal-verify.mjs';
+import {embedB6LSeal,inspectB6LMp3Source} from './b6l-seal-verify.mjs';
 // STUDIOS B6L Seal: signs the SHA-256 digest of the final exported bytes.
 const PUBLIC_KEY_RAW='8KS7ucVl9Y1A7theqnaP3SmYe4QT-lR8cGlKIGMBTds';
 const encoder=new TextEncoder();
