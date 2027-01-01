@@ -3,7 +3,7 @@ import {privateInboxApi} from './private-inbox-api.mjs';
 import {musicStoreQuoteApi} from './music-store-quote.mjs';
 import {stripeMusicApi} from './stripe-music-api.mjs';
 import {stemsRoutes,STUDIO_ASSET_PREFIX} from './stems/routes.mjs';
-import {issueStudioSeal} from './studio-seal.mjs';
+import {issueStudioSeal,sealInputValid} from './studio-seal.mjs';
 import {mesaLocalTrial,isLocalTrialPath,LOCAL_ASSETS} from './stems/local-trial/routes.mjs';
 import {studioMedia,studioAccountAvailability} from './studio-media/routes.mjs';
 import {loadPaidMembership} from './paid-subscription-store.mjs';
@@ -67,8 +67,8 @@ async function dispatch(request,env={},ctx){
     if(origin&&!trustedAuthOrigin(origin))return reply(403,{ok:false,error:'Forbidden'});
     const length=Number(request.headers.get('Content-Length')||0);
     if(length>4096)return reply(413,{ok:false,error:'Seal request too large'});
-    let input;try{input=await request.json();}catch{return reply(400,{ok:false,error:'Invalid seal request'});}
-    if(!input||!['label','mesa'].includes(input.tool))return reply(400,{ok:false,error:'Invalid seal request'});
+    let raw,input;try{raw=await request.text();if(raw.length>4096)return reply(413,{ok:false,error:'Seal request too large'});input=JSON.parse(raw);}catch{return reply(400,{ok:false,error:'Invalid seal request'});}
+    if(!sealInputValid(input))return reply(400,{ok:false,error:'Invalid seal request'});
     const session=await resolveSession(request,env);
     if(!session)return reply(401,{ok:false,error:'Sign in required'});
     const owner=verifiedStudioOwner(session,env);
