@@ -1014,7 +1014,7 @@ saveCredits.onclick=async()=>{
  if(!take||take.trial||busy||active)return;
  let fields;try{fields=readCredits();}catch(error){say(error.message);return;}
  try{
-  const name='studiosb6l-creditos.txt',blob=new Blob([creditText(fields)+'\\n'],{type:'text/plain;charset=utf-8'});
+  const name='studiosb6l-creditos.txt',blob=new Blob([creditText(fields)+'\n'],{type:'text/plain;charset=utf-8'});
   const seal=await createB6LSeal(blob,name,'label');
   const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=name;
   document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
