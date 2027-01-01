@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script defer src="/assets/platform-desktop-layout.js?v=1" data-b6l-platform-layout></script>
+<meta name="robots" content="index,follow">
+<title>Verificar Selo de Integridade | STUDIOS B6L</title>
+<style>
+:root{color-scheme:dark}body{margin:0;background:#101722;color:#f6f1e4;font:16px/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:6vh auto;padding:28px}h1{color:#dfc078;font-size:clamp(1.7rem,5vw,2.5rem)}
+p{color:#d8d2c5}form{display:grid;gap:18px;margin:28px 0;padding:24px;border:1px solid #806c3f;border-radius:16px;background:#171f2b}
+label{display:grid;gap:8px}input,button{font:inherit}input{max-width:100%;padding:10px;background:#0d131c;color:#fff;border:1px solid #5b6270;border-radius:8px}
+button{justify-self:start;padding:12px 20px;border:0;border-radius:8px;background:#dfc078;color:#17120a;font-weight:700}
+output{display:block;min-height:1.5em;padding:12px;border-radius:8px}a{color:#dfc078}
+</style>
+</head>
+<body><main>
+<a href="/">STUDIOS B6L</a>
+<h1>Verificar o Selo de Integridade</h1>
+<p>Escolhe o ficheiro exportado e o respetivo comprovativo <code>.b6l-seal.json</code>. A verificação é feita neste navegador; o áudio ou vídeo não é enviado.</p>
+<form id="verify">
+<label>Ficheiro exportado<input id="media" type="file" required></label>
+<label>Comprovativo do selo<input id="receipt" type="file" accept=".json,application/json" required></label>
+<button type="submit">Verificar selo</button>
+<output id="result" aria-live="polite"></output><strong id="badge" hidden>STUDIOSB6L VERIFIED · Integridade</strong>
+</form>
+<p>Este selo confirma que os bytes do ficheiro correspondem ao resumo SHA-256 assinado pela STUDIOS B6L. Não é uma certificação C2PA.</p>
+</main>
+<script defer src="/assets/analytics-consent.js?v=public-intent-1"></script>
+<script type="module">
+import {verifyB6LSeal} from '/assets/b6l-seal-verify.mjs';
+const form=document.querySelector('#verify'),result=document.querySelector('#result');
+form.addEventListener('submit',async event=>{
+ event.preventDefault();document.querySelector('#badge').hidden=true;result.textContent='A verificar…';result.style.background='';
+ try{
+  const file=document.querySelector('#media').files[0],receiptFile=document.querySelector('#receipt').files[0];
+  const receipt=JSON.parse(await receiptFile.text());
+  const valid=await verifyB6LSeal(file,receipt);
+  document.querySelector('#badge').hidden=!valid;
+  result.textContent=valid?'Selo válido: assinatura STUDIOS B6L confirmada e ficheiro intacto.':'Não foi possível validar o selo. O ficheiro, o comprovativo ou a assinatura não correspondem.';
+  result.style.background=valid?'#16402d':'#4a2525';
+ }catch{result.textContent='Não foi possível ler ou verificar este comprovativo.';result.style.background='#4a2525';}
+});
+</script>
+</body></html>
