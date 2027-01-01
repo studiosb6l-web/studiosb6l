@@ -3,6 +3,7 @@ import {privateInboxApi} from './private-inbox-api.mjs';
 import {musicStoreQuoteApi} from './music-store-quote.mjs';
 import {stripeMusicApi} from './stripe-music-api.mjs';
 import {stemsRoutes,STUDIO_ASSET_PREFIX} from './stems/routes.mjs';
+import {issueStudioSeal} from './studio-seal.mjs';
 import {mesaLocalTrial,isLocalTrialPath,LOCAL_ASSETS} from './stems/local-trial/routes.mjs';
 import {studioMedia,studioAccountAvailability} from './studio-media/routes.mjs';
 import {loadPaidMembership} from './paid-subscription-store.mjs';
@@ -60,6 +61,23 @@ async function dispatch(request,env={},ctx){
     return reply(200,{r2Enabled:false,uploadsEnabled:false,downloadsEnabled:false,reason:'founder_suspension'});
   // Preview blocks all mutations, including signed webhooks, even if a base
   // configuration unexpectedly supplies production bindings or secrets.
+  if(path==='/api/studio-seal/issue'){
+    if(request.method!=='POST')return reply(405,{ok:false,error:'Method not allowed'});
+    const origin=request.headers.get('Origin');
+    if(origin&&!trustedAuthOrigin(origin))return reply(403,{ok:false,error:'Forbidden'});
+    const length=Number(request.headers.get('Content-Length')||0);
+    if(length>4096)return reply(413,{ok:false,error:'Seal request too large'});
+    let input;try{input=await request.json();}catch{return reply(400,{ok:false,error:'Invalid seal request'});}
+    if(!input||!['label','mesa'].includes(input.tool))return reply(400,{ok:false,error:'Invalid seal request'});
+    const session=await resolveSession(request,env);
+    if(!session)return reply(401,{ok:false,error:'Sign in required'});
+    const owner=verifiedStudioOwner(session,env);
+    const available=await studioAccountAvailability(env,session,{owner});
+    if(!available.includes(input.tool==='mesa'?'stems':'label'))return reply(403,{ok:false,error:'Access to this studio is not available'});
+    if(typeof env.B6L_SEAL_PRIVATE_KEY_PKCS8!=='string'||!env.B6L_SEAL_PRIVATE_KEY_PKCS8)return reply(503,{ok:false,error:'The B6L seal signing key is not configured'});
+    try{return reply(201,{ok:true,receipt:await issueStudioSeal(env,input)});}
+    catch{return reply(503,{ok:false,error:'The B6L seal could not be issued'});}
+  }
   if(env.PREVIEW_ISOLATED==='true'){
     if(path==='/health'&&request.method==='GET')return reply(200,{ok:true,service:'studiosb6l-artists-api',environment:'preview',operationsEnabled:false});
     return reply(503,{success:false,error:'Preview operations are disabled'});
