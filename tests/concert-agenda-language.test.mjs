@@ -1,52 +1,37 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
-
-const asset = readFileSync(new URL('../assets/concert-agenda-language.js', import.meta.url), 'utf8');
-const page = readFileSync(new URL('../concertos/index.html', import.meta.url), 'utf8');
-const init = (search, preference) => {
-  const mock = new Map(), node = sel => {
-    if (!mock.has(sel)) mock.set(sel, {
-      setAttribute(attr, val) { this[attr] = val; },
-      closest(selector) { return node(selector); },
-      querySelectorAll: () => []
-    });
-    return mock.get(sel);
-  };
-  const doc = {
-    documentElement: {lang:'pt', dir:'ltr'},
-    querySelectorAll: sel => [node(sel)],
-    getElementById: node
-  };
-  const window = {};
-  runInNewContext(asset, {document:doc,window,URLSearchParams,Intl,location:{search},localStorage:{getItem:()=>preference}});
-  return {doc,node,ui:window.b6lConcertAgenda};
-};
-
-test('concerts keep the one canonical route and translate search, ticket and result controls in ten languages', () => {
-  assert.match(page, /rel="canonical" href="https:\/\/www.studiosb6l.com\/concertos\/"/);
-  assert.match(page, /assets\/concert-agenda-language\.js.*\n<script>\n\(function\(\)\{\nconst ui/s);
-  const locales = ['pt','en','es','fr','de','ja','zh','ar','ru','uk'];
-  const labels = new Set();
-  for (const lang of locales) {
-    const {doc,node,ui} = init('?lang=' + lang);
-    assert.equal(doc.documentElement.lang, lang === 'zh' ? 'zh-Hans' : lang);
-    assert.equal(doc.documentElement.dir, lang === 'ar' ? 'rtl' : 'ltr');
-    for (const key of ['buy','official','missing','detail','result']) assert.ok(ui[key]);
-    assert.ok(ui.number(5));
-    labels.add(ui.buy);
-    if (lang !== 'pt') {
-      assert.ok(node('.b6l-search-action').textContent);
-      assert.ok(node('agenda-q').placeholder);
-      assert.ok(node('b6l-modal-close')['aria-label']);
-    }
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const asset=read('assets/ticket-agenda/agenda.js'),page=read('concertos/index.html');
+function inspect(search='',saved=null){
+  const ctx={URLSearchParams,location:{search},document:{getElementById:()=>true},
+    localStorage:{getItem:()=>saved}};
+  const prefix=asset.slice(asset.indexOf('const qs'),asset.indexOf('const text='));
+  runInNewContext(prefix+';globalThis.result={supported,x,selected:l,copy:t}',ctx);
+  return ctx.result;
+}
+test('canonical agenda loads the ticket filters, official sellers and language controls',()=>{
+  assert.match(page,/rel="canonical" href="https:\/\/www\.studiosb6l\.com\/concertos\/"/);
+  assert.match(page,/defer src="\/assets\/ticket-agenda\/agenda\.js"/);
+  for(const id of ['ticket-language','ticket-country','ticket-city','ticket-genre','ticket-month','ticket-query','ticket-results'])
+    assert.ok(page.includes('id="'+id+'"'),id);
+  for(const host of ['www.fnacspectacles.com','www.elcorteingles.es']) {
+    // Official destinations are encoded in the affiliate URLs.
+    assert.ok(page.includes(encodeURIComponent('https://'+host+'/').slice(0,-3)) ||
+      page.includes(host==='www.elcorteingles.es'?'www.elcorteingles.es':'www.fnacspectacles.com'),host);
   }
-  assert.equal(labels.size, locales.length);
 });
-
-test('the explicit locale overrides browser preference; invalid values do not break the original route', () => {
-  assert.equal(init('?lang=ja','ar').doc.documentElement.lang, 'ja');
-  assert.equal(init('?lang=unknown','uk').doc.documentElement.lang, 'uk');
-  assert.equal(init('?lang=unknown','bad').doc.documentElement.lang, 'pt');
+test('agenda language choices, localized copy and English fallback remain consistent',()=>{
+  const base=inspect();
+  assert.deepEqual(Array.from(base.supported),['en','es','pt','fr','de','ja','zh','ar','ru','uk']);
+  assert.equal(base.selected,'en');
+  for(const lang of ['en','es','pt','fr']){
+    const state=inspect('?lang='+lang,'uk');
+    assert.equal(state.selected,lang);
+    assert.equal(state.copy.length,33);
+    assert.ok(state.copy.every(Boolean));
+  }
+  assert.equal(inspect('?lang=unknown','pt').selected,'pt');
+  assert.equal(inspect('?lang=de').copy[0],base.copy[0]);
 });
