@@ -3,7 +3,7 @@ const PUBLIC_KEY_RAW='8KS7ucVl9Y1A7theqnaP3SmYe4QT-lR8cGlKIGMBTds';
 const encoder=new TextEncoder();
 const toBase64Url=bytes=>{
  let raw='';for(const byte of new Uint8Array(bytes))raw+=String.fromCharCode(byte);
- return btoa(raw).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');
+ return btoa(raw).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
 };
 const fromBase64Url=value=>{
  const raw=atob(String(value).replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-String(value).length%4)%4));
