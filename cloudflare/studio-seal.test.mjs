@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {webcrypto} from 'node:crypto';
-import {issueStudioSeal,sealInputValid,sealKeyReady} from './studio-seal.mjs';
+import {issueStudioSeal,sealInputValid,sealKeyReady,sealPublicKey} from './studio-seal.mjs';
 
 globalThis.crypto??=webcrypto;
 const input={tool:'label',filename:'take.wav',mediaType:'audio/wav',bytes:4096,sha256:'a'.repeat(64)};
@@ -117,4 +117,15 @@ test('seal endpoint limits bodies even without a content length',async()=>{
  const req=new Request(accountOrigin+'/api/studio-seal/issue',{method:'POST',
   headers:{Origin:origin,'CF-Connecting-IP':'192.0.2.10'},body:'x'.repeat(4097)});
  assert.equal((await worker.fetch(req,sealEnv())).status,413);
+});
+
+test('readiness exposes only the public verification component',async()=>{
+ const keys=await webcrypto.subtle.generateKey({name:'Ed25519'},true,['sign','verify']);
+ const env={B6L_SEAL_PRIVATE_KEY_PKCS8:Buffer.from(await webcrypto.subtle.exportKey('pkcs8',keys.privateKey)).toString('base64')};
+ const expected=Buffer.from(await webcrypto.subtle.exportKey('raw',keys.publicKey)).toString('base64url');
+ assert.equal(await sealPublicKey(env),expected);
+ assert.equal(await sealPublicKey({}),null);
+ const response=await worker.fetch(new Request(accountOrigin+'/api/studio-seal/status',{headers:{'CF-Connecting-IP':'192.0.2.10'}}),sealEnv());
+ assert.equal(response.status,503);
+ assert.deepEqual(await response.json(),{ok:false,ready:false});
 });

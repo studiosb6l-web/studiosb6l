@@ -58,3 +58,13 @@ export async function sealKeyReady(env,publicKey=B6L_SEAL_PUBLIC_KEY){
   return await crypto.subtle.verify({name:'Ed25519'},verifyKey,signature,challenge);
  }catch{return false;}
 }
+
+// Return only the public verification component, never the private JWK fields.
+export async function sealPublicKey(env){
+ try{
+  if(typeof env?.[KEY_NAME]!=='string'||!env[KEY_NAME])return null;
+  const key=await crypto.subtle.importKey('pkcs8',fromBase64(env[KEY_NAME]),{name:'Ed25519'},true,['sign']);
+  const jwk=await crypto.subtle.exportKey('jwk',key);
+  return jwk.kty==='OKP'&&jwk.crv==='Ed25519'&&/^[A-Za-z0-9_-]{43}$/.test(jwk.x||'')?jwk.x:null;
+ }catch{return null;}
+}

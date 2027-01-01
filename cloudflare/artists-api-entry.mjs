@@ -3,7 +3,7 @@ import {privateInboxApi} from './private-inbox-api.mjs';
 import {musicStoreQuoteApi} from './music-store-quote.mjs';
 import {stripeMusicApi} from './stripe-music-api.mjs';
 import {stemsRoutes,STUDIO_ASSET_PREFIX} from './stems/routes.mjs';
-import {issueStudioSeal,sealInputValid,sealKeyReady} from './studio-seal.mjs';
+import {issueStudioSeal,sealInputValid,sealKeyReady,sealPublicKey} from './studio-seal.mjs';
 import {mesaLocalTrial,isLocalTrialPath,LOCAL_ASSETS} from './stems/local-trial/routes.mjs';
 import {studioMedia,studioAccountAvailability} from './studio-media/routes.mjs';
 import {loadPaidMembership} from './paid-subscription-store.mjs';
@@ -69,7 +69,8 @@ async function dispatch(request,env={},ctx){
     const limited=await checkAuthRate(request,env,'studio-seal-status');
     if(limited)return reply(limited,{ok:false,ready:false});
     const ready=await sealKeyReady(env);
-    return reply(ready?200:503,{ok:ready,ready});
+    const publicKey=await sealPublicKey(env);
+    return reply(ready?200:503,{ok:ready,ready,...(publicKey?{publicKey}:{})});
   }
   if(path==='/api/studio-seal/issue'){
     if(request.method!=='POST')return reply(405,{ok:false,error:'Method not allowed'});

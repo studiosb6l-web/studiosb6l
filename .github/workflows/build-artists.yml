@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/build-artists.yml'
       - 'scripts/audit-editorial-readiness.py'
+      - 'verificar-selo.html'
+      - 'assets/b6l-seal-verify.mjs'
   workflow_dispatch:
 permissions:
   contents: read
