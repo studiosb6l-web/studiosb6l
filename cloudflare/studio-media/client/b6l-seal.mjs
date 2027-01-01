@@ -17,7 +17,7 @@ export async function createB6LSeal(blob,filename,tool){
  const response=await fetch('/api/studio-seal/issue',{
   method:'POST',credentials:'same-origin',cache:'no-store',
   headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({tool,filename:String(filename),mediaType:blob.type||'application/octet-stream',bytes:blob.size,sha256}),
+  body:JSON.stringify({tool,filename:String(filename),mediaType:(blob.type||'application/octet-stream').split(';')[0],bytes:blob.size,sha256}),
  });
  let data;try{data=await response.json();}catch{data={};}
  if(!response.ok||data.ok!==true||!data.receipt)throw new Error(data.error||'Não foi possível gerar o selo criptográfico. O ficheiro não foi descarregado.');
@@ -31,7 +31,7 @@ export function downloadB6LSeal(blob,filename){
 export async function verifyB6LSeal(file,receipt){
  if(!(file instanceof Blob)||!receipt?.payload||typeof receipt.signature!=='string')return false;
  const p=receipt.payload;
- if(p.version!=='STUDIOSB6L-SEAL-1'||p.issuer!=='STUDIOS B6L'||p.bytes!==file.size||p.mediaType!==(file.type||'application/octet-stream'))return false;
+ if(p.version!=='STUDIOSB6L-SEAL-1'||p.issuer!=='STUDIOS B6L'||p.bytes!==file.size||p.mediaType!==(file.type||'application/octet-stream').split(';')[0])return false;
  if(file.name&&p.filename!==file.name)return false;
  const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
  const sha256=[...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,'0')).join('');
