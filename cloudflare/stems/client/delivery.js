@@ -492,6 +492,7 @@ async function mp3ForExport(r,signal){
  return blob;
 }
 async function exportRows(rows,filename,pickHandle=null){
+ const {createB6LSeal,downloadB6LSeal}=await import('./b6l-seal.mjs');
  if(!rows.length||!active()||exporting||(packageVersion.snapshot.requiresFreshDelivery&&!modelReady(packageVersion)))return;
  const version=packageVersion,valid=()=>active()&&packageVersion===version;
  const controller=new AbortController();version.exportController=controller;exporting=true;
@@ -512,7 +513,7 @@ async function exportRows(rows,filename,pickHandle=null){
   const encoded=mp3?await mp3ForExport(mp3,controller.signal):null;
   if(!valid())return;
   const make=r=>r.format==='mp3'?encoded:asWav(r);
-  if(rows.length===1){const r=rows[0],file=await make(r);if(!valid())return;saveAs(r.path.split('/').pop(),file,r.format==='mp3'?'audio/mpeg':'audio/wav');}
+  if(rows.length===1){const r=rows[0],file=await make(r),name=r.path.split('/').pop();if(!valid())return;const seal=await createB6LSeal(file,name,'mesa');saveAs(name,file,r.format==='mp3'?'audio/mpeg':'audio/wav');downloadB6LSeal(seal,name);}
   else if(diskZip){
    const makeStream=r=>r.format==='mp3'?encoded:B6LFormats.wavStream(r,wavOptions(r));
    const progress=(index,total,pct)=>{
@@ -526,14 +527,30 @@ async function exportRows(rows,filename,pickHandle=null){
     if(stagedZip)throw Error(tDelivery(localZipPending));
     const item=await B6LZip.stageLocal(rows,makeStream,valid,progress);
     if(!valid()){await item.discard();return;}
+    const seal=await createB6LSeal(item.blob,filename,'mesa');
+    item.seal=seal;
     setStagedZip(item,filename);
-    $('selectionInfo').textContent=tDelivery(localZipReady);
+    downloadB6LSeal(seal,filename);
+    $('selectionInfo').textContent=tDelivery(localZipReady)+' Selo criptográfico preparado.';
     return;
    }
    if(!valid())return;
+   const zipFile=await destination.getFile();
+   const zipSeal=await createB6LSeal(zipFile,filename,'mesa');
+   downloadB6LSeal(zipSeal,filename);
   }
-  else if(!browserOnly()&&globalThis.B6LZip?.useStream(rows)){await B6LZip.stream(rows,make,filename,valid,version.snapshot.operation);if(!valid())return;}
-  else {const file=await zip(rows.map(r=>[r.path,()=>make(r)]),valid);if(!valid())return;saveAs(filename,file,'application/zip');}
+  else if(!browserOnly()&&globalThis.B6LZip?.useStream(rows)){throw Error('O selo da Mesa ainda não está integrado no ZIP remoto.');}
+  else {
+   const entries=[];
+   for(const r of rows){
+    if(!valid())return;
+    const file=await make(r),name=r.path.split('/').pop(),seal=await createB6LSeal(file,name,'mesa');
+    entries.push([r.path,()=>file],[r.path+'.b6l-seal.json',()=>seal]);
+   }
+   const file=await zip(entries,valid);if(!valid())return;
+   const zipSeal=await createB6LSeal(file,filename,'mesa');
+   saveAs(filename,file,'application/zip');downloadB6LSeal(zipSeal,filename);
+  }
   $('selectionInfo').textContent=tDelivery(rows.length===1?'Descarga iniciada · {formats}':'Descarga iniciada · {formats} num ZIP',{formats:formatCounts(rows)});
  }catch(e){
   if(valid()&&e?.name==='AbortError')renderSelection();
