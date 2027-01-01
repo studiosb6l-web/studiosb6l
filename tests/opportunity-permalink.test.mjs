@@ -23,7 +23,8 @@ test('all published offer URLs are unique, canonical, visible in the directory a
  assert.equal(new Set(readdirSync(new URL('../oportunidades/ofertas/',import.meta.url),{withFileTypes:true}).filter(x=>x.isDirectory())).size>=titles.length,true);
  for(const path of titles){
   const html=read(path.slice(1)+'index.html');
-  assert.ok(index.includes('href="'+path+'"'));
+  assert.match(index,/<meta name="robots" content="noindex,follow">/);
+  assert.doesNotMatch(index,/<article\b|data-opportunity-index/);
   assert.ok(html.includes('rel="canonical" href="'+WEBSITE_ORIGIN+path+'"'));
   assert.match(html,/<h1>[^<]+<\/h1>/);
   assert.match(html,/unavailable_after: \d{4}-\d{2}-\d{2}T/);
@@ -37,9 +38,9 @@ test('all published offer URLs are unique, canonical, visible in the directory a
   }
  }
  for(const page of ['oportunidades/musica/index.html','oportunidades/musica/pt/index.html']){
-  const links=[...read(page).matchAll(/data-opportunity-detail href="([^"]+)"/g)].map(x=>x[1]);
-  assert.ok(links.length>0);
-  assert.ok(links.every(link=>titles.includes(link)));
+  const retired=read(page);
+  assert.match(retired,/<meta name="robots" content="noindex,follow">/);
+  assert.doesNotMatch(retired,/data-opportunity-detail/);
  }
 });
 test('both application entrances reject unauthenticated visits and do not disclose the destination',async()=>{
@@ -72,9 +73,10 @@ test('verified Marriott posting has the free official link, verification date an
 });
 test('public artists directory describes MusicBrainz without implying member counts',()=>{
  const html=read('concertos/artistas/index.html');
- assert.match(html,/Diretório de referência com base em dados públicos \(MusicBrainz\)/);
- assert.doesNotMatch(html,/<strong[^>]*>4\.500<\/strong>|getElementById\("b6l-artist-counter-number"\)/);
- assert.match(html,/localCatalog=data;globalMode=true;searchLocal\(true\)/);
+ assert.match(html,/<meta name="robots" content="noindex,follow">/);
+ assert.match(html,/Page removed/);
+ assert.ok(html.includes('href="/"'));
+ assert.doesNotMatch(html,/4\.500|localCatalog=data|<form\b/);
 });
 
 test('new individually verified offers publish only approved employer sources and verification date',()=>{

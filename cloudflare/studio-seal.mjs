@@ -1,0 +1,47 @@
+const TYPES=new Set(['audio/wav','audio/mpeg','video/mp4','video/webm','application/zip','text/plain']);
+const TOOLS=new Set(['label','mesa']);
+const KEY_NAME='B6L_SEAL_PRIVATE_KEY_PKCS8';
+
+function fromBase64(value){
+  const clean=String(value||'').replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----/g,'').replace(/[ \t\r\n]/g,'');
+  if(!clean||!/^[A-Za-z0-9+/]+={0,2}$/.test(clean))throw new Error('Seal key is not configured.');
+  const raw=atob(clean),bytes=new Uint8Array(raw.length);
+  for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+  return bytes;
+}
+function toBase64Url(bytes){
+  let raw='';for(const byte of new Uint8Array(bytes))raw+=String.fromCharCode(byte);
+  return btoa(raw).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+}
+function validInput(input){
+  if(!input||typeof input!=='object'||!TOOLS.has(input.tool))return false;
+  if(!/^[a-f0-9]{64}$/.test(String(input.sha256||'')))return false;
+  if(!TYPES.has(String(input.mediaType||'')))return false;
+  if(!Number.isSafeInteger(input.bytes)||input.bytes<1||input.bytes>250*1024*1024)return false;
+  const filename=String(input.filename||'');
+  return filename.length>0&&filename.length<=180&&
+    !filename.includes('/')&&!filename.includes(String.fromCharCode(92))&&
+    !Array.from(filename).some(char=>{const code=char.charCodeAt(0);return code<32||code===127;});
+}
+export function sealInputValid(input){return validInput(input);}
+export async function issueStudioSeal(env,input){
+  if(!validInput(input))throw new TypeError('Invalid seal request.');
+  const encoded=env?.[KEY_NAME];
+  if(typeof encoded!=='string'||!encoded)throw new Error('Seal signing key is not configured.');
+  const key=await crypto.subtle.importKey('pkcs8',fromBase64(encoded),{name:'Ed25519'},false,['sign']);
+  const payload={
+    version:'STUDIOSB6L-SEAL-1',
+    issuer:'STUDIOS B6L',
+    verificationUrl:'https://www.studiosb6l.com/verificar-selo.html',
+    tool:input.tool,
+    filename:String(input.filename),
+    mediaType:String(input.mediaType),
+    bytes:input.bytes,
+    sha256:String(input.sha256),
+    issuedAt:new Date().toISOString(),
+    id:crypto.randomUUID(),
+  };
+  const message=new TextEncoder().encode(JSON.stringify(payload));
+  const signature=await crypto.subtle.sign({name:'Ed25519'},key,message);
+  return {payload,signature:toBase64Url(signature)};
+}

@@ -11,9 +11,12 @@ test('both public entry points offer distinct listening and licensing shortcuts'
   for (const [page, prefix] of [[home, '/catalogue.html'], [catalogue, '']]) {
     const nav = page.match(/<nav aria-label="Main navigation">(.+?)<\/nav>/s)[1];
     assert.ok(nav.includes(`href="${prefix}#where-to-listen" id="where-to-listen-nav"`));
-    assert.ok(nav.includes(`href="${prefix}#licensing" id="sync-nav"`));
+    const licensing = page === home ? '/licenciamento/#original-music-for-film' : '#licensing';
+    const licensingNav = page === home ? page.match(/<nav class="header-shortcuts" aria-label="Services">([\s\S]+?)<\/nav>/)[1] : nav;
+    assert.ok(licensingNav.includes('href="'+licensing+'" id="sync-nav"'));
+    assert.match(read('licenciamento/index.html'), /id="original-music-for-film"/);
     for (const title of ['Where to listen', 'Onde ouvir', 'Licensing for film &amp; TV', 'Licenciamento para cinema e TV']) {
-      assert.ok(nav.includes(title));
+      assert.ok(nav.includes(title) || licensingNav.includes(title));
     }
     assert.ok(!page.includes(oldSpotify));
   }
