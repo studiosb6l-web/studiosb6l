@@ -4,15 +4,13 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const preview=readFileSync(new URL('../opportunities-preview.js',import.meta.url),'utf8');
 const html=readFileSync(new URL('../oportunidades/index.html',import.meta.url),'utf8');
-const classifieds=html.match(/<script>([\s\S]*?)<\/script>/)[1];
-test('both browser scripts parse',()=>{new vm.Script(preview);new vm.Script(classifieds)});
-const good={id:'fixture',title:'Test fixture',country:'PT',source:'Fixture',description:'Fixture only',approved:true,verified:true,expiresAt:'2099-01-01'};
-test('classified validation rejects unverified and expired entries',()=>{
- const context=vm.createContext({});
- vm.runInContext(classifieds.slice(0,classifieds.indexOf('function renderClassifieds')),context);
- assert.equal(context.validClassified(good),true);
- for(const patch of [{verified:false},{approved:false},{expiresAt:'invalid'},{expiresAt:'2000-01-01'},{source:''}])assert.equal(context.validClassified({...good,...patch}),false);
+test('homepage preview script parses and the retired directory stays excluded',()=>{
+ new vm.Script(preview);
+ assert.match(html,/<meta name="robots" content="noindex,follow">/);
+ assert.match(html,/Opportunities section removed/);
+ assert.doesNotMatch(html,/<script\\b|<form\\b|<article\\b/i);
 });
+const good={id:'fixture',title:'Test fixture',country:'PT',source:'Fixture',description:'Fixture only',approved:true,verified:true,expiresAt:'2099-01-01'};
 function harness(items,direct=[],now=Date.now(),inline=false){
  class Node{constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.style={};this.hidden=false;this.classList={add(){}};}append(...nodes){for(const n of nodes){n.parent=this;n.isConnected=true;this.children.push(n);}}setAttribute(){}addEventListener(name,fn){this[name]=fn;} matches(){return true;} contains(node){return this===node||this.children.some(child=>child.contains(node));} getBoundingClientRect(){return {top:0,bottom:400};}remove(){this.parent.children=this.parent.children.filter(n=>n!==this);}get firstElementChild(){return this.children[0];}replaceChildren(){this.children=[];}}
  const body=new Node('body'),head=new Node('head'),timers=[];const mount=inline?new Node('div'):null;if(mount)body.append(mount);const document={head,body,hidden:false,documentElement:{lang:'pt'},getElementById:id=>id==='b6l-opportunity-inline'?mount:null,createElement:t=>new Node(t)};
