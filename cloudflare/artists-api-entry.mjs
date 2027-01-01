@@ -50,6 +50,25 @@ import applications from './artists-registration-worker.js';
 const ORIGIN='https://www.studiosb6l.com';
 const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Access-Control-Allow-Origin':ORIGIN,'Access-Control-Allow-Credentials':'true','Vary':'Origin'};
 const reply=(status,body)=>new Response(JSON.stringify(body),{status,headers});
+// Do not trust Content-Length: cap the bytes actually read before parsing.
+async function readSealInput(request){
+  if(!request.body)throw new TypeError('Missing body');
+  const reader=request.body.getReader(), chunks=[];
+  let size=0;
+  try{
+    for(;;){
+      const {done,value}=await reader.read();
+      if(done)break;
+      size+=value.byteLength;
+      if(size>4096){void reader.cancel().catch(()=>{});throw new RangeError('Body too large');}
+      chunks.push(value);
+    }
+  }finally{reader.releaseLock();}
+  const bytes=new Uint8Array(size);
+  let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}
+  return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+}
+
 async function dispatch(request,env={},ctx){
   const path=new URL(request.url).pathname;
   // Private generated Stems assets are only read through stemsRoutes.
@@ -61,26 +80,29 @@ async function dispatch(request,env={},ctx){
     return reply(200,{r2Enabled:false,uploadsEnabled:false,downloadsEnabled:false,reason:'founder_suspension'});
   // Preview blocks all mutations, including signed webhooks, even if a base
   // configuration unexpectedly supplies production bindings or secrets.
+  if(env.PREVIEW_ISOLATED==='true'){
+    if(path==='/health'&&request.method==='GET')return reply(200,{ok:true,service:'studiosb6l-artists-api',environment:'preview',operationsEnabled:false});
+    return reply(503,{success:false,error:'Preview operations are disabled'});
+  }
   if(path==='/api/studio-seal/issue'){
+    if(env.STOP_SERVICE==='true')return reply(503,{ok:false,error:'Service unavailable'});
+    if(new URL(request.url).origin!==ACCOUNT_ORIGIN)return reply(404,{ok:false,error:'Not found'});
     if(request.method!=='POST')return reply(405,{ok:false,error:'Method not allowed'});
-    const origin=request.headers.get('Origin');
-    if(origin&&!trustedAuthOrigin(origin))return reply(403,{ok:false,error:'Forbidden'});
-    const length=Number(request.headers.get('Content-Length')||0);
-    if(length>4096)return reply(413,{ok:false,error:'Seal request too large'});
-    let raw,input;try{raw=await request.text();if(raw.length>4096)return reply(413,{ok:false,error:'Seal request too large'});input=JSON.parse(raw);}catch{return reply(400,{ok:false,error:'Invalid seal request'});}
-    if(!sealInputValid(input))return reply(400,{ok:false,error:'Invalid seal request'});
+    if(!trustedAuthOrigin(request.headers.get('Origin')))return reply(403,{ok:false,error:'Forbidden'});
     const session=await resolveSession(request,env);
     if(!session)return reply(401,{ok:false,error:'Sign in required'});
-    const owner=verifiedStudioOwner(session,env);
+    const limited=await checkAuthRate(request,env,'studio-seal');
+    if(limited)return reply(limited,{ok:false,error:'Please try later'});
+    let input;
+    try{input=await readSealInput(request);}
+    catch(e){return reply(e instanceof RangeError?413:400,{ok:false,error:'Invalid seal request'});}
+    if(!sealInputValid(input))return reply(400,{ok:false,error:'Invalid seal request'});
+    const owner=await verifiedStudioOwner(session,env);
     const available=await studioAccountAvailability(env,session,{owner});
     if(!available.includes(input.tool==='mesa'?'stems':'label'))return reply(403,{ok:false,error:'Access to this studio is not available'});
     if(typeof env.B6L_SEAL_PRIVATE_KEY_PKCS8!=='string'||!env.B6L_SEAL_PRIVATE_KEY_PKCS8)return reply(503,{ok:false,error:'The B6L seal signing key is not configured'});
     try{return reply(201,{ok:true,receipt:await issueStudioSeal(env,input)});}
     catch{return reply(503,{ok:false,error:'The B6L seal could not be issued'});}
-  }
-  if(env.PREVIEW_ISOLATED==='true'){
-    if(path==='/health'&&request.method==='GET')return reply(200,{ok:true,service:'studiosb6l-artists-api',environment:'preview',operationsEnabled:false});
-    return reply(503,{success:false,error:'Preview operations are disabled'});
   }
   if(['/administracao','/administracao/'].includes(path)&&request.method==='GET')return ownerPortal(env);
   if(['/administracao/visitas','/administracao/visitas/'].includes(path)){
