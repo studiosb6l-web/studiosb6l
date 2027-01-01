@@ -3,7 +3,7 @@ const PUBLIC_KEY_RAW='8KS7ucVl9Y1A7theqnaP3SmYe4QT-lR8cGlKIGMBTds';
 const encoder=new TextEncoder();
 const toBase64Url=bytes=>{
  let raw='';for(const byte of new Uint8Array(bytes))raw+=String.fromCharCode(byte);
- return btoa(raw).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');
+ return btoa(raw).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 };
 const fromBase64Url=value=>{
  const raw=atob(String(value).replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-String(value).length%4)%4));
@@ -21,7 +21,7 @@ export async function createB6LSeal(blob,filename,tool){
  });
  let data;try{data=await response.json();}catch{data={};}
  if(!response.ok||data.ok!==true||!data.receipt)throw new Error(data.error||'Não foi possível gerar o selo criptográfico. O ficheiro não foi descarregado.');
- return new Blob([JSON.stringify(data.receipt,null,2)+'\\n'],{type:'application/vnd.studiosb6l.seal+json'});
+ return new Blob([JSON.stringify(data.receipt,null,2)+'\n'],{type:'application/vnd.studiosb6l.seal+json'});
 }
 export function downloadB6LSeal(blob,filename){
  const url=URL.createObjectURL(blob),link=document.createElement('a');

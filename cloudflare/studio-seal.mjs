@@ -3,7 +3,7 @@ const TOOLS=new Set(['label','mesa']);
 const KEY_NAME='B6L_SEAL_PRIVATE_KEY_PKCS8';
 
 function fromBase64(value){
-  const clean=String(value||'').replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\\s/g,'');
+  const clean=String(value||'').replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g,'');
   if(!clean||!/^[A-Za-z0-9+/]+={0,2}$/.test(clean))throw new Error('Seal key is not configured.');
   const raw=atob(clean),bytes=new Uint8Array(raw.length);
   for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
@@ -11,15 +11,17 @@ function fromBase64(value){
 }
 function toBase64Url(bytes){
   let raw='';for(const byte of new Uint8Array(bytes))raw+=String.fromCharCode(byte);
-  return btoa(raw).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');
+  return btoa(raw).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
 function validInput(input){
   if(!input||typeof input!=='object'||!TOOLS.has(input.tool))return false;
   if(!/^[a-f0-9]{64}$/.test(String(input.sha256||'')))return false;
   if(!TYPES.has(String(input.mediaType||'')))return false;
   if(!Number.isSafeInteger(input.bytes)||input.bytes<1||input.bytes>250*1024*1024)return false;
-  const filename=String(input.filename||'');
-  return filename.length>0&&filename.length<=180&&!/[\\/\\\\\\u0000-\\u001f\\u007f]/.test(filename);
+  if(typeof input.filename!=='string')return false;
+  const filename=input.filename;
+  return filename.length>0&&filename.length<=180&&
+    !Array.from(filename).some(c=>c==='/'||c.charCodeAt(0)===92||c.charCodeAt(0)<32||c.charCodeAt(0)===127);
 }
 export function sealInputValid(input){return validInput(input);}
 export async function issueStudioSeal(env,input){
