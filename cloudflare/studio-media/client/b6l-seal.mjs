@@ -31,8 +31,7 @@ export function downloadB6LSeal(blob,filename){
 export async function verifyB6LSeal(file,receipt){
  if(!(file instanceof Blob)||!receipt?.payload||typeof receipt.signature!=='string')return false;
  const p=receipt.payload;
- if(p.version!=='STUDIOSB6L-SEAL-1'||p.issuer!=='STUDIOS B6L'||p.bytes!==file.size||p.mediaType!==(file.type||'application/octet-stream').split(';')[0])return false;
- if(file.name&&p.filename!==file.name)return false;
+ if(p.version!=='STUDIOSB6L-SEAL-1'||p.issuer!=='STUDIOS B6L'||p.bytes!==file.size)return false;
  const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
  const sha256=[...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,'0')).join('');
  if(sha256!==p.sha256)return false;
