@@ -30,6 +30,8 @@ export async function issueStudioSeal(env,input){
   const payload={
     version:'STUDIOSB6L-SEAL-1',
     issuer:'STUDIOS B6L',
+    sealCode:'ed770127',
+    verificationUrl:'https://www.studiosb6l.com/verificar-selo.html',
     tool:input.tool,
     filename:String(input.filename),
     mediaType:String(input.mediaType),
