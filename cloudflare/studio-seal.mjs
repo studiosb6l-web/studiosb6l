@@ -3,7 +3,7 @@ const TOOLS=new Set(['label','mesa']);
 const KEY_NAME='B6L_SEAL_PRIVATE_KEY_PKCS8';
 
 function fromBase64(value){
-  const clean=String(value||'').replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\\s/g,'');
+  const clean=String(value||'').replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----/g,'').replace(/[ \t\r\n]/g,'');
   if(!clean||!/^[A-Za-z0-9+/]+={0,2}$/.test(clean))throw new Error('Seal key is not configured.');
   const raw=atob(clean),bytes=new Uint8Array(raw.length);
   for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
@@ -11,7 +11,7 @@ function fromBase64(value){
 }
 function toBase64Url(bytes){
   let raw='';for(const byte of new Uint8Array(bytes))raw+=String.fromCharCode(byte);
-  return btoa(raw).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');
+  return btoa(raw).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
 }
 function validInput(input){
   if(!input||typeof input!=='object'||!TOOLS.has(input.tool))return false;
