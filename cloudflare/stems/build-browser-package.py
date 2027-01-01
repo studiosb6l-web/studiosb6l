@@ -30,6 +30,8 @@ with tempfile.TemporaryDirectory(prefix='.studio-assets-',dir=destination.parent
     staged=spool/'staged'
     shutil.copytree(tool/'client',staged)
     subprocess.run([sys.executable,str(tool/'prepare-browser-assets.py'),str(spool),str(staged/'assets')],check=True)
+    # Serve the same reviewed seal module in LABEL and the private Mesa package.
+    shutil.copyfile(tool.parent/'studio-media'/'client'/'b6l-seal.mjs',staged/'b6l-seal.mjs')
     # Copy to the Worker-only binding only after all size/hash checks have passed.
     if destination.exists():shutil.rmtree(destination)
     staged.rename(destination)

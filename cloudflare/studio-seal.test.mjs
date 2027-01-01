@@ -141,3 +141,11 @@ test('source inspection blocks unknown or credential-bearing containers',async()
  assert.equal(await inspectSealSource(new Blob(['not wav'])),'unverified');
  await assert.rejects(createB6LSeal(wav([fmt,data]),'take.wav','mesa','unverified'),/proveniência/);
 });
+
+test('the private Mesa package includes the same seal module served to LABEL',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
+ assert.match(read('./stems/build-browser-package.py'),/copyfile\(tool\.parent\/'studio-media'\/'client'\/'b6l-seal\.mjs',staged\/'b6l-seal\.mjs'\)/);
+ assert.match(read('./stems/routes.mjs'),/'b6l-seal\.mjs'/);
+ assert.match(read('./studio-media/routes.mjs'),/'b6l-seal\.mjs'/);
+});
