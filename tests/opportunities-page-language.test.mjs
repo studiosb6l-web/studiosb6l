@@ -54,15 +54,13 @@ test('direct links override remembered preference and invalid values are ignored
   assert.equal(run({saved:'invalid',query:'?lang=__proto__'}).state.lang,'en');
 });
 
-test('both canonical documents load locale copy before shared discovery and inline filters',()=>{
+test('retired opportunity entry routes remain non-indexable and return visitors home',()=>{
   for(const path of ['oportunidades/index.html','oportunidades/pt/index.html']){
     const html=read(path);
-    assert.match(html,/<script src="\/assets\/opportunities-page-language\.js\?v=1"><\/script><script src="\/assets\/discovery-roles\.js\?v=1"><\/script>/);
-    assert.match(html,/<input id="filter-keyword" type="search"/);
-    assert.match(html,/id="filter-profession"/);
-    assert.match(html,/id="filter-instrument"/);
-    assert.match(html,/id="filter-locality"/);
-    assert.match(html,/new Intl\.DateTimeFormat\(document\.documentElement\.lang/);
-    assert.match(html,/window\.b6lDiscovery/);
+    assert.match(html,/<meta name="robots" content="noindex,follow">/);
+    assert.match(html,/Opportunities section removed/);
+    assert.ok(html.includes('href="/"'));
+    assert.ok(html.includes('href="/?lang=pt"'));
+    assert.doesNotMatch(html,/<form\b|<article\b|filter-keyword|opportunities-page-language\.js/i);
   }
 });

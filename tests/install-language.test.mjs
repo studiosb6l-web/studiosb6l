@@ -37,7 +37,7 @@ test('ten language choices cover copy, direction, platform help, and home links'
   assert.ok(text.some(value=>value.includes('Chrome')),lang);
   assert.equal(flow.document.documentElement.lang,lang==='zh'?'zh-Hans':lang);
   assert.equal(flow.document.documentElement.dir,lang==='ar'?'rtl':'ltr');
-  assert.equal(flow.by.get('home-link').href,'/?lang='+lang);
+  assert.equal(flow.by.get('home-link').href,'https://www.studiosb6l.com/?lang='+lang);
   assert.equal(flow.navigator.serviceWorker.script,'/service-worker.js');
  }
 });
