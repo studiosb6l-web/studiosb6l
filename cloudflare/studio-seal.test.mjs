@@ -14,6 +14,21 @@ test('seal input accepts a bounded supported media receipt',()=>{
   assert.equal(sealInputValid({...input,sha256:'not-a-hash'}),false);
 });
 
+test('seal filenames accept real exports and reject paths and control characters',()=>{
+  const names=['studiosb6l-label.wav','studiosb6l-label.mp4','studiosb6l-label.webm','studiosb6l-creditos.txt','music.wav','Mesa – Canção.wav'];
+  for(const tool of ['label','mesa']){
+    for(const filename of names)assert.equal(sealInputValid({...input,tool,filename}),true,filename);
+    for(const filename of ['', '../take.wav', 'folder/take.wav', 'folder'+String.fromCharCode(92)+'take.wav', 'a'.repeat(181)]){
+      assert.equal(sealInputValid({...input,tool,filename}),false,JSON.stringify(filename));
+    }
+    for(const code of [...Array(32).keys(),127]){
+      const filename='take'+String.fromCharCode(code)+'.wav';
+      assert.equal(sealInputValid({...input,tool,filename}),false,'control '+code);
+    }
+    assert.equal(sealInputValid({...input,tool,filename:'a'.repeat(180)}),true);
+  }
+});
+
 test('Ed25519 receipt verifies and rejects a changed payload',async()=>{
   const keys=await webcrypto.subtle.generateKey({name:'Ed25519'},true,['sign','verify']);
   const privateKey=Buffer.from(await webcrypto.subtle.exportKey('pkcs8',keys.privateKey)).toString('base64');

@@ -19,7 +19,9 @@ function validInput(input){
   if(!TYPES.has(String(input.mediaType||'')))return false;
   if(!Number.isSafeInteger(input.bytes)||input.bytes<1||input.bytes>250*1024*1024)return false;
   const filename=String(input.filename||'');
-  return filename.length>0&&filename.length<=180&&!/[\\/\\\\\\u0000-\\u001f\\u007f]/.test(filename);
+  return filename.length>0&&filename.length<=180&&
+    !filename.includes('/')&&!filename.includes(String.fromCharCode(92))&&
+    !Array.from(filename).some(char=>{const code=char.charCodeAt(0);return code<32||code===127;});
 }
 export function sealInputValid(input){return validInput(input);}
 export async function issueStudioSeal(env,input){

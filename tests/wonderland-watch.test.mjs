@@ -26,10 +26,12 @@ test('Wonderland is a canonical, prominent native watch page with one existing M
   assert.match(watch, /Selected stock footage:<\/span>/);
 });
 
-test('one crawlable home link, canonical video markup and matching video sitemap entry', () => {
-  const home = read('index.html');
-  assert.match(home, /<\/template>\s*<\/section>\s*<p[^>]*><a href="\/videos\/wonderland\//);
-  assert.equal((home.match(/href="\/videos\/wonderland\//g) || []).length, 1);
+test('founder pages link to the watch page with canonical video markup and sitemap entry', () => {
+  for (const [file, language] of [['benvindo-da-silva/index.html', 'en'], ['pt/benvindo-da-silva/index.html', 'pt']]) {
+    const founder = read(file);
+    assert.equal((founder.match(/href="\/videos\/wonderland\//g) || []).length, 1);
+    assert.ok(founder.includes(`href="/videos/wonderland/?lang=${language}"`));
+  }
   const v = JSON.parse(watch.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   assert.equal(v['@type'], 'VideoObject');
   assert.equal(v.url, canonical);
