@@ -25,7 +25,7 @@ test('legacy Portuguese homepage opens the full homepage in Portuguese', () => {
 test('existing section links forward only to known full homepage sections', () => {
   for (const [from, to] of Object.entries({
     works: 'selected-works', 'repertorio-b6l': 'listen', licensing: 'licensing',
-    'b6l-visitor-entry': 'b6l-visitor-entry', 'b6l-opening': 'b6l-opening'
+    'b6l-visitor-entry': 'b6l-hero-visitor', 'b6l-opening': 'home'
   })) {
     assert.ok(homepage.includes('id="' + to + '"'));
     assert.equal(redirect('/pt.html#' + from).hash, '#' + to);
