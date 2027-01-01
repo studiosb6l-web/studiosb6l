@@ -67,10 +67,10 @@
    await writeLocal(handle,rows,make,valid,onProgress);
    if(!valid())throw Error(text('A revisão mudou.'));
    const file=await handle.getFile();
-   const blob=new Blob([file],{type:'application/zip'});url=URL.createObjectURL(blob);
+   let blob=new Blob([file],{type:'application/zip'});url=URL.createObjectURL(blob);
    // A Blob URL download has no completion event in web pages. Never delete
    // a completed scratch ZIP on a timer, navigation, or result invalidation.
-   return {url,blob,async discard(){await root.removeEntry(name);URL.revokeObjectURL(url);}};
+   return {url,blob,replaceBlob(next){URL.revokeObjectURL(url);blob=next;url=URL.createObjectURL(blob);this.url=url;this.blob=blob;},async discard(){await root.removeEntry(name);URL.revokeObjectURL(url);}};
   }catch(e){if(url)URL.revokeObjectURL(url);try{await root.removeEntry(name);}catch{}throw e;}
  }
  function pick(filename){

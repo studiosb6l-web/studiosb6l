@@ -1,3 +1,4 @@
+import {embedB6LSeal,inspectB6LMp3Source} from './b6l-seal-verify.mjs';
 // STUDIOS B6L Seal: signs the SHA-256 digest of the final exported bytes.
 const PUBLIC_KEY_RAW='8KS7ucVl9Y1A7theqnaP3SmYe4QT-lR8cGlKIGMBTds';
 const encoder=new TextEncoder();
@@ -12,6 +13,7 @@ const fromBase64Url=value=>{
 // Conservative eligibility check, not a C2PA validator. Unknown metadata stays unsealed.
 export async function inspectSealSource(blob){
  if(!(blob instanceof Blob)||blob.size<12||blob.size>250*1024*1024)return 'unverified';
+ if(blob.type.split(';')[0]==='audio/mpeg')return inspectB6LMp3Source(new Uint8Array(await blob.arrayBuffer()));
  const read=(p,n)=>blob.slice(p,p+n).arrayBuffer(),tag=(v,p)=>String.fromCharCode(v.getUint8(p),v.getUint8(p+1),v.getUint8(p+2),v.getUint8(p+3));
  const header=new DataView(await read(0,12));
  if(tag(header,0)!=='RIFF'||tag(header,8)!=='WAVE'||header.getUint32(4,true)!==blob.size-8)return 'unverified';
@@ -50,7 +52,7 @@ export async function createB6LSeal(blob,filename,tool,sourceStatus){
  });
  let data;try{data=await response.json();}catch{data={};}
  if(!response.ok||data.ok!==true||!data.receipt)throw new Error(data.error||'Não foi possível gerar o selo criptográfico. O ficheiro não foi descarregado.');
- return new Blob([JSON.stringify(data.receipt,null,2)+'\n'],{type:'application/vnd.studiosb6l.seal+json'});
+ return embedB6LSeal(blob,data.receipt);
 }
 export function downloadB6LSeal(blob,filename){
  const url=URL.createObjectURL(blob),link=document.createElement('a');
