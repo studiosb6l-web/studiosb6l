@@ -21,7 +21,7 @@ export async function createB6LSeal(blob,filename,tool){
  });
  let data;try{data=await response.json();}catch{data={};}
  if(!response.ok||data.ok!==true||!data.receipt)throw new Error(data.error||'Não foi possível gerar o selo criptográfico. O ficheiro não foi descarregado.');
- return new Blob([JSON.stringify(data.receipt,null,2)+'\\n'],{type:'application/vnd.studiosb6l.seal+json'});
+ return new Blob([JSON.stringify(data.receipt,null,2)+'\n'],{type:'application/vnd.studiosb6l.seal+json'});
 }
 export function downloadB6LSeal(blob,filename){
  const url=URL.createObjectURL(blob),link=document.createElement('a');
