@@ -1297,6 +1297,18 @@
       "coverage": "Album project page, six tracks in the official album sequence. Existing individual recording mappings preserved.",
       "officialAlbum": "https://music.amazon.ca/albums/B0HWDWZH27",
       "officialPlaylist": "https://soundcloud.com/banda6latinos/sets/richard-wagner-b6l-tristan-und"
+    },
+    "beethoven-reimagined-b6l": {
+      "pt": "/obras/beethoven-reimagined-b6l/",
+      "en": "/en/works/beethoven-reimagined-b6l/",
+      "coverage": "4 tracks in the verified SoundCloud playlist order. Existing individual recording mappings preserved.",
+      "officialPlaylist": "https://soundcloud.com/banda6latinos/sets/banda-6-latinos-beethoven"
+    },
+    "infinite-horizons": {
+      "pt": "/obras/infinite-horizons/",
+      "en": "/en/works/infinite-horizons/",
+      "coverage": "11 tracks in the verified SoundCloud playlist order. Existing individual recording mappings preserved.",
+      "officialPlaylist": "https://soundcloud.com/banda6latinos/sets/b6l-infinite-horizons"
     }
   }
 }
