@@ -3,7 +3,3 @@ Allow: /
 
 # Public pages and localized landing pages
 Sitemap: https://www.studiosb6l.com/sitemap.xml
-
-# Artist directory sitemap temporarily excluded pending verification
-# of profile provenance, publication consent and live URL status.
-# Re-enable only after approved public profiles are confirmed.

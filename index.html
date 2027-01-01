@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta name="google-adsense-account" content="ca-pub-2903725969225481"><meta charset="utf-8"><meta name='impact-site-verification' value='4f4fbf89-8b3a-48aa-a1e4-b706751540fb'><meta name="msvalidate.01" content="3B1462BC4AE4BE27335D8674E83EF170" /><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="/b6l-icon.svg?v=20261126"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="STUDIOSB6L"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name='impact-site-verification' value='4f4fbf89-8b3a-48aa-a1e4-b706751540fb'><meta name="msvalidate.01" content="3B1462BC4AE4BE27335D8674E83EF170" /><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="/b6l-icon.svg?v=20261126"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="STUDIOSB6L"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="viewport" content="width=device-width,initial-scale=1">
 <script id="b6l-home-phone-desktop-view">
 (() => {
   const size = Math.min(window.screen.width, window.screen.height);
@@ -356,7 +356,6 @@ body.b6l-cinematic-home #music-for-film{display:none!important}
 #promoters-highlight,
 #professional-services,
 a[href^="/oportunidades/"],
-a[href^="/concertos/artistas/"],
 a[href^="/artistas/"],
 a[href^="/audio-profissionais.html"],
 #b6l-find [data-home-flow="1"],
@@ -1317,13 +1316,13 @@ function sync(){
  document.querySelectorAll('#sync-nav,[data-offer-licensing]').forEach(link=>link.href=lic);
  a.href=roots[l]+'#b6l-founder-media';a.textContent=copy[l][0];
  b.href='/catalogue.html?lang='+l+'#catalogue';b.textContent=copy[l][1];
- document.querySelectorAll('.b6l-home-paths a[href^="/concertos/artistas/"]').forEach(link=>link.href='/concertos/artistas/?lang='+l+'#artist-window');
+
 }
 function follow(){
  const l=lang(),h=location.hash;
  if(h==='#industry') document.getElementById('sync-nav')?.scrollIntoView();
  if(h==='#b6l-legacy-film-rail') location.replace(roots[l]+'#b6l-founder-films');
- if(h==='#artist-window') location.replace('/concertos/artistas/?lang='+l+'#artist-window');
+ if(h==='#artist-window') location.replace(roots[l]+'#b6l-opening');
  if(['#behind-the-scenes','#b6l-magic-global-ed','#b6l-opening'].includes(h))location.replace(roots[l]+'#b6l-founder-media');
  if(h==='#b6l-oz-journey')location.replace((l==='pt'?'/obras/the-wonderful-world-of-oz/':'/en/works/the-wonderful-world-of-oz/')+'?lang='+l);
  if(h==='#institutional-presentation')location.replace(roots[l]+'#about-studiosb6l');

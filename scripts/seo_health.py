@@ -105,12 +105,8 @@ def main():
             add('Indexable ' + url, 'noindex' not in metadata.robots and 'none' not in {directive.strip() for directive in metadata.robots.split(',')},
                 'Public sitemap page must permit indexing; meta robots: ' + (metadata.robots or 'default'))
 
-    try:
-        catalog = json.loads(Path('concertos/artistas/catalogo.json').read_text(encoding='utf-8'))
-        add('Catalog size', len(catalog) > 0, str(len(catalog)) + ' local entries; not an indexed-page count')
-        add('Catalog slugs unique', len({row.get('slug') for row in catalog}) == len(catalog), 'Catalog slugs unique')
-    except Exception as error:
-        add('Local catalog', False, str(error))
+    add('Retired artist directory absent', not Path('concertos/artistas').exists(), 'Editorial directory retired')
+    add('Retired artist sitemap absent', not Path('sitemap-artistas.xml').exists(), 'No retired sitemap')
 
     report = {'checked_at_utc': datetime.now(timezone.utc).isoformat(), 'site': BASE,
               'scope': 'public crawl readiness only; not actual Google/Bing indexed counts or organic visits',

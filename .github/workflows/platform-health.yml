@@ -18,15 +18,14 @@ jobs:
           set -euo pipefail
           test -s robots.txt
           test -s sitemap.xml
-          test -s sitemap-artistas.xml
           python3 - <<'PY'
           import xml.etree.ElementTree as ET
           from pathlib import Path
-          for sitemap in ('sitemap.xml','sitemap-artistas.xml'):
+          for sitemap in ('sitemap.xml',):
               root=ET.parse(sitemap).getroot()
               assert root.tag.endswith('urlset'), f'Invalid root: {sitemap}'
               urls=[node.text for node in root.iter() if node.tag.endswith('}loc')]
-              assert urls or sitemap == 'sitemap-artistas.xml', f'Empty sitemap: {sitemap}'
+              assert urls, f'Empty sitemap: {sitemap}'
               assert len(urls)==len(set(urls)), f'Duplicate URLs: {sitemap}'
               assert all(u and u.startswith('https://www.studiosb6l.com/') for u in urls), f'Invalid URL: {sitemap}'
               print(f'{sitemap}: {len(urls)} URLs validated')
@@ -53,8 +52,6 @@ jobs:
             'https://www.studiosb6l.com/' \
             'https://www.studiosb6l.com/robots.txt' \
             'https://www.studiosb6l.com/sitemap.xml' \
-            'https://www.studiosb6l.com/sitemap-artistas.xml' \
-            'https://www.studiosb6l.com/concertos/artistas/' \
             'https://www.studiosb6l.com/instalar.html'; do
             code=$(curl --location --silent --show-error --output /dev/null --max-time 25 --retry 2 --write-out '%{http_code}' "$url") || code=000
             echo "$url HTTP $code"
@@ -70,7 +67,7 @@ jobs:
           from html.parser import HTMLParser
 
           base = "https://www.studiosb6l.com"
-          paths = ["/", "/concertos/", "/concertos/artistas/"]
+          paths = ["/", "/concertos/"]
           class Metadata(HTMLParser):
               def __init__(self):
                   super().__init__()

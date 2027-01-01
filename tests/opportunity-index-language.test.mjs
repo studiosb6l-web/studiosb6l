@@ -25,17 +25,16 @@ function testPage({query='',saved}={}){
  return {document,element,picker:element('b6l-directory-lang'),storage,history};
 }
 
-test('published directory and generator output agree without altering listing row contents',()=>{
- const rows=/<ul lang="pt" dir="ltr">([\s\S]*?)<\/ul>/.exec(html)[1];
- assert.equal(html,renderDirectory(rows));
- assert.match(html,/<link rel="canonical" href="https:\/\/www\.studiosb6l\.com\/oportunidades\/ofertas\/">/);
- assert.match(html,/<script src="\/assets\/opportunity-permalink\.js" defer><\/script>/);
- assert.match(html,/<script src="\/assets\/opportunity-index-language\.js\?v=2" defer><\/script>/);
- assert.deepEqual([...html.matchAll(/<option value="([^"]+)"/g)].map(([,value])=>value),locales);
- assert.ok([...rows.matchAll(/data-opportunity-expiry="[^"]+" data-opportunity-index/g)].length>100);
+test('retired directory stays unindexed; generated offers still enforce safe links',()=>{
+ assert.match(html,/<meta name="robots" content="noindex,follow">/);
+ assert.match(html,/Opportunities section removed/);
+ assert.doesNotMatch(html,/<article\b|<form\b|data-opportunity-index/);
+ const rendered=renderDirectory('<li data-opportunity-expiry="2027-01-01T12:00:00Z">Example</li>');
+ assert.match(rendered,/<link rel="canonical" href="https:\/\/www\.studiosb6l\.com\/oportunidades\/ofertas\/">/);
  const offer=renderOffer({title:'Example',slug:'example',expires:'2027-01-01T12:00:00Z',cta:ACCOUNT_ORIGIN+LEGACY_APPLICATION+'?lang=pt&id=example'});
  assert.doesNotMatch(offer,/opportunity-index-language|data-offer-directory-nav|<select/);
  assert.match(offer,/data-opportunity-active/);
+ assert.throws(()=>renderOffer({title:'Example',slug:'example',expires:'2027-01-01T12:00:00Z',cta:'https://outside.invalid/apply'}));
 });
 
 test('ten locales share the directory shell while preserving category routes and document language',()=>{

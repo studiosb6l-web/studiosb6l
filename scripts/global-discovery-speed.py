@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 base = 'https://www.studiosb6l.com'
-paths = ['/', '/concertos/artistas/', '/sitemap.xml', '/sitemap-artistas.xml', '/robots.txt']
+paths = ['/', '/concertos/', '/sitemap.xml', '/robots.txt']
 results = []
 for path in paths:
     url = base + path
