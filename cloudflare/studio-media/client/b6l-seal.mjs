@@ -1,5 +1,5 @@
 // STUDIOS B6L Seal: signs the SHA-256 digest of the final exported bytes.
-const PUBLIC_KEY_RAW='__PUBLIC_KEY_RAW_BASE64URL__';
+const PUBLIC_KEY_RAW='8KS7ucVl9Y1A7theqnaP3SmYe4QT-lR8cGlKIGMBTds';
 const encoder=new TextEncoder();
 const toBase64Url=bytes=>{
  let raw='';for(const byte of new Uint8Array(bytes))raw+=String.fromCharCode(byte);
