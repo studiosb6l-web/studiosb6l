@@ -16,7 +16,7 @@ test('retired opportunity routes remain excluded and point to current public des
   const page=read('oportunidades/index.html');
   assert.match(page,/href="\/"[^>]*>Go to the STUDIOSB6L homepage/);
   assert.match(page,/href="\/?lang=pt"[^>]*>Voltar à página inicial/);
-  assert.match(page,/href="\/educacao\/">);
+  assert.ok(page.includes('href="/educacao/'));
 });
 
 test('legacy alert module removes stale markup without network access or timers',()=>{
