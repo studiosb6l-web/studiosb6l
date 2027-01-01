@@ -492,7 +492,7 @@ async function mp3ForExport(r,signal){
  return blob;
 }
 async function exportRows(rows,filename,pickHandle=null){
- const {createB6LSeal,downloadB6LSeal,inspectSealSource}=await import('./b6l-seal.mjs');
+ const {createB6LSeal,inspectSealSource}=await import('./b6l-seal.mjs');
  if(!rows.length||!active()||exporting||(packageVersion.snapshot.requiresFreshDelivery&&!modelReady(packageVersion)))return;
  const version=packageVersion,valid=()=>active()&&packageVersion===version;
  const controller=new AbortController();version.exportController=controller;exporting=true;
@@ -517,13 +517,12 @@ async function exportRows(rows,filename,pickHandle=null){
   if(!valid())return;
   if(sourceStatus==='credential')throw Error(tDelivery('A fonte contém credenciais de origem. A exportação e o selo requerem preservação verificável.'));
   const canSeal=sourceStatus==='no_credential_found';
-  if(!canSeal&&!window.confirm(tDelivery('Não foi possível confirmar a preservação da proveniência. Continuar sem selo?')))return;
-  const sealFile=(file,name)=>canSeal?createB6LSeal(file,name,'mesa',sourceStatus):null;
-  const saveSeal=(seal,name)=>{if(seal)downloadB6LSeal(seal,name);};
-  const make=r=>r.format==='mp3'?encoded:asWav(r);
-  if(rows.length===1){const r=rows[0],file=await make(r),name=r.path.split('/').pop();if(!valid())return;const seal=await sealFile(file,name);saveAs(name,file,r.format==='mp3'?'audio/mpeg':'audio/wav');saveSeal(seal,name);}
+  if(!canSeal)throw Error(tDelivery('Não foi possível confirmar a proveniência. A exportação sem selo foi bloqueada.'));
+  const sealFile=(file,name)=>createB6LSeal(file,name,'mesa',sourceStatus);
+  const makeSealed=async r=>sealFile(await (r.format==='mp3'?encoded:(diskZip?B6LFormats.wavStream(r,wavOptions(r)):asWav(r))),r.path.split('/').pop());
+  if(rows.length===1){const r=rows[0],file=await makeSealed(r),name=r.path.split('/').pop();if(!valid())return;saveAs(name,file,r.format==='mp3'?'audio/mpeg':'audio/wav');}
   else if(diskZip){
-   const makeStream=r=>r.format==='mp3'?encoded:B6LFormats.wavStream(r,wavOptions(r));
+   const makeStream=r=>makeSealed(r);
    const progress=(index,total,pct)=>{
     if(valid())$('selectionInfo').textContent=tDelivery('A gravar ZIP neste dispositivo · ficheiro {index} de {total} · {pct}%',{index:index+1,total,pct});
    };
@@ -535,29 +534,28 @@ async function exportRows(rows,filename,pickHandle=null){
     if(stagedZip)throw Error(tDelivery(localZipPending));
     const item=await B6LZip.stageLocal(rows,makeStream,valid,progress);
     if(!valid()){await item.discard();return;}
-    const seal=await sealFile(item.blob,filename);
-    item.seal=seal;
+    const sealedZip=await sealFile(item.blob,filename);
+    item.replaceBlob(sealedZip);
     setStagedZip(item,filename);
-    saveSeal(seal,filename);
-    $('selectionInfo').textContent=tDelivery(localZipReady)+' Selo criptográfico preparado.';
+    $('selectionInfo').textContent=tDelivery(localZipReady)+' Selo criptográfico incorporado.';
     return;
    }
    if(!valid())return;
    const zipFile=await destination.getFile();
-   const zipSeal=await sealFile(zipFile,filename);
-   saveSeal(zipSeal,filename);
+   const sealedZip=await sealFile(zipFile,filename);
+   const output=await destination.createWritable();await output.write(sealedZip);await output.close();
   }
   else if(!browserOnly()&&globalThis.B6LZip?.useStream(rows)){throw Error('O selo da Mesa ainda não está integrado no ZIP remoto.');}
   else {
    const entries=[];
    for(const r of rows){
     if(!valid())return;
-    const file=await make(r),name=r.path.split('/').pop(),seal=await sealFile(file,name);
-    entries.push([r.path,()=>file]);if(seal)entries.push([r.path+'.b6l-seal.json',()=>seal]);
+    const file=await makeSealed(r);
+    entries.push([r.path,()=>file]);
    }
    const file=await zip(entries,valid);if(!valid())return;
-   const zipSeal=await sealFile(file,filename);
-   saveAs(filename,file,'application/zip');saveSeal(zipSeal,filename);
+   const sealedZip=await sealFile(file,filename);
+   saveAs(filename,sealedZip,'application/zip');
   }
   $('selectionInfo').textContent=tDelivery(rows.length===1?'Descarga iniciada · {formats}':'Descarga iniciada · {formats} num ZIP',{formats:formatCounts(rows)});
  }catch(e){

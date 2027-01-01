@@ -16,10 +16,10 @@ output{display:block;min-height:1.5em;padding:12px;border-radius:8px}a{color:#df
 <body><main>
 <a href="/">STUDIOS B6L</a>
 <h1>Verificar o Selo de Integridade</h1>
-<p>Escolhe o ficheiro exportado e o respetivo comprovativo <code>.b6l-seal.json</code>. A verificação é feita neste navegador; o áudio ou vídeo não é enviado.</p>
+<p>Escolhe o ficheiro exportado. O selo incorporado é verificado automaticamente; também podes selecionar um comprovativo <code>.b6l-seal.json</code> antigo. A verificação é feita neste navegador; o áudio ou vídeo não é enviado.</p>
 <form id="verify">
 <label>Ficheiro exportado<input id="media" type="file" required></label>
-<label>Comprovativo do selo<input id="receipt" type="file" accept=".json,application/json" required></label>
+<label>Comprovativo antigo (opcional)<input id="receipt" type="file" accept=".json,application/json"></label>
 <button type="submit">Verificar selo</button>
 <output id="result" aria-live="polite"></output><strong id="badge" hidden>STUDIOSB6L VERIFIED · Integridade</strong>
 </form>
@@ -33,7 +33,7 @@ form.addEventListener('submit',async event=>{
  event.preventDefault();document.querySelector('#badge').hidden=true;result.textContent='A verificar…';result.style.background='';
  try{
   const file=document.querySelector('#media').files[0],receiptFile=document.querySelector('#receipt').files[0];
-  const receipt=JSON.parse(await receiptFile.text());
+  const receipt=receiptFile?JSON.parse(await receiptFile.text()):null;
   const valid=await verifyB6LSeal(file,receipt);
   document.querySelector('#badge').hidden=!valid;
   result.textContent=valid?'Selo válido: assinatura STUDIOS B6L confirmada e ficheiro intacto.':'Não foi possível validar o selo. O ficheiro, o comprovativo ou a assinatura não correspondem.';
