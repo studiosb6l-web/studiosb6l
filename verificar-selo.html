@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script defer src="/assets/platform-desktop-layout.js?v=1" data-b6l-platform-layout></script>
 <meta name="robots" content="index,follow">
 <title>Verificar Selo de Integridade | STUDIOS B6L</title>
 <style>
@@ -25,6 +25,7 @@ output{display:block;min-height:1.5em;padding:12px;border-radius:8px}a{color:#df
 </form>
 <p>Este selo confirma que os bytes do ficheiro correspondem ao resumo SHA-256 assinado pela STUDIOS B6L. Não é uma certificação C2PA.</p>
 </main>
+<script defer src="/assets/analytics-consent.js?v=public-intent-1"></script>
 <script type="module">
 import {verifyB6LSeal} from '/cloudflare/studio-media/client/b6l-seal.mjs';
 const form=document.querySelector('#verify'),result=document.querySelector('#result');
