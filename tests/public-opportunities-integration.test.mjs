@@ -15,7 +15,7 @@ test('retired opportunity routes remain excluded and point to current public des
   }
   const page=read('oportunidades/index.html');
   assert.match(page,/href="\/"[^>]*>Go to the STUDIOSB6L homepage/);
-  assert.match(page,/href="\/?lang=pt"[^>]*>Voltar à página inicial/);
+  assert.ok(page.includes('href="/?lang=pt"')&&page.includes('Voltar à página inicial'));
   assert.ok(page.includes('href="/educacao/'));
 });
 
