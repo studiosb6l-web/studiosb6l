@@ -9,8 +9,37 @@ const fromBase64Url=value=>{
  const raw=atob(String(value).replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-String(value).length%4)%4));
  return Uint8Array.from(raw,c=>c.charCodeAt(0));
 };
-export async function createB6LSeal(blob,filename,tool){
- if(!(blob instanceof Blob)||!blob.size)throw new Error('Não é possível selar um ficheiro vazio.');
+// Conservative eligibility check, not a C2PA validator. Unknown metadata stays unsealed.
+export async function inspectSealSource(blob){
+ if(!(blob instanceof Blob)||blob.size<12||blob.size>250*1024*1024)return 'unverified';
+ const read=(p,n)=>blob.slice(p,p+n).arrayBuffer(),tag=(v,p)=>String.fromCharCode(v.getUint8(p),v.getUint8(p+1),v.getUint8(p+2),v.getUint8(p+3));
+ const header=new DataView(await read(0,12));
+ if(tag(header,0)!=='RIFF'||tag(header,8)!=='WAVE'||header.getUint32(4,true)!==blob.size-8)return 'unverified';
+ let offset=12,count=0,fmt=false,data=false,unknown=false;
+ while(offset+8<=blob.size&&count++<256){
+  const h=new DataView(await read(offset,8)),kind=tag(h,0).toLowerCase(),n=h.getUint32(4,true),end=offset+8+n+(n%2);
+  if(end>blob.size)return 'unverified';
+  if(['c2pa','jumb'].includes(kind))return 'credential';
+  if(kind==='fmt ')fmt=n>=16;
+  else if(kind==='data')data=n>0;
+  else if(kind==='list'&&n>=4){
+   const b=new DataView(await read(offset+8,4));
+   if(tag(b,0)!=='INFO'||n>262144)unknown=true;
+   else {
+    const s=new TextDecoder().decode(await read(offset+8,n));
+    if(/c2pa|urn:jumbf|content credentials|suno|generative|provenance/i.test(s))return 'credential';
+   }
+  }else if(!['fact','junk','pad '].includes(kind))unknown=true;
+  offset=end;
+ }
+ return fmt&&data&&!unknown&&offset===blob.size?'no_credential_found':'unverified';
+}
+
+export async function createB6LSeal(blob,filename,tool,sourceStatus){
+ if(sourceStatus!=='no_credential_found'&&!(sourceStatus==='new_metadata'&&tool==='label'&&blob?.type?.split(';')[0]==='text/plain'))
+  throw new Error('Selo não emitido: não foi possível confirmar a preservação da proveniência da fonte.');
+
+ if(!(blob instanceof Blob)||!blob.size||blob.size>250*1024*1024)throw new Error('Não é possível selar um ficheiro vazio.');
  if(!['label','mesa'].includes(tool))throw new Error('Origem do selo inválida.');
  const digest=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());
  const sha256=[...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,'0')).join('');

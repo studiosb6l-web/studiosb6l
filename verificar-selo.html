@@ -21,7 +21,7 @@ output{display:block;min-height:1.5em;padding:12px;border-radius:8px}a{color:#df
 <label>Ficheiro exportado<input id="media" type="file" required></label>
 <label>Comprovativo do selo<input id="receipt" type="file" accept=".json,application/json" required></label>
 <button type="submit">Verificar selo</button>
-<output id="result" aria-live="polite"></output>
+<output id="result" aria-live="polite"></output><strong id="badge" hidden>STUDIOSB6L VERIFIED · Integridade</strong>
 </form>
 <p>Este selo confirma que os bytes do ficheiro correspondem ao resumo SHA-256 assinado pela STUDIOS B6L. Não é uma certificação C2PA.</p>
 </main>
@@ -30,11 +30,12 @@ output{display:block;min-height:1.5em;padding:12px;border-radius:8px}a{color:#df
 import {verifyB6LSeal} from '/assets/b6l-seal-verify.mjs';
 const form=document.querySelector('#verify'),result=document.querySelector('#result');
 form.addEventListener('submit',async event=>{
- event.preventDefault();result.textContent='A verificar…';result.style.background='';
+ event.preventDefault();document.querySelector('#badge').hidden=true;result.textContent='A verificar…';result.style.background='';
  try{
   const file=document.querySelector('#media').files[0],receiptFile=document.querySelector('#receipt').files[0];
   const receipt=JSON.parse(await receiptFile.text());
   const valid=await verifyB6LSeal(file,receipt);
+  document.querySelector('#badge').hidden=!valid;
   result.textContent=valid?'Selo válido: assinatura STUDIOS B6L confirmada e ficheiro intacto.':'Não foi possível validar o selo. O ficheiro, o comprovativo ou a assinatura não correspondem.';
   result.style.background=valid?'#16402d':'#4a2525';
  }catch{result.textContent='Não foi possível ler ou verificar este comprovativo.';result.style.background='#4a2525';}

@@ -129,3 +129,15 @@ test('readiness exposes only the public verification component',async()=>{
  assert.equal(response.status,503);
  assert.deepEqual(await response.json(),{ok:false,ready:false});
 });
+
+test('source inspection blocks unknown or credential-bearing containers',async()=>{
+ const {inspectSealSource,createB6LSeal}=await import('./studio-media/client/b6l-seal.mjs');
+ const chunk=(tag,body)=>{const h=Buffer.alloc(8);h.write(tag);h.writeUInt32LE(body.length,4);return Buffer.concat([h,body,Buffer.alloc(body.length%2)]);};
+ const wav=chunks=>{const body=Buffer.concat([Buffer.from('WAVE'),...chunks]),h=Buffer.alloc(8);h.write('RIFF');h.writeUInt32LE(body.length,4);return new Blob([h,body],{type:'audio/wav'});};
+ const fmt=chunk('fmt ',Buffer.alloc(16)),data=chunk('data',Buffer.from([1,2]));
+ assert.equal(await inspectSealSource(wav([fmt,data])),'no_credential_found');
+ assert.equal(await inspectSealSource(wav([fmt,chunk('c2pa',Buffer.from('x')),data])),'credential');
+ assert.equal(await inspectSealSource(wav([fmt,chunk('bext',Buffer.from('x')),data])),'unverified');
+ assert.equal(await inspectSealSource(new Blob(['not wav'])),'unverified');
+ await assert.rejects(createB6LSeal(wav([fmt,data]),'take.wav','mesa','unverified'),/proveniência/);
+});
