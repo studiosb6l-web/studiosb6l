@@ -11,6 +11,7 @@ const masterCeiling=Math.floor(.7943*Q);
 let completedOperation=null,completedVersion=null;
 let packageVersion=null,selected=new Set(),sections={},delStatus='',exporting=false;
 let compareAudition=null, pendingDownload=null, auditionRequest=null, stagedZip=null;
+let provenanceIssue=null;
 const resultPath=key=>'/api/stems/result/'+encodeURIComponent(key);
 const browserOnly=()=>globalThis.B6L_BROWSER_ONLY!==false;
 const localMp3Ready=()=>!browserOnly()||typeof globalThis.B6LLocalMp3?.encode==='function';
@@ -24,6 +25,7 @@ function releaseResult(state,key=state?.resultKey){
 }
 window.addEventListener('pagehide',e=>{if(!e.persisted)releaseResult(packageVersion);});
 window.addEventListener('b6l-invalidate',()=>{
+ provenanceIssue?.clear();
  if(packageVersion){
   const stale=packageVersion;
   stale.controller?.abort();stale.exportController?.abort();releaseResult(stale);
@@ -206,6 +208,10 @@ metadataClear.type='button';metadataSave.type='submit';metadataSave.className='p
 const metadataStatus=mk('p','metadataStatus');metadataStatus.setAttribute('role','status');
 metadataButtons.append(metadataClear,metadataSave);metadataForm.append(metadataGrid,sourceLabel,metadataHelp,metadataButtons,metadataStatus);
 exportMetadata.append(metadataSummary,metadataForm);$('deliveryTracks').closest('.dgrid').before(provenanceNotice,exportMetadata);
+const sealBox=mk('section','b6l-provenance-issuer');
+sealBox.hidden=true;
+exportMetadata.after(sealBox);
+if(browserOnly())void import('/provenance-client.mjs').then(m=>m.mountIssuer(sealBox)).then(issuer=>{provenanceIssue=issuer;}).catch(()=>{});
 const cleanedMetadata=(value,max)=>String(value??'').replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,max);
 function resetMetadata(s){
  const info=s.exportInfo||s.sourceInfo||{};
@@ -221,6 +227,7 @@ metadataClear.onclick=()=>{
 };
 metadataForm.onsubmit=e=>{
  e.preventDefault();if(!active()||exporting)return;
+ provenanceIssue?.clear();
  const s=packageVersion.snapshot,overrides={};
  for(const [key,,max] of editableFields)overrides[key]=cleanedMetadata(metadataInputs.get(key).value,max);
  const rawIsrc=overrides.TSRC;
@@ -512,7 +519,31 @@ async function exportRows(rows,filename,pickHandle=null){
   const encoded=mp3?await mp3ForExport(mp3,controller.signal):null;
   if(!valid())return;
   const make=r=>r.format==='mp3'?encoded:asWav(r);
-  if(rows.length===1){const r=rows[0],file=await make(r);if(!valid())return;saveAs(r.path.split('/').pop(),file,r.format==='mp3'?'audio/mpeg':'audio/wav');}
+  if(rows.length===1){
+   const r=rows[0],file=await make(r);
+   if(!valid())return;
+   const issue=provenanceIssue,eligible=!!issue&&browserOnly()&&(r.id==='master'||r.id==='master-mp3')&&r.kind==='master'&&
+    (r.format==='mp3'||(r.format==='wav'&&B6LFormats.suffix(r.snapshot)==='24bit-48kHz'));
+   let sourceStatus;
+   if(eligible){
+    issue.clear();
+    sourceStatus=await issue.inspectSource(sourceFile);
+    if(!valid())return;
+    if(sourceStatus==='credential'){
+     issue.holdForProvenance();
+     throw Error(tDelivery('A fonte contém proveniência. A exportação e o selo requerem preservação verificável.'));
+    }
+   }
+   saveAs(r.path.split('/').pop(),file,r.format==='mp3'?'audio/mpeg':'audio/wav');
+   // The seal observes exact final bytes, never rewrites a file or replaces C2PA.
+   if(eligible){
+    if(sourceStatus!=='no_credential_found')issue.holdForProvenance();
+    else{
+     const info=r.snapshot.exportInfo||r.snapshot.sourceInfo||{};
+     issue.offer(file,{valid,trackTitle:info.INAM||r.snapshot.title,trackIsrc:info.TSRC});
+    }
+   }
+  }
   else if(diskZip){
    const makeStream=r=>r.format==='mp3'?encoded:B6LFormats.wavStream(r,wavOptions(r));
    const progress=(index,total,pct)=>{

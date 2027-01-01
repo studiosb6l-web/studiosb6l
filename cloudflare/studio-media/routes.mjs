@@ -22,7 +22,7 @@ const studios = {
   'raio-x': {
     flag:'RAIO_X_PERSONAL_ENABLED', title:'Raio-X · A minha música', preview:'/raio-x/estudio/',
     action:'rx', page:'raiox.html', files:[
-      'raiox-pilot.mjs','raiox-dsp.mjs','raiox-compose.mjs','raiox-layout.css',
+      'raiox-pilot.mjs','raiox-provenance-start.mjs','raiox-dsp.mjs','raiox-compose.mjs','raiox-layout.css',
       'raiox-zoom.js','raiox-peak.js','local-video-renderer.mjs',
     ],
   },
